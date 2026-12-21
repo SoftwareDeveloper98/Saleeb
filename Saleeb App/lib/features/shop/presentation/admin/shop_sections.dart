@@ -1,3 +1,5 @@
+import 'dart:math' as math;
+
 import 'package:saleeb_app/core/widgets/windowed_list_view.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
@@ -1322,7 +1324,18 @@ class _ShopDistributionPageState extends State<ShopDistributionPage> {
                             showAppSnack(context, failText(context, w.failureOrNull!), error: true);
                             return;
                           }
-                          await showDialog<void>(context: context, builder: (ctx) => Dialog(child: SizedBox(width: 640, height: 560, child: WalletBody(wallet: w.valueOrNull!))));
+                          await showDialog<void>(
+                            context: context,
+                            builder: (ctx) => Dialog(
+                              child: LayoutBuilder(
+                                builder: (context, constraints) => SizedBox(
+                                  width: math.min(640.0, constraints.maxWidth).toDouble(),
+                                  height: math.min(560.0, constraints.maxHeight).toDouble(),
+                                  child: WalletBody(wallet: w.valueOrNull!),
+                                ),
+                              ),
+                            ),
+                          );
                         },
                       ),
                       if (canGive) FilledButton.icon(onPressed: cfg.currency.active ? () => _give(s, cfg, reload) : null, icon: const Icon(Icons.add, size: 18), label: Text(context.t('shop.d.add'))),

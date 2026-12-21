@@ -302,9 +302,9 @@ class RemoteGamiRepository implements GamiRepository {
   Future<Result<ChallengeView>> join(AppUser student, String challengeId) => challengeFor(student, challengeId);
 
   @override
-  Future<Result<ChallengeView>> submit(AppUser student, String challengeId, {String note = '', List<String> evidence = const []}) async {
+  Future<Result<ChallengeView>> submit(AppUser student, String challengeId, {String note = '', String noteEn = '', List<String> evidence = const []}) async {
     final r = await _run(() async {
-      await _dio.post<void>('${_g(_fam(student))}/challenges/$challengeId/submissions', data: {'text': note.isEmpty ? null : note, 'mediaUrl': evidence.isEmpty ? null : evidence.first});
+      await _dio.post<void>('${_g(_fam(student))}/challenges/$challengeId/submissions', data: {'text': note.isEmpty ? null : note, 'textEn': noteEn.isEmpty ? null : noteEn, 'mediaUrl': evidence.isEmpty ? null : evidence.first});
     });
     if (r.isErr) return Result.err(r.failureOrNull!);
     _touch();
@@ -612,6 +612,7 @@ class RemoteGamiRepository implements GamiRepository {
             challengeId: '${r['challengeId']}',
             studentId: '${r['studentId']}',
             note: '${r['text'] ?? ''}',
+            noteEn: '${r['textEn'] ?? ''}',
             evidence: [if ((r['mediaUrl'] as String?)?.isNotEmpty ?? false) r['mediaUrl'] as String],
             status: _subStatus(r['status'] as String?),
             submittedAt: _dt(r['createdAt']),

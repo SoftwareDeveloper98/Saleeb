@@ -1,5 +1,6 @@
 import 'package:saleeb_app/core/logging/log_level.dart';
 import 'package:saleeb_app/core/logging/providers/console_logger_provider.dart';
+import 'package:saleeb_app/core/logging/providers/talker_logger_provider.dart';
 
 /// Structured application logger (same shape as the Flutter template's
 /// `LoggerService`).
@@ -44,7 +45,10 @@ abstract class LoggerProvider {
 /// a BLoC transition or app start-up.
 class LoggerServiceImpl implements LoggerService {
   LoggerServiceImpl({List<LoggerProvider>? providers})
-    : _providers = providers ?? <LoggerProvider>[ConsoleLoggerProvider()];
+    : _providers = providers ?? <LoggerProvider>[
+        ConsoleLoggerProvider(),
+        TalkerLoggerProvider(),
+      ];
 
   final List<LoggerProvider> _providers;
 

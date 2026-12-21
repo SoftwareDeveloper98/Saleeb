@@ -285,7 +285,7 @@ class _ChallengeBodyState extends State<_ChallengeBody> {
 
   Future<void> _submit() async {
     final v = widget.view;
-    final res = await showModalBottomSheet<({String note, List<String> evidence})>(
+    final res = await showModalBottomSheet<({String note, String noteEn, List<String> evidence})>(
       context: context,
       isScrollControlled: true,
       backgroundColor: AppColors.ivory,
@@ -293,7 +293,7 @@ class _ChallengeBodyState extends State<_ChallengeBody> {
       builder: (_) => _SubmitSheet(challenge: v.challenge),
     );
     if (res == null || !mounted) return;
-    await _do(() => _repo.submit(context.me, v.challenge.id, note: res.note, evidence: res.evidence), v.challenge.approvalRequired ? 'gami.submitted' : 'gami.autoApproved');
+    await _do(() => _repo.submit(context.me, v.challenge.id, note: res.note, noteEn: res.noteEn, evidence: res.evidence), v.challenge.approvalRequired ? 'gami.submitted' : 'gami.autoApproved');
   }
 
   @override
@@ -405,12 +405,14 @@ class _SubmitSheet extends StatefulWidget {
 
 class _SubmitSheetState extends State<_SubmitSheet> {
   final _note = TextEditingController();
+  final _noteTranslation = TextEditingController();
   final _evidence = <String>[];
   String? _err;
 
   @override
   void dispose() {
     _note.dispose();
+    _noteTranslation.dispose();
     super.dispose();
   }
 
@@ -418,7 +420,10 @@ class _SubmitSheetState extends State<_SubmitSheet> {
     final ev = widget.challenge.evidence;
     if (ev.needsText && _note.text.trim().isEmpty) return setState(() => _err = 'gami.err.needText');
     if (ev.needsImage && _evidence.isEmpty) return setState(() => _err = 'gami.err.needImage');
-    Navigator.pop(context, (note: _note.text.trim(), evidence: List<String>.from(_evidence)));
+    final primary = _note.text.trim();
+    final translation = _noteTranslation.text.trim();
+    final isArabic = context.isArabic;
+    Navigator.pop(context, (note: isArabic ? primary : translation, noteEn: isArabic ? translation : primary, evidence: List<String>.from(_evidence)));
   }
 
   @override
@@ -431,7 +436,11 @@ class _SubmitSheetState extends State<_SubmitSheet> {
           Text(context.t('gami.submit'), style: AppText.h2),
           Text(widget.challenge.title(context.isArabic), style: AppText.bodyMuted),
           const SizedBox(height: 12),
-          if (ev != EvidenceKind.image) TextField(controller: _note, maxLines: 4, maxLength: 1000, decoration: InputDecoration(labelText: context.t(ev.needsText ? 'gami.noteRequired' : 'gami.noteOptional'), border: const OutlineInputBorder())),
+          if (ev != EvidenceKind.image) ...[
+            TextField(controller: _note, maxLines: 4, maxLength: 1000, decoration: InputDecoration(labelText: context.t(ev.needsText ? 'gami.noteRequired' : 'gami.noteOptional'), border: const OutlineInputBorder())),
+            const SizedBox(height: 10),
+            TextField(controller: _noteTranslation, maxLines: 3, maxLength: 1000, decoration: InputDecoration(labelText: context.t(context.isArabic ? 'gami.noteEnglishOptional' : 'gami.noteArabicOptional'), border: const OutlineInputBorder())),
+          ],
           if (ev != EvidenceKind.none && ev != EvidenceKind.text) ...[
             Wrap(spacing: 8, runSpacing: 8, children: [
               for (final e in _evidence) Stack(children: [ClipRRect(borderRadius: BorderRadius.circular(10), child: SizedBox(width: 72, height: 72, child: AppImage(e, fit: BoxFit.cover))), PositionedDirectional(top: 0, end: 0, child: InkWell(onTap: () => setState(() => _evidence.remove(e)), child: const CircleAvatar(radius: 10, backgroundColor: Colors.black54, child: Icon(Icons.close, size: 12, color: Colors.white))))]),

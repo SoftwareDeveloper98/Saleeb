@@ -3,6 +3,7 @@ using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.Logging;
 using Saleeb.Application.Abstractions;
 using Saleeb.Domain;
+using Saleeb.Application.Features;
 
 namespace Saleeb.Infrastructure.Persistence;
 
@@ -27,21 +28,21 @@ public static class Seeder
     public static async Task RunAsync(AppDbContext db, IPasswordService pw, IConfiguration cfg, ILogger log)
     {
         var phone = cfg["Seed:AdminPhone"]; var pass = cfg["Seed:AdminPassword"];
+        var adminNationalId = cfg["Seed:AdminNationalId"];
+        if (!string.IsNullOrWhiteSpace(phone) && !string.IsNullOrWhiteSpace(pass) && !NationalIdRules.IsValid(adminNationalId))
+            throw new InvalidOperationException("Seed:AdminNationalId must be configured as a 14-digit National ID.");
         if (!string.IsNullOrWhiteSpace(phone) && !string.IsNullOrWhiteSpace(pass) && !await db.Users.AnyAsync(u => u.Role == Roles.Admin && u.LegacyCode == null))
         {
-            var adminNationalId = cfg["Seed:AdminNationalId"];
-            if (string.IsNullOrWhiteSpace(adminNationalId)) adminNationalId = phone;
             db.Users.Add(new User { Role = Roles.Admin, FullName = cfg["Seed:AdminName"] ?? "Administrator", DisplayName = cfg["Seed:AdminName"] ?? "Administrator", Phone = phone, NationalId = adminNationalId, Username = "admin", PasswordHash = pw.Hash(pass), Status = "active" });
             await db.SaveChangesAsync();
             log.LogInformation("Initial administrator created ({Phone}).", phone);
         }
-        // Accounts created before National IDs existed get the configured value (or phone) so the bootstrap administrator can log in with it.
-        var adminNid = cfg["Seed:AdminNationalId"];
-        if (string.IsNullOrWhiteSpace(adminNid)) adminNid = phone;
+        // Existing bootstrap accounts are backfilled with the configured National ID, never their phone number.
+        var adminNid = adminNationalId;
         if (!string.IsNullOrWhiteSpace(phone) && !string.IsNullOrWhiteSpace(adminNid))
         {
             var bootAdmin = await db.Users.FirstOrDefaultAsync(u => u.Role == Roles.Admin && u.LegacyCode == null);
-            if (bootAdmin != null && string.IsNullOrWhiteSpace(bootAdmin.NationalId)
+            if (bootAdmin != null && !NationalIdRules.IsValid(bootAdmin.NationalId)
                 && !await db.Users.AnyAsync(x => x.NationalId == adminNid && x.Id != bootAdmin.Id))
             {
                 bootAdmin.NationalId = adminNid;

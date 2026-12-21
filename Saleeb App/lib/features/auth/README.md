@@ -4,7 +4,7 @@
 
 ## 1. Overview
 
-Phone + password authentication for the five roles (student, servant, assistant secretary, secretary, admin). Owns the `AppUser` entity used by every other feature, the `AuthBloc` (session state that drives GoRouter redirects) and the login / register / forgot-password screens.
+National ID + password authentication for the five roles (student, servant, assistant secretary, secretary, admin). Every login requires the 14-digit National ID; phone, email, username, and account codes are never accepted. Owns the `AppUser` entity used by every other feature, the `AuthBloc` (session state that drives GoRouter redirects) and the login / register / forgot-password screens.
 
 **Implemented:** login, register (student, grade picker), session restore, logout, forgot-password with a mock reset code, per-user password overrides (🟡 mock).  
 **Planned / not implemented:** real tokens (JWT + refresh), SMS/WhatsApp delivery of the reset code, rate limiting / lockout, device sessions (🧭 PROPOSED).
@@ -12,7 +12,7 @@ Phone + password authentication for the five roles (student, servant, assistant 
 ## 2. User flow
 
 1. Splash → `AuthBloc` restores the session; no session → onboarding (first install only) → login.
-2. Login: phone + password → `LoginCubit` → `AuthRepository.logIn`. On success the router redirects by role (`student` → `/student/home`, staff → `/servant/home`, admin/secretary also reach `/dash`).
+2. Login: National ID + password → `LoginCubit` → `AuthRepository.logIn`. On success the router redirects by role (`student` → `/student/home`, staff → `/servant/home`, admin/secretary also reach `/dash`).
 3. Register: full name, phone, password, grade → creates a student.
 4. Forgot password: phone → `requestPasswordReset` returns a code (shown in the testing flavor only) → `resetPassword(phone, code, newPassword)`.
 5. Logout clears the session and the permission/tour caches that depend on the user.
@@ -115,7 +115,7 @@ Base path `/api/v1`, JSON bodies, `Authorization: Bearer <jwt>`, errors as `{ "e
 
 | Method | Path | Purpose | Auth / permission |
 |---|---|---|---|
-| POST | `/auth/login` | phone + password → tokens + user | public |
+| POST | `/auth/login` | National ID + password → tokens + user | public |
 | POST | `/auth/register` | create a student account | public |
 | POST | `/auth/refresh` | rotate access token | refresh token |
 | POST | `/auth/logout` | revoke refresh token | any user |
@@ -126,7 +126,7 @@ Base path `/api/v1`, JSON bodies, `Authorization: Bearer <jwt>`, errors as `{ "e
 
 ## 7. Backend implementation guide
 
-* Store the password with Argon2id/bcrypt; never return it. Phone is the unique login id (normalise `01xxxxxxxxx`).
+* Store the password with Argon2id/bcrypt; never return it. National ID is the sole login identifier; phone is contact data only.
 * Issue short-lived access tokens + rotating refresh tokens; include `role`, `familyId`, `churchId` as claims, but re-read roles/grants from the database on each request so permission changes apply immediately (see permissions README).
 * Reset codes: 6 digits, 10 min TTL, 5 attempts, stored hashed.
 * Students may only be created by self-registration or by an admin; staff accounts are created by admin only (`/dash/users`).

@@ -16,9 +16,9 @@ public sealed record ChallengeDto(Guid Id, Guid FamilyId, Guid? GroupId, Guid? C
 
 public sealed record ChallengeWrite([Required, StringLength(200, MinimumLength = 2)] string Title, [StringLength(2000)] string? Description, [Range(1, 100000)] int Points, [Required] DateTime StartsAt, [Required] DateTime EndsAt, bool RequiresReview, Guid? GroupId, Guid? CategoryId, Guid? CompetitionId, List<Guid>? GroupIds = null, List<Guid>? StudentIds = null, System.Text.Json.JsonElement? Extra = null);
 
-public sealed record SubmitRequest([StringLength(2000)] string? Text, [StringLength(500)] string? MediaUrl);
+public sealed record SubmitRequest([StringLength(2000)] string? Text, [StringLength(500)] string? MediaUrl, [StringLength(2000)] string? TextEn = null);
 
-public sealed record SubmissionDto(Guid Id, Guid ChallengeId, string ChallengeTitle, Guid StudentId, string StudentName, string? Text, string? MediaUrl, string Status, string? ReviewNote, DateTime CreatedAt, DateTime? ReviewedAt, int Points, string? ChallengeTitleEn = null);
+public sealed record SubmissionDto(Guid Id, Guid ChallengeId, string ChallengeTitle, Guid StudentId, string StudentName, string? Text, string? MediaUrl, string Status, string? ReviewNote, DateTime CreatedAt, DateTime? ReviewedAt, int Points, string? ChallengeTitleEn = null, string? TextEn = null);
 
 public sealed record ReviewRequest([Required] bool Approve, [StringLength(500)] string? Note);
 

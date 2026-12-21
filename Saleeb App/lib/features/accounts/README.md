@@ -30,26 +30,13 @@ production notes below say what the server must do instead.
 
 ## 2. Login
 
-One screen: *identifier*, *password*, show/hide password, "forgot password",
-Arabic/English, RTL/LTR. Sessions persist on the device until sign-out (this
-is the "remember me" behaviour; a per-login toggle is not offered).
+Login is **National ID + password for every role**. The National ID is exactly 14 digits; phone numbers, email addresses, usernames, account codes, and Student IDs are reference/contact data and are not sign-in alternatives. The form accepts Arabic or Western digits and normalizes them before sending. The login API rejects legacy `identifier` payloads and non-National-ID values.
 
-| Account | Identifier | Notes |
-|---|---|---|
-| Admin, Secretary, Assistant Secretary, Servant | **email, phone or unique ID** (any one) | all three reach the same account |
-| Student | **Student ID only** | no email/phone login exists for students |
-
-The identifier type is recognised automatically
-(`AccountIdentifiers.classify`): contains `@` → email; ≥10 digits with only
-phone characters → phone; otherwise ID (case-insensitive, stored upper-case).
-
-Errors never reveal which part was wrong: an unknown account, a wrong password
-and "student typed an email" all give the same `auth.err.credentials`.
-A *disabled* account is reported only after the correct password.
+The Arabic/English login labels and validation messages use the shared localization maps. Unknown accounts and wrong passwords return the same credentials error; a disabled account is handled after a valid password.
 
 ### Demo accounts (all passwords `123456`)
 
-| Role | Name | ID | Email | Phone |
+| Role | Name | Reference ID (not for sign-in) | Email | Phone |
 |---|---|---|---|---|
 | Admin | أبونا بيشوي | `ADM-1001` | `admin@saleeb.test` | 01000000500 |
 | Secretary | ميخائيل | `SEC-1001` | `sec-1001@saleeb.test` | 01000000300 |
@@ -104,8 +91,7 @@ limited to what the creator may create.
 
 ## 5. Forgot password and the reset chain
 
-Students enter the **Student ID only**; staff enter email, phone or ID. The
-answer is always the same confirmation, whether or not an account matched.
+Recovery is a separate flow from login: students may identify their account by Student ID, while staff may use a recovery identifier allowed by their account configuration. These recovery identifiers are not accepted by the login endpoint. The answer is always the same confirmation, whether or not an account matched.
 
 | Requester | Handlers, nearest first |
 |---|---|

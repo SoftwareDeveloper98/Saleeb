@@ -34,7 +34,7 @@ public sealed class TestApp : IDisposable
         Env("Database__ApplyMigrationsOnStartup", "true");
         Env("Jwt__SigningKey", "test-signing-key-test-signing-key-0123456789");
         Env("RateLimit__AuthPerMinute", "100000"); Env("RateLimit__WritePerMinute", "100000");
-        Env("Seed__AdminPhone", "01000000000"); Env("Seed__AdminPassword", Pw); Env("Seed__DemoData", "false");
+        Env("Seed__AdminPhone", "01000000000"); Env("Seed__AdminNationalId", "30000000000001"); Env("Seed__AdminPassword", Pw); Env("Seed__DemoData", "false");
         Env("Storage__Path", Path.Combine(Path.GetTempPath(), "saleeb-test-storage"));
         // Merged Scripture module (Backend 2): deterministic edition metadata and one configured Agpeya hour.
         Env("Scripture__DefaultEdition", "TEST");
@@ -52,7 +52,8 @@ public sealed class TestApp : IDisposable
         var pw = scope.ServiceProvider.GetRequiredService<IPasswordService>();
         var hash = pw.Hash(Pw);
         Admin = db.Users.Single(u => u.Role == Roles.Admin).Id;
-        Guid U(string role, string name, string phone) { var u = new User { Role = role, FullName = name, DisplayName = name, Phone = phone, PasswordHash = hash }; db.Users.Add(u); return u.Id; }
+        var testNationalId = 2;
+        Guid U(string role, string name, string phone) { var u = new User { Role = role, FullName = name, DisplayName = name, Phone = phone, NationalId = "3" + (testNationalId++).ToString("D13"), PasswordHash = hash }; db.Users.Add(u); return u.Id; }
         var famA = new Family { Name = "Family A" }; var famB = new Family { Name = "Family B" }; db.Families.AddRange(famA, famB); FamA = famA.Id; FamB = famB.Id;
         var sa = new Stage { FamilyId = FamA, Name = "Stage A" }; var sb = new Stage { FamilyId = FamB, Name = "Stage B" }; db.Stages.AddRange(sa, sb); StageA = sa.Id; StageB = sb.Id;
         var a1 = new Group { FamilyId = FamA, StageId = StageA, Name = "A1" }; var a2 = new Group { FamilyId = FamA, StageId = StageA, Name = "A2" }; var b1 = new Group { FamilyId = FamB, StageId = StageB, Name = "B1" };
@@ -72,14 +73,16 @@ public sealed class TestApp : IDisposable
 
     public static readonly Dictionary<Guid, string> Phones = new();
     public string PhoneOf(Guid id) { using var s = Factory.Services.CreateScope(); return s.ServiceProvider.GetRequiredService<AppDbContext>().Users.Single(u => u.Id == id).Phone!; }
+    public string NationalIdOf(Guid id) { using var s = Factory.Services.CreateScope(); return s.ServiceProvider.GetRequiredService<AppDbContext>().Users.Single(u => u.Id == id).NationalId!; }
+    private string NationalIdForPhone(string phone) { using var s = Factory.Services.CreateScope(); return s.ServiceProvider.GetRequiredService<AppDbContext>().Users.Single(u => u.Phone == phone).NationalId!; }
 
     public HttpClient Anonymous() => Factory.CreateClient();
 
     public async Task<HttpClient> ClientAsync(Guid? userId = null, string? phone = null)
     {
         var c = Factory.CreateClient();
-        var id = phone ?? (userId.HasValue ? PhoneOf(userId.Value) : "01000000000");
-        var r = await c.PostAsJsonAsync("/api/v1/auth/login", new { identifier = id, password = Pw });
+        var id = userId.HasValue ? NationalIdOf(userId.Value) : phone != null ? NationalIdForPhone(phone) : "30000000000001";
+        var r = await c.PostAsJsonAsync("/api/v1/auth/login", new { nationalId = id, password = Pw });
         r.EnsureSuccessStatusCode();
         var j = await r.Content.ReadFromJsonAsync<JsonElement>();
         c.DefaultRequestHeaders.Authorization = new AuthenticationHeaderValue("Bearer", j.GetProperty("accessToken").GetString());
@@ -93,7 +96,7 @@ public sealed class TestApp : IDisposable
         using var scope = Factory.Services.CreateScope();
         var db = scope.ServiceProvider.GetRequiredService<AppDbContext>(); var pw = scope.ServiceProvider.GetRequiredService<IPasswordService>();
         var phone = "09" + (1000000 + Interlocked.Increment(ref _n)).ToString();
-        var u = new User { Role = role, FullName = "T " + phone, DisplayName = "T " + phone, Phone = phone, PasswordHash = pw.Hash(Pw) }; db.Users.Add(u);
+        var u = new User { Role = role, FullName = "T " + phone, DisplayName = "T " + phone, Phone = phone, NationalId = "399" + Interlocked.Increment(ref _n).ToString("D11"), PasswordHash = pw.Hash(Pw) }; db.Users.Add(u);
         if (family.HasValue) db.FamilyMembers.Add(new FamilyMember { FamilyId = family.Value, UserId = u.Id, RoleInFamily = role });
         if (group.HasValue) db.GroupAssignments.Add(new GroupAssignment { GroupId = group.Value, UserId = u.Id, AssignmentRole = role == Roles.Student ? "student" : "servant" });
         db.SaveChanges(); return (u.Id, phone);

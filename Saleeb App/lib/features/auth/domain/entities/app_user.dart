@@ -60,11 +60,11 @@ class AppUser extends Equatable {
 
   /// Short first name used in greetings ("أهلاً يا مينا").
   final String displayName;
-  /// Empty for students (they log in with their Student ID only).
+  /// Contact phone; never accepted as a login identifier.
   final String phone;
   final String? email;
 
-  /// The unique ID the person logs in with (the Student ID for students).
+  /// Reference/account code. It is not a login credential.
   final String? accountId;
 
   /// A temporary/handler-set password is active: the app forces a change first.

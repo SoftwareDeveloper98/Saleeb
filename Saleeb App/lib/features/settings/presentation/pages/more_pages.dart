@@ -1,9 +1,11 @@
+import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:go_router/go_router.dart';
 import 'package:saleeb_app/app/app_routes.dart';
 import 'package:saleeb_app/app/injection_container.dart';
 import 'package:saleeb_app/core/config/app_flavor.dart';
+import 'package:saleeb_app/core/config/app_config.dart';
 import 'package:saleeb_app/core/constants/app_colors.dart';
 import 'package:saleeb_app/core/l10n/l10n.dart';
 import 'package:saleeb_app/core/push/push_service.dart';
@@ -215,6 +217,24 @@ class _SettingsPageState extends State<SettingsPage> {
               ],
             ),
           ),
+          if (kDebugMode && AppConfig.enableLogging)
+            SaleebCard(
+              margin: const EdgeInsets.only(bottom: 12),
+              onTap: () => context.push(AppRoutes.diagnostics),
+              child: Row(
+                children: [
+                  Icon(Icons.bug_report_outlined, color: AppColors.wine),
+                  const SizedBox(width: 12),
+                  Expanded(
+                    child: Text(
+                      context.t('settings.diagnostics'),
+                      style: AppText.h3,
+                    ),
+                  ),
+                  const Icon(Icons.chevron_right),
+                ],
+              ),
+            ),
           SaleebCard(
             margin: const EdgeInsets.only(bottom: 12),
             onTap: () => context.push(AppRoutes.about),

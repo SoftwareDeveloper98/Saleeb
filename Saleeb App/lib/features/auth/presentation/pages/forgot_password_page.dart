@@ -15,8 +15,9 @@ import 'package:saleeb_app/core/widgets/saleeb_text_field.dart';
 import 'package:saleeb_app/features/auth/presentation/auth_failure_message.dart';
 import 'package:saleeb_app/features/auth/presentation/cubit/forgot_password_cubit.dart';
 
-/// Forgot password. Students enter their Student ID only; staff may use email,
-/// phone or ID. The confirmation is the same for every input (no enumeration).
+/// Password recovery flow (separate from login). Recovery identifiers may vary
+/// by account type; login always requires the National ID. Responses do not
+/// reveal whether an account exists.
 class ForgotPasswordPage extends StatefulWidget {
   const ForgotPasswordPage({super.key});
 

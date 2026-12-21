@@ -654,7 +654,7 @@ internal sealed class DemoSeed
             var post = Id(Str(c, "targetId")!); var author = User(Str(c, "authorId"));
             if (Str(c, "targetType") != "post" || !_posts.Contains(post) || author == null) continue;
             var id = Id(Str(c, "id")!);
-            Add(new PostComment { Id = id, PostId = post, AuthorId = author.Value, ParentId = Str(c, "parentId") is { } pid && comments.Contains(Id(pid)) ? Id(pid) : null, Text = Str(c, "text")!, CreatedAt = _now.AddMinutes(-Int(c, "minutesAgo")) });
+            Add(new PostComment { Id = id, PostId = post, AuthorId = author.Value, ParentId = Str(c, "parentId") is { } pid && comments.Contains(Id(pid)) ? Id(pid) : null, Text = Str(c, "text")!, TextAr = Str(c, "textAr") ?? Str(c, "text"), TextEn = Str(c, "textEn"), CreatedAt = _now.AddMinutes(-Int(c, "minutesAgo")) });
             comments.Add(id);
         }
     }
@@ -772,7 +772,7 @@ internal sealed class DemoSeed
             var ch = Id(Str(s, "challengeId")!); var stu = User(Str(s, "studentId")); if (!_challenges.Contains(ch) || stu == null) continue;
             var status = Str(s, "status") switch { "approved" => "approved", "rejected" => "rejected", "cancelled" => "cancelled", _ => "pending" };
             var reviewed = status is "approved" or "rejected";
-            Add(new ChallengeSubmission { Id = Id(Str(s, "id")!), ChallengeId = ch, FamilyId = Id(Str(s, "familyId")!), StudentId = stu.Value, Text = Str(s, "note"), MediaUrl = Strs(s, "evidence").FirstOrDefault(), Status = status, ReviewedBy = reviewed ? User(Str(s, "assignedReviewerId")) : null, ReviewedAt = reviewed ? _now : null, CreatedAt = _now.AddMinutes(-Int(s, "submittedAtMinutesAgo")) });
+            Add(new ChallengeSubmission { Id = Id(Str(s, "id")!), ChallengeId = ch, FamilyId = Id(Str(s, "familyId")!), StudentId = stu.Value, Text = Str(s, "note"), TextEn = Str(s, "noteEn"), MediaUrl = Strs(s, "evidence").FirstOrDefault(), Status = status, ReviewedBy = reviewed ? User(Str(s, "assignedReviewerId")) : null, ReviewedAt = reviewed ? _now : null, CreatedAt = _now.AddMinutes(-Int(s, "submittedAtMinutesAgo")) });
         }
         foreach (var p in Rows("gami_points"))
         {

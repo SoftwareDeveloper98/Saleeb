@@ -12,7 +12,7 @@ public class AuthTests
     [Fact] public async Task Login_ok_returns_tokens_and_user()
     {
         var c = _t.Factory.CreateClient();
-        var r = await c.PostAsJsonAsync("/api/v1/auth/login", new { identifier = _t.PhoneOf(_t.StuA1), password = TestApp.Pw });
+        var r = await c.PostAsJsonAsync("/api/v1/auth/login", new { nationalId = _t.NationalIdOf(_t.StuA1), password = TestApp.Pw });
         Assert.Equal(HttpStatusCode.OK, r.StatusCode);
         var j = await r.J();
         Assert.False(string.IsNullOrEmpty(j.GetProperty("accessToken").GetString()));
@@ -20,10 +20,20 @@ public class AuthTests
         Assert.Equal("student", j.GetProperty("user").GetProperty("role").GetString());
     }
 
+    [Fact] public async Task Phone_is_not_accepted_as_a_login_identifier()
+    {
+        var c = _t.Factory.CreateClient();
+        var phone = _t.PhoneOf(_t.StuA1);
+        var r = await c.PostAsJsonAsync("/api/v1/auth/login", new { nationalId = phone, password = TestApp.Pw });
+        Assert.Equal(HttpStatusCode.BadRequest, r.StatusCode);
+        var legacyField = await c.PostAsJsonAsync("/api/v1/auth/login", new { identifier = phone, password = TestApp.Pw });
+        Assert.Equal(HttpStatusCode.BadRequest, legacyField.StatusCode);
+    }
+
     [Fact] public async Task Wrong_password_is_401_with_problem_details()
     {
         var c = _t.Factory.CreateClient();
-        var r = await c.PostAsJsonAsync("/api/v1/auth/login", new { identifier = _t.PhoneOf(_t.StuA1), password = "nope-nope-1" });
+        var r = await c.PostAsJsonAsync("/api/v1/auth/login", new { nationalId = _t.NationalIdOf(_t.StuA1), password = "nope-nope-1" });
         Assert.Equal(HttpStatusCode.Unauthorized, r.StatusCode);
         var j = await r.J();
         Assert.Equal("invalid_credentials", j.GetProperty("code").GetString());
@@ -33,18 +43,33 @@ public class AuthTests
     [Fact] public async Task Unknown_user_gets_same_error_as_wrong_password()
     {
         var c = _t.Factory.CreateClient();
-        var r = await c.PostAsJsonAsync("/api/v1/auth/login", new { identifier = "no-such-user", password = "whatever-1" });
+        var r = await c.PostAsJsonAsync("/api/v1/auth/login", new { nationalId = "39999999999999", password = "whatever-1" });
         Assert.Equal(HttpStatusCode.Unauthorized, r.StatusCode);
         Assert.Equal("invalid_credentials", (await r.J()).GetProperty("code").GetString());
     }
 
     [Fact] public async Task Lockout_after_five_failures()
     {
-        var (_, phone) = _t.NewUser(Roles.Student, _t.FamA);
+        var (userId, _) = _t.NewUser(Roles.Student, _t.FamA);
+        var nationalId = _t.NationalIdOf(userId);
         var c = _t.Factory.CreateClient();
-        for (var i = 0; i < 5; i++) await c.PostAsJsonAsync("/api/v1/auth/login", new { identifier = phone, password = "bad-password-1" });
-        var r = await c.PostAsJsonAsync("/api/v1/auth/login", new { identifier = phone, password = TestApp.Pw });
+        for (var i = 0; i < 5; i++) await c.PostAsJsonAsync("/api/v1/auth/login", new { nationalId, password = "bad-password-1" });
+        var r = await c.PostAsJsonAsync("/api/v1/auth/login", new { nationalId, password = TestApp.Pw });
         Assert.Equal((HttpStatusCode)423, r.StatusCode);
+    }
+
+    [Fact] public async Task Every_signed_in_user_can_get_a_personal_qr_code()
+    {
+        foreach (var userId in new[] { _t.Admin, _t.SecA, _t.ServA1, _t.StuA1 })
+        {
+            var client = await _t.ClientAsync(userId);
+            var response = await client.GetAsync("/api/v1/auth/me/qr");
+            Assert.Equal(HttpStatusCode.OK, response.StatusCode);
+            var qr = await response.J();
+            Assert.Equal(userId, qr.GetProperty("userId").GetGuid());
+            Assert.False(string.IsNullOrWhiteSpace(qr.GetProperty("payload").GetString()));
+            Assert.True(qr.GetProperty("expiresAt").GetDateTime() > DateTime.UtcNow);
+        }
     }
 
     [Fact] public async Task Protected_endpoint_without_token_is_401()
@@ -55,9 +80,9 @@ public class AuthTests
 
     [Fact] public async Task Refresh_rotates_and_reuse_revokes_everything()
     {
-        var (_, phone) = _t.NewUser(Roles.Student, _t.FamA);
+        var (userId, _) = _t.NewUser(Roles.Student, _t.FamA);
         var c = _t.Factory.CreateClient();
-        var login = await (await c.PostAsJsonAsync("/api/v1/auth/login", new { identifier = phone, password = TestApp.Pw })).J();
+        var login = await (await c.PostAsJsonAsync("/api/v1/auth/login", new { nationalId = _t.NationalIdOf(userId), password = TestApp.Pw })).J();
         var rt1 = login.GetProperty("refreshToken").GetString();
         var r2 = await c.PostAsJsonAsync("/api/v1/auth/refresh", new { refreshToken = rt1 });
         Assert.Equal(HttpStatusCode.OK, r2.StatusCode);
@@ -84,9 +109,9 @@ public class AuthTests
 
     [Fact] public async Task Logout_revokes_refresh_token()
     {
-        var (_, phone) = _t.NewUser(Roles.Student, _t.FamA);
+        var (userId, _) = _t.NewUser(Roles.Student, _t.FamA);
         var c = _t.Factory.CreateClient();
-        var rt = (await (await c.PostAsJsonAsync("/api/v1/auth/login", new { identifier = phone, password = TestApp.Pw })).J()).GetProperty("refreshToken").GetString();
+        var rt = (await (await c.PostAsJsonAsync("/api/v1/auth/login", new { nationalId = _t.NationalIdOf(userId), password = TestApp.Pw })).J()).GetProperty("refreshToken").GetString();
         Assert.Equal(HttpStatusCode.NoContent, (await c.PostAsJsonAsync("/api/v1/auth/logout", new { refreshToken = rt })).StatusCode);
         Assert.Equal(HttpStatusCode.Unauthorized, (await c.PostAsJsonAsync("/api/v1/auth/refresh", new { refreshToken = rt })).StatusCode);
     }

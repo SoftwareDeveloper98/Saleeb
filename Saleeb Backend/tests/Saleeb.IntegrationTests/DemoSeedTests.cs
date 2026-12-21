@@ -23,8 +23,14 @@ public class DemoSeedTests
 
     private static async Task<HttpClient> LoginAsync(WebApplicationFactory<Program> factory, string identifier, string password)
     {
+        string nationalId;
+        using (var scope = factory.Services.CreateScope())
+        {
+            var db = scope.ServiceProvider.GetRequiredService<AppDbContext>();
+            nationalId = db.Users.AsNoTracking().Where(u => u.LegacyCode == identifier || u.Phone == identifier).Select(u => u.NationalId!).First();
+        }
         var c = factory.CreateClient();
-        var r = await c.PostAsJsonAsync("/api/v1/auth/login", new { identifier, password });
+        var r = await c.PostAsJsonAsync("/api/v1/auth/login", new { nationalId, password });
         r.EnsureSuccessStatusCode();
         var j = await r.Content.ReadFromJsonAsync<JsonElement>();
         c.DefaultRequestHeaders.Authorization = new AuthenticationHeaderValue("Bearer", j.GetProperty("accessToken").GetString());
@@ -66,6 +72,11 @@ public class DemoSeedTests
                 var fam2User = db.Users.AsNoTracking().Single(u => u.LegacyCode == "STU-0012").Id;
                 fam2 = db.FamilyMembers.Where(m => m.UserId == fam2User).Select(m => m.FamilyId).First();
                 fam3 = db.Families.Where(f => f.Id != fam1 && f.Id != fam2).Select(f => f.Id).First();
+                var nationalIds = db.Users.AsNoTracking().Select(u => u.NationalId).ToList();
+                Assert.All(nationalIds, nid => Assert.Matches(@"^\d{14}$", nid!));
+                Assert.Equal(nationalIds.Count, nationalIds.Distinct().Count());
+                Assert.Contains(db.PostComments.AsNoTracking(), comment => comment.TextAr != null && comment.TextEn != null);
+                Assert.Contains(db.ChallengeSubmissions.AsNoTracking(), submission => submission.Text != null && submission.TextEn != null);
             }
 
             // ---- RBAC workspace + custom roles

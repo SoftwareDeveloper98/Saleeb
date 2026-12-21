@@ -34,7 +34,7 @@ public sealed class AuthService : ServiceBase, IAuthService
 
     public async Task<AuthResponse> Login(LoginRequest r, CancellationToken ct)
     {
-        var u = await FindByIdentifierAsync(r.Identifier, ct);
+        var u = await FindByNationalIdAsync(r.NationalId, ct);
         var invalid = new ApiException(401, "invalid_credentials", "Invalid credentials.");
         if (u == null) { _pw.Verify("", r.Password); throw invalid; }
         if (u.LockedUntil > DateTime.UtcNow) throw new ApiException(423, "locked", "Account is temporarily locked. Try again later.");
@@ -145,7 +145,15 @@ public sealed class AuthService : ServiceBase, IAuthService
         return Convert.ToHexString(System.Security.Cryptography.SHA256.HashData(bytes));
     }
 
-    /// <summary>Resolves a login identifier: National ID first; in Development/Testing only, legacy identifiers (phone, email, username, legacy code) still work.</summary>
+    /// <summary>Login is exclusively by a 14-digit National ID.</summary>
+    private async Task<User?> FindByNationalIdAsync(string nationalId, CancellationToken ct)
+    {
+        var id = (nationalId ?? "").Trim();
+        if (!NationalIdRules.IsValid(id)) return null;
+        return await _db.Users.FirstOrDefaultAsync(x => x.NationalId == id, ct);
+    }
+
+    /// <summary>Password recovery can still locate accounts using the contact/account identifier entered for recovery; this is not accepted by login.</summary>
     private async Task<User?> FindByIdentifierAsync(string identifier, CancellationToken ct)
     {
         var id = (identifier ?? "").Trim();

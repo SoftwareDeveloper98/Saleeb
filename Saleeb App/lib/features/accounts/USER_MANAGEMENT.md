@@ -18,7 +18,7 @@ Nothing is hardcoded: families, stages, groups and assignments come from `OrgTab
 Source: `AccountPolicy.creatable` / `creatableWith` / `mayCreate`. Enforced again inside `MockAccountsRepository.create`.
 
 ## 3. Login
-Staff sign in with email, phone or account ID. Students sign in with Student ID only. Parent phones are contact data and never a login.
+Every role signs in with the 14-digit National ID and password only. Phone, email, usernames, Student IDs, and account codes are contact/reference data and are not accepted as login credentials. Parent phones remain contact data.
 
 ## 4. Personal profile
 Every user has a `UserProfile`: four-part name, date of birth, personal phone, national ID, confession father and church, deacon, regular attendance, inside/outside service area, notes, and an address split into building, street, branches from, landmark, floor, apartment. Students also have father and mother phones.

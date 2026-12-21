@@ -17,7 +17,8 @@ public sealed class AuthController : ControllerBase
     public AuthController(IAuthService svc) => _svc = svc;
 
 
-    /// <summary>Signs in with phone, email or account id + password.</summary>
+    /// <summary>Signs in with the user's 14-digit National ID and password only.</summary>
+    /// <remarks>Phone numbers, emails, usernames, and legacy account codes are not accepted for sign-in.</remarks>
     /// <remarks>Locks the account for 10 minutes after 5 consecutive failures. Rate limited per IP. Errors: 400 validation, 401 invalid credentials, 423 locked.</remarks>
     [HttpPost("login"), AllowAnonymous, EnableRateLimiting("auth")]
     [ProducesResponseType(typeof(AuthResponse), 200)]

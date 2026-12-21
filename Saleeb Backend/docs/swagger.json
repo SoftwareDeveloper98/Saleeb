@@ -1494,7 +1494,7 @@
         "tags": [
           "Auth"
         ],
-        "summary": "Signs in with phone, email or account id + password.",
+        "summary": "Signs in using a 14-digit National ID and password only. Phone numbers, emails, usernames, and legacy account codes are not accepted.",
         "description": "Locks the account for 10 minutes after 5 consecutive failures. Rate limited per IP. Errors: 400 validation, 401 invalid credentials, 423 locked.",
         "requestBody": {
           "content": {
@@ -24027,11 +24027,8 @@
           "role": {
             "type": "string"
           },
-          "loginIdentifiers": {
-            "type": "array",
-            "items": {
-              "type": "string"
-            }
+          "nationalId": {
+            "type": "string"
           },
           "generatedPassword": {
             "type": "string",
@@ -25232,8 +25229,9 @@
       "Features.LoginRequest": {
         "type": "object",
         "properties": {
-          "identifier": {
-            "type": "string"
+          "nationalId": {
+            "type": "string",
+            "pattern": "^\\d{14}$"
           },
           "password": {
             "type": "string"
@@ -27614,6 +27612,14 @@
           "points": {
             "type": "integer",
             "format": "int32"
+          },
+          "challengeTitleEn": {
+            "type": "string",
+            "nullable": true
+          },
+          "textEn": {
+            "type": "string",
+            "nullable": true
           }
         },
         "additionalProperties": false
@@ -27626,6 +27632,10 @@
             "nullable": true
           },
           "mediaUrl": {
+            "type": "string",
+            "nullable": true
+          },
+          "textEn": {
             "type": "string",
             "nullable": true
           }

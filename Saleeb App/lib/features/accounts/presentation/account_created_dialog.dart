@@ -49,11 +49,10 @@ class _AccountCreatedDialog extends StatelessWidget {
               Text(context.t(created.role.labelKey), style: AppText.bodyMuted),
               const SizedBox(height: 12),
               CopyableField(label: context.t(isStudent ? 'acct.studentId' : 'acct.accountId'), value: created.accountId, ltr: true),
-              if (created.loginIdentifiers.length > 1) ...[
-                const SizedBox(height: 10),
-                Text(context.t('acct.loginWith'), style: AppText.caption),
-                for (final id in created.loginIdentifiers) Padding(padding: const EdgeInsets.only(top: 2), child: Directionality(textDirection: TextDirection.ltr, child: SelectableText(id, style: AppText.body))),
-              ],
+              const SizedBox(height: 10),
+              Text(context.t('acct.loginWith'), style: AppText.caption),
+              const SizedBox(height: 4),
+              CopyableField(label: context.t('auth.nationalId'), value: created.nationalId, ltr: true),
               const SizedBox(height: 14),
               if (pw != null) ...[
                 CopyableField(label: context.t('acct.initialPassword'), value: pw, secret: true, copyLabelKey: 'acct.copyPassword', successKey: 'acct.passwordCopied'),

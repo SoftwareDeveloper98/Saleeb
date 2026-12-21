@@ -1,6 +1,7 @@
 import 'package:dio/dio.dart';
 import 'package:flutter/foundation.dart';
-import 'package:pretty_dio_logger/pretty_dio_logger.dart';
+import 'package:talker_dio_logger/talker_dio_logger.dart';
+import 'package:saleeb_app/core/logging/talker_service.dart';
 import 'package:saleeb_app/core/config/app_config.dart';
 import 'package:saleeb_app/core/error/failures.dart';
 import 'package:saleeb_app/core/logging/log_redactor.dart';
@@ -42,21 +43,31 @@ abstract final class DioClient {
       _AuthInterceptor(dio, tokenStore: tokenStore, refresh: refreshHandler),
     );
     if (logger != null && kDebugMode && AppConfig.enableLogging) {
-      // Added after auth so the request log sees the bearer header (masked).
+      // The existing interceptor emits detailed, redacted payloads into
+      // LoggerService (and thus Talker's history). Talker's interceptor adds
+      // searchable HTTP event types; it omits request/error payloads and
+      // headers, while sanitizing response data before it is retained.
       dio.interceptors.add(HttpLoggingInterceptor(logger: logger));
-      // Compact colored request/response outline. Headers and bodies stay off
-      // here because HttpLoggingInterceptor prints them redacted already.
       dio.interceptors.add(
-        PrettyDioLogger(
-          requestHeader: false,
-          requestBody: false,
-          responseHeader: false,
-          responseBody: false,
-          // Errors (including raw response bodies) are logged redacted by
-          // HttpLoggingInterceptor, so never let this package print them.
-          error: false,
-          filter: (options, _) => !LogRedactor.hasSensitiveUrl(options.uri),
-          logPrint: (Object line) => debugPrint('$line'),
+        TalkerDioLogger(
+          talker: TalkerService.instance,
+          settings: TalkerDioLoggerSettings(
+            printRequestData: false,
+            printRequestHeaders: false,
+            printRequestExtra: false,
+            printResponseHeaders: false,
+            printResponseData: true,
+            responseDataConverter: (response) =>
+                LogRedactor.body(response.data),
+            printErrorData: false,
+            printErrorHeaders: false,
+            requestFilter: (options) =>
+                !LogRedactor.hasSensitiveUrl(options.uri),
+            responseFilter: (response) =>
+                !LogRedactor.hasSensitiveUrl(response.requestOptions.uri),
+            errorFilter: (error) =>
+                !LogRedactor.hasSensitiveUrl(error.requestOptions.uri),
+          ),
         ),
       );
     }

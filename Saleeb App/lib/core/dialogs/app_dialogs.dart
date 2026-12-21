@@ -1,3 +1,5 @@
+import 'dart:math' as math;
+
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
@@ -117,17 +119,32 @@ abstract final class AppDialogs {
       barrierLabel: MaterialLocalizations.of(context).modalBarrierDismissLabel,
       barrierColor: Colors.black54,
       transitionDuration: reduce || style.animation == 'none' ? Duration.zero : const Duration(milliseconds: 260),
-      pageBuilder: (ctx, _, _) => SafeArea(
-        child: Center(
-          child: ConstrainedBox(
-            constraints: const BoxConstraints(maxWidth: 420),
-            child: Padding(
-              padding: const EdgeInsets.all(20),
-              child: _StyleScope(style: style, child: dialog),
-            ),
+      pageBuilder: (ctx, _, _) {
+        final keyboardInset = MediaQuery.viewInsetsOf(ctx).bottom;
+        return SafeArea(
+          child: LayoutBuilder(
+            builder: (context, constraints) {
+              final maxWidth = math.max(0.0, math.min(420.0, constraints.maxWidth - 32)).toDouble();
+              final maxHeight = math.max(0.0, constraints.maxHeight - keyboardInset - 24).toDouble();
+              return Padding(
+                padding: EdgeInsets.only(bottom: keyboardInset),
+                child: Center(
+                  child: ConstrainedBox(
+                    constraints: BoxConstraints(maxWidth: maxWidth, maxHeight: maxHeight),
+                    child: SingleChildScrollView(
+                      padding: const EdgeInsets.symmetric(vertical: 8),
+                      child: ConstrainedBox(
+                        constraints: BoxConstraints(minHeight: math.max(0.0, maxHeight - 16).toDouble()),
+                        child: Center(child: _StyleScope(style: style, child: dialog)),
+                      ),
+                    ),
+                  ),
+                ),
+              );
+            },
           ),
-        ),
-      ),
+        );
+      },
       transitionBuilder: (ctx, anim, _, child) {
         final curved = CurvedAnimation(parent: anim, curve: Curves.easeOutCubic, reverseCurve: Curves.easeIn);
         return switch (style.animation) {

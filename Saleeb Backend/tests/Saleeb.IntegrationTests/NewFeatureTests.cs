@@ -404,7 +404,8 @@ public class RecoveryCodeTests
         Assert.True(wj.GetProperty("errors").TryGetProperty("code", out _));
 
         // existing refresh token is revoked by the reset
-        var rawLogin = await anon.PostAsJsonAsync("/api/v1/auth/login", new { identifier = phone, password = TestApp.Pw });
+        var nationalId = _t.NationalIdOf(sid);
+        var rawLogin = await anon.PostAsJsonAsync("/api/v1/auth/login", new { nationalId, password = TestApp.Pw });
         var refresh = (await rawLogin.J()).GetProperty("refreshToken").GetString();
         Assert.NotNull(refresh);
 
@@ -413,8 +414,8 @@ public class RecoveryCodeTests
         // the code is single-use
         Assert.Equal(HttpStatusCode.BadRequest, (await anon.PostAsJsonAsync(ConfirmUrl, new { identifier = phone, code = "123456", newPassword = "AnotherPass!9" })).StatusCode);
         // old password is rejected, new one works
-        Assert.Equal(HttpStatusCode.Unauthorized, (await anon.PostAsJsonAsync("/api/v1/auth/login", new { identifier = phone, password = TestApp.Pw })).StatusCode);
-        var relogin = await anon.PostAsJsonAsync("/api/v1/auth/login", new { identifier = phone, password = "NewPassw0rd!y" });
+        Assert.Equal(HttpStatusCode.Unauthorized, (await anon.PostAsJsonAsync("/api/v1/auth/login", new { nationalId, password = TestApp.Pw })).StatusCode);
+        var relogin = await anon.PostAsJsonAsync("/api/v1/auth/login", new { nationalId, password = "NewPassw0rd!y" });
         Assert.Equal(HttpStatusCode.OK, relogin.StatusCode);
         Assert.Equal(HttpStatusCode.Unauthorized, (await anon.PostAsJsonAsync("/api/v1/auth/refresh", new { refreshToken = refresh })).StatusCode);
     }

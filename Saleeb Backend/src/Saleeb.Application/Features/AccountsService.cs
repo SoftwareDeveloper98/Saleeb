@@ -107,8 +107,7 @@ public sealed class AccountsService : ServiceBase, IAccountsService
         _db.AuditLogs.Add(new AuditLog { ActorId = _a.UserId, Action = "account.create", Entity = "User", EntityId = u.Id.ToString(), Detail = r.Role });
         await _db.SaveChangesAsync(ct);
         if (!string.IsNullOrEmpty(customRoleId)) await ApplyCustomRoleAsync(u.Id, customRoleId, ct);
-        var ids = new[] { u.Phone, u.Email, u.Username }.Where(x => !string.IsNullOrEmpty(x)).Select(x => x!).ToList();
-        return Created($"api/v1/accounts/{u.Id}", new CreatedAccountDto(u.Id, u.Username ?? u.Phone!, u.FullName, u.Role, ids, generated));
+        return Created($"api/v1/accounts/{u.Id}", new CreatedAccountDto(u.Id, u.Username ?? u.Phone!, u.FullName, u.Role, nationalId, generated));
     }
 
     public async Task<AccountDetailDto> Update(Guid id, UpdateAccountRequest r, CancellationToken ct)

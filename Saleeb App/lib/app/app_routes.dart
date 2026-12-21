@@ -43,6 +43,7 @@ abstract final class AppRoutes {
   static const settings = '/shared/settings';
   static const myInfo = '/shared/my-info';
   static const about = '/shared/settings/about';
+  static const diagnostics = '/debug/diagnostics';
   static const tours = '/shared/tours';
   static const feed = '/shared/community';
   static const ifeeh = '/shared/community/ifeeh';

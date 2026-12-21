@@ -251,8 +251,8 @@ class _TopBar extends StatelessWidget {
     final crumbs = _crumbs(context);
     final unread = context.select((NotificationsBloc b) => b.state.unreadCount);
     return Container(
-      height: 64,
-      padding: const EdgeInsets.symmetric(horizontal: 12),
+      constraints: const BoxConstraints(minHeight: 64),
+      padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
       decoration: BoxDecoration(color: AppColors.white, border: Border(bottom: BorderSide(color: AppColors.gold.withValues(alpha: 0.35)))),
       child: Row(
         children: [

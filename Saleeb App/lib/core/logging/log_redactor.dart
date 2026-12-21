@@ -28,6 +28,13 @@ abstract final class LogRedactor {
     'clientsecret',
     'apikey',
     'xapikey',
+    // Personal identifiers are sensitive in diagnostic exports as well.
+    'nationalid',
+    'email',
+    'phone',
+    'phonenumber',
+    'mobile',
+    'mobilephone',
   };
 
   /// True for header/body field names that may carry credentials.
@@ -181,7 +188,8 @@ abstract final class LogRedactor {
         r'''("(?:password|currentPassword|newPassword|confirmPassword|'''
         r'''temporaryPassword|refreshToken|accessToken|idToken|token|'''
         r'''secret|clientSecret|apiKey|authorization|cookie|setCookie|'''
-        r'''proxyAuthorization|xApiKey)"\s*:\s*)"[^"]*"''',
+        r'''proxyAuthorization|xApiKey|nationalId|email|phone|phoneNumber|'''
+        r'''mobile|mobilePhone)"\s*:\s*)"[^"]*"''',
         caseSensitive: false,
       ),
       (match) => '${match.group(1)}"$mask"',

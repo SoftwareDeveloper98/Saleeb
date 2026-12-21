@@ -216,7 +216,7 @@ void main() {
         'accountId': 'STU-0042',
         'fullName': 'New Student',
         'role': 'student',
-        'loginIdentifiers': ['STU-0042', '01000000042'],
+        'nationalId': '32000000000042',
         'generatedPassword': 'Temp#1234',
       });
 
@@ -233,7 +233,7 @@ void main() {
 
       expect(created.id, 'u-new');
       expect(created.role, UserRole.student);
-      expect(created.loginIdentifiers, ['STU-0042', '01000000042']);
+      expect(created.nationalId, '32000000000042');
       expect(created.initialPassword, 'Temp#1234');
       expect(notified, 1);
       final body = FakeApi.bodyOf(fake.last('POST', 'accounts'));

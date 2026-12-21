@@ -162,7 +162,7 @@ abstract interface class GamiRepository {
   Future<Result<List<ChallengeView>>> myChallenges(AppUser student);
   Future<Result<ChallengeView>> challengeFor(AppUser student, String challengeId);
   Future<Result<ChallengeView>> join(AppUser student, String challengeId);
-  Future<Result<ChallengeView>> submit(AppUser student, String challengeId, {String note = '', List<String> evidence = const []});
+  Future<Result<ChallengeView>> submit(AppUser student, String challengeId, {String note = '', String noteEn = '', List<String> evidence = const []});
   Future<Result<ChallengeView>> cancelParticipation(AppUser student, String challengeId);
   Future<Result<List<Competition>>> myCompetitions(AppUser student);
   Future<Result<Competition>> joinCompetition(AppUser student, String competitionId);

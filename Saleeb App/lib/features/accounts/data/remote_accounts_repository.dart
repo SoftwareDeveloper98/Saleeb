@@ -146,7 +146,7 @@ class RemoteAccountsRepository implements AccountsRepository {
           accountId: '${res['accountId']}',
           fullName: '${res['fullName']}',
           role: UserRole.fromId(res['role'] as String?),
-          loginIdentifiers: [for (final i in (res['loginIdentifiers'] as List? ?? const [])) '$i'],
+          nationalId: '${res['nationalId']}',
           initialPassword: res['generatedPassword'] as String?,
         );
       });

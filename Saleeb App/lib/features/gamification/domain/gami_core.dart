@@ -770,6 +770,7 @@ class ChallengeSubmission {
     this.groupId = '',
     this.assignedReviewerId = '',
     this.note = '',
+    this.noteEn = '',
     this.evidence = const [],
     this.status = SubStatus.submitted,
     required this.submittedAt,
@@ -785,6 +786,7 @@ class ChallengeSubmission {
   final String groupId;
   final String assignedReviewerId;
   final String note;
+  final String noteEn;
 
   /// Asset paths / URLs of the proof images.
   final List<String> evidence;
@@ -806,6 +808,7 @@ class ChallengeSubmission {
     groupId: groupId,
     assignedReviewerId: assignedReviewerId,
     note: note,
+    noteEn: noteEn,
     evidence: evidence,
     status: status ?? this.status,
     submittedAt: submittedAt,
@@ -822,6 +825,7 @@ class ChallengeSubmission {
     'groupId': groupId,
     'assignedReviewerId': assignedReviewerId,
     'note': note,
+    'noteEn': noteEn,
     'evidence': evidence,
     'status': status.name,
     'submittedAt': _iso(submittedAt),
@@ -838,6 +842,7 @@ class ChallengeSubmission {
     groupId: _s(j, 'groupId'),
     assignedReviewerId: _s(j, 'assignedReviewerId'),
     note: _s(j, 'note'),
+    noteEn: _s(j, 'noteEn'),
     evidence: _l(j, 'evidence'),
     status: SubStatus.parse(j['status']),
     submittedAt: _t(j, 'submittedAt') ?? DateTime.fromMillisecondsSinceEpoch(0, isUtc: true),
