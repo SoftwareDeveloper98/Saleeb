@@ -112,7 +112,7 @@ abstract final class AppTheme {
         ),
       ),
       chipTheme: ChipThemeData(
-        backgroundColor: AppColors.tint,
+        backgroundColor: AppColors.blush,
         selectedColor: AppColors.wine,
         disabledColor: AppColors.lavender,
         secondarySelectedColor: AppColors.wine,
