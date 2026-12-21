@@ -666,7 +666,9 @@ class _AddMemberDialogState extends State<_AddMemberDialog> {
       title: Text(context.t('fam.addMember')),
       content: SizedBox(
         width: 460,
-        height: 420,
+        height: (MediaQuery.sizeOf(context).height * 0.55)
+            .clamp(240.0, 420.0)
+            .toDouble(),
         child: _all == null
             ? const Center(child: CircularProgressIndicator())
             : _err != null

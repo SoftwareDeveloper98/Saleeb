@@ -111,7 +111,7 @@ void main() {
       expect(map(problem(400, 'validation_failed', errors: {'next': ['x']}, title: 'Too weak')), const WeakPasswordFailure());
       expect(map(problem(400, 'validation_failed', errors: {'current': ['x']})), const WrongCurrentPasswordFailure());
       expect(map(problem(400, 'validation_failed', errors: {'confirm': ['x']})), const PasswordMismatchFailure());
-      expect(map(problem(400, 'validation_failed', errors: {'identifier': ['x']})), const EmptyCredentialsFailure());
+      expect(map(problem(400, 'validation_failed', errors: {'nationalId': ['x']})), const EmptyCredentialsFailure());
       expect(map(problem(400, 'validation_failed', title: 'Generic problem')), const ValidationFailure('Generic problem'));
       expect(map(problem(500, 'server_error')), isA<UnexpectedFailure>());
     });
@@ -134,7 +134,7 @@ void main() {
       expect(tokens.accessToken, 'access-1');
       expect(tokens.refreshToken, 'refresh-1');
       expect(FakeApi.bodyOf(fake.last('POST', 'auth/login')), {
-        'identifier': 'SEC-1001',
+        'nationalId': 'SEC-1001',
         'password': 'Passw0rd!',
         'deviceId': 'device-9',
       });

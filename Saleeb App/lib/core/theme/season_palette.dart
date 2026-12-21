@@ -51,28 +51,29 @@ class SeasonPalette {
   final Color accentGradTop;
   final Color accentGradBottom;
 
-  /// The original Saleeb palette (the app's look before seasons existed).
+  /// The vibrant everyday palette: electric violet, pop coral and soft lilac.
+  /// Seasonal themes can still replace these tokens without changing screens.
   static const classic = SeasonPalette(
-    primary: Color(0xFF7A1650),
-    primaryLight: Color(0xFF93205F),
-    primaryDark: Color(0xFF5E0F3E),
-    accent: Color(0xFFE8B04D),
-    accentLight: Color(0xFFFFE9B0),
-    accentSoft: Color(0xFFFFF3D6),
-    background: Color(0xFFF5F0EA),
-    surface: Color(0xFFFFF8F1),
-    tint: Color(0xFFF9E3EA),
-    card: Color(0xFFFFF6EC),
-    lavender: Color(0xFFE8D9E6),
-    textDark: Color(0xFF3B0D3A),
-    textMuted: Color(0xFF8A6A87),
-    screenTop: Color(0xFFFFF6EF),
-    screenMid: Color(0xFFFBE9EE),
-    screenBottom: Color(0xFFF6DDE8),
-    cardTop: Color(0xFFFFFBF6),
-    cardBottom: Color(0xFFFCEBDD),
+    primary: Color(0xFF6046F5),
+    primaryLight: Color(0xFF745DF6),
+    primaryDark: Color(0xFF3E2DBB),
+    accent: Color(0xFFC8336D),
+    accentLight: Color(0xFFFF8EAD),
+    accentSoft: Color(0xFFFFE6EF),
+    background: Color(0xFFF5F3FF),
+    surface: Color(0xFFFFFFFF),
+    tint: Color(0xFFEEEAFE),
+    card: Color(0xFFFFFFFF),
+    lavender: Color(0xFFE2DDFF),
+    textDark: Color(0xFF211A3C),
+    textMuted: Color(0xFF706A89),
+    screenTop: Color(0xFFF8F7FF),
+    screenMid: Color(0xFFF0EDFF),
+    screenBottom: Color(0xFFFFF0F5),
+    cardTop: Color(0xFFFFFFFF),
+    cardBottom: Color(0xFFF7F5FF),
     accentGradTop: Color(0xFFFFF0C2),
-    accentGradBottom: Color(0xFFFBD98A),
+    accentGradBottom: Color(0xFFFFD36E),
   );
 
   /// Stable identity used to decide whether the UI must rebuild.

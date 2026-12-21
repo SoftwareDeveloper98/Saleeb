@@ -141,18 +141,31 @@ class _SlideView extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final reduce = MediaQuery.disableAnimationsOf(context);
+    final textScale = MediaQuery.textScalerOf(context).scale(1);
+    final illustrationScale = textScale > 1 ? 1 / textScale : 1.0;
     final anim = reduce ? 'none' : slide.animation;
     final Widget body = Column(
       mainAxisAlignment: MainAxisAlignment.center,
       children: [
         if (slide.image != null && slide.image!.isNotEmpty)
-          ClipRRect(borderRadius: BorderRadius.circular(18), child: AppImage(slide.image!, height: 170, width: double.infinity))
+          ClipRRect(
+            borderRadius: BorderRadius.circular(18),
+            child: AppImage(
+              slide.image!,
+              height: 170 * illustrationScale,
+              width: double.infinity,
+            ),
+          )
         else
           Container(
-            width: 110,
-            height: 110,
+            width: 110 * illustrationScale,
+            height: 110 * illustrationScale,
             decoration: BoxDecoration(color: AppColors.wine.withValues(alpha: 0.1), shape: BoxShape.circle),
-            child: Icon(homeIcon(slide.icon, Icons.auto_awesome_outlined), size: 54, color: AppColors.wine),
+            child: Icon(
+              homeIcon(slide.icon, Icons.auto_awesome_outlined),
+              size: 54 * illustrationScale,
+              color: AppColors.wine,
+            ),
           ),
         const SizedBox(height: 18),
         Text(slide.title(arabic), style: AppText.h2, textAlign: TextAlign.center),

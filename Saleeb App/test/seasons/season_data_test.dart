@@ -26,10 +26,10 @@ void main() {
     expect(seasons.any((s) => s.id == 'regular'), isTrue);
   });
 
-  test('themes define all 20 colour slots with readable contrast', () {
+  test('all default and feast palettes define 20 slots with readable contrast', () {
     for (final t in themes) {
       expect(t.palette.length, paletteKeys.length, reason: t.id);
-      if (t.id != 'default') expect(t.contrastWarnings(), isEmpty, reason: t.id);
+      expect(t.contrastWarnings(), isEmpty, reason: t.id);
     }
   });
 

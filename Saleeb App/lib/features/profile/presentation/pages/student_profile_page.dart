@@ -195,7 +195,10 @@ class _Body extends StatelessWidget {
           ),
           const SizedBox(height: 8),
           SizedBox(
-            height: 112,
+            height: 112 *
+                (MediaQuery.textScalerOf(context).scale(1) > 1
+                    ? MediaQuery.textScalerOf(context).scale(1)
+                    : 1),
             child: ListView.separated(
               scrollDirection: Axis.horizontal,
               itemCount: p.achievements.length,
@@ -304,6 +307,8 @@ class _AchievementBadge extends StatelessWidget {
                   fontWeight: FontWeight.w800,
                 ),
                 textAlign: TextAlign.center,
+                maxLines: 2,
+                overflow: TextOverflow.ellipsis,
               ),
             ],
           ),

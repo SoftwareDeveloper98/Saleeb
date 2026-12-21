@@ -483,7 +483,9 @@ class _CustomRoleDialogState extends State<_CustomRoleDialog> {
     title: Text(context.t(widget.existing == null ? 'roles.new' : 'roles.edit')),
     content: SizedBox(
       width: 560,
-      height: 560,
+      height: (MediaQuery.sizeOf(context).height * 0.55)
+          .clamp(260.0, 560.0)
+          .toDouble(),
       child: Column(
         children: [
           Wrap(spacing: 10, runSpacing: 10, children: [

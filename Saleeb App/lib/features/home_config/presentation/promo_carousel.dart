@@ -197,23 +197,93 @@ class BannerCard extends StatelessWidget {
             children: [
               i.image == null ? Container(decoration: BoxDecoration(gradient: LinearGradient(colors: [accent, Color.lerp(accent, AppColors.gold, 0.5)!]))) : AppImage(i.image!),
               Container(decoration: BoxDecoration(gradient: LinearGradient(begin: Alignment.topCenter, end: Alignment.bottomCenter, colors: [Colors.transparent, Colors.black.withValues(alpha: 0.68)]))),
-              Padding(
-                padding: const EdgeInsets.all(16),
-                child: Column(
-                  mainAxisAlignment: MainAxisAlignment.end,
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    if (i.occasion != null) Container(margin: const EdgeInsets.only(bottom: 6), padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 2), decoration: BoxDecoration(color: AppColors.gold, borderRadius: BorderRadius.circular(10)), child: Text(context.t('home.occ.${i.occasion}'), style: AppText.caption.copyWith(fontWeight: FontWeight.w800, color: Colors.black87))),
-                    Text(i.title(ar), maxLines: 2, overflow: TextOverflow.ellipsis, style: AppText.h2.copyWith(color: Colors.white)),
-                    if (i.subtitle(ar).isNotEmpty) Text(i.subtitle(ar), maxLines: 1, overflow: TextOverflow.ellipsis, style: AppText.body.copyWith(color: Colors.white)),
-                    if (i.description(ar).isNotEmpty) Text(i.description(ar), maxLines: 2, overflow: TextOverflow.ellipsis, style: AppText.caption.copyWith(color: Colors.white70)),
-                    if (cta.isNotEmpty && i.route != null)
-                      Padding(
-                        padding: const EdgeInsets.only(top: 8),
-                        child: Container(padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 6), decoration: BoxDecoration(color: Colors.white, borderRadius: BorderRadius.circular(16)), child: Text(cta, style: AppText.caption.copyWith(color: accent, fontWeight: FontWeight.w900))),
-                      ),
-                  ],
-                ),
+              LayoutBuilder(
+                builder: (context, constraints) {
+                  final textScale = MediaQuery.textScalerOf(context).scale(1);
+                  // Wide banners can become quite shallow on phones. Keep the
+                  // title and CTA visible, but hide supporting copy before the
+                  // stacked text can overflow at large accessibility scales.
+                  final compact = constraints.maxHeight <
+                      (textScale > 1.2 ? 270.0 : 200.0);
+                  return Padding(
+                    padding: EdgeInsets.all(compact ? 10 : 16),
+                    child: Column(
+                      mainAxisAlignment: MainAxisAlignment.end,
+                      mainAxisSize: MainAxisSize.min,
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        if (!compact && i.occasion != null)
+                          Container(
+                            margin: const EdgeInsets.only(bottom: 6),
+                            padding: const EdgeInsets.symmetric(
+                              horizontal: 8,
+                              vertical: 2,
+                            ),
+                            decoration: BoxDecoration(
+                              color: AppColors.gold,
+                              borderRadius: BorderRadius.circular(10),
+                            ),
+                            child: Text(
+                              context.t('home.occ.${i.occasion}'),
+                              maxLines: 1,
+                              overflow: TextOverflow.ellipsis,
+                              style: AppText.caption.copyWith(
+                                fontWeight: FontWeight.w800,
+                                color: Colors.black87,
+                              ),
+                            ),
+                          ),
+                        Text(
+                          i.title(ar),
+                          maxLines: compact ? 1 : 2,
+                          overflow: TextOverflow.ellipsis,
+                          style: (compact ? AppText.h3 : AppText.h2).copyWith(
+                            color: Colors.white,
+                          ),
+                        ),
+                        if (!compact && i.subtitle(ar).isNotEmpty)
+                          Text(
+                            i.subtitle(ar),
+                            maxLines: 1,
+                            overflow: TextOverflow.ellipsis,
+                            style: AppText.body.copyWith(color: Colors.white),
+                          ),
+                        if (!compact && i.description(ar).isNotEmpty)
+                          Text(
+                            i.description(ar),
+                            maxLines: 2,
+                            overflow: TextOverflow.ellipsis,
+                            style: AppText.caption.copyWith(
+                              color: Colors.white70,
+                            ),
+                          ),
+                        if (cta.isNotEmpty && i.route != null)
+                          Padding(
+                            padding: EdgeInsets.only(top: compact ? 4 : 8),
+                            child: Container(
+                              padding: EdgeInsets.symmetric(
+                                horizontal: compact ? 10 : 14,
+                                vertical: compact ? 4 : 6,
+                              ),
+                              decoration: BoxDecoration(
+                                color: Colors.white,
+                                borderRadius: BorderRadius.circular(16),
+                              ),
+                              child: Text(
+                                cta,
+                                maxLines: 1,
+                                overflow: TextOverflow.ellipsis,
+                                style: AppText.caption.copyWith(
+                                  color: accent,
+                                  fontWeight: FontWeight.w900,
+                                ),
+                              ),
+                            ),
+                          ),
+                      ],
+                    ),
+                  );
+                },
               ),
             ],
           ),

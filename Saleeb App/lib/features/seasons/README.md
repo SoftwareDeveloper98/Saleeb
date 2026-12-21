@@ -1,13 +1,12 @@
 # Liturgical seasons and automatic theming
 
-> **Status legend** — ✅ implemented in this repository · 🟡 mock only (works, but data lives on the device) · 🧭 PROPOSED (not implemented anywhere; a contract suggestion for the future backend). No backend exists yet; every endpoint below is **PROPOSED**.
+> **Status:** the season catalog, administration API, and remote Flutter repository are implemented. The backend serves built-in season palettes and overlays administrator edits; the client resolves the active date locally.
 
 ## 1. Overview
 
 Coptic-calendar-driven season engine: resolves the active season from the calendar or a manual override and applies theme, decorations, banner and content. Admin pages for settings, calendar, themes and content. See `docs/SEASONS.md`.
 
-**Implemented:** Coptic calendar, resolver, themes, effects/decorations/banner, admin (settings, calendar, themes editor, content), granular guards `seasonal_theme.*`.  
-**Planned / not implemented:** server-delivered calendar updates for movable feasts (🧭).
+**Implemented:** Coptic calendar, resolver, themes, effects/decorations/banner, admin (settings, calendar, themes editor, content), server-delivered catalog, and administrator-only writes. The season engine resolves movable feasts locally from the bundled calendar rules.
 
 ## 2. User flow
 
@@ -76,30 +75,30 @@ Real seed record from `assets/mock/seasons/themes.json`:
     "nameAr": "الأيام العادية",
     "nameEn": "Regular days",
     "descriptionAr": "الشكل الأصلي لعلامة أسرتي.",
-    "descriptionEn": "The original Saleeb look.",
+    "descriptionEn": "The vibrant everyday look.",
     "enabled": true,
     "builtIn": true,
     "palette": {
-      "primary": "#7A1650",
-      "primaryLight": "#93205F",
-      "primaryDark": "#5E0F3E",
-      "accent": "#E8B04D",
-      "accentLight": "#FFE9B0",
-      "accentSoft": "#FFF3D6",
-      "background": "#F5F0EA",
-      "surface": "#FFF8F1",
-      "tint": "#F9E3EA",
-      "card": "#FFF6EC",
-      "lavender": "#E8D9E6",
-      "textDark": "#3B0D3A",
-      "textMuted": "#8A6A87",
-      "screenTop": "#FFF6EF",
-      "screenMid": "#FBE9EE",
-      "screenBottom": "#F6DDE8",
-      "cardTop": "#FFFBF6",
-      "cardBottom": "#FCEBDD",
+      "primary": "#6046F5",
+      "primaryLight": "#745DF6",
+      "primaryDark": "#3E2DBB",
+      "accent": "#C8336D",
+      "accentLight": "#FF8EAD",
+      "accentSoft": "#FFE6EF",
+      "background": "#F5F3FF",
+      "surface": "#FFFFFF",
+      "tint": "#EEEAFE",
+      "card": "#FFFFFF",
+      "lavender": "#E2DDFF",
+      "textDark": "#211A3C",
+      "textMuted": "#706A89",
+      "screenTop": "#F8F7FF",
+      "screenMid": "#F0EDFF",
+      "screenBottom": "#FFF0F5",
+      "cardTop": "#FFFFFF",
+      "cardBottom": "#F7F5FF",
       "accentGradTop": "#FFF0C2",
-      "accentGradBottom": "#FBD98A"
+      "accentGradBottom": "#FFD36E"
     },
     "typography": {
   …
@@ -148,26 +147,26 @@ Real seed record from `assets/mock/seasons/season_content.json`:
   …
 ```
 
-## 6. Backend API contract (all PROPOSED)
+## 6. Implemented backend API
 
-Base path `/api/v1`, JSON bodies, `Authorization: Bearer <jwt>`, errors as `{ "error": { "code": "…", "messageKey": "…" } }` (the `messageKey` maps to an existing translation key).
+Base path `/api/v1/seasons`. `GET` is anonymous so the look can load before sign-in; all writes require an authenticated administrator. The server merges its embedded defaults with administrator overrides stored in app settings.
 
-| Method | Path | Purpose | Auth / permission |
-|---|---|---|---|
-| GET | `/seasons/catalog` | seasons + themes + content + settings | signed-in |
-| PUT | `/admin/seasons/settings` | manual override/automation | `seasonal_theme.activate` |
-| POST/PUT/DELETE | `/admin/seasons[/{id}]` | calendar | `seasonal_theme.manage_calendar` |
-| POST/PUT/DELETE | `/admin/seasons/themes[/{id}]` | themes | `seasonal_theme.edit_themes` |
-| PUT | `/admin/seasons/{id}/content` | texts/images | `seasonal_theme.edit_content` |
-| POST | `/admin/seasons/reset` | reset | `seasonal_theme.edit_themes` |
+| Method | Path | Purpose |
+|---|---|---|
+| GET | `/api/v1/seasons` | seasons, themes, content, and settings |
+| PUT | `/api/v1/seasons/settings` | season schedule and overrides |
+| PUT / DELETE | `/api/v1/seasons/seasons/{id}` | create/update or delete a season |
+| PUT / DELETE | `/api/v1/seasons/themes/{id}` | create/update or delete a theme |
+| PUT | `/api/v1/seasons/content/{seasonId}` | update seasonal content |
+| POST | `/api/v1/seasons/reset` | clear administrator overrides |
 
-## 7. Backend implementation guide
+Built-in feast palettes are part of `Saleeb Backend/src/Saleeb.Application/Features/Defaults/seasons_default.json`. Each retains a recognizable liturgical hue while using the modern brand's brighter surfaces, coordinated accents, and readable foreground contrast. The app-side JSON fixture mirrors this catalog.
 
-Serve one catalog document with an ETag; the client resolves the active season locally so it works offline.
+## 7. Client repository
 
-## 8. Current mock implementation
+`RemoteSeasonRepository` implements `SeasonRepository` and is registered in `injection_container.dart`. The app caches the last catalog locally, resolves calendar dates on-device, and applies the selected palette through `SeasonCubit`.
 
-Repository contract (from source):
+The repository contract is:
 
 ```dart
 abstract interface class SeasonRepository {
@@ -182,15 +181,7 @@ abstract interface class SeasonRepository {
 }
 ```
 
-`MockSeasonRepository` (`seasons_edits_v1`, `seasons_settings_v1`).
-
-Local-storage keys used: `seasons_edits_v1`, `seasons_settings_v1`.
-
-## 9. Production integration guide
-
-1. Add `data/remote_<name>_repository.dart` implementing the same interface (`Result<T>` in, `Result<T>` out; map HTTP 401→`UnauthorizedFailure`, 404→`NotFoundFailure`, 422→`ValidationFailure(messageKey)`, others→`UnexpectedFailure`).
-2. In `injection_container.dart` register the remote class instead of the mock one (keep the mock behind `AppFlavor.testing` if demo data is still wanted).
-3. Keep the checks that exist in the mock as UI hints only; the server must enforce them (see `lib/core/permissions/README.md`).
+`MockSeasonRepository` remains available for tests and local demonstrations; it stores `seasons_edits_v1` and `seasons_settings_v1` locally. The server remains authoritative for writes and permissions.
 
 ## 10. Testing
 

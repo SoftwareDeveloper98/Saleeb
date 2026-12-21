@@ -54,9 +54,25 @@ class _ShopOfferBannerState extends State<ShopOfferBanner> with SingleTickerProv
   @override
   void initState() {
     super.initState();
+    if (!widget.preview) _startRefreshing();
+  }
+
+  void _startRefreshing() {
     _load();
     // A cheap safety net: offers can also START while the page is open.
-    _refresh = Timer.periodic(const Duration(seconds: 30), (_) => _load());
+    _refresh ??= Timer.periodic(const Duration(seconds: 30), (_) => _load());
+  }
+
+  @override
+  void didUpdateWidget(covariant ShopOfferBanner oldWidget) {
+    super.didUpdateWidget(oldWidget);
+    if (oldWidget.preview == widget.preview) return;
+    if (widget.preview) {
+      _refresh?.cancel();
+      _refresh = null;
+    } else {
+      _startRefreshing();
+    }
   }
 
   @override
@@ -93,6 +109,8 @@ class _ShopOfferBannerState extends State<ShopOfferBanner> with SingleTickerProv
   @override
   Widget build(BuildContext context) {
     if (widget.preview) return _PreviewOffers(title: widget.title ?? context.t('shop.limitedOffer'), countdown: widget.showCountdown, viewAll: widget.showViewAll);
+    final textScale = MediaQuery.textScalerOf(context).scale(1);
+    final cardHeight = 168.0 * (textScale > 1 ? textScale : 1);
     return AnimatedSize(
       duration: const Duration(milliseconds: 320),
       curve: Curves.easeOutCubic,
@@ -108,13 +126,35 @@ class _ShopOfferBannerState extends State<ShopOfferBanner> with SingleTickerProv
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    Row(children: [const Icon(Icons.bolt, color: Color(0xFFE53935), size: 20), const SizedBox(width: 4), Text(widget.title ?? context.t('shop.limitedOffer'), style: AppText.h3), const Spacer(), if (widget.showViewAll) TextButton(onPressed: () => context.go(ShopRoutes.home), child: Text(context.t('home.viewAll')))]),
+                    Row(
+                      children: [
+                        const Icon(Icons.bolt, color: Color(0xFFE53935), size: 20),
+                        const SizedBox(width: 4),
+                        Expanded(
+                          child: Text(
+                            widget.title ?? context.t('shop.limitedOffer'),
+                            style: AppText.h3,
+                            maxLines: 1,
+                            overflow: TextOverflow.ellipsis,
+                          ),
+                        ),
+                        if (widget.showViewAll)
+                          TextButton(
+                            onPressed: () => context.go(ShopRoutes.home),
+                            child: Text(
+                              context.t('home.viewAll'),
+                              maxLines: 1,
+                              overflow: TextOverflow.ellipsis,
+                            ),
+                          ),
+                      ],
+                    ),
                     const SizedBox(height: 6),
                     if (widget.list)
-                      for (final o in _offers) SizedBox(height: 168, child: Padding(padding: const EdgeInsets.only(bottom: 8), child: _OfferCard(offer: o, glow: _glow, onDone: _load, countdown: widget.showCountdown)))
+                      for (final o in _offers) SizedBox(height: cardHeight, child: Padding(padding: const EdgeInsets.only(bottom: 8), child: _OfferCard(offer: o, glow: _glow, onDone: _load, countdown: widget.showCountdown)))
                     else
                       SizedBox(
-                        height: 168,
+                        height: cardHeight,
                         child: PageView.builder(
                           controller: _page,
                           itemCount: _offers.length,
@@ -230,17 +270,57 @@ class _PreviewOffers extends StatelessWidget {
   final bool viewAll;
 
   @override
-  Widget build(BuildContext context) => Column(
-    crossAxisAlignment: CrossAxisAlignment.start,
-    children: [
-      Row(children: [const Icon(Icons.bolt, color: Color(0xFFE53935), size: 20), const SizedBox(width: 4), Text(title, style: AppText.h3), const Spacer(), if (viewAll) Text(context.t('home.viewAll'), style: AppText.caption)]),
-      const SizedBox(height: 6),
-      Container(
-        height: 120,
-        alignment: Alignment.center,
-        decoration: BoxDecoration(borderRadius: BorderRadius.circular(22), gradient: LinearGradient(colors: [AppColors.wine, const Color(0xFFE53935)])),
-        child: Column(mainAxisSize: MainAxisSize.min, children: [const Icon(Icons.local_offer_outlined, color: Colors.white), Text(context.t('home.offersPreview'), style: AppText.body.copyWith(color: Colors.white)), if (countdown) Text('02:30:15', style: AppText.h3.copyWith(color: Colors.white))]),
-      ),
-    ],
-  );
+  Widget build(BuildContext context) {
+    final textScale = MediaQuery.textScalerOf(context).scale(1);
+    final previewHeight = 120.0 * (textScale > 1 ? textScale : 1);
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Row(
+          children: [
+            const Icon(Icons.bolt, color: Color(0xFFE53935), size: 20),
+            const SizedBox(width: 4),
+            Expanded(
+              child: Text(
+                title,
+                style: AppText.h3,
+                maxLines: 1,
+                overflow: TextOverflow.ellipsis,
+              ),
+            ),
+            if (viewAll)
+              Text(
+                context.t('home.viewAll'),
+                style: AppText.caption,
+                maxLines: 1,
+                overflow: TextOverflow.ellipsis,
+              ),
+          ],
+        ),
+        const SizedBox(height: 6),
+        Container(
+          height: previewHeight,
+          alignment: Alignment.center,
+          decoration: BoxDecoration(
+            borderRadius: BorderRadius.circular(22),
+            gradient: LinearGradient(
+              colors: [AppColors.wine, const Color(0xFFE53935)],
+            ),
+          ),
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              const Icon(Icons.local_offer_outlined, color: Colors.white),
+              Text(
+                context.t('home.offersPreview'),
+                style: AppText.body.copyWith(color: Colors.white),
+              ),
+              if (countdown)
+                Text('02:30:15', style: AppText.h3.copyWith(color: Colors.white)),
+            ],
+          ),
+        ),
+      ],
+    );
+  }
 }

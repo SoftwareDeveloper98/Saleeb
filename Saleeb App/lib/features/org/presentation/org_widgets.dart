@@ -40,7 +40,9 @@ class _PickDialogState extends State<_PickDialog> {
       title: Text(widget.title, style: AppText.h3),
       content: SizedBox(
         width: 420,
-        height: 380,
+        height: (MediaQuery.sizeOf(context).height * 0.55)
+            .clamp(220.0, 380.0)
+            .toDouble(),
         child: Column(
           children: [
             if (widget.items.length > 6)
