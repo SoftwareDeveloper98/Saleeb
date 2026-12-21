@@ -452,7 +452,7 @@ void main() {
       expect(stats.byPrize, {'p1': 6, 'p2': 4});
       expect(stats.byCampaign, {'camp-1': 4});
       expect(stats.redemptions, {RedemptionStatus.pending: 2, RedemptionStatus.redeemed: 1});
-      expect(stats.redemptions.containsKey(null), isFalse);
+      expect(stats.redemptions.length, 2);
       expect(stats.lowStock, {'w1/p1': 1});
       expect(stats.inventory, {'w1/p1': 4, 'w1/p2': 20});
     });
