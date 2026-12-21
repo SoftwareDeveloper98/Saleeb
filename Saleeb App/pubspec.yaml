@@ -38,8 +38,8 @@ dependencies:
 
   # Logging (debug builds only; release builds are silent)
   logger: ^2.6.2 # pretty colored console output (LoggerService)
-  talker_flutter: ^5.3.0 # searchable in-app diagnostics and sharing
-  talker_dio_logger: ^5.3.0 # typed Dio request/response/error events
+  talker_flutter: ^5.1.16 # searchable in-app diagnostics and sharing
+  talker_dio_logger: ^5.1.16 # typed Dio request/response/error events
 
   # QR attendance
   mobile_scanner: ^7.4.0 # real camera-based QR scanner (CameraX / ML Kit)
