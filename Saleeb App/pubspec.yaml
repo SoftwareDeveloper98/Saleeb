@@ -33,11 +33,11 @@ dependencies:
   # Data
   dio: ^5.9.0 # HTTP infrastructure (real API is plugged in later)
   shared_preferences: ^2.5.3 # session + mock profile persistence
-  flutter_secure_storage: ^9.2.4 # JWT access/refresh tokens (Keystore / Keychain)
+  flutter_secure_storage: ^11.2.0 # JWT access/refresh tokens (Keystore / Keychain)
 
   # Logging (debug builds only; release builds are silent)
   logger: ^2.6.2 # pretty colored console output (LoggerService)
-  talker_flutter: ^5.1.16 # searchable in-app diagnostics and sharing
+  talker_flutter: ^5.3.0 # searchable in-app diagnostics and sharing
   talker_dio_logger: ^5.1.16 # typed Dio request/response/error events
 
   # QR attendance
