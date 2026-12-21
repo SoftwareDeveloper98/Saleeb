@@ -172,7 +172,7 @@ Write-Host "  Database    : $databaseLabel"
 Write-Host "  Storage     : $storageDir"
 Write-Host "  Media URLs  : $(if ($PublicBaseUrl) { $PublicBaseUrl } else { 'follow the request host (localhost or 10.0.2.2)' })"
 Write-Host "  CORS origin : $WebOrigin"
-Write-Host "  Admin login : $AdminPhone / $AdminPassword (bootstrap admin)"
+Write-Host "  Admin login : $AdminNationalId / $AdminPassword (bootstrap admin)"
 if ($DemoData) {
     Write-Host "  Demo logins : STU-0001, SVT-1001, SEC-1001, AST-1001 (password: $DemoPassword); ADM-1001 (password: $AdminPassword)"
 }

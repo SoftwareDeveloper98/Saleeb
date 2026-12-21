@@ -18,6 +18,7 @@
       "environmentVariables": {
         "ASPNETCORE_ENVIRONMENT": "Development",
         "Seed__AdminPhone": "01000000000",
+        "Seed__AdminNationalId": "30000000000001",
         "Seed__AdminPassword": "Admin@123",
         "Seed__DemoPassword": "Demo12345",
         "Seed__DemoAdminPassword": "Admin@123",
@@ -43,6 +44,7 @@
         "Storage__Path": "storage",
         "Storage__PublicBaseUrl": "",
         "Seed__AdminPhone": "01000000000",
+        "Seed__AdminNationalId": "30000000000001",
         "Seed__AdminPassword": "Admin@123",
         "Seed__DemoPassword": "Demo12345",
         "Seed__DemoAdminPassword": "Admin@123",

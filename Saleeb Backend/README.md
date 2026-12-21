@@ -55,7 +55,7 @@ cd src/Saleeb.Api
 dotnet run --launch-profile http               # Development
 dotnet run --launch-profile production-local   # Production environment on this PC
 ```
-Without user secrets, set the values as environment variables instead: `Jwt__SigningKey` (32+ chars), `Seed__AdminPhone`, `Seed__AdminPassword`, `Seed__DemoPassword`. Swagger UI (Development): **`http://localhost:5299/swagger`**. Health: `http://localhost:5299/health/live`, `/health/ready`. For a real phone start the API on all interfaces (`--urls http://0.0.0.0:5299`) and allow port 5299 in Windows Firewall.
+Without user secrets, set the values as environment variables instead: `Jwt__SigningKey` (32+ chars), `Seed__AdminPhone`, `Seed__AdminNationalId` (14 digits), `Seed__AdminPassword`, `Seed__DemoPassword`. Swagger UI (Development): **`http://localhost:5299/swagger`**. Health: `http://localhost:5299/health/live`, `/health/ready`. For a real phone start the API on all interfaces (`--urls http://0.0.0.0:5299`) and allow port 5299 in Windows Firewall.
 
 **Local production preview without Visual Studio:** `.\scripts\run_local_production.ps1` runs the Release build in the Production environment against `.` → `OsretSaleeb` with the same demo synchronisation (`-DemoData:$false` to turn it off, `-DemoDataMode InsertMissing` to keep in-app edits, `-ServerInstance` / `-DatabaseName` / `-ConnectionString` for another SQL Server). It keeps its JWT key and uploads under `%LOCALAPPDATA%\Saleeb\local-production` and uses the passwords `Demo12345` (demo accounts) and `Admin@123` (bootstrap admin `01000000000` and demo admin `ADM-1001`), re-applied on every start (`-ResetPasswords:$false` keeps in-app changes; override with `-DemoPassword` / `-AdminPassword`).
 
