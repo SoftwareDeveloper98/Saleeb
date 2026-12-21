@@ -48,39 +48,17 @@ void main() {
     repo = RemoteReelsRepository(testDio(fake));
   });
 
-  test('feed merges video and photo posts newest first and maps metadata', () async {
+  test('feed maps a server-ordered unified reel page and metadata', () async {
     fake.json('GET', 'families/fam-1/community/posts', {
       'items': [
-        _post(
-          'v1',
-          kind: 'video',
-          text: '  First title  \n line two \nline three ',
-          thumbnailUrl: '/thumb.jpg',
-          durationSeconds: 42,
-          savedByMe: true,
-          shares: 7,
-          reactions: {'like': 5, 'wow': 2},
-          myReaction: 'like',
-          comments: 3,
-          createdAt: '2026-12-19T08:00:00Z',
-        ),
+        _post('p1', kind: 'photo', mediaUrl: '/photo.jpg', text: 'Photo title', reactions: {'love': 3}, createdAt: '2026-12-19T10:00:00Z'),
+        _post('v1', text: '  First title  \n line two \nline three ', thumbnailUrl: '/thumb.jpg', durationSeconds: 42, savedByMe: true, shares: 7, reactions: {'like': 5, 'wow': 2}, myReaction: 'love', comments: 3, createdAt: '2026-12-19T08:00:00Z'),
       ],
-    });
-    fake.json('GET', 'families/fam-1/community/posts', {
-      'items': [
-        _post(
-          'p1',
-          kind: 'photo',
-          mediaUrl: '/photo.jpg',
-          text: 'Photo title',
-          reactions: {'love': 3},
-          createdAt: '2026-12-19T10:00:00Z',
-        ),
-      ],
+      'hasNext': false,
+      'totalCount': 2,
     });
 
     final reels = (await repo.feed(studentUser)).valueOrNull!;
-
     expect(reels.map((r) => r.id), ['p1', 'v1']);
     final video = reels.last;
     expect(video.title, 'First title');
@@ -88,7 +66,7 @@ void main() {
     expect(video.videoUrl, 'video:https://cdn.test/1.mp4');
     expect(video.isVideo, isTrue);
     expect(video.durationSeconds, 42);
-    expect(video.likes, 5);
+    expect(video.likes, 7, reason: 'all reaction types contribute to the total');
     expect(video.liked, isTrue);
     expect(video.saved, isTrue);
     expect(video.shares, 7);
@@ -96,7 +74,7 @@ void main() {
     expect(video.author!.role.name, 'servant');
     expect(video.thumbnail, '/thumb.jpg');
     expect(video.reactions, {'like': 5, 'wow': 2});
-    expect(video.myReaction, 'like');
+    expect(video.myReaction, 'love');
     expect(video.commentCount, 3);
     expect(video.familyId, 'fam-1');
     expect(video.badge, '');
@@ -107,26 +85,21 @@ void main() {
     expect(photo.title, 'Photo title');
     expect(photo.subtitle, '');
     expect(photo.durationSeconds, 0);
-    expect(photo.likes, 0);
+    expect(photo.likes, 3);
     expect(photo.liked, isFalse);
     expect(photo.saved, isFalse);
     expect(photo.shares, 0);
-    expect(photo.thumbnail, '/photo.jpg', reason: 'a photo uses its own media as thumbnail');
+    expect(photo.thumbnail, '/photo.jpg');
     expect(photo.reactions, {'love': 3});
     expect(photo.commentCount, 2);
 
-    final videoReq = fake.sent('GET', 'families/fam-1/community/posts').first;
-    final photoReq = fake.sent('GET', 'families/fam-1/community/posts').last;
-    expect(videoReq.queryParameters, {'kind': 'video', 'page': 1, 'pageSize': 100});
-    expect(photoReq.queryParameters, {'kind': 'photo', 'page': 1, 'pageSize': 100});
+    expect(fake.sent('GET', 'families/fam-1/community/posts'), hasLength(1));
+    expect(fake.last('GET', 'families/fam-1/community/posts').queryParameters, {'kind': 'reel', 'page': 1, 'pageSize': 100});
   });
-
   test('video without a thumbnail gets null; photo without media keeps empty url', () async {
     fake.json('GET', 'families/fam-1/community/posts', {
-      'items': [_post('v1', thumbnailUrl: '')],
-    });
-    fake.json('GET', 'families/fam-1/community/posts', {
-      'items': [_post('p1', kind: 'photo', mediaUrl: null, text: 'Only title')],
+      'items': [_post('v1', thumbnailUrl: ''), _post('p1', kind: 'photo', mediaUrl: null, text: 'Only title')],
+      'hasNext': false,
     });
 
     final reels = (await repo.feed(studentUser)).valueOrNull!;
@@ -136,49 +109,61 @@ void main() {
     expect(photo.videoUrl, '');
     expect(photo.thumbnail, isNull);
   });
-
-  test('feedPage requests page size and computes next cursor', () async {
+  test('feedPage uses unified server paging metadata and cursor', () async {
     fake.json('GET', 'families/fam-1/community/posts', {
-      'items': [_post('v1', createdAt: '2026-12-19T09:00:00Z')],
-    });
-    fake.json('GET', 'families/fam-1/community/posts', {
-      'items': [_post('p1', kind: 'photo', mediaUrl: '/p.jpg', createdAt: '2026-12-19T08:00:00Z')],
+      'items': [_post('v1'), _post('p1', kind: 'photo', mediaUrl: '/p.jpg')],
+      'hasNext': true,
+      'totalCount': 3,
     });
 
     final first = (await repo.feedPage(studentUser, const PageRequest(size: 2))).valueOrNull!;
     expect(first.items.map((r) => r.id), ['v1', 'p1']);
     expect(first.hasMore, isTrue);
     expect(first.nextCursor, '2');
-    expect(fake.last('GET', 'families/fam-1/community/posts').queryParameters['page'], 1);
-    expect(fake.last('GET', 'families/fam-1/community/posts').queryParameters['pageSize'], 2);
+    expect(first.total, 3);
+    expect(fake.last('GET', 'families/fam-1/community/posts').queryParameters, {'kind': 'reel', 'page': 1, 'pageSize': 2});
 
     fake.routes.clear();
-    fake.json('GET', 'families/fam-1/community/posts', {'items': []});
-    fake.json('GET', 'families/fam-1/community/posts', {'items': []});
+    fake.json('GET', 'families/fam-1/community/posts', {'items': [], 'hasNext': false, 'totalCount': 3});
     final second = (await repo.feedPage(studentUser, const PageRequest(size: 2, cursor: '2'))).valueOrNull!;
     expect(second.items, isEmpty);
     expect(second.hasMore, isFalse);
     expect(second.nextCursor, isNull);
     expect(fake.last('GET', 'families/fam-1/community/posts').queryParameters['page'], 2);
   });
-
-  test('feedPage treats an invalid cursor as page one and falls back to request.page', () async {
-    fake.json('GET', 'families/fam-1/community/posts', {'items': []});
-    fake.json('GET', 'families/fam-1/community/posts', {'items': []});
+  test('feedPage handles invalid cursors and explicit page fallback', () async {
+    fake.json('GET', 'families/fam-1/community/posts', {'items': [], 'hasNext': false});
     await repo.feedPage(studentUser, const PageRequest(size: 5, cursor: 'nope', page: 4));
     expect(fake.last('GET', 'families/fam-1/community/posts').queryParameters['page'], 1);
 
     fake.routes.clear();
-    fake.json('GET', 'families/fam-1/community/posts', {
-      'items': [_post('v1', createdAt: '2026-12-19T09:00:00Z')],
-    });
-    fake.json('GET', 'families/fam-1/community/posts', {
-      'items': [_post('p1', kind: 'photo', createdAt: '2026-12-19T08:00:00Z')],
-    });
+    fake.json('GET', 'families/fam-1/community/posts', {'items': [_post('v1')], 'hasNext': true});
     final page = (await repo.feedPage(studentUser, const PageRequest(size: 2, page: 4))).valueOrNull!;
     expect(fake.last('GET', 'families/fam-1/community/posts').queryParameters['page'], 4);
     expect(page.hasMore, isTrue);
     expect(page.nextCursor, '5');
+  });
+  test('feedPage forwards a shared-reel anchor and keeps the server page cursor', () async {
+    fake.json('GET', 'families/fam-1/community/posts', {
+      'items': [_post('target')],
+      'page': 6,
+      'hasNext': true,
+      'totalCount': 42,
+    });
+
+    final page = (await repo.feedPage(
+      studentUser,
+      const PageRequest(size: 8, filters: {'aroundId': 'target'}),
+    )).valueOrNull!;
+
+    expect(fake.last('GET', 'families/fam-1/community/posts').queryParameters, {
+      'kind': 'reel',
+      'page': 1,
+      'pageSize': 8,
+      'aroundId': 'target',
+    });
+    expect(page.nextCursor, '7');
+    expect(page.hasMore, isTrue);
   });
 
   test('toggleLike reads myReaction then likes or unlikes', () async {

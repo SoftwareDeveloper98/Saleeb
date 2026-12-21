@@ -8,13 +8,18 @@ import 'package:saleeb_app/features/auth/domain/entities/app_user.dart';
 import 'package:saleeb_app/features/reels/domain/reels_domain.dart';
 
 class ReelsCubit extends PagedAsyncCubit<Reel> {
-  ReelsCubit({required this.viewer, required this.repo}) : super(pageSize: 8);
+  ReelsCubit({required this.viewer, required this.repo, this.initialId}) : super(pageSize: 8);
 
   final AppUser viewer;
   final ReelsRepository repo;
+  final String? initialId;
 
   @override
-  Future<Result<PageResult<Reel>>> fetchPage(PageRequest request) => repo.feedPage(viewer, request);
+  Future<Result<PageResult<Reel>>> fetchPage(PageRequest request) {
+    final anchor = initialId;
+    if (anchor == null || request.cursor != null) return repo.feedPage(viewer, request);
+    return repo.feedPage(viewer, request.copyWith(filters: {...request.filters, 'aroundId': anchor}));
+  }
 
   @override
   String idOf(Reel item) => item.id;

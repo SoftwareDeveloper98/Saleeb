@@ -17,9 +17,9 @@ public sealed class CommunityController : ControllerBase
     public CommunityController(ICommunityService svc, IModerationService mod) { _svc = svc; _mod = mod; }
 
 
-    /// <summary>Feed, pinned first then newest. Hidden posts are visible only to their author and moderators. Filter: kind (text|photo|video), authorId. Search in text.</summary>
+    /// <summary>Feed, pinned first then newest. kind=reel (or reels) returns photo/video posts newest-first for the Reels player; aroundId centers the first page on a reel for shared links. Other kind filters are text|photo|video. Hidden posts are visible only to their author and moderators.</summary>
     [HttpGet("posts"), ProducesResponseType(typeof(PagedResult<PostDto>), 200)]
-    public async Task<PagedResult<PostDto>> Posts(Guid familyId, [FromQuery] PageQuery p, [FromQuery] string? kind, [FromQuery] Guid? authorId, CancellationToken ct) => await _svc.Posts(familyId, p, kind, authorId, ct);
+    public async Task<PagedResult<PostDto>> Posts(Guid familyId, [FromQuery] PageQuery p, [FromQuery] string? kind, [FromQuery] Guid? authorId, [FromQuery] Guid? aroundId, CancellationToken ct) => await _svc.Posts(familyId, p, kind, authorId, aroundId, ct);
 
 
     /// <summary>One post (hidden posts only for their author and moderators).</summary>
@@ -27,7 +27,7 @@ public sealed class CommunityController : ControllerBase
     public async Task<PostDto> GetPost(Guid familyId, Guid id, CancellationToken ct) => await _svc.GetPost(familyId, id, ct);
 
 
-    /// <summary>Creates a post. Staff need community.create; students need a publish grant (StudentPublishGrant) given by staff.</summary>
+    /// <summary>Creates a post. Text posts require community.create; photo/video posts (Reels) require community.reels_create for staff or the student's independent Reels publishing grant.</summary>
     [HttpPost("posts"), ProducesResponseType(typeof(PostDto), 201)]
     public async Task<IActionResult> Create(Guid familyId, PostWrite w, CancellationToken ct) => (await _svc.Create(familyId, w, ct)).ToActionResult();
 

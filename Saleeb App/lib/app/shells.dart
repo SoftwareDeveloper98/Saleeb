@@ -10,6 +10,7 @@ import 'package:saleeb_app/core/widgets/saleeb_bottom_nav.dart';
 import 'package:saleeb_app/core/auth/rbac.dart';
 import 'package:saleeb_app/features/dashboard/presentation/dash_modules.dart';
 import 'package:saleeb_app/features/notifications/presentation/bloc/notifications_bloc.dart';
+import 'package:saleeb_app/features/reels/presentation/pages/reels_page.dart';
 
 /// Below this width the shells use a bottom bar, above it a navigation rail
 /// (tablet, desktop and wide web windows).
@@ -112,8 +113,10 @@ class StudentShell extends StatelessWidget {
   ];
 
   @override
-  Widget build(BuildContext context) =>
-      _AdaptiveShell(shell: navigationShell, items: _items, hideMoreOnTabs: const {2});
+  Widget build(BuildContext context) => ReelsTabVisibility(
+        active: navigationShell.currentIndex == 2,
+        child: _AdaptiveShell(shell: navigationShell, items: _items, hideMoreOnTabs: const {2}),
+      );
 }
 
 /// Staff navigation: Dashboard, Students, Attendance, Notifications, Profile.

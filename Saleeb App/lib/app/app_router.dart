@@ -423,7 +423,7 @@ abstract final class AppRouter {
         _pageS(
           '/shared/reels/:id',
           (c, s) => BlocProvider(
-            create: (_) => ReelsCubit(viewer: c.me, repo: sl<ReelsRepository>())..load(),
+            create: (_) => ReelsCubit(viewer: c.me, repo: sl<ReelsRepository>(), initialId: s.pathParameters['id'])..load(),
             child: ReelsPage(initialId: s.pathParameters['id']),
           ),
         ),

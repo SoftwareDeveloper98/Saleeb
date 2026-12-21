@@ -25,6 +25,19 @@ import 'package:saleeb_app/features/reels/presentation/cubit/reels_cubit.dart';
 import 'package:video_player/video_player.dart';
 import 'package:saleeb_app/app/injection_container.dart';
 
+/// Reports whether the Reels branch is the selected tab in the student shell.
+/// Standalone Reels routes default to visible.
+class ReelsTabVisibility extends InheritedWidget {
+  const ReelsTabVisibility({required this.active, required super.child, super.key});
+
+  final bool active;
+
+  static bool of(BuildContext context) => context.dependOnInheritedWidgetOfExactType<ReelsTabVisibility>()?.active ?? true;
+
+  @override
+  bool updateShouldNotify(ReelsTabVisibility oldWidget) => active != oldWidget.active;
+}
+
 /// Full-screen vertical reels with in-app video playback.
 ///
 /// [asTab] is true inside the student shell (no back button / header).
@@ -41,6 +54,14 @@ class ReelsPage extends StatefulWidget {
 class _ReelsPageState extends State<ReelsPage> {
   PageController? _pages;
   int _index = 0;
+  String? _currentReelId;
+  bool _suspended = false;
+
+  Future<void> _pushAndPause(String route) async {
+    setState(() => _suspended = true);
+    await context.push(route);
+    if (mounted) setState(() => _suspended = false);
+  }
 
   @override
   void dispose() {
@@ -50,6 +71,7 @@ class _ReelsPageState extends State<ReelsPage> {
 
   @override
   Widget build(BuildContext context) {
+    final tabVisible = ReelsTabVisibility.of(context);
     return ColoredBox(
       color: Colors.black,
       child: Stack(
@@ -59,22 +81,33 @@ class _ReelsPageState extends State<ReelsPage> {
             emptyTitle: context.t('reels.empty'),
             emptyIcon: Icons.movie_outlined,
             builder: (context, reels, busy) {
-              _pages ??= PageController(
-                initialPage: (() {
-                  final i = reels.indexWhere((r) => r.id == widget.initialId);
-                  return i < 0 ? 0 : i;
-                })(),
-              );
+              if (_pages == null) {
+                final requestedIndex = reels.indexWhere((r) => r.id == widget.initialId);
+                _index = requestedIndex < 0 ? 0 : requestedIndex;
+                _currentReelId = reels[_index].id;
+                _pages = PageController(initialPage: _index);
+              } else if (_currentReelId != null) {
+                final preservedIndex = reels.indexWhere((r) => r.id == _currentReelId);
+                if (preservedIndex >= 0 && preservedIndex != _index) {
+                  _index = preservedIndex;
+                  WidgetsBinding.instance.addPostFrameCallback((_) {
+                    if (mounted && _pages?.hasClients == true) _pages!.jumpToPage(preservedIndex);
+                  });
+                }
+              }
               return PageView.builder(
                 scrollDirection: Axis.vertical,
                 controller: _pages,
                 itemCount: reels.length,
                 onPageChanged: (i) {
-                  setState(() => _index = i);
+                  setState(() {
+                    _index = i;
+                    _currentReelId = reels[i].id;
+                  });
                   // Fetch the next batch while the viewer is still 3 reels away.
                   if (i >= reels.length - 3) context.read<ReelsCubit>().loadMore();
                 },
-                itemBuilder: (context, i) => _ReelItem(reel: reels[i], active: i == _index),
+                itemBuilder: (context, i) => _ReelItem(reel: reels[i], active: tabVisible && !_suspended && i == _index),
               );
             },
           ),
@@ -94,7 +127,7 @@ class _ReelsPageState extends State<ReelsPage> {
                     child: IconButton(
                       tooltip: context.t('reels.upload'),
                       onPressed: () async {
-                        await context.push(AppRoutes.reelUpload);
+                        await _pushAndPause(AppRoutes.reelUpload);
                         if (context.mounted) context.read<ReelsCubit>().load();
                       },
                       icon: const Icon(Icons.add_box_outlined, color: Colors.white),
@@ -102,7 +135,7 @@ class _ReelsPageState extends State<ReelsPage> {
                   ),
                   IconButton(
                     tooltip: context.t('comm.saved'),
-                    onPressed: () => context.push(AppRoutes.saved),
+                    onPressed: () => _pushAndPause(AppRoutes.saved),
                     icon: const Icon(Icons.bookmarks_outlined, color: Colors.white),
                   ),
                 ],
@@ -125,7 +158,7 @@ class _ReelItem extends StatefulWidget {
   State<_ReelItem> createState() => _ReelItemState();
 }
 
-class _ReelItemState extends State<_ReelItem> {
+class _ReelItemState extends State<_ReelItem> with WidgetsBindingObserver {
   VideoPlayerController? _video;
   bool _failed = false;
   bool _muted = false;
@@ -133,7 +166,24 @@ class _ReelItemState extends State<_ReelItem> {
   @override
   void initState() {
     super.initState();
+    WidgetsBinding.instance.addObserver(this);
     if (widget.active && widget.reel.isVideo) _init();
+  }
+
+  @override
+  void didChangeAppLifecycleState(AppLifecycleState state) {
+    final controller = _video;
+    if (controller == null || !controller.value.isInitialized) return;
+    if (state == AppLifecycleState.resumed && widget.active) {
+      controller.play();
+    } else if (state != AppLifecycleState.resumed) {
+      controller.pause();
+    }
+  }
+
+  void _playIfVisible() {
+    final lifecycle = WidgetsBinding.instance.lifecycleState;
+    if (widget.active && (lifecycle == null || lifecycle == AppLifecycleState.resumed)) _video?.play();
   }
 
   VideoPlayerController _controllerFor(String ref) {
@@ -151,9 +201,10 @@ class _ReelItemState extends State<_ReelItem> {
     try {
       await c.initialize();
       await c.setLooping(true);
+      await c.setVolume(_muted ? 0 : 1);
       if (!mounted) return;
       setState(() {});
-      if (widget.active) await c.play();
+      _playIfVisible();
     } on Object {
       if (mounted) setState(() => _failed = true);
     }
@@ -167,7 +218,7 @@ class _ReelItemState extends State<_ReelItem> {
       if (_video == null) {
         _init();
       } else {
-        _video!.play();
+        _playIfVisible();
       }
     } else if (!widget.active && old.active) {
       _video?.pause();
@@ -176,6 +227,7 @@ class _ReelItemState extends State<_ReelItem> {
 
   @override
   void dispose() {
+    WidgetsBinding.instance.removeObserver(this);
     _video?.dispose();
     super.dispose();
   }
@@ -194,7 +246,6 @@ class _ReelItemState extends State<_ReelItem> {
     final v = _video;
     if (v == null || !v.value.isInitialized) return;
     v.value.isPlaying ? v.pause() : v.play();
-    setState(() {});
   }
 
   @override
@@ -236,8 +287,13 @@ class _ReelItemState extends State<_ReelItem> {
                 ],
               ),
             ),
-          if (ready && !v.value.isPlaying)
-            const Center(child: Icon(Icons.play_arrow_rounded, color: Colors.white70, size: 80)),
+          if (ready)
+            ValueListenableBuilder<VideoPlayerValue>(
+              valueListenable: v,
+              builder: (context, value, _) => value.isPlaying
+                  ? const SizedBox.shrink()
+                  : const Center(child: Icon(Icons.play_arrow_rounded, color: Colors.white70, size: 80)),
+            ),
           const DecoratedBox(
             decoration: BoxDecoration(
               gradient: LinearGradient(
@@ -500,7 +556,7 @@ class _ReelCommentsState extends State<_ReelComments> {
   }
 }
 
-/// Mock reel upload with a real progress bar (staff only).
+/// API-backed reel upload with transfer progress and server-side permission checks.
 class ReelUploadPage extends StatefulWidget {
   const ReelUploadPage({super.key});
 

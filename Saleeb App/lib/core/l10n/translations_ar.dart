@@ -97,7 +97,7 @@ const Map<String, String> arStrings = {
   'reels.title': 'الريلز',
   'reels.empty': 'مفيش ريلز لسه',
   'reels.upload': 'رفع ريل',
-  'reels.uploadNote': 'الملف بيتحفظ على الجهاز بس في النسخة التجريبية، والرفع للسيرفر لسه مش متوصل.',
+  'reels.uploadNote': 'اختار صورة أو فيديو عشان تنشره في ريلز الأسرة.',
   'reels.titleLabel': 'العنوان',
   'reels.descLabel': 'الوصف',
   'reels.publish': 'نشر الريل',
