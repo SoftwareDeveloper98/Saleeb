@@ -1,0 +1,86 @@
+[
+ {
+  "id": "MS-01",
+  "conversationId": "CV-01",
+  "senderId": "SRV-0001",
+  "text": "أهلاً بيكم يا شباب في جروب الأسرة",
+  "minutesAgo": 300,
+  "media": null,
+  "readBy": [
+   "SRV-0001",
+   "STU-0001",
+   "STU-0002"
+  ],
+  "reactions": {
+   "STU-0001": "👍"
+  },
+  "textEn": "Welcome guys to the family group"
+ },
+ {
+  "id": "MS-02",
+  "conversationId": "CV-01",
+  "senderId": "STU-0002",
+  "text": "أهلاً يا أبونا",
+  "minutesAgo": 290,
+  "media": null,
+  "readBy": [
+   "STU-0002",
+   "SRV-0001"
+  ],
+  "reactions": {},
+  "textEn": "Welcome, Father"
+ },
+ {
+  "id": "MS-03",
+  "conversationId": "CV-01",
+  "senderId": "SRV-0001",
+  "text": "اجتماع الجمعة في معاده",
+  "minutesAgo": 40,
+  "media": null,
+  "readBy": [
+   "SRV-0001"
+  ],
+  "reactions": {},
+  "textEn": "Friday's meeting is at its usual time"
+ },
+ {
+  "id": "MS-04",
+  "conversationId": "CV-02",
+  "senderId": "STU-0001",
+  "text": "أبونا، ينفع أسأل سؤال عن الدرس؟",
+  "minutesAgo": 120,
+  "media": null,
+  "readBy": [
+   "STU-0001",
+   "SRV-0001"
+  ],
+  "reactions": {},
+  "textEn": "Father, can I ask a question about the lesson?"
+ },
+ {
+  "id": "MS-05",
+  "conversationId": "CV-02",
+  "senderId": "SRV-0001",
+  "text": "طبعاً يا مينا، اتفضل",
+  "minutesAgo": 110,
+  "media": null,
+  "readBy": [
+   "SRV-0001"
+  ],
+  "reactions": {},
+  "textEn": "Of course, Mina. Go ahead"
+ },
+ {
+  "id": "MS-06",
+  "conversationId": "CV-03",
+  "senderId": "SRV-0003",
+  "text": "اجتماع الخدام الأسبوع الجاي",
+  "minutesAgo": 900,
+  "media": null,
+  "readBy": [
+   "SRV-0003"
+  ],
+  "reactions": {},
+  "textEn": "Servants' meeting next week"
+ }
+]

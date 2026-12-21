@@ -1,0 +1,382 @@
+[
+ {
+  "id": "PC-S-HAPPY-01",
+  "familyId": "FAM-001",
+  "categoryId": "CC-S-HAPPY",
+  "textAr": "أنا فرحان جداً",
+  "textEn": "I am so happy",
+  "emoji": "❤️",
+  "displayOrder": 0,
+  "isActive": true
+ },
+ {
+  "id": "PC-S-HAPPY-02",
+  "familyId": "FAM-001",
+  "categoryId": "CC-S-HAPPY",
+  "textAr": "البوست ده فرحني",
+  "textEn": "This made me happy",
+  "emoji": "😊",
+  "displayOrder": 1,
+  "isActive": true
+ },
+ {
+  "id": "PC-S-HAPPY-03",
+  "familyId": "FAM-001",
+  "categoryId": "CC-S-HAPPY",
+  "textAr": "ربنا يديم الفرحة.",
+  "textEn": "May God keep the joy.",
+  "emoji": "",
+  "displayOrder": 2,
+  "isActive": true
+ },
+ {
+  "id": "PC-S-HAPPY-04",
+  "familyId": "FAM-001",
+  "categoryId": "CC-S-HAPPY",
+  "textAr": "مبسوط جداً بالكلام ده.",
+  "textEn": "I am really glad about this.",
+  "emoji": "",
+  "displayOrder": 3,
+  "isActive": true
+ },
+ {
+  "id": "PC-S-HAPPY-05",
+  "familyId": "FAM-001",
+  "categoryId": "CC-S-HAPPY",
+  "textAr": "يوم جميل ومفرح!",
+  "textEn": "A lovely, joyful day!",
+  "emoji": "",
+  "displayOrder": 4,
+  "isActive": true
+ },
+ {
+  "id": "PC-S-SAD-01",
+  "familyId": "FAM-001",
+  "categoryId": "CC-S-SAD",
+  "textAr": "أنا زعلان",
+  "textEn": "I am sad",
+  "emoji": "😢",
+  "displayOrder": 0,
+  "isActive": true
+ },
+ {
+  "id": "PC-S-SAD-02",
+  "familyId": "FAM-001",
+  "categoryId": "CC-S-SAD",
+  "textAr": "محتاج أصلي.",
+  "textEn": "I need to pray.",
+  "emoji": "",
+  "displayOrder": 1,
+  "isActive": true
+ },
+ {
+  "id": "PC-S-SAD-03",
+  "familyId": "FAM-001",
+  "categoryId": "CC-S-SAD",
+  "textAr": "مش في أحسن حال.",
+  "textEn": "Not at my best.",
+  "emoji": "",
+  "displayOrder": 2,
+  "isActive": true
+ },
+ {
+  "id": "PC-S-SAD-04",
+  "familyId": "FAM-001",
+  "categoryId": "CC-S-SAD",
+  "textAr": "محتاج تشجيع.",
+  "textEn": "I need encouragement.",
+  "emoji": "",
+  "displayOrder": 3,
+  "isActive": true
+ },
+ {
+  "id": "PC-S-SAD-05",
+  "familyId": "FAM-001",
+  "categoryId": "CC-S-SAD",
+  "textAr": "ربنا يفرح قلبي.",
+  "textEn": "May God cheer my heart.",
+  "emoji": "",
+  "displayOrder": 4,
+  "isActive": true
+ },
+ {
+  "id": "PC-S-FUN-01",
+  "familyId": "FAM-001",
+  "categoryId": "CC-S-FUN",
+  "textAr": "ضحكتني!",
+  "textEn": "You made me laugh!",
+  "emoji": "😂😂",
+  "displayOrder": 0,
+  "isActive": true
+ },
+ {
+  "id": "PC-S-FUN-02",
+  "familyId": "FAM-001",
+  "categoryId": "CC-S-FUN",
+  "textAr": "مش قادر أبطل ضحك.",
+  "textEn": "I can't stop laughing.",
+  "emoji": "",
+  "displayOrder": 1,
+  "isActive": true
+ },
+ {
+  "id": "PC-S-FUN-03",
+  "familyId": "FAM-001",
+  "categoryId": "CC-S-FUN",
+  "textAr": "أحلى حاجة شفتها النهارده!",
+  "textEn": "The best thing I saw today!",
+  "emoji": "",
+  "displayOrder": 2,
+  "isActive": true
+ },
+ {
+  "id": "PC-S-FUN-04",
+  "familyId": "FAM-001",
+  "categoryId": "CC-S-FUN",
+  "textAr": "ده جامد جداً",
+  "textEn": "This is great",
+  "emoji": "😂",
+  "displayOrder": 3,
+  "isActive": true
+ },
+ {
+  "id": "PC-S-LOVE-01",
+  "familyId": "FAM-001",
+  "categoryId": "CC-S-LOVE",
+  "textAr": "بحبكم.",
+  "textEn": "I love you all.",
+  "emoji": "❤️",
+  "displayOrder": 0,
+  "isActive": true
+ },
+ {
+  "id": "PC-S-LOVE-02",
+  "familyId": "FAM-001",
+  "categoryId": "CC-S-LOVE",
+  "textAr": "ربنا يبارككم.",
+  "textEn": "God bless you.",
+  "emoji": "",
+  "displayOrder": 1,
+  "isActive": true
+ },
+ {
+  "id": "PC-S-LOVE-03",
+  "familyId": "FAM-001",
+  "categoryId": "CC-S-LOVE",
+  "textAr": "محبة كبيرة ليكم.",
+  "textEn": "Big love to you.",
+  "emoji": "",
+  "displayOrder": 2,
+  "isActive": true
+ },
+ {
+  "id": "PC-S-CHEER-01",
+  "familyId": "FAM-001",
+  "categoryId": "CC-S-CHEER",
+  "textAr": "برافو عليكم!",
+  "textEn": "Well done!",
+  "emoji": "👏",
+  "displayOrder": 0,
+  "isActive": true
+ },
+ {
+  "id": "PC-S-CHEER-02",
+  "familyId": "FAM-001",
+  "categoryId": "CC-S-CHEER",
+  "textAr": "كملوا، أنتم رائعين.",
+  "textEn": "Keep going, you are great.",
+  "emoji": "",
+  "displayOrder": 1,
+  "isActive": true
+ },
+ {
+  "id": "PC-S-CHEER-03",
+  "familyId": "FAM-001",
+  "categoryId": "CC-S-CHEER",
+  "textAr": "ربنا يقويكم.",
+  "textEn": "May God strengthen you.",
+  "emoji": "",
+  "displayOrder": 2,
+  "isActive": true
+ },
+ {
+  "id": "PC-S-PRAY-01",
+  "familyId": "FAM-001",
+  "categoryId": "CC-S-PRAY",
+  "textAr": "صلّوا من أجلي.",
+  "textEn": "Please pray for me.",
+  "emoji": "🙏",
+  "displayOrder": 0,
+  "isActive": true
+ },
+ {
+  "id": "PC-S-PRAY-02",
+  "familyId": "FAM-001",
+  "categoryId": "CC-S-PRAY",
+  "textAr": "ربنا يسمع صلاتكم.",
+  "textEn": "May God hear your prayers.",
+  "emoji": "",
+  "displayOrder": 1,
+  "isActive": true
+ },
+ {
+  "id": "PC-S-PRAY-03",
+  "familyId": "FAM-001",
+  "categoryId": "CC-S-PRAY",
+  "textAr": "آمين.",
+  "textEn": "Amen.",
+  "emoji": "",
+  "displayOrder": 2,
+  "isActive": true
+ },
+ {
+  "id": "PC-S-GEN-01",
+  "familyId": "FAM-001",
+  "categoryId": "CC-S-GEN",
+  "textAr": "أنا جاي.",
+  "textEn": "I am coming.",
+  "emoji": "",
+  "displayOrder": 0,
+  "isActive": true
+ },
+ {
+  "id": "PC-S-GEN-02",
+  "familyId": "FAM-001",
+  "categoryId": "CC-S-GEN",
+  "textAr": "أنا مش جاي.",
+  "textEn": "I am not coming.",
+  "emoji": "",
+  "displayOrder": 1,
+  "isActive": true
+ },
+ {
+  "id": "PC-S-GEN-03",
+  "familyId": "FAM-001",
+  "categoryId": "CC-S-GEN",
+  "textAr": "موافق.",
+  "textEn": "Agreed.",
+  "emoji": "",
+  "displayOrder": 2,
+  "isActive": true
+ },
+ {
+  "id": "PC-S-GEN-04",
+  "familyId": "FAM-001",
+  "categoryId": "CC-S-GEN",
+  "textAr": "مش موافق.",
+  "textEn": "Not agreed.",
+  "emoji": "",
+  "displayOrder": 3,
+  "isActive": true
+ },
+ {
+  "id": "PC-S-GEN-05",
+  "familyId": "FAM-001",
+  "categoryId": "CC-S-GEN",
+  "textAr": "شكراً ليكم.",
+  "textEn": "Thank you.",
+  "emoji": "",
+  "displayOrder": 4,
+  "isActive": true
+ },
+ {
+  "id": "PC-S-GEN-06",
+  "familyId": "FAM-001",
+  "categoryId": "CC-S-GEN",
+  "textAr": "ربنا يبارككم.",
+  "textEn": "God bless you.",
+  "emoji": "",
+  "displayOrder": 5,
+  "isActive": true
+ },
+ {
+  "id": "PC-S-GEN-07",
+  "familyId": "FAM-001",
+  "categoryId": "CC-S-GEN",
+  "textAr": "بحبكم.",
+  "textEn": "I love you.",
+  "emoji": "❤️",
+  "displayOrder": 6,
+  "isActive": true
+ },
+ {
+  "id": "PC-S-OLD-01",
+  "familyId": "FAM-001",
+  "categoryId": "CC-S-OLD",
+  "textAr": "تعليق قديم",
+  "textEn": "Old comment",
+  "emoji": "",
+  "displayOrder": 0,
+  "isActive": true
+ },
+ {
+  "id": "PC-V-HAPPY-01",
+  "familyId": "FAM-002",
+  "categoryId": "CC-V-HAPPY",
+  "textAr": "فرحان بالخدمة دي.",
+  "textEn": "Happy about this service.",
+  "emoji": "😊",
+  "displayOrder": 0,
+  "isActive": true
+ },
+ {
+  "id": "PC-V-HAPPY-02",
+  "familyId": "FAM-002",
+  "categoryId": "CC-V-HAPPY",
+  "textAr": "يوم مبارك.",
+  "textEn": "A blessed day.",
+  "emoji": "",
+  "displayOrder": 1,
+  "isActive": true
+ },
+ {
+  "id": "PC-V-CHEER-01",
+  "familyId": "FAM-002",
+  "categoryId": "CC-V-CHEER",
+  "textAr": "ربنا معاكم.",
+  "textEn": "God be with you.",
+  "emoji": "👍",
+  "displayOrder": 0,
+  "isActive": true
+ },
+ {
+  "id": "PC-V-CHEER-02",
+  "familyId": "FAM-002",
+  "categoryId": "CC-V-CHEER",
+  "textAr": "تعبكم مش ضايع.",
+  "textEn": "Your effort is not lost.",
+  "emoji": "",
+  "displayOrder": 1,
+  "isActive": true
+ },
+ {
+  "id": "PC-V-ASK-01",
+  "familyId": "FAM-002",
+  "categoryId": "CC-V-ASK",
+  "textAr": "هنتقابل امتى؟",
+  "textEn": "When do we meet?",
+  "emoji": "",
+  "displayOrder": 0,
+  "isActive": true
+ },
+ {
+  "id": "PC-V-ASK-02",
+  "familyId": "FAM-002",
+  "categoryId": "CC-V-ASK",
+  "textAr": "تمام، شكراً.",
+  "textEn": "Fine, thanks.",
+  "emoji": "",
+  "displayOrder": 1,
+  "isActive": true
+ },
+ {
+  "id": "PC-S-HAPPY-99",
+  "familyId": "FAM-001",
+  "categoryId": "CC-S-HAPPY",
+  "textAr": "تعليق متوقف",
+  "textEn": "Disabled template",
+  "emoji": "",
+  "displayOrder": 99,
+  "isActive": false
+ }
+]

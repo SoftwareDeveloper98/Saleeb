@@ -1,0 +1,61 @@
+import 'package:saleeb_app/core/error/failures.dart';
+
+sealed class AuthFailure extends Failure {
+  const AuthFailure();
+}
+
+final class EmptyCredentialsFailure extends AuthFailure {
+  const EmptyCredentialsFailure();
+}
+
+final class InvalidPhoneFailure extends AuthFailure {
+  const InvalidPhoneFailure();
+}
+
+final class WeakPasswordFailure extends AuthFailure {
+  const WeakPasswordFailure();
+}
+
+final class InvalidNameFailure extends AuthFailure {
+  const InvalidNameFailure();
+}
+
+final class MissingGradeFailure extends AuthFailure {
+  const MissingGradeFailure();
+}
+
+final class InvalidCredentialsFailure extends AuthFailure {
+  const InvalidCredentialsFailure();
+}
+
+final class PhoneAlreadyRegisteredFailure extends AuthFailure {
+  const PhoneAlreadyRegisteredFailure();
+}
+
+final class PasswordMismatchFailure extends AuthFailure {
+  const PasswordMismatchFailure();
+}
+
+final class AccountNotFoundFailure extends AuthFailure {
+  const AccountNotFoundFailure();
+}
+
+final class InvalidResetCodeFailure extends AuthFailure {
+  const InvalidResetCodeFailure();
+}
+
+final class AccountDisabledFailure extends AuthFailure {
+  const AccountDisabledFailure();
+}
+
+final class TooManyAttemptsFailure extends AuthFailure {
+  const TooManyAttemptsFailure();
+}
+
+final class WrongCurrentPasswordFailure extends AuthFailure {
+  const WrongCurrentPasswordFailure();
+}
+
+final class SamePasswordFailure extends AuthFailure {
+  const SamePasswordFailure();
+}

@@ -1,0 +1,131 @@
+import 'package:saleeb_app/core/result/result.dart';
+import 'package:saleeb_app/features/auth/domain/entities/app_user.dart';
+
+/// An account as the dashboard manages it (no password is ever exposed).
+class ManagedUser {
+  const ManagedUser({
+    required this.id,
+    required this.role,
+    required this.fullName,
+    required this.displayName,
+    required this.phone,
+    this.customRoleId,
+    this.gradeId,
+    this.classId,
+    this.familyId,
+    this.classIds = const [],
+    this.guardianName = '',
+    this.guardianPhone = '',
+    this.active = true,
+  });
+
+  final String id;
+
+  /// Built-in role of the account (for a custom role: its base role).
+  final UserRole role;
+
+  /// Set when the account holds an admin-created role.
+  final String? customRoleId;
+  final String fullName;
+  final String displayName;
+  final String phone;
+  final String? gradeId;
+  final String? classId;
+  final String? familyId;
+  final List<String> classIds;
+  final String guardianName;
+  final String guardianPhone;
+  final bool active;
+
+  bool get isStudent => role.isStudent;
+}
+
+/// Fields of the create / edit form. [password] is required on create and
+/// optional on edit (empty = unchanged).
+class UserDraft {
+  const UserDraft({
+    required this.role,
+    required this.fullName,
+    required this.displayName,
+    required this.phone,
+    this.password = '',
+    this.customRoleId,
+    this.gradeId,
+    this.classId,
+    this.familyId,
+    this.classIds = const [],
+    this.guardianName = '',
+    this.guardianPhone = '',
+    this.active = true,
+  });
+
+  final UserRole role;
+  final String fullName;
+  final String displayName;
+  final String phone;
+  final String password;
+  final String? customRoleId;
+  final String? gradeId;
+  final String? classId;
+  final String? familyId;
+  final List<String> classIds;
+  final String guardianName;
+  final String guardianPhone;
+  final bool active;
+
+  factory UserDraft.from(ManagedUser u) => UserDraft(
+    role: u.role,
+    fullName: u.fullName,
+    displayName: u.displayName,
+    phone: u.phone,
+    customRoleId: u.customRoleId,
+    gradeId: u.gradeId,
+    classId: u.classId,
+    familyId: u.familyId,
+    classIds: u.classIds,
+    guardianName: u.guardianName,
+    guardianPhone: u.guardianPhone,
+    active: u.active,
+  );
+}
+
+class Option {
+  const Option(this.id, this.name);
+
+  final String id;
+  final String name;
+}
+
+/// Lists used by the form's dropdowns.
+class UserLookups {
+  const UserLookups({required this.grades, required this.classes, required this.families, this.classGrade = const {}, this.classFamily = const {}});
+
+  final List<Option> grades;
+  final List<Option> classes;
+  final List<Option> families;
+
+  /// class id -> grade id / family id (to pre-fill the form).
+  final Map<String, String> classGrade;
+  final Map<String, String> classFamily;
+}
+
+/// Backend seam for user administration. The mock keeps everything in memory;
+/// the production implementation calls the API, which must re-check every
+/// permission, never trust the `role` sent by the client, and hash passwords.
+abstract interface class UserAdminRepository {
+  /// Accounts the actor may see (students scoped by `viewStudents`; staff only
+  /// for actors who manage users or see at least a family).
+  Future<Result<List<ManagedUser>>> list(AppUser actor);
+
+  Future<Result<UserLookups>> lookups();
+
+  Future<Result<ManagedUser>> create(AppUser actor, UserDraft draft);
+
+  Future<Result<ManagedUser>> update(AppUser actor, String id, UserDraft draft);
+
+  Future<Result<void>> setActive(AppUser actor, String id, bool active);
+
+  Future<Result<void>> resetPassword(AppUser actor, String id, String password);
+
+  Future<Result<void>> delete(AppUser actor, String id);
+}

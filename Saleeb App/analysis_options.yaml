@@ -1,0 +1,19 @@
+include: package:flutter_lints/flutter.yaml
+
+analyzer:
+  errors:
+    # Newer Flutter marks the Material library as moving to material_ui; the
+    # app intentionally stays on package:flutter/material.dart (see docs).
+    deprecated_member_use: ignore
+  exclude:
+    - build/**
+    - android/**
+    - ios/**
+    - web/**
+
+linter:
+  rules:
+    always_use_package_imports: true
+    avoid_print: true
+    prefer_single_quotes: true
+    prefer_final_locals: true

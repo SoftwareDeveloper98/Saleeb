@@ -1,0 +1,71 @@
+﻿{
+  "$schema": "http://json.schemastore.org/launchsettings.json",
+  "iisSettings": {
+    "windowsAuthentication": false,
+    "anonymousAuthentication": true,
+    "iisExpress": {
+      "applicationUrl": "http://localhost:5299",
+      "sslPort": 44359
+    }
+  },
+  "profiles": {
+    "http": {
+      "commandName": "Project",
+      "dotnetRunMessages": true,
+      "launchBrowser": true,
+      "launchUrl": "swagger",
+      "applicationUrl": "http://localhost:5299",
+      "environmentVariables": {
+        "ASPNETCORE_ENVIRONMENT": "Development",
+        "Seed__AdminPhone": "01000000000",
+        "Seed__AdminPassword": "Admin@123",
+        "Seed__DemoPassword": "Demo12345",
+        "Seed__DemoAdminPassword": "Admin@123",
+        "Seed__ResetPasswords": "true"
+      }
+    },
+    "production-local": {
+      "commandName": "Project",
+      "dotnetRunMessages": true,
+      "launchBrowser": true,
+      "launchUrl": "health/ready",
+      "applicationUrl": "http://localhost:5299",
+      "environmentVariables": {
+        "ASPNETCORE_ENVIRONMENT": "Production",
+        "UseUserSecrets": "true",
+        "ConnectionStrings__Default": "Server=.;Database=OsretSaleeb;Trusted_Connection=True;TrustServerCertificate=True;MultipleActiveResultSets=True",
+        "Database__Provider": "SqlServer",
+        "Database__ApplyMigrationsOnStartup": "true",
+        "Seed__DemoData": "true",
+        "Seed__DemoDataMode": "Sync",
+        "Https__Redirect": "false",
+        "Cors__AllowedOrigins__0": "http://localhost:8080",
+        "Storage__Path": "storage",
+        "Storage__PublicBaseUrl": "",
+        "Seed__AdminPhone": "01000000000",
+        "Seed__AdminPassword": "Admin@123",
+        "Seed__DemoPassword": "Demo12345",
+        "Seed__DemoAdminPassword": "Admin@123",
+        "Seed__ResetPasswords": "true"
+      }
+    },
+    "https": {
+      "commandName": "Project",
+      "dotnetRunMessages": true,
+      "launchBrowser": true,
+      "launchUrl": "swagger",
+      "applicationUrl": "https://localhost:7029;http://localhost:5299",
+      "environmentVariables": {
+        "ASPNETCORE_ENVIRONMENT": "Development"
+      }
+    },
+    "IIS Express": {
+      "commandName": "IISExpress",
+      "launchBrowser": true,
+      "launchUrl": "swagger",
+      "environmentVariables": {
+        "ASPNETCORE_ENVIRONMENT": "Development"
+      }
+    }
+  }
+}

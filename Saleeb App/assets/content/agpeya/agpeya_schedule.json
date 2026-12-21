@@ -1,0 +1,34 @@
+{
+ "timezone": "Africa/Cairo",
+ "_note": "Each slot starts at 'start' (inclusive, 24h Cairo local time) and lasts until the next slot starts; the last slot wraps past midnight into the first. Edit freely; 'veil' is never suggested.",
+ "slots": [
+  {
+   "hour": "midnight",
+   "start": "00:00"
+  },
+  {
+   "hour": "prime",
+   "start": "05:00"
+  },
+  {
+   "hour": "terce",
+   "start": "09:00"
+  },
+  {
+   "hour": "sext",
+   "start": "12:00"
+  },
+  {
+   "hour": "none",
+   "start": "15:00"
+  },
+  {
+   "hour": "vespers",
+   "start": "17:00"
+  },
+  {
+   "hour": "compline",
+   "start": "21:00"
+  }
+ ]
+}

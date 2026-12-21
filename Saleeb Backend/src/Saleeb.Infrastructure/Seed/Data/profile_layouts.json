@@ -1,0 +1,171 @@
+[
+ {
+  "familyId": "FAM-001",
+  "status": "published",
+  "version": 3,
+  "updatedBy": "SRV-0005",
+  "publishedAt": "2026-12-10T09:00:00Z",
+  "bioMaxLength": 150,
+  "walletTransactions": true,
+  "sections": [
+   {
+    "id": "basicInformation",
+    "visible": true
+   },
+   {
+    "id": "wallet",
+    "visible": true
+   },
+   {
+    "id": "attendance",
+    "visible": true
+   },
+   {
+    "id": "achievements",
+    "visible": true
+   },
+   {
+    "id": "confessionInformation",
+    "visible": true
+   },
+   {
+    "id": "talents",
+    "visible": true
+   },
+   {
+    "id": "friends",
+    "visible": true
+   },
+   {
+    "id": "offers",
+    "visible": true
+   }
+  ],
+  "basicFields": [
+   "fullName",
+   "birthDate",
+   "stage",
+   "group",
+   "family"
+  ],
+  "editable": [
+   "picture",
+   "bio",
+   "fullName",
+   "birthDate",
+   "confessionFather",
+   "confessionChurch",
+   "talents"
+  ]
+ },
+ {
+  "familyId": "FAM-001",
+  "status": "draft",
+  "version": 4,
+  "updatedBy": "SRV-0003",
+  "bioMaxLength": 150,
+  "walletTransactions": true,
+  "sections": [
+   {
+    "id": "wallet",
+    "visible": true
+   },
+   {
+    "id": "basicInformation",
+    "visible": true
+   },
+   {
+    "id": "achievements",
+    "visible": true
+   },
+   {
+    "id": "attendance",
+    "visible": true
+   },
+   {
+    "id": "talents",
+    "visible": true
+   },
+   {
+    "id": "friends",
+    "visible": true
+   },
+   {
+    "id": "offers",
+    "visible": true
+   },
+   {
+    "id": "confessionInformation",
+    "visible": false
+   }
+  ],
+  "basicFields": [
+   "fullName",
+   "birthDate",
+   "stage",
+   "group",
+   "family"
+  ],
+  "editable": [
+   "picture",
+   "bio",
+   "fullName",
+   "birthDate",
+   "confessionFather",
+   "confessionChurch",
+   "talents"
+  ]
+ },
+ {
+  "familyId": "FAM-002",
+  "status": "published",
+  "version": 1,
+  "updatedBy": "SRV-0030",
+  "publishedAt": "2026-12-11T09:00:00Z",
+  "bioMaxLength": 100,
+  "walletTransactions": false,
+  "sections": [
+   {
+    "id": "basicInformation",
+    "visible": true
+   },
+   {
+    "id": "wallet",
+    "visible": true
+   },
+   {
+    "id": "offers",
+    "visible": true
+   },
+   {
+    "id": "attendance",
+    "visible": false
+   },
+   {
+    "id": "achievements",
+    "visible": false
+   },
+   {
+    "id": "confessionInformation",
+    "visible": false
+   },
+   {
+    "id": "talents",
+    "visible": false
+   },
+   {
+    "id": "friends",
+    "visible": false
+   }
+  ],
+  "basicFields": [
+   "fullName",
+   "stage",
+   "family"
+  ],
+  "editable": [
+   "picture",
+   "bio"
+  ]
+ }
+]

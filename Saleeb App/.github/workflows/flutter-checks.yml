@@ -1,0 +1,46 @@
+name: Flutter checks
+
+# Production code (`lib/`) is analyzed with infos fatal. The full offline test
+# suite runs on every push/PR (1223 tests; the 25 live-HTTP tests tag themselves
+# `live` and skip when LIVE_* defines are absent). The live suite is run
+# separately with `scripts/run_qa.ps1 -Live` / `scripts/run_qa.sh --live`
+# against a throw-away SQLite backend; it is not part of this workflow because
+# the backend lives in its own repository.
+#
+# Assumes this folder is the repository root (Saleeb App and Saleeb Backend
+# are separate projects). See `docs/QA_TEST_PLAN.md`.
+
+on:
+  push:
+    branches: [main, master]
+  pull_request:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: flutter-checks-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  analyze-and-test:
+    name: Analyze lib and run tests
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: subosito/flutter-action@v2
+        with:
+          flutter-version: '3.50.1'
+          channel: stable
+          cache: true
+
+      - name: Install dependencies
+        run: flutter pub get
+
+      - name: Analyze lib (infos fatal)
+        run: flutter analyze --no-pub lib
+
+      - name: Offline test suite
+        run: flutter test --no-pub --reporter compact

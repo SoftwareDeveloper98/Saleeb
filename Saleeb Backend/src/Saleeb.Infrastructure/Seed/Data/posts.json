@@ -1,0 +1,207 @@
+[
+ {
+  "id": "FP-01",
+  "authorId": "SRV-0001",
+  "text": "اجتماع الجمعة الجاية الساعة ٦ مساءً. متنسوش تجيبوا الإنجيل 🙏",
+  "minutesAgo": 35,
+  "media": [
+   "assets/images/saleeb/card_weekly_lesson.jpg"
+  ],
+  "reactions": {
+   "like": 12,
+   "love": 8,
+   "pray": 5,
+   "clap": 3
+  },
+  "pinned": true,
+  "classId": null,
+  "textEn": "Next Friday's meeting is at 6 PM. Don't forget to bring your Bible 🙏"
+ },
+ {
+  "id": "FP-02",
+  "authorId": "STU-0002",
+  "text": "الدرس النهارده كان جميل جداً عن المحبة. شكراً يا أبونا!",
+  "minutesAgo": 180,
+  "media": [],
+  "reactions": {
+   "like": 6,
+   "love": 4,
+   "pray": 1,
+   "clap": 2
+  },
+  "pinned": false,
+  "classId": "CLS-PREP2-A",
+  "textEn": "Today's lesson about love was so beautiful. Thank you, Father!"
+ },
+ {
+  "id": "FP-03",
+  "authorId": "SRV-0003",
+  "text": "قداس الأسرة يوم الخميس. المواصلات متاحة من الكنيسة.",
+  "minutesAgo": 600,
+  "media": [
+   "assets/images/saleeb/hero_community.jpg"
+  ],
+  "reactions": {
+   "like": 9,
+   "love": 2,
+   "pray": 10,
+   "clap": 1
+  },
+  "pinned": false,
+  "classId": null,
+  "textEn": "Family Mass is on Thursday. Transportation is available from the church."
+ },
+ {
+  "id": "FP-04",
+  "authorId": "STU-0001",
+  "text": "أول مرة أكمل ٣ اجتماعات ورا بعض! 🎉",
+  "minutesAgo": 1500,
+  "media": [],
+  "reactions": {
+   "like": 15,
+   "love": 9,
+   "pray": 0,
+   "clap": 14
+  },
+  "pinned": false,
+  "classId": "CLS-PREP2-A",
+  "textEn": "First time completing 3 meetings in a row! 🎉"
+ },
+ {
+  "id": "FP-V1",
+  "authorId": "SRV-0030",
+  "text": "أهلاً بكل أسرة العذراء 🙏 اجتماعنا الأسبوع الجاي يوم الجمعة.",
+  "minutesAgo": 50,
+  "media": [],
+  "reactions": {
+   "like": 4,
+   "love": 2,
+   "pray": 1,
+   "clap": 0
+  },
+  "pinned": true,
+  "classId": null,
+  "textEn": "Welcome to all of St. Mary Family 🙏 Our meeting next week is on Friday."
+ },
+ {
+  "id": "FP-V2",
+  "authorId": "SRV-0032",
+  "text": "شكراً لكل اللي شارك في خدمة النهارده.",
+  "minutesAgo": 200,
+  "media": [],
+  "reactions": {
+   "like": 2,
+   "love": 1,
+   "pray": 0,
+   "clap": 1
+  },
+  "pinned": false,
+  "classId": null,
+  "textEn": "Thank you to everyone who served today."
+ },
+ {
+  "id": "FP-RL-01",
+  "authorId": "SRV-0003",
+  "kind": "video",
+  "text": "تلاوة من مزمور اليوم 🎵\nاسمعوها وشاركونا رأيكم",
+  "minutesAgo": 90,
+  "media": [
+   "https://flutter.github.io/assets-for-api-docs/assets/videos/butterfly.mp4"
+  ],
+  "durationSeconds": 48,
+  "thumbnailUrl": "assets/images/saleeb/reel_thumb.jpg",
+  "reactions": {
+   "like": 7,
+   "love": 3,
+   "pray": 2,
+   "clap": 4
+  },
+  "pinned": false,
+  "classId": null,
+  "textEn": "A chant from today's psalm 🎵\nListen and share your thoughts with us"
+ },
+ {
+  "id": "FP-REEL-01",
+  "authorId": "SRV-0001",
+  "kind": "video",
+  "text": "المحبة مش كلام وبس\nحركة صغيرة منك ممكن تفرّح حد.",
+  "minutesAgo": 240,
+  "media": [
+   "https://flutter.github.io/assets-for-api-docs/assets/videos/bee.mp4"
+  ],
+  "durationSeconds": 35,
+  "thumbnailUrl": "assets/images/saleeb/reel_thumb.jpg",
+  "reactions": {
+   "like": 42,
+   "love": 0,
+   "pray": 0,
+   "clap": 0
+  },
+  "pinned": false,
+  "classId": null,
+  "textEn": "Love isn't just words\nA small gesture from you can make someone's day."
+ },
+ {
+  "id": "FP-REEL-02",
+  "authorId": "SRV-0001",
+  "kind": "video",
+  "text": "ساعة التسبيح\nلحظات حلوة من ساعتنا الأولى.",
+  "minutesAgo": 300,
+  "media": [
+   "https://flutter.github.io/assets-for-api-docs/assets/videos/butterfly.mp4"
+  ],
+  "durationSeconds": 48,
+  "thumbnailUrl": "assets/images/saleeb/thumb_worship.jpg",
+  "reactions": {
+   "like": 31,
+   "love": 0,
+   "pray": 0,
+   "clap": 0
+  },
+  "pinned": false,
+  "classId": null,
+  "textEn": "Praise hour\nSweet moments from our first hour."
+ },
+ {
+  "id": "FP-REEL-03",
+  "authorId": "SRV-0001",
+  "kind": "video",
+  "text": "إزاي تثبت وسط الضغط؟\nملخص سريع لدرس الجمعة.",
+  "minutesAgo": 360,
+  "media": [
+   "https://flutter.github.io/assets-for-api-docs/assets/videos/bee.mp4"
+  ],
+  "durationSeconds": 60,
+  "thumbnailUrl": "assets/images/saleeb/thumb_lesson.jpg",
+  "reactions": {
+   "like": 57,
+   "love": 0,
+   "pray": 0,
+   "clap": 0
+  },
+  "pinned": false,
+  "classId": null,
+  "textEn": "How to stand firm under pressure?\nA quick recap of Friday's lesson."
+ },
+ {
+  "id": "FP-REEL-V1",
+  "authorId": "SRV-0030",
+  "kind": "video",
+  "text": "صباح الخير يا أسرة العذراء",
+  "minutesAgo": 420,
+  "media": [
+   "https://flutter.github.io/assets-for-api-docs/assets/videos/bee.mp4"
+  ],
+  "durationSeconds": 20,
+  "thumbnailUrl": "assets/images/saleeb/reel_thumb.jpg",
+  "reactions": {
+   "like": 3,
+   "love": 0,
+   "pray": 0,
+   "clap": 0
+  },
+  "pinned": false,
+  "classId": null,
+  "textEn": "Good morning, St. Mary Family"
+ }
+]

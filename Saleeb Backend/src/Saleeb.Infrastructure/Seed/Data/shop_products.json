@@ -1,0 +1,235 @@
+[
+ {
+  "id": "SP-S-01",
+  "familyId": "FAM-001",
+  "nameAr": "باور بانك",
+  "nameEn": "Power Bank",
+  "descAr": "شاحن متنقل 10000 مللي أمبير",
+  "descEn": "Portable charger, 10000 mAh",
+  "images": [
+   "assets/images/saleeb/prod_powerbank.jpg"
+  ],
+  "categoryId": "SC-S-DEV",
+  "price": 100,
+  "originalPrice": 130,
+  "quantity": 12,
+  "status": "active",
+  "featured": true,
+  "specs": {
+   "السعة": "10000 mAh"
+  },
+  "redeemAr": "يُستلم من أمين الأسرة في الاجتماع",
+  "redeemEn": "Collect from the family secretary at the meeting",
+  "createdMinutesAgo": 14400
+ },
+ {
+  "id": "SP-S-02",
+  "familyId": "FAM-001",
+  "nameAr": "AirPods",
+  "nameEn": "AirPods",
+  "descAr": "سماعات لاسلكية",
+  "descEn": "Wireless earbuds",
+  "images": [
+   "assets/images/saleeb/prod_airpods.jpg"
+  ],
+  "categoryId": "SC-S-AUD",
+  "price": 500,
+  "originalPrice": null,
+  "quantity": 3,
+  "status": "active",
+  "featured": false,
+  "specs": {},
+  "redeemAr": "يُستلم من أمين الأسرة في الاجتماع",
+  "redeemEn": "Collect from the family secretary at the meeting",
+  "createdMinutesAgo": 14400
+ },
+ {
+  "id": "SP-S-03",
+  "familyId": "FAM-001",
+  "nameAr": "ساعة ذكية",
+  "nameEn": "Smart Watch",
+  "descAr": "ساعة ذكية بشاشة ملونة",
+  "descEn": "Smart watch with a colour display",
+  "images": [
+   "assets/images/saleeb/prod_watch.jpg"
+  ],
+  "categoryId": "SC-S-DEV",
+  "price": 500,
+  "originalPrice": null,
+  "quantity": 3,
+  "status": "active",
+  "featured": false,
+  "specs": {},
+  "redeemAr": "يُستلم من أمين الأسرة في الاجتماع",
+  "redeemEn": "Collect from the family secretary at the meeting",
+  "createdMinutesAgo": 14400
+ },
+ {
+  "id": "SP-S-04",
+  "familyId": "FAM-001",
+  "nameAr": "سماعة رأس",
+  "nameEn": "Headphones",
+  "descAr": "سماعة رأس مريحة",
+  "descEn": "Comfortable headphones",
+  "images": [
+   "assets/images/saleeb/prod_headphones.jpg"
+  ],
+  "categoryId": "SC-S-AUD",
+  "price": 200,
+  "originalPrice": null,
+  "quantity": 8,
+  "status": "active",
+  "featured": false,
+  "specs": {},
+  "redeemAr": "يُستلم من أمين الأسرة في الاجتماع",
+  "redeemEn": "Collect from the family secretary at the meeting",
+  "createdMinutesAgo": 14400
+ },
+ {
+  "id": "SP-S-05",
+  "familyId": "FAM-001",
+  "nameAr": "كوب أسرة صليب",
+  "nameEn": "Family mug",
+  "descAr": "كوب هدية بشعار الأسرة",
+  "descEn": "Gift mug with the family logo",
+  "images": [
+   "assets/images/saleeb/card_first_hour.jpg"
+  ],
+  "categoryId": "SC-S-GFT",
+  "price": 40,
+  "originalPrice": null,
+  "quantity": null,
+  "status": "active",
+  "featured": false,
+  "specs": {},
+  "redeemAr": "يُستلم من أمين الأسرة في الاجتماع",
+  "redeemEn": "Collect from the family secretary at the meeting",
+  "createdMinutesAgo": 14400
+ },
+ {
+  "id": "SP-S-06",
+  "familyId": "FAM-001",
+  "nameAr": "منتج مخفي",
+  "nameEn": "Hidden item",
+  "descAr": "غير ظاهر للمخدومين",
+  "descEn": "Not visible to students",
+  "images": [
+   "assets/images/saleeb/thumb_lesson.jpg"
+  ],
+  "categoryId": "SC-S-GFT",
+  "price": 30,
+  "originalPrice": null,
+  "quantity": 5,
+  "status": "hidden",
+  "featured": false,
+  "specs": {},
+  "redeemAr": "يُستلم من أمين الأسرة في الاجتماع",
+  "redeemEn": "Collect from the family secretary at the meeting",
+  "createdMinutesAgo": 14400
+ },
+ {
+  "id": "SP-V-01",
+  "familyId": "FAM-002",
+  "nameAr": "إنجيل جيب",
+  "nameEn": "Pocket Gospel",
+  "descAr": "نسخة صغيرة للحمل اليومي",
+  "descEn": "Small copy for daily use",
+  "images": [
+   "assets/images/saleeb/bible_banner.jpg"
+  ],
+  "categoryId": "SC-V-BKS",
+  "price": 30,
+  "originalPrice": 40,
+  "quantity": 20,
+  "status": "active",
+  "featured": true,
+  "specs": {},
+  "redeemAr": "يُستلم من أمين الأسرة في الاجتماع",
+  "redeemEn": "Collect from the family secretary at the meeting",
+  "createdMinutesAgo": 14400
+ },
+ {
+  "id": "SP-V-02",
+  "familyId": "FAM-002",
+  "nameAr": "كتاب سير القديسين",
+  "nameEn": "Lives of the Saints",
+  "descAr": "كتاب مصور",
+  "descEn": "Illustrated book",
+  "images": [
+   "assets/images/saleeb/card_weekly_lesson.jpg"
+  ],
+  "categoryId": "SC-V-BKS",
+  "price": 60,
+  "originalPrice": null,
+  "quantity": 6,
+  "status": "active",
+  "featured": false,
+  "specs": {},
+  "redeemAr": "يُستلم من أمين الأسرة في الاجتماع",
+  "redeemEn": "Collect from the family secretary at the meeting",
+  "createdMinutesAgo": 14400
+ },
+ {
+  "id": "SP-V-03",
+  "familyId": "FAM-002",
+  "nameAr": "شنطة أدوات",
+  "nameEn": "Stationery set",
+  "descAr": "أقلام وكراسات",
+  "descEn": "Pens and notebooks",
+  "images": [
+   "assets/images/saleeb/thumb_worship.jpg"
+  ],
+  "categoryId": "SC-V-STA",
+  "price": 45,
+  "originalPrice": null,
+  "quantity": 10,
+  "status": "active",
+  "featured": false,
+  "specs": {},
+  "redeemAr": "يُستلم من أمين الأسرة في الاجتماع",
+  "redeemEn": "Collect from the family secretary at the meeting",
+  "createdMinutesAgo": 14400
+ },
+ {
+  "id": "SP-V-04",
+  "familyId": "FAM-002",
+  "nameAr": "رحلة اليوم الواحد",
+  "nameEn": "Day-trip seat",
+  "descAr": "مقعد في رحلة الأسرة",
+  "descEn": "A seat on the family trip",
+  "images": [
+   "assets/images/saleeb/card_trip.jpg"
+  ],
+  "categoryId": "SC-V-SPC",
+  "price": 150,
+  "originalPrice": null,
+  "quantity": 2,
+  "status": "active",
+  "featured": false,
+  "specs": {},
+  "redeemAr": "يؤكد أمين الأسرة الحجز",
+  "redeemEn": "The family secretary confirms the booking",
+  "createdMinutesAgo": 14400
+ },
+ {
+  "id": "SP-V-05",
+  "familyId": "FAM-002",
+  "nameAr": "سماعة بلوتوث",
+  "nameEn": "Bluetooth speaker",
+  "descAr": "سماعة صغيرة",
+  "descEn": "Small speaker",
+  "images": [
+   "assets/images/saleeb/prod_headphones.jpg"
+  ],
+  "categoryId": "SC-V-SPC",
+  "price": 220,
+  "originalPrice": null,
+  "quantity": 0,
+  "status": "active",
+  "featured": false,
+  "specs": {},
+  "redeemAr": "يُستلم من أمين الأسرة في الاجتماع",
+  "redeemEn": "Collect from the family secretary at the meeting",
+  "createdMinutesAgo": 14400
+ }
+]

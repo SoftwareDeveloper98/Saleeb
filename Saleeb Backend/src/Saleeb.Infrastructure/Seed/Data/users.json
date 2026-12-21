@@ -1,0 +1,286 @@
+[
+ {
+  "id": "STU-0001",
+  "role": "student",
+  "accountId": "STU-0001",
+  "mustChangePassword": false,
+  "disabled": false,
+  "nationalId": "32000000000001"
+ },
+ {
+  "id": "STU-0002",
+  "role": "student",
+  "accountId": "STU-0002",
+  "mustChangePassword": false,
+  "disabled": false,
+  "nationalId": "32000000000002"
+ },
+ {
+  "id": "STU-0003",
+  "role": "student",
+  "accountId": "STU-0003",
+  "mustChangePassword": false,
+  "disabled": false,
+  "nationalId": "32000000000003"
+ },
+ {
+  "id": "STU-0004",
+  "role": "student",
+  "accountId": "STU-0004",
+  "mustChangePassword": false,
+  "disabled": false,
+  "nationalId": "32000000000004"
+ },
+ {
+  "id": "STU-0005",
+  "role": "student",
+  "accountId": "STU-0005",
+  "mustChangePassword": false,
+  "disabled": false,
+  "nationalId": "32000000000005"
+ },
+ {
+  "id": "STU-0006",
+  "role": "student",
+  "accountId": "STU-0006",
+  "mustChangePassword": false,
+  "disabled": false,
+  "nationalId": "32000000000006"
+ },
+ {
+  "id": "STU-0007",
+  "role": "student",
+  "accountId": "STU-0007",
+  "mustChangePassword": false,
+  "disabled": false,
+  "nationalId": "32000000000007"
+ },
+ {
+  "id": "STU-0008",
+  "role": "student",
+  "accountId": "STU-0008",
+  "mustChangePassword": false,
+  "disabled": false,
+  "nationalId": "32000000000008"
+ },
+ {
+  "id": "STU-0009",
+  "role": "student",
+  "accountId": "STU-0009",
+  "mustChangePassword": false,
+  "disabled": false,
+  "nationalId": "32000000000009"
+ },
+ {
+  "id": "STU-0010",
+  "role": "student",
+  "accountId": "STU-0010",
+  "mustChangePassword": false,
+  "disabled": false,
+  "nationalId": "32000000000010"
+ },
+ {
+  "id": "SRV-0001",
+  "role": "servant",
+  "accountId": "SVT-1001",
+  "email": "svt-1001@saleeb.test",
+  "phone": "01000000100",
+  "mustChangePassword": false,
+  "disabled": false,
+  "nationalId": "32000000000011"
+ },
+ {
+  "id": "SRV-0002",
+  "role": "servant",
+  "accountId": "SVT-1002",
+  "email": "svt-1002@saleeb.test",
+  "phone": "01000000200",
+  "mustChangePassword": false,
+  "disabled": false,
+  "nationalId": "32000000000012"
+ },
+ {
+  "id": "SRV-0003",
+  "role": "secretary",
+  "accountId": "SEC-1001",
+  "email": "sec-1001@saleeb.test",
+  "phone": "01000000300",
+  "mustChangePassword": false,
+  "disabled": false,
+  "nationalId": "32000000000013"
+ },
+ {
+  "id": "SRV-0004",
+  "role": "assistant_secretary",
+  "accountId": "AST-1001",
+  "email": "ast-1001@saleeb.test",
+  "phone": "01000000400",
+  "mustChangePassword": false,
+  "disabled": false,
+  "nationalId": "32000000000014"
+ },
+ {
+  "id": "SRV-0005",
+  "role": "admin",
+  "accountId": "ADM-1001",
+  "email": "admin@saleeb.test",
+  "phone": "01000000500",
+  "mustChangePassword": false,
+  "disabled": false,
+  "nationalId": "32000000000015"
+ },
+ {
+  "id": "SRV-0011",
+  "role": "servant",
+  "accountId": "SVT-1003",
+  "email": "svt-1003@saleeb.test",
+  "phone": "01000001011",
+  "mustChangePassword": false,
+  "disabled": false,
+  "nationalId": "32000000000016"
+ },
+ {
+  "id": "SRV-0012",
+  "role": "assistant_secretary",
+  "accountId": "AST-1002",
+  "email": "ast-1002@saleeb.test",
+  "phone": "01000001012",
+  "mustChangePassword": false,
+  "disabled": false,
+  "nationalId": "32000000000017"
+ },
+ {
+  "id": "SRV-0013",
+  "role": "assistant_secretary",
+  "accountId": "AST-1003",
+  "email": "ast-1003@saleeb.test",
+  "phone": "01000001013",
+  "mustChangePassword": false,
+  "disabled": false,
+  "nationalId": "32000000000018"
+ },
+ {
+  "id": "SRV-0014",
+  "role": "servant",
+  "accountId": "SVT-1004",
+  "email": "svt-1004@saleeb.test",
+  "phone": "01000001014",
+  "mustChangePassword": false,
+  "disabled": false,
+  "nationalId": "32000000000019"
+ },
+ {
+  "id": "SRV-0015",
+  "role": "assistant_secretary",
+  "accountId": "AST-1004",
+  "email": "ast-1004@saleeb.test",
+  "phone": "01000001015",
+  "mustChangePassword": false,
+  "disabled": false,
+  "nationalId": "32000000000020"
+ },
+ {
+  "id": "SRV-0016",
+  "role": "servant",
+  "accountId": "SVT-1005",
+  "email": "svt-1005@saleeb.test",
+  "phone": "01000001016",
+  "mustChangePassword": false,
+  "disabled": false,
+  "nationalId": "32000000000021"
+ },
+ {
+  "id": "SRV-0017",
+  "role": "assistant_secretary",
+  "accountId": "AST-1005",
+  "email": "ast-1005@saleeb.test",
+  "phone": "01000001017",
+  "mustChangePassword": false,
+  "disabled": false,
+  "nationalId": "32000000000022"
+ },
+ {
+  "id": "SRV-0018",
+  "role": "servant",
+  "accountId": "SVT-1006",
+  "email": "svt-1006@saleeb.test",
+  "phone": "01000001018",
+  "mustChangePassword": false,
+  "disabled": false,
+  "nationalId": "32000000000023"
+ },
+ {
+  "id": "SRV-0019",
+  "role": "assistant_secretary",
+  "accountId": "AST-1006",
+  "email": "ast-1006@saleeb.test",
+  "phone": "01000001019",
+  "mustChangePassword": false,
+  "disabled": false,
+  "nationalId": "32000000000024"
+ },
+ {
+  "id": "SRV-0020",
+  "role": "servant",
+  "accountId": "SVT-1007",
+  "email": "svt-1007@saleeb.test",
+  "phone": "01000001020",
+  "mustChangePassword": false,
+  "disabled": false,
+  "nationalId": "32000000000025"
+ },
+ {
+  "id": "SRV-0030",
+  "role": "secretary",
+  "accountId": "SEC-1002",
+  "email": "sec-1002@saleeb.test",
+  "phone": "01000001030",
+  "mustChangePassword": false,
+  "disabled": false,
+  "nationalId": "32000000000026"
+ },
+ {
+  "id": "SRV-0031",
+  "role": "assistant_secretary",
+  "accountId": "AST-1007",
+  "email": "ast-1007@saleeb.test",
+  "phone": "01000001031",
+  "mustChangePassword": false,
+  "disabled": false,
+  "nationalId": "32000000000027"
+ },
+ {
+  "id": "SRV-0032",
+  "role": "servant",
+  "accountId": "SVT-1008",
+  "email": "svt-1008@saleeb.test",
+  "phone": "01000001032",
+  "mustChangePassword": false,
+  "disabled": false,
+  "nationalId": "32000000000028"
+ },
+ {
+  "id": "STU-0011",
+  "role": "student",
+  "accountId": "STU-0011",
+  "mustChangePassword": false,
+  "disabled": false,
+  "nationalId": "32000000000029"
+ },
+ {
+  "id": "STU-0012",
+  "role": "student",
+  "accountId": "STU-0012",
+  "mustChangePassword": false,
+  "disabled": false,
+  "nationalId": "32000000000030"
+ },
+ {
+  "id": "STU-0013",
+  "role": "student",
+  "accountId": "STU-0013",
+  "mustChangePassword": false,
+  "disabled": false,
+  "nationalId": "32000000000031"
+ }
+]

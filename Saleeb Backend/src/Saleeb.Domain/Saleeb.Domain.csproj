@@ -1,0 +1,9 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <TargetFramework>net10.0</TargetFramework>
+    <Nullable>enable</Nullable>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <!-- Zero PackageReferences by design. Domain must have no outward dependencies —
+         enforced by tests/Saleeb.ArchitectureTests, not just this comment. -->
+  </PropertyGroup>
+</Project>

@@ -1,0 +1,769 @@
+[
+  {
+    "id": "WHL-WEEKLY",
+    "nameAr": "عجلة الحظ الأسبوعية",
+    "nameEn": "Weekly Lucky Wheel",
+    "descriptionAr": "لفّة كل يوم وجايزة مفاجأة!",
+    "descriptionEn": "One spin a day and a surprise prize!",
+    "enabled": true,
+    "published": true,
+    "archived": false,
+    "start": null,
+    "end": null,
+    "rules": {
+      "spinsPerStudent": null,
+      "spinsPerDay": null,
+      "spinsPerWeek": null,
+      "cooldownHours": 0,
+      "minPoints": 0,
+      "gradeIds": [],
+      "familyIds": [],
+      "userIds": []
+    },
+    "style": {
+      "template": "classic",
+      "segmentColors": [
+        "#7A1650",
+        "#C9A227",
+        "#B5476F",
+        "#E7C873",
+        "#5C0F3D"
+      ],
+      "borderColor": "#C9A227",
+      "centerColor": "#7A1650",
+      "pointerColor": "#7A1650",
+      "backgroundColor": "#FFF6EC",
+      "textColor": "#FFFFFF",
+      "fontScale": 1.0,
+      "sizeScale": 1.0,
+      "spinSeconds": 5.0,
+      "rotations": 6,
+      "sound": false,
+      "confetti": true,
+      "decorations": [
+        "auto_awesome",
+        "star"
+      ]
+    },
+    "seasonSkins": {
+      "nativity_fast": {
+        "template": "elegant",
+        "segmentColors": [
+          "#2E4A62",
+          "#4C6A85",
+          "#E7C873",
+          "#9FB6CC",
+          "#C7B07A"
+        ],
+        "borderColor": "#C9A227",
+        "centerColor": "#2E4A62",
+        "pointerColor": "#C9A227",
+        "backgroundColor": "#EEF3F8",
+        "textColor": "#FFFFFF",
+        "fontScale": 1.0,
+        "sizeScale": 1.0,
+        "spinSeconds": 6.5,
+        "rotations": 4,
+        "sound": false,
+        "confetti": false,
+        "decorations": [
+          "star"
+        ]
+      },
+      "nativity_feast": {
+        "template": "festive",
+        "segmentColors": [
+          "#B3262E",
+          "#1F7A4D",
+          "#E7B73C",
+          "#B3262E",
+          "#1F7A4D"
+        ],
+        "borderColor": "#E7B73C",
+        "centerColor": "#B3262E",
+        "pointerColor": "#E7B73C",
+        "backgroundColor": "#FFF6E5",
+        "textColor": "#FFFFFF",
+        "fontScale": 1.0,
+        "sizeScale": 1.0,
+        "spinSeconds": 5.0,
+        "rotations": 6,
+        "sound": false,
+        "confetti": true,
+        "decorations": [
+          "ac_unit",
+          "star",
+          "auto_awesome"
+        ]
+      },
+      "epiphany": {
+        "template": "festive",
+        "segmentColors": [
+          "#1F5F8B",
+          "#4FA3D1",
+          "#E7C873",
+          "#1F5F8B",
+          "#4FA3D1"
+        ],
+        "borderColor": "#E7C873",
+        "centerColor": "#1F5F8B",
+        "pointerColor": "#E7C873",
+        "backgroundColor": "#EAF5FB",
+        "textColor": "#FFFFFF",
+        "fontScale": 1.0,
+        "sizeScale": 1.0,
+        "spinSeconds": 5.0,
+        "rotations": 6,
+        "sound": false,
+        "confetti": true,
+        "decorations": [
+          "water_drop",
+          "star"
+        ]
+      },
+      "great_lent": {
+        "template": "minimal",
+        "segmentColors": [
+          "#5B3A6B",
+          "#7B5C8A",
+          "#9A86A6",
+          "#6C4D7A",
+          "#B4A5BD"
+        ],
+        "borderColor": "#5B3A6B",
+        "centerColor": "#5B3A6B",
+        "pointerColor": "#3E2549",
+        "backgroundColor": "#F4EFF6",
+        "textColor": "#FFFFFF",
+        "fontScale": 1.0,
+        "sizeScale": 1.0,
+        "spinSeconds": 7.0,
+        "rotations": 3,
+        "sound": false,
+        "confetti": false,
+        "decorations": []
+      },
+      "holy_week": {
+        "template": "minimal",
+        "segmentColors": [
+          "#2B2B2B",
+          "#4A4A4A",
+          "#6A1B1B",
+          "#3A3A3A",
+          "#5A5A5A"
+        ],
+        "borderColor": "#2B2B2B",
+        "centerColor": "#6A1B1B",
+        "pointerColor": "#6A1B1B",
+        "backgroundColor": "#EFEFEF",
+        "textColor": "#FFFFFF",
+        "fontScale": 1.0,
+        "sizeScale": 1.0,
+        "spinSeconds": 7.5,
+        "rotations": 3,
+        "sound": false,
+        "confetti": false,
+        "decorations": []
+      },
+      "easter": {
+        "template": "festive",
+        "segmentColors": [
+          "#F2B705",
+          "#F28C28",
+          "#D9534F",
+          "#F2B705",
+          "#F28C28"
+        ],
+        "borderColor": "#C9A227",
+        "centerColor": "#F28C28",
+        "pointerColor": "#C9A227",
+        "backgroundColor": "#FFF9E0",
+        "textColor": "#3B1D00",
+        "fontScale": 1.0,
+        "sizeScale": 1.0,
+        "spinSeconds": 4.5,
+        "rotations": 8,
+        "sound": false,
+        "confetti": true,
+        "decorations": [
+          "wb_sunny",
+          "auto_awesome",
+          "star"
+        ]
+      },
+      "resurrection_season": {
+        "template": "festive",
+        "segmentColors": [
+          "#F2B705",
+          "#F28C28",
+          "#D9534F",
+          "#F2B705",
+          "#F28C28"
+        ],
+        "borderColor": "#C9A227",
+        "centerColor": "#F28C28",
+        "pointerColor": "#C9A227",
+        "backgroundColor": "#FFF9E0",
+        "textColor": "#3B1D00",
+        "fontScale": 1.0,
+        "sizeScale": 1.0,
+        "spinSeconds": 5.0,
+        "rotations": 6,
+        "sound": false,
+        "confetti": true,
+        "decorations": [
+          "wb_sunny",
+          "auto_awesome"
+        ]
+      },
+      "st_mary_fast": {
+        "template": "elegant",
+        "segmentColors": [
+          "#3A6EA5",
+          "#8FB3D9",
+          "#E8D9A8",
+          "#6C9BCF",
+          "#C9DCEE"
+        ],
+        "borderColor": "#3A6EA5",
+        "centerColor": "#3A6EA5",
+        "pointerColor": "#E8D9A8",
+        "backgroundColor": "#EEF4FA",
+        "textColor": "#FFFFFF",
+        "fontScale": 1.0,
+        "sizeScale": 1.0,
+        "spinSeconds": 6.0,
+        "rotations": 4,
+        "sound": false,
+        "confetti": false,
+        "decorations": [
+          "spa",
+          "star"
+        ]
+      }
+    },
+    "prizes": [
+      {
+        "id": "P-100",
+        "nameAr": "١٠٠ نقطة",
+        "nameEn": "100 points",
+        "descriptionAr": "تُضاف لرصيدك فورًا",
+        "descriptionEn": "Added to your balance instantly",
+        "icon": "stars",
+        "image": null,
+        "category": "points",
+        "value": 100,
+        "quantity": null,
+        "enabled": true,
+        "weight": 0.1,
+        "seasonId": null,
+        "instructionsAr": "",
+        "instructionsEn": "",
+        "expiresAt": null
+      },
+      {
+        "id": "P-50",
+        "nameAr": "٥٠ نقطة",
+        "nameEn": "50 points",
+        "descriptionAr": "",
+        "descriptionEn": "",
+        "icon": "stars",
+        "image": null,
+        "category": "points",
+        "value": 50,
+        "quantity": null,
+        "enabled": true,
+        "weight": 0.25,
+        "seasonId": null,
+        "instructionsAr": "",
+        "instructionsEn": "",
+        "expiresAt": null
+      },
+      {
+        "id": "P-GIFT",
+        "nameAr": "هدية مميزة",
+        "nameEn": "Special gift",
+        "descriptionAr": "هدية من أمين الأسرة",
+        "descriptionEn": "A gift from the family secretary",
+        "icon": "card_giftcard",
+        "image": null,
+        "category": "gift",
+        "value": 0,
+        "quantity": 3,
+        "enabled": true,
+        "weight": 0.05,
+        "seasonId": null,
+        "instructionsAr": "استلمها من أمين الأسرة في الاجتماع القادم",
+        "instructionsEn": "Collect it from the secretary at the next meeting",
+        "expiresAt": "2027-03-31"
+      },
+      {
+        "id": "P-BADGE",
+        "nameAr": "وسام \"محظوظ\"",
+        "nameEn": "\"Lucky\" badge",
+        "descriptionAr": "وسام حصري يظهر في ملفك",
+        "descriptionEn": "An exclusive badge on your profile",
+        "icon": "workspace_premium",
+        "image": null,
+        "category": "badge",
+        "value": 0,
+        "quantity": null,
+        "enabled": true,
+        "weight": 0.2,
+        "seasonId": null,
+        "instructionsAr": "",
+        "instructionsEn": "",
+        "expiresAt": null
+      },
+      {
+        "id": "P-AGAIN",
+        "nameAr": "حاول مرة أخرى",
+        "nameEn": "Try again",
+        "descriptionAr": "",
+        "descriptionEn": "",
+        "icon": "replay",
+        "image": null,
+        "category": "none",
+        "value": 0,
+        "quantity": null,
+        "enabled": true,
+        "weight": 0.4,
+        "seasonId": null,
+        "instructionsAr": "",
+        "instructionsEn": "",
+        "expiresAt": null
+      }
+    ],
+    "familyId": "FAM-001"
+  },
+  {
+    "id": "WHL-FEAST",
+    "nameAr": "عجلة العيد",
+    "nameEn": "Feast Wheel",
+    "descriptionAr": "عجلة خاصة بالأعياد — مرة واحدة لكل مخدوم",
+    "descriptionEn": "Special feast wheel — once per student",
+    "enabled": true,
+    "published": true,
+    "archived": false,
+    "start": "2026-12-01",
+    "end": "2027-01-25",
+    "rules": {
+      "spinsPerStudent": 1,
+      "spinsPerDay": null,
+      "spinsPerWeek": null,
+      "cooldownHours": 0,
+      "minPoints": 20,
+      "gradeIds": [],
+      "familyIds": [],
+      "userIds": []
+    },
+    "style": {
+      "template": "festive",
+      "segmentColors": [
+        "#B3262E",
+        "#1F7A4D",
+        "#E7B73C",
+        "#B3262E",
+        "#1F7A4D",
+        "#E7B73C"
+      ],
+      "borderColor": "#E7B73C",
+      "centerColor": "#B3262E",
+      "pointerColor": "#E7B73C",
+      "backgroundColor": "#FFF6E5",
+      "textColor": "#FFFFFF",
+      "fontScale": 1.0,
+      "sizeScale": 1.0,
+      "spinSeconds": 5.0,
+      "rotations": 6,
+      "sound": false,
+      "confetti": true,
+      "decorations": [
+        "ac_unit",
+        "star"
+      ]
+    },
+    "seasonSkins": {
+      "nativity_fast": {
+        "template": "elegant",
+        "segmentColors": [
+          "#2E4A62",
+          "#4C6A85",
+          "#E7C873",
+          "#9FB6CC",
+          "#C7B07A"
+        ],
+        "borderColor": "#C9A227",
+        "centerColor": "#2E4A62",
+        "pointerColor": "#C9A227",
+        "backgroundColor": "#EEF3F8",
+        "textColor": "#FFFFFF",
+        "fontScale": 1.0,
+        "sizeScale": 1.0,
+        "spinSeconds": 6.5,
+        "rotations": 4,
+        "sound": false,
+        "confetti": false,
+        "decorations": [
+          "star"
+        ]
+      },
+      "nativity_feast": {
+        "template": "festive",
+        "segmentColors": [
+          "#B3262E",
+          "#1F7A4D",
+          "#E7B73C",
+          "#B3262E",
+          "#1F7A4D"
+        ],
+        "borderColor": "#E7B73C",
+        "centerColor": "#B3262E",
+        "pointerColor": "#E7B73C",
+        "backgroundColor": "#FFF6E5",
+        "textColor": "#FFFFFF",
+        "fontScale": 1.0,
+        "sizeScale": 1.0,
+        "spinSeconds": 5.0,
+        "rotations": 6,
+        "sound": false,
+        "confetti": true,
+        "decorations": [
+          "ac_unit",
+          "star",
+          "auto_awesome"
+        ]
+      },
+      "epiphany": {
+        "template": "festive",
+        "segmentColors": [
+          "#1F5F8B",
+          "#4FA3D1",
+          "#E7C873",
+          "#1F5F8B",
+          "#4FA3D1"
+        ],
+        "borderColor": "#E7C873",
+        "centerColor": "#1F5F8B",
+        "pointerColor": "#E7C873",
+        "backgroundColor": "#EAF5FB",
+        "textColor": "#FFFFFF",
+        "fontScale": 1.0,
+        "sizeScale": 1.0,
+        "spinSeconds": 5.0,
+        "rotations": 6,
+        "sound": false,
+        "confetti": true,
+        "decorations": [
+          "water_drop",
+          "star"
+        ]
+      }
+    },
+    "prizes": [
+      {
+        "id": "F-200",
+        "nameAr": "٢٠٠ نقطة",
+        "nameEn": "200 points",
+        "descriptionAr": "",
+        "descriptionEn": "",
+        "icon": "emoji_events",
+        "image": null,
+        "category": "points",
+        "value": 200,
+        "quantity": null,
+        "enabled": true,
+        "weight": 0.05,
+        "seasonId": "nativity_feast",
+        "instructionsAr": "",
+        "instructionsEn": "",
+        "expiresAt": null
+      },
+      {
+        "id": "F-75",
+        "nameAr": "٧٥ نقطة",
+        "nameEn": "75 points",
+        "descriptionAr": "",
+        "descriptionEn": "",
+        "icon": "stars",
+        "image": null,
+        "category": "points",
+        "value": 75,
+        "quantity": null,
+        "enabled": true,
+        "weight": 0.3,
+        "seasonId": null,
+        "instructionsAr": "",
+        "instructionsEn": "",
+        "expiresAt": null
+      },
+      {
+        "id": "F-VOUCH",
+        "nameAr": "قسيمة شراء من المتجر",
+        "nameEn": "Shop voucher",
+        "descriptionAr": "",
+        "descriptionEn": "",
+        "icon": "local_offer",
+        "image": null,
+        "category": "voucher",
+        "value": 50,
+        "quantity": 5,
+        "enabled": true,
+        "weight": 0.1,
+        "seasonId": null,
+        "instructionsAr": "اعرض القسيمة على أمين الأسرة",
+        "instructionsEn": "Show the voucher to the secretary",
+        "expiresAt": "2027-02-28"
+      },
+      {
+        "id": "F-BADGE",
+        "nameAr": "وسام العيد",
+        "nameEn": "Feast badge",
+        "descriptionAr": "",
+        "descriptionEn": "",
+        "icon": "workspace_premium",
+        "image": null,
+        "category": "badge",
+        "value": 0,
+        "quantity": null,
+        "enabled": true,
+        "weight": 0.2,
+        "seasonId": "nativity_feast",
+        "instructionsAr": "",
+        "instructionsEn": "",
+        "expiresAt": null
+      },
+      {
+        "id": "F-AGAIN",
+        "nameAr": "حاول مرة أخرى",
+        "nameEn": "Try again",
+        "descriptionAr": "",
+        "descriptionEn": "",
+        "icon": "replay",
+        "image": null,
+        "category": "none",
+        "value": 0,
+        "quantity": null,
+        "enabled": true,
+        "weight": 0.35,
+        "seasonId": null,
+        "instructionsAr": "",
+        "instructionsEn": "",
+        "expiresAt": null
+      }
+    ],
+    "familyId": "FAM-001"
+  },
+  {
+    "id": "WHL-LENT",
+    "nameAr": "عجلة الصوم (مسودة)",
+    "nameEn": "Lent Wheel (draft)",
+    "descriptionAr": "مسودة — غير منشورة",
+    "descriptionEn": "Draft — not published",
+    "enabled": true,
+    "published": false,
+    "archived": false,
+    "start": null,
+    "end": null,
+    "rules": {
+      "spinsPerStudent": null,
+      "spinsPerDay": null,
+      "spinsPerWeek": null,
+      "cooldownHours": 0,
+      "minPoints": 0,
+      "gradeIds": [],
+      "familyIds": [],
+      "userIds": []
+    },
+    "style": {
+      "template": "minimal",
+      "segmentColors": [
+        "#5B3A6B",
+        "#7B5C8A",
+        "#9A86A6"
+      ],
+      "borderColor": "#5B3A6B",
+      "centerColor": "#5B3A6B",
+      "pointerColor": "#3E2549",
+      "backgroundColor": "#F4EFF6",
+      "textColor": "#FFFFFF",
+      "fontScale": 1.0,
+      "sizeScale": 1.0,
+      "spinSeconds": 7.0,
+      "rotations": 3,
+      "sound": false,
+      "confetti": false,
+      "decorations": []
+    },
+    "seasonSkins": {},
+    "prizes": [
+      {
+        "id": "L-30",
+        "nameAr": "٣٠ نقطة",
+        "nameEn": "30 points",
+        "descriptionAr": "",
+        "descriptionEn": "",
+        "icon": "stars",
+        "image": null,
+        "category": "points",
+        "value": 30,
+        "quantity": null,
+        "enabled": true,
+        "weight": 0.5,
+        "seasonId": null,
+        "instructionsAr": "",
+        "instructionsEn": "",
+        "expiresAt": null
+      },
+      {
+        "id": "L-VERSE",
+        "nameAr": "آية الأسبوع",
+        "nameEn": "Verse of the week",
+        "descriptionAr": "آية للتأمل",
+        "descriptionEn": "A verse to meditate on",
+        "icon": "menu_book",
+        "image": null,
+        "category": "custom",
+        "value": 0,
+        "quantity": null,
+        "enabled": true,
+        "weight": 0.3,
+        "seasonId": null,
+        "instructionsAr": "",
+        "instructionsEn": "",
+        "expiresAt": null
+      },
+      {
+        "id": "L-AGAIN",
+        "nameAr": "حاول مرة أخرى",
+        "nameEn": "Try again",
+        "descriptionAr": "",
+        "descriptionEn": "",
+        "icon": "replay",
+        "image": null,
+        "category": "none",
+        "value": 0,
+        "quantity": null,
+        "enabled": true,
+        "weight": 0.2,
+        "seasonId": null,
+        "instructionsAr": "",
+        "instructionsEn": "",
+        "expiresAt": null
+      }
+    ],
+    "familyId": "FAM-001"
+  },
+  {
+    "id": "WHL-V-WEEKLY",
+    "familyId": "FAM-002",
+    "nameAr": "عجلة العذراء",
+    "nameEn": "Virgin Family Wheel",
+    "descriptionAr": "لفّتين كل يوم وجوايز من أسرة العذراء!",
+    "descriptionEn": "Two spins a day and prizes from the Virgin family!",
+    "enabled": true,
+    "published": true,
+    "archived": false,
+    "start": null,
+    "end": null,
+    "rules": {
+      "spinsPerStudent": null,
+      "spinsPerDay": null,
+      "spinsPerWeek": null,
+      "cooldownHours": 0,
+      "minPoints": 0,
+      "gradeIds": [],
+      "familyIds": [],
+      "userIds": []
+    },
+    "style": {
+      "template": "elegant",
+      "segmentColors": [
+        "#1F5F8B",
+        "#4FA3D1",
+        "#E7C873",
+        "#2E4A62",
+        "#9FB6CC",
+        "#C7B07A"
+      ],
+      "borderColor": "#E7C873",
+      "centerColor": "#1F5F8B",
+      "pointerColor": "#E7C873",
+      "backgroundColor": "#EAF5FB",
+      "textColor": "#FFFFFF",
+      "fontScale": 1.0,
+      "sizeScale": 1.0,
+      "spinSeconds": 5.5,
+      "rotations": 5,
+      "sound": false,
+      "confetti": true,
+      "decorations": [
+        "star",
+        "auto_awesome"
+      ]
+    },
+    "seasonSkins": {},
+    "prizes": [
+      {
+        "id": "V-5",
+        "nameAr": "٥ نقاط",
+        "nameEn": "5 points",
+        "icon": "stars",
+        "category": "points",
+        "value": 5,
+        "weight": 0.35
+      },
+      {
+        "id": "V-15",
+        "nameAr": "١٥ نقطة",
+        "nameEn": "15 points",
+        "icon": "stars",
+        "category": "points",
+        "value": 15,
+        "weight": 0.25
+      },
+      {
+        "id": "V-40",
+        "nameAr": "٤٠ نقطة",
+        "nameEn": "40 points",
+        "icon": "stars",
+        "category": "points",
+        "value": 40,
+        "weight": 0.08
+      },
+      {
+        "id": "V-ICON",
+        "nameAr": "أيقونة العذراء",
+        "nameEn": "Icon of the Virgin",
+        "icon": "card_giftcard",
+        "category": "gift",
+        "value": 0,
+        "quantity": 4,
+        "weight": 0.07,
+        "instructionsAr": "استلم الأيقونة من أمين أسرة العذراء.",
+        "instructionsEn": "Collect the icon from the Virgin family secretary."
+      },
+      {
+        "id": "V-CAFE",
+        "nameAr": "قسيمة كافتيريا",
+        "nameEn": "Cafeteria voucher",
+        "icon": "local_cafe",
+        "category": "voucher",
+        "value": 20,
+        "quantity": 10,
+        "weight": 0.1,
+        "instructionsAr": "اعرض القسيمة في الكافتيريا.",
+        "instructionsEn": "Show the voucher at the cafeteria."
+      },
+      {
+        "id": "V-AGAIN",
+        "nameAr": "جرّب تاني",
+        "nameEn": "Try again",
+        "icon": "replay",
+        "category": "none",
+        "value": 0,
+        "weight": 0.15
+      }
+    ]
+  }
+]

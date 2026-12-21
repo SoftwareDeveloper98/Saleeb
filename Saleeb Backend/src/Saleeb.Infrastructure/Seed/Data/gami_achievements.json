@@ -1,0 +1,110 @@
+[
+ {
+  "id": "GA-F1-01",
+  "familyId": "FAM-001",
+  "nameAr": "حضور أمين",
+  "nameEn": "Faithful attendance",
+  "descAr": "حضرت القداس بانتظام",
+  "descEn": "Attended Mass faithfully",
+  "kind": "medal",
+  "icon": "church",
+  "color": 4291404363,
+  "enabled": true
+ },
+ {
+  "id": "GA-F1-02",
+  "familyId": "FAM-001",
+  "nameAr": "بطل التحدي",
+  "nameEn": "Challenge champion",
+  "descAr": "خلصت تحدي صعب",
+  "descEn": "Completed a hard challenge",
+  "kind": "trophy",
+  "icon": "emoji_events",
+  "color": 4292911360,
+  "enabled": true
+ },
+ {
+  "id": "GA-F1-03",
+  "familyId": "FAM-001",
+  "nameAr": "قارئ متميز",
+  "nameEn": "Excellent reader",
+  "descAr": "قرأت الكتاب المقدس بالتزام",
+  "descEn": "Read the Bible with commitment",
+  "kind": "badge",
+  "icon": "menu_book",
+  "color": 4281236786,
+  "enabled": true
+ },
+ {
+  "id": "GA-F1-04",
+  "familyId": "FAM-001",
+  "nameAr": "نجم الأسبوع",
+  "nameEn": "Star of the week",
+  "descAr": "الأول على الأسرة هذا الأسبوع",
+  "descEn": "First place of the family this week",
+  "kind": "icon",
+  "icon": "star",
+  "color": 4280191205,
+  "enabled": true
+ },
+ {
+  "id": "GA-F1-05",
+  "familyId": "FAM-001",
+  "nameAr": "مشارك متميز",
+  "nameEn": "Outstanding participant",
+  "descAr": "شاركت في أكتر من نشاط",
+  "descEn": "Joined many activities",
+  "kind": "label",
+  "icon": "thumb_up",
+  "color": 4285143962,
+  "enabled": true
+ },
+ {
+  "id": "GA-F1-06",
+  "familyId": "FAM-001",
+  "nameAr": "بطل الأسرة",
+  "nameEn": "Family champion",
+  "descAr": "فزت بمنافسة الأسرة",
+  "descEn": "Won the family competition",
+  "kind": "trophy",
+  "icon": "military_tech",
+  "color": 4286258746,
+  "enabled": true
+ },
+ {
+  "id": "GA-F2-01",
+  "familyId": "FAM-002",
+  "nameAr": "ملتزم",
+  "nameEn": "Committed",
+  "descAr": "التزمت بكل التحديات",
+  "descEn": "Kept every challenge",
+  "kind": "badge",
+  "icon": "verified",
+  "color": 4281236786,
+  "enabled": true
+ },
+ {
+  "id": "GA-F2-02",
+  "familyId": "FAM-002",
+  "nameAr": "بطل المجموعة",
+  "nameEn": "Group champion",
+  "descAr": "الأول في مجموعتك",
+  "descEn": "First in your group",
+  "kind": "trophy",
+  "icon": "emoji_events",
+  "color": 4292911360,
+  "enabled": true
+ },
+ {
+  "id": "GA-F2-03",
+  "familyId": "FAM-002",
+  "nameAr": "خدوم",
+  "nameEn": "Servant heart",
+  "descAr": "ساعدت زمايلك",
+  "descEn": "Helped your friends",
+  "kind": "medal",
+  "icon": "volunteer_activism",
+  "color": 4291404363,
+  "enabled": true
+ }
+]

@@ -1,0 +1,230 @@
+using Microsoft.EntityFrameworkCore;
+using System.ComponentModel.DataAnnotations;
+
+namespace Saleeb.Application.Features;
+
+public interface IAuthService
+{
+    Task<AuthResponse> Login(LoginRequest r, CancellationToken ct);
+    Task<AuthResponse> Refresh(RefreshRequest r, CancellationToken ct);
+    Task<ApiResult> Logout(RefreshRequest r, CancellationToken ct);
+    Task<AuthResponse> Register(RegisterRequest r, CancellationToken ct);
+    Task<List<IdName>> Grades(CancellationToken ct);
+    Task<AppUserDto> Me(CancellationToken ct);
+    Task<UserQrDto> MeQr(CancellationToken ct);
+    Task<AuthResponse> ChangePassword(ChangePasswordRequest r, CancellationToken ct);
+    Task<RecoveryCodeDto> RequestPasswordReset(RecoveryRequestDto r, CancellationToken ct);
+    Task<ApiResult> ConfirmPasswordReset(RecoveryConfirmRequest r, CancellationToken ct);
+}
+
+public sealed class AuthService : ServiceBase, IAuthService
+{
+    private readonly IAppDbContext _db;
+ private readonly ITokenService _tokens;
+ private readonly IPasswordService _pw;
+ private readonly IAccessService _access;
+ private readonly IAuthStateCache _auth;
+ private readonly RecoveryOptions _recovery;
+    private readonly IQrTokenService _qr;
+
+    /// <summary>How long the personal account QR code stays valid (refreshed by the app before it expires).</summary>
+    public const int UserQrValiditySeconds = 120;
+
+    public AuthService(IAppDbContext db, ITokenService t, IPasswordService pw, IAccessService a, IAuthStateCache auth, RecoveryOptions recovery, IQrTokenService qr) { _db = db; _tokens = t; _pw = pw; _access = a; _auth = auth; _recovery = recovery; _qr = qr; }
+
+    public async Task<AuthResponse> Login(LoginRequest r, CancellationToken ct)
+    {
+        var u = await FindByIdentifierAsync(r.Identifier, ct);
+        var invalid = new ApiException(401, "invalid_credentials", "Invalid credentials.");
+        if (u == null) { _pw.Verify("", r.Password); throw invalid; }
+        if (u.LockedUntil > DateTime.UtcNow) throw new ApiException(423, "locked", "Account is temporarily locked. Try again later.");
+        if (!_pw.Verify(u.PasswordHash, r.Password))
+        {
+            u.FailedLogins++;
+            if (u.FailedLogins >= 5) { u.LockedUntil = DateTime.UtcNow.AddMinutes(10); u.FailedLogins = 0; }
+            await _db.SaveChangesAsync(ct);
+            throw invalid;
+        }
+        if (u.Status != "active") throw new ApiException(403, "account_inactive", "This account is not active.");
+        u.FailedLogins = 0; u.LockedUntil = null;
+        return await IssueAsync(u, r.DeviceId, ct);
+    }
+
+    public async Task<AuthResponse> Refresh(RefreshRequest r, CancellationToken ct)
+    {
+        var hash = _tokens.Hash(r.RefreshToken);
+        var t = await _db.RefreshTokens.FirstOrDefaultAsync(x => x.TokenHash == hash, ct);
+        if (t == null) throw new ApiException(401, "invalid_token", "Invalid refresh token.");
+        if (t.RevokedAt != null)
+        {
+            // reuse detection → revoke everything for this user
+            await _db.RefreshTokens.Where(x => x.UserId == t.UserId && x.RevokedAt == null).ExecuteUpdateAsync(s => s.SetProperty(x => x.RevokedAt, DateTime.UtcNow), ct);
+            throw new ApiException(401, "token_reused", "Refresh token was already used.");
+        }
+        if (t.ExpiresAt < DateTime.UtcNow) throw new ApiException(401, "token_expired", "Refresh token expired.");
+        var u = await _db.Users.FirstOrDefaultAsync(x => x.Id == t.UserId, ct);
+        if (u == null || u.Status != "active") throw new ApiException(401, "invalid_token", "Account is not active.");
+        t.RevokedAt = DateTime.UtcNow;
+        var res = await IssueAsync(u, r.DeviceId ?? t.DeviceId, ct, t);
+        return res;
+    }
+
+    public async Task<ApiResult> Logout(RefreshRequest r, CancellationToken ct)
+    {
+        var hash = _tokens.Hash(r.RefreshToken);
+        await _db.RefreshTokens.Where(x => x.TokenHash == hash && x.RevokedAt == null).ExecuteUpdateAsync(s => s.SetProperty(x => x.RevokedAt, DateTime.UtcNow), ct);
+        return NoContent();
+    }
+
+    public async Task<AuthResponse> Register(RegisterRequest r, CancellationToken ct)
+    {
+        _pw.Validate(r.Password);
+        var stage = await _db.Stages.Where(s => s.Id == r.GradeId).Select(s => new { s.Id, s.FamilyId }).FirstOrDefaultAsync(ct) ?? throw ApiException.Validation("gradeId", "Unknown stage.");
+        if (!await _db.Families.AnyAsync(f => f.Id == stage.FamilyId && f.Enabled, ct)) throw ApiException.Validation("gradeId", "This family is not accepting registrations.");
+        var phone = r.Phone.Trim();
+        if (await _db.Users.AnyAsync(u => u.Phone == phone, ct)) throw ApiException.Conflict("This phone number is already registered.", "duplicate_phone");
+        var nationalId = await ResolveNationalIdAsync(r.NationalId, ct);
+        var u = new User { Role = Roles.Student, FullName = r.FullName.Trim(), DisplayName = r.FullName.Trim(), Phone = phone, NationalId = nationalId, PasswordHash = _pw.Hash(r.Password), Status = "active" };
+        _db.Users.Add(u);
+        _db.FamilyMembers.Add(new FamilyMember { FamilyId = stage.FamilyId, UserId = u.Id, RoleInFamily = Roles.Student });
+        var group = await _db.Groups.Where(g => g.StageId == stage.Id).OrderBy(g => g.Order).Select(g => g.Id).FirstOrDefaultAsync(ct);
+        if (group != Guid.Empty) _db.GroupAssignments.Add(new GroupAssignment { GroupId = group, UserId = u.Id, AssignmentRole = "student" });
+        await _db.SaveChangesAsync(ct);
+        return await IssueAsync(u, null, ct);
+    }
+
+    public async Task<List<IdName>> Grades(CancellationToken ct)
+    {
+        var rows = await (from s in _db.Stages join f in _db.Families on s.FamilyId equals f.Id where f.Enabled orderby f.Name, s.Order select new IdName(s.Id, f.Name + " · " + s.Name)).Take(500).ToListAsync(ct);
+        return rows;
+    }
+
+    public async Task<AppUserDto> Me(CancellationToken ct)
+    {
+        var u = await _db.Users.FirstAsync(x => x.Id == _access.UserId, ct);
+        return await UserMapper.ToDtoAsync(_db, u, ct, _qr);
+    }
+
+    public async Task<UserQrDto> MeQr(CancellationToken ct)
+    {
+        var u = await _db.Users.FirstAsync(x => x.Id == _access.UserId, ct);
+        var now = DateTime.UtcNow;
+        return new UserQrDto(u.Id, u.Role, u.FullName, u.NationalId, _qr.Issue(u.Id, now), now, now.AddSeconds(UserQrValiditySeconds));
+    }
+
+    public async Task<AuthResponse> ChangePassword(ChangePasswordRequest r, CancellationToken ct)
+    {
+        if (r.Next != r.Confirm) throw ApiException.Validation("confirm", "Passwords do not match.");
+        var u = await _db.Users.FirstAsync(x => x.Id == _access.UserId, ct);
+        if (!_pw.Verify(u.PasswordHash, r.Current)) throw ApiException.Validation("current", "Current password is incorrect.");
+        _pw.Validate(r.Next);
+        if (_pw.Verify(u.PasswordHash, r.Next)) throw ApiException.Validation("next", "New password must differ from the current one.");
+        u.PasswordHash = _pw.Hash(r.Next); u.MustChangePassword = false; u.CredentialVersion++;
+        await _db.RefreshTokens.Where(x => x.UserId == u.Id && x.RevokedAt == null).ExecuteUpdateAsync(s => s.SetProperty(x => x.RevokedAt, DateTime.UtcNow), ct);
+        _db.AuditLogs.Add(new AuditLog { ActorId = u.Id, Action = "password.change", Entity = "User", EntityId = u.Id.ToString() });
+        await _db.SaveChangesAsync(ct); _auth.Invalidate(u.Id);
+        return await IssueAsync(u, null, ct);
+    }
+
+
+    // ---------------------------------------------------------------- self-service password recovery (6-digit code)
+    // Storage is one AppSetting per account (`auth.recovery.<userId>`): only the salted hash of the code, its expiry
+    // and the failed-attempt counter. Requesting a new code replaces the old one; confirming consumes it.
+
+    public const string RecoveryKeyPrefix = "auth.recovery.";
+    private static readonly TimeSpan RecoveryLifetime = TimeSpan.FromMinutes(10);
+    private const int RecoveryMaxAttempts = 5;
+    private const string DemoRecoveryCode = "123456";
+
+    private sealed record RecoveryPayload(string Hash, DateTime ExpiresAt, int Attempts);
+
+    private static string RecoveryKey(Guid userId) => RecoveryKeyPrefix + userId;
+    private static string RecoveryHash(Guid userId, string code)
+    {
+        var bytes = System.Text.Encoding.UTF8.GetBytes(userId.ToString("N") + ":" + code.Trim());
+        return Convert.ToHexString(System.Security.Cryptography.SHA256.HashData(bytes));
+    }
+
+    /// <summary>Resolves a login identifier: National ID first; in Development/Testing only, legacy identifiers (phone, email, username, legacy code) still work.</summary>
+    private async Task<User?> FindByIdentifierAsync(string identifier, CancellationToken ct)
+    {
+        var id = (identifier ?? "").Trim();
+        if (id.Length == 0) return null;
+        var byNationalId = await _db.Users.FirstOrDefaultAsync(x => x.NationalId == id, ct);
+        if (byNationalId != null || !_recovery.AllowLegacyIdentifiers) return byNationalId;
+        var lower = id.ToLowerInvariant();
+        return await _db.Users.FirstOrDefaultAsync(x => x.Phone == id || (x.Email != null && x.Email.ToLower() == lower) || (x.Username != null && x.Username.ToLower() == lower) || (x.LegacyCode != null && x.LegacyCode.ToLower() == lower), ct);
+    }
+
+    /// <summary>Uses the supplied 14-digit National ID when present (rejecting duplicates) or generates a unique one for self-registration.</summary>
+    private Task<string> ResolveNationalIdAsync(string? supplied, CancellationToken ct) => NationalIdRules.ResolveNewAsync(_db, supplied, ct);
+
+    private static RecoveryPayload? ReadRecovery(string? json)
+    {
+        if (string.IsNullOrWhiteSpace(json)) return null;
+        try { return System.Text.Json.JsonSerializer.Deserialize<RecoveryPayload>(json); }
+        catch (System.Text.Json.JsonException) { return null; }
+    }
+
+    private static string WriteRecovery(RecoveryPayload p) => System.Text.Json.JsonSerializer.Serialize(p);
+
+    public async Task<RecoveryCodeDto> RequestPasswordReset(RecoveryRequestDto r, CancellationToken ct)
+    {
+        var u = await FindByIdentifierAsync(r.Identifier, ct);
+        // Same answer for unknown accounts so the endpoint cannot probe for users.
+        if (u == null) return new RecoveryCodeDto(null);
+        var code = _recovery.DemoMode ? DemoRecoveryCode : System.Security.Cryptography.RandomNumberGenerator.GetInt32(0, 1000000).ToString("D6");
+        var payload = WriteRecovery(new RecoveryPayload(RecoveryHash(u.Id, code), DateTime.UtcNow.Add(RecoveryLifetime), 0));
+        var key = RecoveryKey(u.Id);
+        var row = await _db.AppSettings.FirstOrDefaultAsync(s => s.Key == key, ct);
+        if (row == null) _db.AppSettings.Add(new AppSetting { Key = key, Json = payload });
+        else { row.Json = payload; row.UpdatedAt = DateTime.UtcNow; row.IsDeleted = false; }
+        _db.AuditLogs.Add(new AuditLog { ActorId = u.Id, Action = "password.recovery.requested", Entity = "User", EntityId = u.Id.ToString() });
+        await _db.SaveChangesAsync(ct);
+        return new RecoveryCodeDto(_recovery.DemoMode ? code : null);
+    }
+
+    public async Task<ApiResult> ConfirmPasswordReset(RecoveryConfirmRequest r, CancellationToken ct)
+    {
+        var invalid = ApiException.Validation("code", "The recovery code is invalid or has expired.");
+        var u = await FindByIdentifierAsync(r.Identifier, ct) ?? throw invalid;
+        var key = RecoveryKey(u.Id);
+        var row = await _db.AppSettings.FirstOrDefaultAsync(s => s.Key == key, ct);
+        var payload = row == null ? null : ReadRecovery(row.Json);
+        if (payload == null || payload.ExpiresAt <= DateTime.UtcNow || payload.Attempts >= RecoveryMaxAttempts) throw invalid;
+
+        var supplied = System.Text.Encoding.UTF8.GetBytes(RecoveryHash(u.Id, r.Code));
+        var expected = System.Text.Encoding.UTF8.GetBytes(payload.Hash);
+        if (supplied.Length != expected.Length || !System.Security.Cryptography.CryptographicOperations.FixedTimeEquals(supplied, expected))
+        {
+            payload = payload with { Attempts = payload.Attempts + 1 };
+            row!.Json = WriteRecovery(payload);
+            await _db.SaveChangesAsync(ct);
+            throw invalid;
+        }
+
+        _pw.Validate(r.NewPassword);
+        u.PasswordHash = _pw.Hash(r.NewPassword);
+        u.MustChangePassword = false;
+        u.CredentialVersion++;
+        u.FailedLogins = 0;
+        u.LockedUntil = null;
+        row!.Json = "{}";
+        row.IsDeleted = true;
+        await _db.RefreshTokens.Where(x => x.UserId == u.Id && x.RevokedAt == null).ExecuteUpdateAsync(s => s.SetProperty(x => x.RevokedAt, DateTime.UtcNow), ct);
+        _db.AuditLogs.Add(new AuditLog { ActorId = u.Id, Action = "password.recovery.completed", Entity = "User", EntityId = u.Id.ToString() });
+        await _db.SaveChangesAsync(ct);
+        _auth.Invalidate(u.Id);
+        return NoContent();
+    }
+
+    private async Task<AuthResponse> IssueAsync(User u, string? deviceId, CancellationToken ct, RefreshToken? replaced = null)
+    {
+        var (token, hash) = _tokens.NewRefreshToken();
+        var rt = new RefreshToken { UserId = u.Id, TokenHash = hash, DeviceId = deviceId, ExpiresAt = DateTime.UtcNow.AddDays(_tokens.RefreshDays) };
+        _db.RefreshTokens.Add(rt);
+        if (replaced != null) replaced.ReplacedByTokenId = rt.Id;
+        await _db.SaveChangesAsync(ct);
+        return new AuthResponse(await UserMapper.ToDtoAsync(_db, u, ct, _qr), _tokens.CreateAccessToken(u), token, _tokens.AccessSeconds);
+    }
+}

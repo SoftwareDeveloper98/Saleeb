@@ -1,0 +1,4 @@
+{
+  "APP_FLAVOR": "production",
+  "API_BASE_URL": "https://REPLACE-WITH-YOUR-API-HOST/api/v1/"
+}

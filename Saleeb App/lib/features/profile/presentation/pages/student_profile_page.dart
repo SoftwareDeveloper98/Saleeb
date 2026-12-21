@@ -1,0 +1,314 @@
+import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:go_router/go_router.dart';
+import 'package:flutter/material.dart';
+import 'package:saleeb_app/app/app_routes.dart';
+import 'package:saleeb_app/core/constants/app_colors.dart';
+import 'package:saleeb_app/core/l10n/l10n.dart';
+import 'package:saleeb_app/core/routing/nav.dart';
+import 'package:saleeb_app/core/theme/app_text_theme.dart';
+import 'package:saleeb_app/core/utils/arabic.dart';
+import 'package:saleeb_app/core/widgets/saleeb_buttons.dart';
+import 'package:saleeb_app/core/widgets/saleeb_card.dart';
+import 'package:saleeb_app/core/widgets/saleeb_header.dart';
+import 'package:saleeb_app/core/widgets/gold_pill.dart';
+import 'package:saleeb_app/core/widgets/skeleton.dart';
+import 'package:saleeb_app/core/widgets/state_views.dart';
+import 'package:saleeb_app/core/widgets/user_avatar.dart';
+import 'package:saleeb_app/features/gamification/presentation/student/gami_student_pages.dart' show AchievementsGallery;
+import 'package:saleeb_app/features/shop/presentation/shop_ui.dart';
+import 'package:saleeb_app/features/shop/presentation/student/shop_page.dart' show ShopRoutes;
+import 'package:saleeb_app/features/attendance/presentation/cubit/sessions_cubit.dart';
+import 'package:saleeb_app/features/auth/presentation/bloc/auth_bloc.dart';
+import 'package:saleeb_app/features/profile/domain/entities/student_profile.dart';
+import 'package:saleeb_app/features/profile/presentation/cubit/profile_cubit.dart';
+
+IconData achievementIcon(String key) => switch (key) {
+  'calendar' => Icons.event_available_rounded,
+  'star' => Icons.star_rounded,
+  'book' => Icons.menu_book_rounded,
+  'heart' => Icons.favorite_rounded,
+  'trophy' => Icons.emoji_events_rounded,
+  _ => Icons.military_tech_rounded,
+};
+
+/// "حسابي" tab.
+class StudentProfilePage extends StatelessWidget {
+  const StudentProfilePage({super.key});
+
+  @override
+  Widget build(BuildContext context) {
+    return SaleebPage(
+      title: 'حسابي',
+      child: BlocBuilder<ProfileCubit, ProfileState>(
+        builder: (context, state) {
+          switch (state.status) {
+            case LoadStatus.loading:
+              return const SkeletonList(count: 4, itemHeight: 110);
+            case LoadStatus.failure:
+              return ErrorState(
+                onRetry: () => context.read<ProfileCubit>().load(),
+              );
+            case LoadStatus.success:
+              return _Body(profile: state.profile!);
+          }
+        },
+      ),
+    );
+  }
+}
+
+class _Body extends StatelessWidget {
+  const _Body({required this.profile});
+
+  final StudentProfile profile;
+
+  @override
+  Widget build(BuildContext context) {
+    final p = profile;
+    return RefreshIndicator(
+      color: AppColors.wine,
+      onRefresh: () => context.read<ProfileCubit>().load(silent: true),
+      child: ListView(
+        padding: const EdgeInsets.fromLTRB(16, 0, 16, 24),
+        children: [
+          SaleebCard(
+            child: Row(
+              children: [
+                UserAvatar(
+                  name: p.displayName,
+                  imagePath: p.avatar,
+                  radius: 38,
+                ),
+                const SizedBox(width: 14),
+                Expanded(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Text(
+                        p.fullName,
+                        style: AppText.h1.copyWith(fontSize: 19),
+                      ),
+                      const SizedBox(height: 4),
+                      GoldPill(p.gradeName, rays: false, large: false),
+                      const SizedBox(height: 4),
+                      Text(
+                        '${p.familyName} • ${p.className}',
+                        style: AppText.caption,
+                      ),
+                    ],
+                  ),
+                ),
+              ],
+            ),
+          ),
+          const SizedBox(height: 10),
+          SecondaryButton(
+            label: context.t('social.myProfile'),
+            icon: Icons.photo_library_outlined,
+            onPressed: () => context.push(AppRoutes.profile(context.me.id)),
+          ),
+          const SizedBox(height: 10),
+          Row(
+            children: [
+              Expanded(
+                child: SaleebCard(
+                  onTap: () => context.push(AppRoutes.attendanceHistory),
+                  child: Column(
+                    children: [
+                      Icon(
+                        Icons.event_available_rounded,
+                        color: AppColors.wine,
+                        size: 30,
+                      ),
+                      Text('سجل الحضور', style: AppText.h3),
+                    ],
+                  ),
+                ),
+              ),
+              const SizedBox(width: 10),
+              Expanded(
+                child: SaleebCard(
+                  child: Column(
+                    children: [
+                      Text('رصيدك', style: AppText.caption),
+                      FamilyCurrencyChip(amount: p.points, user: context.me, onTap: () => context.push(ShopRoutes.wallet)),
+                    ],
+                  ),
+                ),
+              ),
+            ],
+          ),
+          const SizedBox(height: 14),
+          if (context.me.isStudent) ...[AchievementsGallery(studentId: context.me.id), const SizedBox(height: 14)],
+          const SectionTitle('البيانات الأساسية'),
+          const SizedBox(height: 8),
+          SaleebCard(
+            child: Column(
+              children: [
+                _Row('الاسم', p.fullName),
+                _Row('رقم الموبايل', p.phone),
+                _Row('الصف الدراسي', p.gradeName),
+                _Row('الكنيسة', p.churchName),
+                _Row('تاريخ الميلاد', p.birthDate?.arabicFullDate),
+                if (p.guardian != null)
+                  _Row(
+                    'ولي الأمر',
+                    '${p.guardian!.name} • ${p.guardian!.phone}',
+                  ),
+              ],
+            ),
+          ),
+          const SizedBox(height: 14),
+          const SectionTitle('أب الاعتراف'),
+          const SizedBox(height: 8),
+          SaleebCard(
+            child: _Row(
+              'الاسم',
+              p.confessionFather,
+              hint: 'أضف اسم أب اعترافك',
+            ),
+          ),
+          const SizedBox(height: 14),
+          const SectionTitle('المواهب والمهارات'),
+          const SizedBox(height: 8),
+          SaleebCard(
+            child: p.talents.isEmpty
+                ? Text('لسه مضفتش مواهب', style: AppText.bodyMuted)
+                : Wrap(
+                    spacing: 8,
+                    runSpacing: 8,
+                    children: [
+                      for (final t in p.talents)
+                        Chip(
+                          label: Text(t, style: AppText.chip),
+                          backgroundColor: AppColors.goldSoft,
+                          side: BorderSide(
+                            color: AppColors.gold.withValues(alpha: 0.6),
+                          ),
+                        ),
+                    ],
+                  ),
+          ),
+          const SizedBox(height: 14),
+          SectionTitle(
+            'الإنجازات (${ar(p.unlockedCount)}/${ar(p.achievements.length)})',
+          ),
+          const SizedBox(height: 8),
+          SizedBox(
+            height: 112,
+            child: ListView.separated(
+              scrollDirection: Axis.horizontal,
+              itemCount: p.achievements.length,
+              separatorBuilder: (_, _) => const SizedBox(width: 10),
+              itemBuilder: (_, i) => _AchievementBadge(a: p.achievements[i]),
+            ),
+          ),
+          const SizedBox(height: 18),
+          PrimaryButton(
+            label: 'تعديل البيانات',
+            icon: Icons.edit_outlined,
+            onPressed: () async {
+              await context.push(AppRoutes.editProfile, extra: p);
+              if (context.mounted) {
+                context.read<ProfileCubit>().load(silent: true);
+              }
+            },
+          ),
+          const SizedBox(height: 10),
+          SecondaryButton(
+            label: 'تسجيل الخروج',
+            icon: Icons.logout_rounded,
+            onPressed: () =>
+                context.read<AuthBloc>().add(const AuthLogoutRequested()),
+          ),
+          const SizedBox(height: 10),
+          Row(
+            mainAxisAlignment: MainAxisAlignment.center,
+            children: [
+              Icon(
+                Icons.lock_outline_rounded,
+                size: 15,
+                color: AppColors.textMuted,
+              ),
+              const SizedBox(width: 6),
+              Text(
+                'بياناتك الشخصية متاحة للخدام المسؤولين فقط.',
+                style: AppText.caption,
+              ),
+            ],
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+class _Row extends StatelessWidget {
+  const _Row(this.label, this.value, {this.hint = 'غير مضاف'});
+
+  final String label;
+  final String? value;
+  final String hint;
+
+  @override
+  Widget build(BuildContext context) {
+    return Padding(
+      padding: const EdgeInsets.symmetric(vertical: 5),
+      child: Row(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          SizedBox(
+            width: 104,
+            child: Text('$label:', style: AppText.bodyMuted),
+          ),
+          Expanded(
+            child: Text(
+              value ?? hint,
+              style: value == null
+                  ? AppText.bodyMuted
+                  : AppText.h3.copyWith(fontSize: 14.5),
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+class _AchievementBadge extends StatelessWidget {
+  const _AchievementBadge({required this.a});
+
+  final Achievement a;
+
+  @override
+  Widget build(BuildContext context) {
+    return Opacity(
+      opacity: a.unlocked ? 1 : 0.45,
+      child: SizedBox(
+        width: 96,
+        child: SaleebCard(
+          padding: const EdgeInsets.all(8),
+          child: Column(
+            mainAxisAlignment: MainAxisAlignment.center,
+            children: [
+              Icon(
+                achievementIcon(a.icon),
+                color: a.unlocked ? AppColors.gold : AppColors.textMuted,
+                size: 34,
+              ),
+              const SizedBox(height: 4),
+              Text(
+                a.title,
+                style: AppText.caption.copyWith(
+                  color: AppColors.textDark,
+                  fontWeight: FontWeight.w800,
+                ),
+                textAlign: TextAlign.center,
+              ),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+}

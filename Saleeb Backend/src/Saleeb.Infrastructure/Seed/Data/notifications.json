@@ -1,0 +1,151 @@
+[
+ {
+  "id": "N-001",
+  "audience": "role:student",
+  "category": "verse",
+  "title": "آية الصبح",
+  "body": "افرحوا في الرب كل حين. فيلبي ٤:٤",
+  "minutesAgo": 125,
+  "defaultRead": false,
+  "link": "/shared/bible",
+  "titleEn": "Morning Verse",
+  "bodyEn": "Rejoice in the Lord always. Philippians 4:4"
+ },
+ {
+  "id": "N-002",
+  "audience": "STU-0001",
+  "category": "meeting",
+  "title": "الاجتماع بدأ.. مستنيينك",
+  "body": "اتأخرت علينا يا مينا، يلا تعالى!",
+  "minutesAgo": 25,
+  "defaultRead": false,
+  "link": "/student/qr",
+  "titleEn": "The meeting has started.. waiting for you",
+  "bodyEn": "You're late, Mina! Come on!"
+ },
+ {
+  "id": "N-003",
+  "audience": "STU-0001",
+  "category": "missed",
+  "title": "وحشتنا النهارده",
+  "body": "ماشفناكش في الاجتماع، طمّنا عليك.",
+  "minutesAgo": 1500,
+  "defaultRead": false,
+  "titleEn": "We missed you today",
+  "bodyEn": "We didn't see you at the meeting, let us know you're okay."
+ },
+ {
+  "id": "N-004",
+  "audience": "STU-0001",
+  "category": "birthday",
+  "title": "كل سنة وإنت طيب يا مينا!",
+  "body": "ربنا يفرّح قلبك ويبارك سنتك الجديدة.",
+  "minutesAgo": 2900,
+  "defaultRead": true,
+  "titleEn": "Happy birthday, Mina!",
+  "bodyEn": "May God fill your heart with joy and bless your new year."
+ },
+ {
+  "id": "N-005",
+  "audience": "role:student",
+  "category": "trip",
+  "title": "جاهز لرحلة الأسرة؟",
+  "body": "افتح التفاصيل واعرف المعاد.",
+  "minutesAgo": 110,
+  "defaultRead": false,
+  "link": "/shared/events/EV-01",
+  "titleEn": "Ready for the family trip?",
+  "bodyEn": "Open the details to see the time."
+ },
+ {
+  "id": "N-006",
+  "audience": "role:student",
+  "category": "mass",
+  "title": "قداس الأسرة",
+  "body": "تعالى نصلي مع بعض، شوف المعاد والتفاصيل.",
+  "minutesAgo": 1600,
+  "defaultRead": true,
+  "link": "/shared/events/EV-02",
+  "titleEn": "Family Mass",
+  "bodyEn": "Come let's pray together; check the time and details."
+ },
+ {
+  "id": "N-007",
+  "audience": "role:student",
+  "category": "competition",
+  "title": "مسابقة جديدة مستنياك!",
+  "body": "افتح وشوف المسابقة وشارك مع صحابك.",
+  "minutesAgo": 60,
+  "defaultRead": false,
+  "link": "/student/competition",
+  "titleEn": "A new competition is waiting for you!",
+  "bodyEn": "Open it, check the competition, and join with your friends."
+ },
+ {
+  "id": "N-008",
+  "audience": "STU-0001",
+  "category": "points",
+  "title": "خدت ١٠ ستافرو",
+  "body": "حضورك اجتماع الجمعة اتحسب لك.",
+  "minutesAgo": 9000,
+  "defaultRead": true,
+  "titleEn": "You got 10 Stafro",
+  "bodyEn": "Your attendance at Friday's meeting was counted for you."
+ },
+ {
+  "id": "N-009",
+  "audience": "STU-0001",
+  "category": "achievement",
+  "title": "إنجاز جديد: مواظب",
+  "body": "حضرت ٣ اجتماعات متتالية وفتحت إنجاز جديد.",
+  "minutesAgo": 4000,
+  "defaultRead": false,
+  "link": "/shared/achievements",
+  "titleEn": "New achievement: Consistent",
+  "bodyEn": "You attended 3 meetings in a row and unlocked a new achievement."
+ },
+ {
+  "id": "N-010",
+  "audience": "role:student",
+  "category": "announcement",
+  "title": "اجتماع الجمعة الجاية",
+  "body": "الاجتماع في معاده الساعة ٦ مساءً.",
+  "minutesAgo": 300,
+  "defaultRead": true,
+  "titleEn": "Next Friday's Meeting",
+  "bodyEn": "The meeting is at 6 PM as usual."
+ },
+ {
+  "id": "N-101",
+  "audience": "role:servant",
+  "category": "meeting",
+  "title": "جلسة الحضور القادمة",
+  "body": "افتح جلسة الحضور أول ما الاجتماع يبدأ.",
+  "minutesAgo": 90,
+  "defaultRead": false,
+  "titleEn": "Upcoming attendance session",
+  "bodyEn": "Open the attendance session as soon as the meeting starts."
+ },
+ {
+  "id": "N-102",
+  "audience": "SRV-0001",
+  "category": "missed",
+  "title": "طلاب محتاجين افتقاد",
+  "body": "٣ طلاب غابوا عن اجتماع الجمعة اللي فات.",
+  "minutesAgo": 1400,
+  "defaultRead": false,
+  "titleEn": "Students need a follow-up",
+  "bodyEn": "3 students missed last Friday's meeting."
+ },
+ {
+  "id": "N-103",
+  "audience": "role:servant",
+  "category": "announcement",
+  "title": "تحديث للخدام",
+  "body": "بنجهز لرحلة الأسرة، تابع التفاصيل قريباً.",
+  "minutesAgo": 4300,
+  "defaultRead": true,
+  "titleEn": "Servants update",
+  "bodyEn": "We're preparing for the family trip; stay tuned for details."
+ }
+]

@@ -1,0 +1,360 @@
+[
+ {
+  "familyId": "FAM-001",
+  "config": {
+   "kind": "internal_in_app",
+   "seasonalEnabled": true,
+   "forcedSeasonId": null,
+   "campaigns": [
+    {
+     "id": "welcome_tour",
+     "nameAr": "جولة ترحيب أسرة صليب",
+     "nameEn": "Saleeb welcome",
+     "enabled": true,
+     "priority": 10,
+     "trigger": "afterLogin",
+     "frequency": "once",
+     "intervalDays": 7,
+     "roles": [],
+     "groupIds": [],
+     "userIds": [],
+     "canSkip": true,
+     "canReplay": true,
+     "revision": 1,
+     "slides": [
+      {
+       "id": "s1",
+       "titleAr": "أهلاً بك في أسرة صليب",
+       "titleEn": "Welcome to Saleeb",
+       "bodyAr": "اجتماعاتنا وأنشطتنا وأخبارنا هنا.",
+       "bodyEn": "Our meetings, activities and news are here.",
+       "icon": "church",
+       "animation": "fade"
+      },
+      {
+       "id": "s2",
+       "titleAr": "مجتمع الأسرة",
+       "titleEn": "Family community",
+       "bodyAr": "شارك صورك وتابع أصدقاءك.",
+       "bodyEn": "Share photos and follow your friends.",
+       "icon": "groups",
+       "animation": "slide",
+       "actionRoute": "community",
+       "actionLabelAr": "افتح المجتمع",
+       "actionLabelEn": "Open community"
+      },
+      {
+       "id": "s3",
+       "titleAr": "اجمع النقاط",
+       "titleEn": "Collect points",
+       "bodyAr": "كل حضور ونشاط يعطيك نقاطاً.",
+       "bodyEn": "Every attendance earns points.",
+       "icon": "star",
+       "animation": "scale",
+       "actionRoute": "shop",
+       "actionLabelAr": "المتجر",
+       "actionLabelEn": "Shop"
+      }
+     ],
+     "seasonal": {}
+    },
+    {
+     "id": "servants_guide",
+     "nameAr": "دليل خدام صليب",
+     "nameEn": "Servants guide",
+     "enabled": true,
+     "priority": 5,
+     "trigger": "afterLogin",
+     "frequency": "once",
+     "intervalDays": 7,
+     "roles": [
+      "servant"
+     ],
+     "groupIds": [],
+     "userIds": [],
+     "canSkip": true,
+     "canReplay": true,
+     "revision": 1,
+     "slides": [
+      {
+       "id": "g1",
+       "titleAr": "أدواتك كخادم",
+       "titleEn": "Your servant tools",
+       "bodyAr": "سجّل الحضور وتابع مخدوميك.",
+       "bodyEn": "Take attendance and follow your students.",
+       "icon": "groups",
+       "animation": "fade"
+      }
+     ],
+     "seasonal": {}
+    }
+   ]
+  }
+ },
+ {
+  "familyId": "FAM-002",
+  "config": {
+   "kind": "internal_in_app",
+   "seasonalEnabled": true,
+   "forcedSeasonId": null,
+   "campaigns": [
+    {
+     "id": "welcome_tour",
+     "nameAr": "جولة ترحيب أسرة العذراء",
+     "nameEn": "Virgin Mary family welcome",
+     "enabled": true,
+     "priority": 10,
+     "trigger": "afterLogin",
+     "frequency": "once",
+     "intervalDays": 7,
+     "roles": [],
+     "groupIds": [],
+     "userIds": [],
+     "canSkip": true,
+     "canReplay": true,
+     "revision": 1,
+     "slides": [
+      {
+       "id": "s1",
+       "titleAr": "أهلاً بك في أسرة العذراء",
+       "titleEn": "Welcome to the Virgin Mary family",
+       "bodyAr": "هنا تجد الألحان والتسبحة وأخبار الأسرة.",
+       "bodyEn": "Hymns, praise nights and family news live here.",
+       "icon": "church",
+       "animation": "fade"
+      },
+      {
+       "id": "s2",
+       "titleAr": "اجتماع الجمعة",
+       "titleEn": "Friday meeting",
+       "bodyAr": "نلتقي كل جمعة بعد القداس.",
+       "bodyEn": "We meet every Friday after Liturgy.",
+       "icon": "event",
+       "animation": "fade",
+       "actionRoute": "events",
+       "actionLabelAr": "الفعاليات",
+       "actionLabelEn": "Events"
+      }
+     ],
+     "seasonal": {}
+    },
+    {
+     "id": "youth_service",
+     "nameAr": "خدمة الشباب",
+     "nameEn": "Youth service",
+     "enabled": true,
+     "priority": 3,
+     "trigger": "newFeature",
+     "frequency": "once",
+     "intervalDays": 7,
+     "roles": [
+      "student"
+     ],
+     "groupIds": [],
+     "userIds": [],
+     "canSkip": true,
+     "canReplay": true,
+     "revision": 1,
+     "slides": [
+      {
+       "id": "y1",
+       "titleAr": "شباب العذراء",
+       "titleEn": "Youth of the Virgin Mary",
+       "bodyAr": "انضم لخدمة الشباب هذا الشهر.",
+       "bodyEn": "Join the youth service this month.",
+       "icon": "star",
+       "animation": "fade"
+      }
+     ],
+     "seasonal": {}
+    }
+   ]
+  }
+ },
+ {
+  "familyId": "*",
+  "config": {
+   "kind": "internal_in_app",
+   "seasonalEnabled": true,
+   "forcedSeasonId": null,
+   "campaigns": [
+    {
+     "id": "welcome_tour",
+     "nameAr": "جولة الترحيب",
+     "nameEn": "Welcome tour",
+     "enabled": true,
+     "priority": 10,
+     "trigger": "afterLogin",
+     "frequency": "once",
+     "intervalDays": 7,
+     "roles": [],
+     "familyIds": [],
+     "userIds": [],
+     "canSkip": true,
+     "canReplay": true,
+     "revision": 1,
+     "slides": [
+      {
+       "id": "s1",
+       "titleAr": "أهلاً بك في أسرة صليب",
+       "titleEn": "Welcome to Saleeb",
+       "bodyAr": "هنا تجد اجتماعاتك وفعالياتك ونقاطك ومجتمع أسرتك في مكان واحد.",
+       "bodyEn": "Your meetings, events, points and family community in one place.",
+       "icon": "church",
+       "animation": "fade"
+      },
+      {
+       "id": "s2",
+       "titleAr": "المجتمع والأصدقاء",
+       "titleEn": "Community and friends",
+       "bodyAr": "شارك صورك وأفكارك، وتابع أصدقاءك في أسرتك.",
+       "bodyEn": "Share photos and thoughts and follow your friends.",
+       "icon": "groups",
+       "animation": "slide",
+       "actionRoute": "community",
+       "actionLabelAr": "افتح المجتمع",
+       "actionLabelEn": "Open community"
+      },
+      {
+       "id": "s3",
+       "titleAr": "اجمع النقاط",
+       "titleEn": "Collect points",
+       "bodyAr": "كل حضور ونشاط يعطيك نقاطاً تستبدلها بهدايا من المتجر.",
+       "bodyEn": "Every attendance and activity earns points you can spend in the shop.",
+       "icon": "star",
+       "animation": "scale",
+       "actionRoute": "shop",
+       "actionLabelAr": "زيارة المتجر",
+       "actionLabelEn": "Visit the shop"
+      }
+     ],
+     "seasonal": {
+      "nativity_feast": {
+       "enabled": true,
+       "slides": [
+        {
+         "id": "n1",
+         "titleAr": "كل عام وأنت بخير",
+         "titleEn": "Merry Christmas",
+         "bodyAr": "نصلي أن تملأ بهجة الميلاد بيتك وأسرتك.",
+         "bodyEn": "May the joy of Christmas fill your home and family.",
+         "icon": "star",
+         "animation": "fade"
+        },
+        {
+         "id": "n2",
+         "titleAr": "فعاليات العيد",
+         "titleEn": "Feast activities",
+         "bodyAr": "تعرف على فعاليات الميلاد وسجّل مكانك.",
+         "bodyEn": "See the Christmas activities and book your place.",
+         "icon": "event",
+         "animation": "slide",
+         "actionRoute": "events",
+         "actionLabelAr": "الفعاليات",
+         "actionLabelEn": "Events"
+        }
+       ]
+      }
+     }
+    },
+    {
+     "id": "wheel_new",
+     "nameAr": "عجلة الحظ",
+     "nameEn": "Lucky Wheel",
+     "enabled": true,
+     "priority": 20,
+     "trigger": "newFeature",
+     "frequency": "once",
+     "intervalDays": 7,
+     "roles": [
+      "student"
+     ],
+     "familyIds": [],
+     "userIds": [],
+     "canSkip": true,
+     "canReplay": true,
+     "revision": 1,
+     "slides": [
+      {
+       "id": "w1",
+       "titleAr": "جديد: عجلة الحظ",
+       "titleEn": "New: the Lucky Wheel",
+       "bodyAr": "لف العجلة واربح جوائز ونقاط حسب قواعد كل عجلة.",
+       "bodyEn": "Spin the wheel and win prizes and points under each wheel's rules.",
+       "icon": "star",
+       "animation": "scale",
+       "actionRoute": "spin",
+       "actionLabelAr": "جرّب الآن",
+       "actionLabelEn": "Try it now"
+      }
+     ],
+     "seasonal": {}
+    },
+    {
+     "id": "events_tip",
+     "nameAr": "التسجيل في الفعاليات",
+     "nameEn": "Event registration",
+     "enabled": true,
+     "priority": 5,
+     "trigger": "featureOpen",
+     "featureRoute": "/shared/events",
+     "frequency": "once",
+     "intervalDays": 7,
+     "roles": [],
+     "familyIds": [],
+     "userIds": [],
+     "canSkip": true,
+     "canReplay": true,
+     "revision": 1,
+     "slides": [
+      {
+       "id": "e1",
+       "titleAr": "سجّل في الفعاليات",
+       "titleEn": "Register for events",
+       "bodyAr": "افتح أي فعالية واضغط تسجيل لتحجز مكانك. الأماكن محدودة أحياناً.",
+       "bodyEn": "Open any event and tap register to reserve your place. Spots can be limited.",
+       "icon": "event",
+       "animation": "slide"
+      }
+     ],
+     "seasonal": {}
+    },
+    {
+     "id": "staff_tools",
+     "nameAr": "أدوات الخدمة",
+     "nameEn": "Staff tools",
+     "enabled": true,
+     "priority": 15,
+     "trigger": "afterLogin",
+     "frequency": "once",
+     "intervalDays": 7,
+     "roles": [
+      "servant",
+      "assistant_secretary",
+      "secretary"
+     ],
+     "familyIds": [],
+     "userIds": [],
+     "canSkip": true,
+     "canReplay": true,
+     "revision": 1,
+     "slides": [
+      {
+       "id": "t1",
+       "titleAr": "أدواتك للخدمة",
+       "titleEn": "Your service tools",
+       "bodyAr": "الأدوات التي تظهر لك تحددها الصلاحيات التي منحها لك المسؤول.",
+       "bodyEn": "The tools you see depend on the permissions the admin gave you.",
+       "icon": "school",
+       "animation": "fade",
+       "actionRoute": "/staff/tools",
+       "actionLabelAr": "افتح الأدوات",
+       "actionLabelEn": "Open tools"
+      }
+     ],
+     "seasonal": {}
+    }
+   ]
+  }
+ }
+]

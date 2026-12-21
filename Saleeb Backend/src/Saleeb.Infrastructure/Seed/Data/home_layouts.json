@@ -1,0 +1,848 @@
+[
+ {
+  "familyId": "FAM-001",
+  "sections": [
+   {
+    "id": "competitions",
+    "type": "competitions",
+    "enabled": true,
+    "titleAr": "المسابقات والإنجازات",
+    "titleEn": "Competitions & Achievements",
+    "descAr": "",
+    "descEn": "",
+    "icon": "trophy",
+    "audience": [],
+    "source": "posts",
+    "items": [],
+    "settings": {
+     "route": "competition"
+    }
+   },
+   {
+    "id": "season",
+    "type": "seasonBanner",
+    "enabled": true,
+    "titleAr": "",
+    "titleEn": "",
+    "descAr": "",
+    "descEn": "",
+    "audience": [],
+    "source": "posts",
+    "items": [],
+    "settings": {
+     "showName": true,
+     "showGreeting": true,
+     "showTitle": true,
+     "showBody": true,
+     "showImage": true,
+     "showLinks": true,
+     "maxItems": 6
+    }
+   },
+   {
+    "id": "verse",
+    "type": "verse",
+    "enabled": true,
+    "titleAr": "آية اليوم",
+    "titleEn": "Verse of the day",
+    "image": "assets/images/saleeb/hero_home.jpg"
+   },
+   {
+    "id": "banner",
+    "type": "banner",
+    "enabled": false,
+    "titleAr": "العروض والحملات",
+    "titleEn": "Campaigns",
+    "descAr": "مرحباً بكم في الموسم الجديد",
+    "descEn": "Welcome to the new season",
+    "items": [
+     {
+      "id": "b-fast",
+      "titleAr": "صوم الميلاد المجيد",
+      "titleEn": "Christmas Fast",
+      "subtitleAr": "٤٣ يومًا من الصلاة والتوبة",
+      "subtitleEn": "43 days of prayer and repentance",
+      "enabled": true,
+      "descAr": "ننتظر الميلاد بقلب نقي. انضم لبرنامج القراءات اليومية.",
+      "descEn": "Prepare your heart for Christmas with daily readings.",
+      "ctaAr": "ابدأ القراءة",
+      "ctaEn": "Start reading",
+      "image": "assets/images/saleeb/bible_banner.jpg",
+      "route": "bible",
+      "startsAt": "2026-11-24T22:00:00Z",
+      "endsAt": "2027-01-06T22:00:00Z",
+      "priority": 10,
+      "occasion": "christmasFast"
+     },
+     {
+      "id": "b-trip",
+      "titleAr": "رحلة الأسرة",
+      "titleEn": "Family trip",
+      "subtitleAr": "سجّل قبل نفاد الأماكن",
+      "subtitleEn": "Register before spots run out",
+      "enabled": true,
+      "ctaAr": "التفاصيل",
+      "ctaEn": "Details",
+      "image": "assets/images/saleeb/card_trip.jpg",
+      "route": "events",
+      "priority": 5,
+      "occasion": "event",
+      "startsAt": "2026-12-01T00:00:00Z",
+      "endsAt": "2026-12-30T22:00:00Z"
+     },
+     {
+      "id": "b-epiphany",
+      "titleAr": "عيد الغطاس المجيد",
+      "titleEn": "Feast of Epiphany",
+      "subtitleAr": "يبدأ قريبًا",
+      "subtitleEn": "Starting soon",
+      "enabled": true,
+      "descAr": "قداس العيد وأنشطة الأسرة.",
+      "descEn": "Feast liturgy and family activities.",
+      "ctaAr": "اعرف أكثر",
+      "ctaEn": "Learn more",
+      "image": "assets/images/saleeb/hero_home.jpg",
+      "route": "events",
+      "priority": 1,
+      "occasion": "epiphany",
+      "startsAt": "2027-01-10T22:00:00Z",
+      "endsAt": "2027-01-20T22:00:00Z"
+     },
+     {
+      "id": "b-nayrouz",
+      "titleAr": "عيد النيروز",
+      "titleEn": "Nayrouz",
+      "subtitleAr": "انتهى",
+      "subtitleEn": "Ended",
+      "enabled": true,
+      "image": "assets/images/saleeb/hero_home.jpg",
+      "route": "events",
+      "occasion": "nayrouz",
+      "startsAt": "2026-09-09T22:00:00Z",
+      "endsAt": "2026-09-20T22:00:00Z"
+     },
+     {
+      "id": "b-servants",
+      "titleAr": "إعلان للخدام فقط",
+      "titleEn": "Servants only",
+      "subtitleAr": "",
+      "subtitleEn": "",
+      "enabled": true,
+      "route": "chat",
+      "audience": [
+       "servant",
+       "secretary",
+       "assistantSecretary"
+      ],
+      "priority": 20
+     }
+    ],
+    "settings": {
+     "autoSlide": true,
+     "intervalSec": 5,
+     "arrows": true,
+     "dots": true,
+     "aspect": "wide"
+    }
+   },
+   {
+    "id": "shortcuts",
+    "type": "shortcuts",
+    "enabled": true,
+    "titleAr": "اختصارات",
+    "titleEn": "Shortcuts",
+    "items": [
+     {
+      "id": "s1",
+      "titleAr": "خريطة المنافسة",
+      "titleEn": "Competition",
+      "subtitleAr": "",
+      "subtitleEn": "",
+      "enabled": true,
+      "icon": "trophy",
+      "route": "competition"
+     },
+     {
+      "id": "s2",
+      "titleAr": "الشوب",
+      "titleEn": "Shop",
+      "subtitleAr": "",
+      "subtitleEn": "",
+      "enabled": true,
+      "icon": "shop",
+      "route": "shop"
+     },
+     {
+      "id": "s3",
+      "titleAr": "الكوميونيتي",
+      "titleEn": "Community",
+      "subtitleAr": "",
+      "subtitleEn": "",
+      "enabled": true,
+      "icon": "groups",
+      "route": "community"
+     },
+     {
+      "id": "s4",
+      "titleAr": "الكتاب المقدس",
+      "titleEn": "Bible",
+      "subtitleAr": "",
+      "subtitleEn": "",
+      "enabled": true,
+      "icon": "book",
+      "route": "bible"
+     },
+     {
+      "id": "s5",
+      "titleAr": "الأجبية",
+      "titleEn": "Agpeya",
+      "subtitleAr": "",
+      "subtitleEn": "",
+      "enabled": true,
+      "icon": "pray",
+      "route": "agpeya"
+     },
+     {
+      "id": "s6",
+      "titleAr": "الريلز",
+      "titleEn": "Reels",
+      "subtitleAr": "",
+      "subtitleEn": "",
+      "enabled": true,
+      "icon": "movie",
+      "route": "reels"
+     }
+    ]
+   },
+   {
+    "id": "offers",
+    "type": "offers",
+    "enabled": true,
+    "titleAr": "عروض محدودة",
+    "titleEn": "Limited-time offers",
+    "descAr": "",
+    "descEn": "",
+    "audience": [],
+    "source": "posts",
+    "items": [],
+    "settings": {
+     "maxItems": 4,
+     "layout": "carousel",
+     "countdown": true,
+     "viewAll": true,
+     "featuredIds": [
+      "SF-S-01"
+     ]
+    }
+   },
+   {
+    "id": "meeting",
+    "type": "nextMeeting",
+    "enabled": true,
+    "titleAr": "اجتماع الأسرة القادم",
+    "titleEn": "Next family meeting"
+   },
+   {
+    "id": "announcements",
+    "type": "announcements",
+    "enabled": true,
+    "titleAr": "إعلانات",
+    "titleEn": "Announcements",
+    "icon": "campaign",
+    "items": [
+     {
+      "id": "a1",
+      "titleAr": "رحلة الأسرة يوم الجمعة القادم",
+      "titleEn": "Family trip next Friday",
+      "subtitleAr": "سجّل اسمك عند خادمك",
+      "subtitleEn": "Sign up with your servant",
+      "enabled": true
+     },
+     {
+      "id": "a2",
+      "titleAr": "اجتماع الخدام الأحد",
+      "titleEn": "Servants meeting on Sunday",
+      "subtitleAr": "",
+      "subtitleEn": "",
+      "enabled": true
+     }
+    ]
+   },
+   {
+    "id": "feat-events",
+    "type": "featured",
+    "source": "events",
+    "enabled": true,
+    "titleAr": "أحداث مميزة",
+    "titleEn": "Featured events",
+    "icon": "event",
+    "items": [
+     {
+      "id": "fe1",
+      "refId": "EV-02",
+      "enabled": true
+     },
+     {
+      "id": "fe2",
+      "refId": "EV-01",
+      "enabled": true
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "familyId": "FAM-002",
+  "sections": [
+   {
+    "id": "competitions",
+    "type": "competitions",
+    "enabled": true,
+    "titleAr": "المسابقات والإنجازات",
+    "titleEn": "Competitions & Achievements",
+    "descAr": "",
+    "descEn": "",
+    "icon": "trophy",
+    "audience": [],
+    "source": "posts",
+    "items": [],
+    "settings": {
+     "route": "competition"
+    }
+   },
+   {
+    "id": "banner",
+    "type": "banner",
+    "enabled": true,
+    "titleAr": "",
+    "titleEn": "",
+    "descAr": "",
+    "descEn": "",
+    "audience": [],
+    "source": "posts",
+    "settings": {
+     "autoSlide": false,
+     "aspect": "banner"
+    },
+    "items": [
+     {
+      "id": "v-camp",
+      "titleAr": "حملة صلاة وتأمل",
+      "titleEn": "Prayer and reflection campaign",
+      "subtitleAr": "أسبوع التأمل في كلمة الله",
+      "subtitleEn": "A week of reflection",
+      "enabled": true,
+      "ctaAr": "انضم",
+      "ctaEn": "Join",
+      "route": "agpeya",
+      "image": "assets/images/saleeb/bible_banner.jpg",
+      "occasion": "spiritual",
+      "startsAt": "2026-12-01T00:00:00Z",
+      "endsAt": "2027-01-05T22:00:00Z"
+     }
+    ]
+   },
+   {
+    "id": "season",
+    "type": "seasonBanner",
+    "enabled": true,
+    "titleAr": "",
+    "titleEn": "",
+    "descAr": "",
+    "descEn": "",
+    "audience": [],
+    "source": "posts",
+    "items": [],
+    "settings": {
+     "showName": true,
+     "showGreeting": false,
+     "showTitle": true,
+     "showBody": false,
+     "showImage": false,
+     "showLinks": true,
+     "maxItems": 3,
+     "linkKinds": [
+      "readings",
+      "prayers"
+     ]
+    }
+   },
+   {
+    "id": "meeting",
+    "type": "nextMeeting",
+    "enabled": true,
+    "titleAr": "اجتماع الأسرة القادم",
+    "titleEn": "Next family meeting"
+   },
+   {
+    "id": "offers",
+    "type": "offers",
+    "enabled": true,
+    "titleAr": "عروض الأسرة",
+    "titleEn": "Family offers",
+    "audience": [],
+    "source": "posts",
+    "items": [],
+    "descAr": "",
+    "descEn": "",
+    "settings": {
+     "maxItems": 3,
+     "layout": "list",
+     "countdown": false,
+     "viewAll": false,
+     "featuredIds": [
+      "SF-V-01"
+     ]
+    }
+   },
+   {
+    "id": "verse",
+    "type": "verse",
+    "enabled": true,
+    "titleAr": "آية اليوم",
+    "titleEn": "Verse of the day",
+    "image": "assets/images/saleeb/hero_home.jpg"
+   },
+   {
+    "id": "shortcuts",
+    "type": "shortcuts",
+    "enabled": true,
+    "titleAr": "اختصارات",
+    "titleEn": "Shortcuts",
+    "items": [
+     {
+      "id": "s1",
+      "titleAr": "خريطة المنافسة",
+      "titleEn": "Competition",
+      "subtitleAr": "",
+      "subtitleEn": "",
+      "enabled": true,
+      "icon": "trophy",
+      "route": "competition"
+     },
+     {
+      "id": "s2",
+      "titleAr": "الشوب",
+      "titleEn": "Shop",
+      "subtitleAr": "",
+      "subtitleEn": "",
+      "enabled": true,
+      "icon": "shop",
+      "route": "shop"
+     },
+     {
+      "id": "s3",
+      "titleAr": "الكوميونيتي",
+      "titleEn": "Community",
+      "subtitleAr": "",
+      "subtitleEn": "",
+      "enabled": true,
+      "icon": "groups",
+      "route": "community"
+     },
+     {
+      "id": "s4",
+      "titleAr": "الكتاب المقدس",
+      "titleEn": "Bible",
+      "subtitleAr": "",
+      "subtitleEn": "",
+      "enabled": true,
+      "icon": "book",
+      "route": "bible"
+     },
+     {
+      "id": "s5",
+      "titleAr": "الأجبية",
+      "titleEn": "Agpeya",
+      "subtitleAr": "",
+      "subtitleEn": "",
+      "enabled": true,
+      "icon": "pray",
+      "route": "agpeya"
+     },
+     {
+      "id": "s6",
+      "titleAr": "الريلز",
+      "titleEn": "Reels",
+      "subtitleAr": "",
+      "subtitleEn": "",
+      "enabled": true,
+      "icon": "movie",
+      "route": "reels"
+     }
+    ]
+   },
+   {
+    "id": "agpeya",
+    "type": "agpeya",
+    "enabled": true,
+    "titleAr": "الأجبية",
+    "titleEn": "Agpeya",
+    "descAr": "صلوات اليوم",
+    "descEn": "Today's prayers",
+    "icon": "pray",
+    "audience": [],
+    "source": "posts",
+    "items": [],
+    "settings": {
+     "route": "agpeya"
+    }
+   },
+   {
+    "id": "community",
+    "type": "community",
+    "enabled": true,
+    "titleAr": "مجتمع الأسرة",
+    "titleEn": "Family community",
+    "descAr": "منشورات وصور",
+    "descEn": "Posts and photos",
+    "icon": "groups",
+    "audience": [],
+    "source": "posts",
+    "items": [],
+    "settings": {
+     "route": "community"
+    }
+   },
+   {
+    "id": "announcements",
+    "type": "announcements",
+    "enabled": true,
+    "titleAr": "أخبار أسرة العذراء",
+    "titleEn": "Virgin Mary family news",
+    "icon": "campaign",
+    "items": [
+     {
+      "id": "b1",
+      "titleAr": "ليلة تسبحة الجمعة",
+      "titleEn": "Friday praise night",
+      "subtitleAr": "الساعة السابعة مساءً",
+      "subtitleEn": "7 PM",
+      "enabled": true
+     },
+     {
+      "id": "b2",
+      "titleAr": "مسابقة حفظ الآيات",
+      "titleEn": "Memory-verse contest",
+      "subtitleAr": "",
+      "subtitleEn": "",
+      "enabled": true
+     }
+    ]
+   },
+   {
+    "id": "promo",
+    "type": "promoCards",
+    "enabled": true,
+    "titleAr": "جديد الأسرة",
+    "titleEn": "What is new",
+    "items": [
+     {
+      "id": "p1",
+      "titleAr": "الساعة الأولى",
+      "titleEn": "First hour",
+      "subtitleAr": "",
+      "subtitleEn": "",
+      "enabled": true,
+      "route": "missed",
+      "image": "assets/images/saleeb/card_first_hour.jpg"
+     },
+     {
+      "id": "p2",
+      "titleAr": "درس الأسبوع",
+      "titleEn": "Weekly lesson",
+      "subtitleAr": "",
+      "subtitleEn": "",
+      "enabled": true,
+      "route": "missed",
+      "image": "assets/images/saleeb/card_weekly_lesson.jpg"
+     },
+     {
+      "id": "p3",
+      "titleAr": "رحلة الأسرة",
+      "titleEn": "Family trip",
+      "subtitleAr": "",
+      "subtitleEn": "",
+      "enabled": true,
+      "route": "events",
+      "image": "assets/images/saleeb/card_trip.jpg"
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "familyId": "*",
+  "sections": [
+   {
+    "id": "competitions",
+    "type": "competitions",
+    "enabled": true,
+    "titleAr": "المسابقات والإنجازات",
+    "titleEn": "Competitions & Achievements",
+    "descAr": "",
+    "descEn": "",
+    "icon": "trophy",
+    "audience": [],
+    "source": "posts",
+    "items": [],
+    "settings": {
+     "route": "competition"
+    }
+   },
+   {
+    "id": "season",
+    "type": "seasonBanner",
+    "enabled": true,
+    "titleAr": "",
+    "titleEn": "",
+    "descAr": "",
+    "descEn": "",
+    "audience": [],
+    "source": "posts",
+    "items": [],
+    "settings": {}
+   },
+   {
+    "id": "verse",
+    "type": "verse",
+    "enabled": true,
+    "titleAr": "آية اليوم",
+    "titleEn": "Verse of the day",
+    "image": "assets/images/saleeb/hero_home.jpg"
+   },
+   {
+    "id": "meeting",
+    "type": "nextMeeting",
+    "enabled": true,
+    "titleAr": "اجتماع الأسرة القادم",
+    "titleEn": "Next family meeting"
+   },
+   {
+    "id": "announcements",
+    "type": "announcements",
+    "enabled": true,
+    "titleAr": "إعلانات",
+    "titleEn": "Announcements",
+    "icon": "campaign",
+    "items": []
+   },
+   {
+    "id": "shortcuts",
+    "type": "shortcuts",
+    "enabled": true,
+    "titleAr": "اختصارات",
+    "titleEn": "Shortcuts",
+    "items": [
+     {
+      "id": "s1",
+      "titleAr": "خريطة المنافسة",
+      "titleEn": "Competition",
+      "subtitleAr": "",
+      "subtitleEn": "",
+      "enabled": true,
+      "icon": "trophy",
+      "route": "competition"
+     },
+     {
+      "id": "s2",
+      "titleAr": "الشوب",
+      "titleEn": "Shop",
+      "subtitleAr": "",
+      "subtitleEn": "",
+      "enabled": true,
+      "icon": "shop",
+      "route": "shop"
+     },
+     {
+      "id": "s3",
+      "titleAr": "الكوميونيتي",
+      "titleEn": "Community",
+      "subtitleAr": "",
+      "subtitleEn": "",
+      "enabled": true,
+      "icon": "groups",
+      "route": "community"
+     },
+     {
+      "id": "s4",
+      "titleAr": "الكتاب المقدس",
+      "titleEn": "Bible",
+      "subtitleAr": "",
+      "subtitleEn": "",
+      "enabled": true,
+      "icon": "book",
+      "route": "bible"
+     },
+     {
+      "id": "s5",
+      "titleAr": "الأجبية",
+      "titleEn": "Agpeya",
+      "subtitleAr": "",
+      "subtitleEn": "",
+      "enabled": true,
+      "icon": "pray",
+      "route": "agpeya"
+     },
+     {
+      "id": "s6",
+      "titleAr": "الريلز",
+      "titleEn": "Reels",
+      "subtitleAr": "",
+      "subtitleEn": "",
+      "enabled": true,
+      "icon": "movie",
+      "route": "reels"
+     }
+    ]
+   },
+   {
+    "id": "offers",
+    "type": "offers",
+    "enabled": true,
+    "titleAr": "عروض محدودة",
+    "titleEn": "Limited-time offers",
+    "descAr": "",
+    "descEn": "",
+    "audience": [],
+    "source": "posts",
+    "items": [],
+    "settings": {
+     "maxItems": 4,
+     "layout": "carousel",
+     "countdown": true,
+     "viewAll": true
+    }
+   },
+   {
+    "id": "banner",
+    "type": "banner",
+    "enabled": false,
+    "titleAr": "بانر ترحيبي",
+    "titleEn": "Welcome banner",
+    "descAr": "مرحباً بكم في الموسم الجديد",
+    "descEn": "Welcome to the new season",
+    "items": [
+     {
+      "id": "b1",
+      "titleAr": "أهلاً بيكم",
+      "titleEn": "Welcome",
+      "subtitleAr": "تعالوا نبدأ سنة جديدة",
+      "subtitleEn": "Let us start a new year",
+      "enabled": true,
+      "route": "events",
+      "image": "assets/images/saleeb/hero_community.jpg"
+     }
+    ]
+   },
+   {
+    "id": "promo",
+    "type": "promoCards",
+    "enabled": true,
+    "titleAr": "جديد الأسرة",
+    "titleEn": "What is new",
+    "items": [
+     {
+      "id": "p1",
+      "titleAr": "الساعة الأولى",
+      "titleEn": "First hour",
+      "subtitleAr": "",
+      "subtitleEn": "",
+      "enabled": true,
+      "route": "missed",
+      "image": "assets/images/saleeb/card_first_hour.jpg"
+     },
+     {
+      "id": "p2",
+      "titleAr": "درس الأسبوع",
+      "titleEn": "Weekly lesson",
+      "subtitleAr": "",
+      "subtitleEn": "",
+      "enabled": true,
+      "route": "missed",
+      "image": "assets/images/saleeb/card_weekly_lesson.jpg"
+     },
+     {
+      "id": "p3",
+      "titleAr": "رحلة الأسرة",
+      "titleEn": "Family trip",
+      "subtitleAr": "",
+      "subtitleEn": "",
+      "enabled": true,
+      "route": "events",
+      "image": "assets/images/saleeb/card_trip.jpg"
+     }
+    ]
+   },
+   {
+    "id": "feat-events",
+    "type": "featured",
+    "source": "events",
+    "enabled": true,
+    "titleAr": "أحداث مميزة",
+    "titleEn": "Featured events",
+    "icon": "event",
+    "items": [
+     {
+      "id": "fe1",
+      "refId": "EV-02",
+      "enabled": true
+     },
+     {
+      "id": "fe2",
+      "refId": "EV-01",
+      "enabled": true
+     }
+    ]
+   },
+   {
+    "id": "feat-posts",
+    "type": "featured",
+    "source": "posts",
+    "enabled": false,
+    "titleAr": "منشورات مميزة",
+    "titleEn": "Featured posts",
+    "icon": "chat",
+    "items": [
+     {
+      "id": "fp1",
+      "refId": "FP-01",
+      "enabled": true
+     }
+    ]
+   },
+   {
+    "id": "feat-families",
+    "type": "featured",
+    "source": "families",
+    "enabled": false,
+    "titleAr": "أسر مميزة",
+    "titleEn": "Featured families",
+    "icon": "family",
+    "items": [
+     {
+      "id": "ff1",
+      "refId": "FAM-001",
+      "enabled": true
+     }
+    ]
+   },
+   {
+    "id": "feat-users",
+    "type": "featured",
+    "source": "users",
+    "enabled": false,
+    "titleAr": "مخدومين مميزين",
+    "titleEn": "Featured members",
+    "icon": "star",
+    "items": [
+     {
+      "id": "fu1",
+      "refId": "STU-0001",
+      "enabled": true
+     }
+    ]
+   }
+  ]
+ }
+]

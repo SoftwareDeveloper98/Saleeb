@@ -1,0 +1,58 @@
+[
+ {
+  "id": "GS-001",
+  "groupId": "CLS-PREP1-A",
+  "userId": "SRV-0002",
+  "assignedAt": "2026-09-18T10:00:00",
+  "status": "active"
+ },
+ {
+  "id": "GS-002",
+  "groupId": "CLS-PREP1-A",
+  "userId": "SRV-0011",
+  "assignedAt": "2026-09-18T10:00:00",
+  "status": "active"
+ },
+ {
+  "id": "GS-003",
+  "groupId": "CLS-PREP1-B",
+  "userId": "SRV-0014",
+  "assignedAt": "2026-09-18T10:00:00",
+  "status": "active"
+ },
+ {
+  "id": "GS-004",
+  "groupId": "CLS-PREP2-A",
+  "userId": "SRV-0016",
+  "assignedAt": "2026-09-18T10:00:00",
+  "status": "active"
+ },
+ {
+  "id": "GS-005",
+  "groupId": "CLS-PREP2-B",
+  "userId": "SRV-0018",
+  "assignedAt": "2026-09-18T10:00:00",
+  "status": "active"
+ },
+ {
+  "id": "GS-006",
+  "groupId": "CLS-PREP2-C",
+  "userId": "SRV-0020",
+  "assignedAt": "2026-09-18T10:00:00",
+  "status": "active"
+ },
+ {
+  "id": "GS-007",
+  "groupId": "CLS-PREP3-A",
+  "userId": "SRV-0001",
+  "assignedAt": "2026-09-18T10:00:00",
+  "status": "active"
+ },
+ {
+  "id": "GS-008",
+  "groupId": "CLS-F2-SEC1-A",
+  "userId": "SRV-0032",
+  "assignedAt": "2026-09-18T10:00:00",
+  "status": "active"
+ }
+]

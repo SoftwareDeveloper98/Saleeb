@@ -1,0 +1,42 @@
+[
+ {
+  "familyId": "FAM-001",
+  "enabled": true,
+  "titleAr": "متجر أسرة صليب",
+  "titleEn": "Saleeb Family Shop",
+  "accent": "#6D1B3A",
+  "orderExpiryDays": 14,
+  "currency": {
+   "nameAr": "استفرون",
+   "nameEn": "Stafro",
+   "pluralAr": "استفرون",
+   "pluralEn": "Stafros",
+   "icon": "stars",
+   "color": "#C9A227",
+   "format": "amountName",
+   "descriptionAr": "عملة أسرة صليب",
+   "descriptionEn": "Saleeb family currency",
+   "active": true
+  }
+ },
+ {
+  "familyId": "FAM-002",
+  "enabled": true,
+  "titleAr": "متجر أسرة العذراء",
+  "titleEn": "Virgin Mary Family Shop",
+  "accent": "#1E5FA8",
+  "orderExpiryDays": 7,
+  "currency": {
+   "nameAr": "علامة",
+   "nameEn": "Mark",
+   "pluralAr": "علامات",
+   "pluralEn": "Marks",
+   "icon": "verified",
+   "color": "#1E88E5",
+   "format": "nameAmount",
+   "descriptionAr": "عملة أسرة العذراء",
+   "descriptionEn": "Virgin Mary family currency",
+   "active": true
+  }
+ }
+]

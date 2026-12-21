@@ -1,0 +1,104 @@
+[
+ {
+  "familyId": "FAM-001",
+  "enabled": true,
+  "weekStartDay": 6,
+  "allowResubmit": true,
+  "servantMaxPoints": 300,
+  "shopMapping": false,
+  "shopRatio": 1,
+  "reminderHours": 24,
+  "categories": [
+   {
+    "id": "spiritual",
+    "nameAr": "أنشطة روحية",
+    "nameEn": "Spiritual activities",
+    "icon": "auto_awesome"
+   },
+   {
+    "id": "mass",
+    "nameAr": "حضور القداس",
+    "nameEn": "Church attendance",
+    "icon": "church"
+   },
+   {
+    "id": "bible",
+    "nameAr": "قراءة الكتاب المقدس",
+    "nameEn": "Bible reading",
+    "icon": "menu_book"
+   },
+   {
+    "id": "prayer",
+    "nameAr": "صلاة",
+    "nameEn": "Prayer",
+    "icon": "self_improvement"
+   },
+   {
+    "id": "service",
+    "nameAr": "مشاركة في الخدمة",
+    "nameEn": "Service participation",
+    "icon": "volunteer_activism"
+   },
+   {
+    "id": "edu",
+    "nameAr": "أنشطة تعليمية",
+    "nameEn": "Educational activities",
+    "icon": "school"
+   },
+   {
+    "id": "help",
+    "nameAr": "مساعدة الآخرين",
+    "nameEn": "Helping others",
+    "icon": "favorite"
+   },
+   {
+    "id": "community",
+    "nameAr": "أنشطة مجتمعية",
+    "nameEn": "Community activities",
+    "icon": "groups"
+   }
+  ]
+ },
+ {
+  "familyId": "FAM-002",
+  "enabled": true,
+  "weekStartDay": 7,
+  "allowResubmit": false,
+  "servantMaxPoints": 150,
+  "shopMapping": true,
+  "shopRatio": 1,
+  "reminderHours": 12,
+  "categories": [
+   {
+    "id": "spiritual",
+    "nameAr": "روحيات",
+    "nameEn": "Spiritual",
+    "icon": "auto_awesome"
+   },
+   {
+    "id": "bible",
+    "nameAr": "الكتاب المقدس",
+    "nameEn": "Bible",
+    "icon": "menu_book"
+   },
+   {
+    "id": "service",
+    "nameAr": "خدمة",
+    "nameEn": "Service",
+    "icon": "volunteer_activism"
+   },
+   {
+    "id": "fun",
+    "nameAr": "ترفيه وتعارف",
+    "nameEn": "Fun and bonding",
+    "icon": "celebration"
+   }
+  ]
+ },
+ {
+  "familyId": "FAM-003",
+  "enabled": false,
+  "weekStartDay": 6,
+  "categories": []
+ }
+]

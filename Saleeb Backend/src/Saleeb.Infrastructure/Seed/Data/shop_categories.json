@@ -1,0 +1,44 @@
+[
+ {
+  "id": "SC-S-DEV",
+  "familyId": "FAM-001",
+  "nameAr": "أجهزة",
+  "nameEn": "Devices",
+  "order": 0
+ },
+ {
+  "id": "SC-S-AUD",
+  "familyId": "FAM-001",
+  "nameAr": "سماعات",
+  "nameEn": "Headphones",
+  "order": 1
+ },
+ {
+  "id": "SC-S-GFT",
+  "familyId": "FAM-001",
+  "nameAr": "هدايا",
+  "nameEn": "Gifts",
+  "order": 2
+ },
+ {
+  "id": "SC-V-BKS",
+  "familyId": "FAM-002",
+  "nameAr": "كتب",
+  "nameEn": "Books",
+  "order": 0
+ },
+ {
+  "id": "SC-V-STA",
+  "familyId": "FAM-002",
+  "nameAr": "أدوات مكتبية",
+  "nameEn": "Stationery",
+  "order": 1
+ },
+ {
+  "id": "SC-V-SPC",
+  "familyId": "FAM-002",
+  "nameAr": "مكافآت خاصة",
+  "nameEn": "Special rewards",
+  "order": 2
+ }
+]

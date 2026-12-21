@@ -1,0 +1,1066 @@
+[
+ {
+  "id": "default",
+  "nameAr": "الأيام العادية",
+  "nameEn": "Regular days",
+  "descriptionAr": "الشكل الأصلي لأسرة صليب.",
+  "descriptionEn": "The original Saleeb look.",
+  "enabled": true,
+  "builtIn": true,
+  "palette": {
+   "primary": "#7A1650",
+   "primaryLight": "#93205F",
+   "primaryDark": "#5E0F3E",
+   "accent": "#E8B04D",
+   "accentLight": "#FFE9B0",
+   "accentSoft": "#FFF3D6",
+   "background": "#F5F0EA",
+   "surface": "#FFF8F1",
+   "tint": "#F9E3EA",
+   "card": "#FFF6EC",
+   "lavender": "#E8D9E6",
+   "textDark": "#3B0D3A",
+   "textMuted": "#8A6A87",
+   "screenTop": "#FFF6EF",
+   "screenMid": "#FBE9EE",
+   "screenBottom": "#F6DDE8",
+   "cardTop": "#FFFBF6",
+   "cardBottom": "#FCEBDD",
+   "accentGradTop": "#FFF0C2",
+   "accentGradBottom": "#FBD98A"
+  },
+  "typography": {
+   "headingWeight": 800,
+   "fontScale": 1.0
+  },
+  "backgroundImage": null,
+  "bannerImage": null,
+  "decorations": [],
+  "effects": [],
+  "platformAssets": {
+   "androidIcon": null,
+   "iosIcon": null,
+   "webIcon": null,
+   "splashImage": null
+  }
+ },
+ {
+  "id": "nativity_fast",
+  "nameAr": "صوم الميلاد",
+  "nameEn": "Nativity Fast",
+  "descriptionAr": "هادئ بألوان النيلي والذهب الخافت.",
+  "descriptionEn": "Calm indigo with muted gold.",
+  "enabled": true,
+  "builtIn": true,
+  "palette": {
+   "primary": "#3C4A8A",
+   "primaryLight": "#57639A",
+   "primaryDark": "#2B3563",
+   "accent": "#C9A24B",
+   "accentLight": "#EADCBB",
+   "accentSoft": "#F5EEDF",
+   "background": "#F1F3F9",
+   "surface": "#FAFBFF",
+   "tint": "#E1E6F4",
+   "card": "#F6F8FD",
+   "lavender": "#D6DCEE",
+   "textDark": "#1E2548",
+   "textMuted": "#5B6490",
+   "screenTop": "#F9FAFC",
+   "screenMid": "#EAEDF7",
+   "screenBottom": "#DEE3F2",
+   "cardTop": "#FBFCFE",
+   "cardBottom": "#EAEEF8",
+   "accentGradTop": "#EFE3C9",
+   "accentGradBottom": "#DEC58F"
+  },
+  "typography": {
+   "headingWeight": 800,
+   "fontScale": 1.0
+  },
+  "backgroundImage": null,
+  "bannerImage": null,
+  "decorations": [
+   {
+    "kind": "icon",
+    "value": "star",
+    "alignment": "topEnd",
+    "size": 54,
+    "opacity": 0.1,
+    "color": "#3C4A8A"
+   }
+  ],
+  "effects": [
+   {
+    "type": "dust",
+    "intensity": 0.25,
+    "speed": 0.6,
+    "color": "#C9A24B"
+   }
+  ],
+  "platformAssets": {
+   "androidIcon": null,
+   "iosIcon": null,
+   "webIcon": null,
+   "splashImage": null
+  }
+ },
+ {
+  "id": "christmas",
+  "nameAr": "عيد الميلاد المجيد",
+  "nameEn": "Christmas",
+  "descriptionAr": "أحمر وذهبي مع ثلج هادئ وأنوار صغيرة.",
+  "descriptionEn": "Red and gold with gentle snow and small lights.",
+  "enabled": true,
+  "builtIn": true,
+  "palette": {
+   "primary": "#A61E2B",
+   "primaryLight": "#B23E49",
+   "primaryDark": "#78161F",
+   "accent": "#D4A83A",
+   "accentLight": "#EFDEB4",
+   "accentSoft": "#F7EFDC",
+   "background": "#F3F8F5",
+   "surface": "#FBFEFC",
+   "tint": "#FBE3E6",
+   "card": "#F8FCF9",
+   "lavender": "#D9E8DF",
+   "textDark": "#3A0F14",
+   "textMuted": "#6E555A",
+   "screenTop": "#FAFCFA",
+   "screenMid": "#F7EFEE",
+   "screenBottom": "#F1E4E4",
+   "cardTop": "#FCFEFD",
+   "cardBottom": "#FAEEEF",
+   "accentGradTop": "#F2E5C4",
+   "accentGradBottom": "#E4C985"
+  },
+  "typography": {
+   "headingWeight": 800,
+   "fontScale": 1.0
+  },
+  "backgroundImage": null,
+  "bannerImage": null,
+  "decorations": [
+   {
+    "kind": "icon",
+    "value": "ac_unit",
+    "alignment": "topEnd",
+    "size": 64,
+    "opacity": 0.1,
+    "color": "#A61E2B"
+   },
+   {
+    "kind": "icon",
+    "value": "star",
+    "alignment": "bottomStart",
+    "size": 54,
+    "opacity": 0.1,
+    "color": "#D4A83A"
+   }
+  ],
+  "effects": [
+   {
+    "type": "snow",
+    "intensity": 0.6,
+    "speed": 1.0,
+    "color": "#FFFFFF"
+   },
+   {
+    "type": "lights",
+    "intensity": 0.5,
+    "speed": 1.0
+   }
+  ],
+  "platformAssets": {
+   "androidIcon": null,
+   "iosIcon": null,
+   "webIcon": null,
+   "splashImage": null
+  }
+ },
+ {
+  "id": "epiphany",
+  "nameAr": "عيد الغطاس",
+  "nameEn": "Epiphany",
+  "descriptionAr": "ألوان المياه والنور.",
+  "descriptionEn": "Water and light.",
+  "enabled": true,
+  "builtIn": true,
+  "palette": {
+   "primary": "#1F5F8B",
+   "primaryLight": "#3E759B",
+   "primaryDark": "#164464",
+   "accent": "#D9BC62",
+   "accentLight": "#F1E6C3",
+   "accentSoft": "#F8F3E3",
+   "background": "#EEF5FA",
+   "surface": "#F8FBFE",
+   "tint": "#D9EAF6",
+   "card": "#F3F9FD",
+   "lavender": "#CFE1EF",
+   "textDark": "#10293D",
+   "textMuted": "#506B7E",
+   "screenTop": "#F7FAFD",
+   "screenMid": "#E5F0F8",
+   "screenBottom": "#D6E7F4",
+   "cardTop": "#FAFDFE",
+   "cardBottom": "#E5F1F9",
+   "accentGradTop": "#F4EBD0",
+   "accentGradBottom": "#E7D59E"
+  },
+  "typography": {
+   "headingWeight": 800,
+   "fontScale": 1.0
+  },
+  "backgroundImage": null,
+  "bannerImage": null,
+  "decorations": [
+   {
+    "kind": "icon",
+    "value": "water_drop",
+    "alignment": "topEnd",
+    "size": 56,
+    "opacity": 0.12,
+    "color": "#1F5F8B"
+   }
+  ],
+  "effects": [
+   {
+    "type": "sparkles",
+    "intensity": 0.3,
+    "speed": 0.8,
+    "color": "#FFFFFF"
+   }
+  ],
+  "platformAssets": {
+   "androidIcon": null,
+   "iosIcon": null,
+   "webIcon": null,
+   "splashImage": null
+  }
+ },
+ {
+  "id": "nineveh",
+  "nameAr": "صوم يونان",
+  "nameEn": "Jonah Fast",
+  "descriptionAr": "ترابي هادئ للتوبة.",
+  "descriptionEn": "Quiet earth tones for repentance.",
+  "enabled": true,
+  "builtIn": true,
+  "palette": {
+   "primary": "#5E5043",
+   "primaryLight": "#75685D",
+   "primaryDark": "#443A30",
+   "accent": "#B08D5E",
+   "accentLight": "#E1D4C2",
+   "accentSoft": "#F1EAE2",
+   "background": "#F2EEE9",
+   "surface": "#FAF7F3",
+   "tint": "#E6DDD2",
+   "card": "#F6F2EC",
+   "lavender": "#DAD0C3",
+   "textDark": "#2A221B",
+   "textMuted": "#695B4E",
+   "screenTop": "#F9F7F5",
+   "screenMid": "#EDE6DF",
+   "screenBottom": "#E2D9CE",
+   "cardTop": "#FBFAF7",
+   "cardBottom": "#EDE6DE",
+   "accentGradTop": "#E7DDCF",
+   "accentGradBottom": "#CEB89B"
+  },
+  "typography": {
+   "headingWeight": 800,
+   "fontScale": 1.0
+  },
+  "backgroundImage": null,
+  "bannerImage": null,
+  "decorations": [],
+  "effects": [],
+  "platformAssets": {
+   "androidIcon": null,
+   "iosIcon": null,
+   "webIcon": null,
+   "splashImage": null
+  }
+ },
+ {
+  "id": "great_lent",
+  "nameAr": "الصوم الكبير",
+  "nameEn": "Great Lent",
+  "descriptionAr": "بنفسجي هادئ ومقتصد.",
+  "descriptionEn": "Calm, restrained violet.",
+  "enabled": true,
+  "builtIn": true,
+  "palette": {
+   "primary": "#5B3A6E",
+   "primaryLight": "#725682",
+   "primaryDark": "#422A4F",
+   "accent": "#BFA46F",
+   "accentLight": "#E7DCC8",
+   "accentSoft": "#F3EFE5",
+   "background": "#F2EEF4",
+   "surface": "#FAF7FB",
+   "tint": "#E5DAEA",
+   "card": "#F6F2F8",
+   "lavender": "#D8CCE0",
+   "textDark": "#2B1A36",
+   "textMuted": "#6A5978",
+   "screenTop": "#F9F7FA",
+   "screenMid": "#ECE5F0",
+   "screenBottom": "#E1D6E7",
+   "cardTop": "#FBFAFC",
+   "cardBottom": "#EDE5F0",
+   "accentGradTop": "#ECE4D4",
+   "accentGradBottom": "#D7C7A6"
+  },
+  "typography": {
+   "headingWeight": 700,
+   "fontScale": 1.0
+  },
+  "backgroundImage": null,
+  "bannerImage": null,
+  "decorations": [
+   {
+    "kind": "cross",
+    "value": "cross",
+    "alignment": "topEnd",
+    "size": 56,
+    "opacity": 0.08,
+    "color": "#5B3A6E"
+   }
+  ],
+  "effects": [
+   {
+    "type": "dust",
+    "intensity": 0.2,
+    "speed": 0.5,
+    "color": "#BFA46F"
+   }
+  ],
+  "platformAssets": {
+   "androidIcon": null,
+   "iosIcon": null,
+   "webIcon": null,
+   "splashImage": null
+  }
+ },
+ {
+  "id": "palm_sunday",
+  "nameAr": "أحد الشعانين",
+  "nameEn": "Palm Sunday",
+  "descriptionAr": "أخضر السعف.",
+  "descriptionEn": "Palm green.",
+  "enabled": true,
+  "builtIn": true,
+  "palette": {
+   "primary": "#3F7A35",
+   "primaryLight": "#5A8D51",
+   "primaryDark": "#2D5826",
+   "accent": "#D8B84A",
+   "accentLight": "#F0E4BA",
+   "accentSoft": "#F8F2DE",
+   "background": "#F3F7EC",
+   "surface": "#FAFDF5",
+   "tint": "#E1EDD3",
+   "card": "#F5F9EE",
+   "lavender": "#D3E3C6",
+   "textDark": "#1F3317",
+   "textMuted": "#587050",
+   "screenTop": "#FAFBF6",
+   "screenMid": "#EBF2E1",
+   "screenBottom": "#DDEACF",
+   "cardTop": "#FBFDF8",
+   "cardBottom": "#EAF2DF",
+   "accentGradTop": "#F3EAC9",
+   "accentGradBottom": "#E7D38F"
+  },
+  "typography": {
+   "headingWeight": 800,
+   "fontScale": 1.0
+  },
+  "backgroundImage": null,
+  "bannerImage": null,
+  "decorations": [
+   {
+    "kind": "icon",
+    "value": "eco",
+    "alignment": "topEnd",
+    "size": 60,
+    "opacity": 0.12,
+    "color": "#3F7A35"
+   }
+  ],
+  "effects": [
+   {
+    "type": "petals",
+    "intensity": 0.35,
+    "speed": 0.8,
+    "color": "#6FA85F"
+   }
+  ],
+  "platformAssets": {
+   "androidIcon": null,
+   "iosIcon": null,
+   "webIcon": null,
+   "splashImage": null
+  }
+ },
+ {
+  "id": "holy_week",
+  "nameAr": "أسبوع الآلام",
+  "nameEn": "Holy Week",
+  "descriptionAr": "بسيط ووقور بلا حركة.",
+  "descriptionEn": "Solemn and still.",
+  "enabled": true,
+  "builtIn": true,
+  "palette": {
+   "primary": "#4A1F2B",
+   "primaryLight": "#633E49",
+   "primaryDark": "#35161F",
+   "accent": "#8F7B6A",
+   "accentLight": "#D4CDC6",
+   "accentSoft": "#EBE7E4",
+   "background": "#EFEBEB",
+   "surface": "#F7F4F4",
+   "tint": "#E2D7D9",
+   "card": "#F3EFEF",
+   "lavender": "#D5CACC",
+   "textDark": "#1F1013",
+   "textMuted": "#62535A",
+   "screenTop": "#F8F6F6",
+   "screenMid": "#E9E2E3",
+   "screenBottom": "#DED3D5",
+   "cardTop": "#FAF9F9",
+   "cardBottom": "#EAE2E3",
+   "accentGradTop": "#DDD7D2",
+   "accentGradBottom": "#BAADA3"
+  },
+  "typography": {
+   "headingWeight": 700,
+   "fontScale": 1.0
+  },
+  "backgroundImage": null,
+  "bannerImage": null,
+  "decorations": [
+   {
+    "kind": "cross",
+    "value": "cross",
+    "alignment": "topEnd",
+    "size": 56,
+    "opacity": 0.07,
+    "color": "#4A1F2B"
+   }
+  ],
+  "effects": [],
+  "platformAssets": {
+   "androidIcon": null,
+   "iosIcon": null,
+   "webIcon": null,
+   "splashImage": null
+  }
+ },
+ {
+  "id": "easter",
+  "nameAr": "عيد القيامة المجيد",
+  "nameEn": "Easter",
+  "descriptionAr": "ألوان مبهجة وذهب ولمعات خفيفة.",
+  "descriptionEn": "Bright colours, gold and soft sparkles.",
+  "enabled": true,
+  "builtIn": true,
+  "palette": {
+   "primary": "#9B2160",
+   "primaryLight": "#A94076",
+   "primaryDark": "#701845",
+   "accent": "#F2B632",
+   "accentLight": "#FAE3B1",
+   "accentSoft": "#FDF2DA",
+   "background": "#FFF8E6",
+   "surface": "#FFFCF3",
+   "tint": "#FFE6EE",
+   "card": "#FFF9EA",
+   "lavender": "#F2E2EF",
+   "textDark": "#3B0D3A",
+   "textMuted": "#7B5C78",
+   "screenTop": "#FFFCF4",
+   "screenMid": "#FFF0EA",
+   "screenBottom": "#FBE5EE",
+   "cardTop": "#FFFDF7",
+   "cardBottom": "#FFEFEC",
+   "accentGradTop": "#FBE9C2",
+   "accentGradBottom": "#F7D280"
+  },
+  "typography": {
+   "headingWeight": 800,
+   "fontScale": 1.0
+  },
+  "backgroundImage": null,
+  "bannerImage": null,
+  "decorations": [
+   {
+    "kind": "icon",
+    "value": "wb_sunny",
+    "alignment": "topEnd",
+    "size": 72,
+    "opacity": 0.14,
+    "color": "#F2B632"
+   },
+   {
+    "kind": "cross",
+    "value": "cross",
+    "alignment": "bottomStart",
+    "size": 56,
+    "opacity": 0.08,
+    "color": "#9B2160"
+   }
+  ],
+  "effects": [
+   {
+    "type": "sparkles",
+    "intensity": 0.7,
+    "speed": 1.0,
+    "color": "#F2B632"
+   }
+  ],
+  "platformAssets": {
+   "androidIcon": null,
+   "iosIcon": null,
+   "webIcon": null,
+   "splashImage": null
+  }
+ },
+ {
+  "id": "resurrection",
+  "nameAr": "أيام الخماسين",
+  "nameEn": "Fifty Days",
+  "descriptionAr": "فرح القيامة بشكل أهدأ.",
+  "descriptionEn": "The joy of the Resurrection, softer.",
+  "enabled": true,
+  "builtIn": true,
+  "palette": {
+   "primary": "#8A2B63",
+   "primaryLight": "#9A4979",
+   "primaryDark": "#631F47",
+   "accent": "#E8B04D",
+   "accentLight": "#F6E1BB",
+   "accentSoft": "#FBF1DF",
+   "background": "#FBF4EC",
+   "surface": "#FFFAF4",
+   "tint": "#F8E3EC",
+   "card": "#FFF7EE",
+   "lavender": "#EBDCE8",
+   "textDark": "#3B0D3A",
+   "textMuted": "#7B5C78",
+   "screenTop": "#FDFAF6",
+   "screenMid": "#FAECEC",
+   "screenBottom": "#F4E1EB",
+   "cardTop": "#FFFCF8",
+   "cardBottom": "#FBECED",
+   "accentGradTop": "#F8E7CA",
+   "accentGradBottom": "#F1CE91"
+  },
+  "typography": {
+   "headingWeight": 800,
+   "fontScale": 1.0
+  },
+  "backgroundImage": null,
+  "bannerImage": null,
+  "decorations": [
+   {
+    "kind": "icon",
+    "value": "wb_sunny",
+    "alignment": "topEnd",
+    "size": 60,
+    "opacity": 0.1,
+    "color": "#E8B04D"
+   }
+  ],
+  "effects": [
+   {
+    "type": "sparkles",
+    "intensity": 0.3,
+    "speed": 0.7,
+    "color": "#E8B04D"
+   }
+  ],
+  "platformAssets": {
+   "androidIcon": null,
+   "iosIcon": null,
+   "webIcon": null,
+   "splashImage": null
+  }
+ },
+ {
+  "id": "apostles_fast",
+  "nameAr": "صوم الرسل",
+  "nameEn": "Apostles' Fast",
+  "descriptionAr": "أخضر مزرق هادئ.",
+  "descriptionEn": "Calm teal.",
+  "enabled": true,
+  "builtIn": true,
+  "palette": {
+   "primary": "#2F5D62",
+   "primaryLight": "#4C7478",
+   "primaryDark": "#224347",
+   "accent": "#C4A25A",
+   "accentLight": "#E9DCC0",
+   "accentSoft": "#F4EEE1",
+   "background": "#EFF4F3",
+   "surface": "#F8FBFA",
+   "tint": "#DCE9E8",
+   "card": "#F3F8F7",
+   "lavender": "#CFE0DF",
+   "textDark": "#162D30",
+   "textMuted": "#4F6E72",
+   "screenTop": "#F8FAFA",
+   "screenMid": "#E6EFEE",
+   "screenBottom": "#D8E6E5",
+   "cardTop": "#FAFCFC",
+   "cardBottom": "#E6F0EF",
+   "accentGradTop": "#EDE3CE",
+   "accentGradBottom": "#DAC599"
+  },
+  "typography": {
+   "headingWeight": 800,
+   "fontScale": 1.0
+  },
+  "backgroundImage": null,
+  "bannerImage": null,
+  "decorations": [],
+  "effects": [
+   {
+    "type": "dust",
+    "intensity": 0.2,
+    "speed": 0.5,
+    "color": "#C4A25A"
+   }
+  ],
+  "platformAssets": {
+   "androidIcon": null,
+   "iosIcon": null,
+   "webIcon": null,
+   "splashImage": null
+  }
+ },
+ {
+  "id": "st_mary",
+  "nameAr": "صوم العذراء",
+  "nameEn": "St. Mary's Fast",
+  "descriptionAr": "أزرق مريمي هادئ.",
+  "descriptionEn": "Calm Marian blue.",
+  "enabled": true,
+  "builtIn": true,
+  "palette": {
+   "primary": "#2C5E9E",
+   "primaryLight": "#4A75AC",
+   "primaryDark": "#204472",
+   "accent": "#C8B27A",
+   "accentLight": "#EAE2CC",
+   "accentSoft": "#F5F1E7",
+   "background": "#EEF3FA",
+   "surface": "#F8FAFE",
+   "tint": "#DCE7F6",
+   "card": "#F3F7FD",
+   "lavender": "#D1DDF0",
+   "textDark": "#14284A",
+   "textMuted": "#506689",
+   "screenTop": "#F7FAFD",
+   "screenMid": "#E6EEF8",
+   "screenBottom": "#D9E4F4",
+   "cardTop": "#FAFCFE",
+   "cardBottom": "#E6EEF9",
+   "accentGradTop": "#EEE8D7",
+   "accentGradBottom": "#DDCFAD"
+  },
+  "typography": {
+   "headingWeight": 800,
+   "fontScale": 1.0
+  },
+  "backgroundImage": null,
+  "bannerImage": null,
+  "decorations": [
+   {
+    "kind": "icon",
+    "value": "spa",
+    "alignment": "topEnd",
+    "size": 58,
+    "opacity": 0.12,
+    "color": "#2C5E9E"
+   }
+  ],
+  "effects": [
+   {
+    "type": "sparkles",
+    "intensity": 0.25,
+    "speed": 0.6,
+    "color": "#FFFFFF"
+   }
+  ],
+  "platformAssets": {
+   "androidIcon": null,
+   "iosIcon": null,
+   "webIcon": null,
+   "splashImage": null
+  }
+ },
+ {
+  "id": "st_mary_feast",
+  "nameAr": "أعياد السيدة العذراء",
+  "nameEn": "Feasts of the Virgin",
+  "descriptionAr": "أزرق مشرق وذهب.",
+  "descriptionEn": "Bright blue and gold.",
+  "enabled": true,
+  "builtIn": true,
+  "palette": {
+   "primary": "#2563B0",
+   "primaryLight": "#4479BB",
+   "primaryDark": "#1B477F",
+   "accent": "#E3C170",
+   "accentLight": "#F4E7C9",
+   "accentSoft": "#FAF4E5",
+   "background": "#F0F5FC",
+   "surface": "#F9FBFF",
+   "tint": "#DFEAFA",
+   "card": "#F4F8FE",
+   "lavender": "#D3E0F3",
+   "textDark": "#14284A",
+   "textMuted": "#506A90",
+   "screenTop": "#F8FAFE",
+   "screenMid": "#E8F0FB",
+   "screenBottom": "#DBE7F8",
+   "cardTop": "#FBFCFF",
+   "cardBottom": "#E8F0FC",
+   "accentGradTop": "#F7ECD4",
+   "accentGradBottom": "#EED9A6"
+  },
+  "typography": {
+   "headingWeight": 800,
+   "fontScale": 1.0
+  },
+  "backgroundImage": null,
+  "bannerImage": null,
+  "decorations": [
+   {
+    "kind": "icon",
+    "value": "spa",
+    "alignment": "topEnd",
+    "size": 62,
+    "opacity": 0.14,
+    "color": "#2563B0"
+   }
+  ],
+  "effects": [
+   {
+    "type": "sparkles",
+    "intensity": 0.4,
+    "speed": 0.8,
+    "color": "#FFFFFF"
+   }
+  ],
+  "platformAssets": {
+   "androidIcon": null,
+   "iosIcon": null,
+   "webIcon": null,
+   "splashImage": null
+  }
+ },
+ {
+  "id": "feast_gold",
+  "nameAr": "عيد",
+  "nameEn": "Feast",
+  "descriptionAr": "ألوان العيد بالنبيذي والذهب.",
+  "descriptionEn": "Wine and gold for a feast.",
+  "enabled": true,
+  "builtIn": true,
+  "palette": {
+   "primary": "#82184F",
+   "primaryLight": "#943868",
+   "primaryDark": "#5E1139",
+   "accent": "#E8B04D",
+   "accentLight": "#F6E1BB",
+   "accentSoft": "#FBF1DF",
+   "background": "#FFF6E3",
+   "surface": "#FFFBF1",
+   "tint": "#FBE4EA",
+   "card": "#FFF7E8",
+   "lavender": "#EEDCE6",
+   "textDark": "#3B0D3A",
+   "textMuted": "#7F5F7A",
+   "screenTop": "#FFFBF2",
+   "screenMid": "#FDEEE6",
+   "screenBottom": "#F7E2E9",
+   "cardTop": "#FFFCF6",
+   "cardBottom": "#FDEDE9",
+   "accentGradTop": "#F8E7CA",
+   "accentGradBottom": "#F1CE91"
+  },
+  "typography": {
+   "headingWeight": 800,
+   "fontScale": 1.0
+  },
+  "backgroundImage": null,
+  "bannerImage": null,
+  "decorations": [
+   {
+    "kind": "icon",
+    "value": "auto_awesome",
+    "alignment": "topEnd",
+    "size": 58,
+    "opacity": 0.12,
+    "color": "#E8B04D"
+   }
+  ],
+  "effects": [
+   {
+    "type": "sparkles",
+    "intensity": 0.4,
+    "speed": 0.9,
+    "color": "#E8B04D"
+   }
+  ],
+  "platformAssets": {
+   "androidIcon": null,
+   "iosIcon": null,
+   "webIcon": null,
+   "splashImage": null
+  }
+ },
+ {
+  "id": "feast_sky",
+  "nameAr": "عيد الصعود",
+  "nameEn": "Ascension",
+  "descriptionAr": "أزرق سماوي وفضي.",
+  "descriptionEn": "Sky blue.",
+  "enabled": true,
+  "builtIn": true,
+  "palette": {
+   "primary": "#2A5FA8",
+   "primaryLight": "#4875B4",
+   "primaryDark": "#1E4479",
+   "accent": "#E0C068",
+   "accentLight": "#F3E7C6",
+   "accentSoft": "#F9F4E4",
+   "background": "#EFF5FD",
+   "surface": "#F9FBFF",
+   "tint": "#DCE8F8",
+   "card": "#F4F8FE",
+   "lavender": "#D2E0F3",
+   "textDark": "#112849",
+   "textMuted": "#4E6A92",
+   "screenTop": "#F8FAFE",
+   "screenMid": "#E6EFFB",
+   "screenBottom": "#D9E6F6",
+   "cardTop": "#FBFCFF",
+   "cardBottom": "#E7EFFB",
+   "accentGradTop": "#F6ECD2",
+   "accentGradBottom": "#ECD8A1"
+  },
+  "typography": {
+   "headingWeight": 800,
+   "fontScale": 1.0
+  },
+  "backgroundImage": null,
+  "bannerImage": null,
+  "decorations": [
+   {
+    "kind": "icon",
+    "value": "light_mode",
+    "alignment": "topEnd",
+    "size": 60,
+    "opacity": 0.12,
+    "color": "#2A5FA8"
+   }
+  ],
+  "effects": [
+   {
+    "type": "sparkles",
+    "intensity": 0.3,
+    "speed": 0.8,
+    "color": "#FFFFFF"
+   }
+  ],
+  "platformAssets": {
+   "androidIcon": null,
+   "iosIcon": null,
+   "webIcon": null,
+   "splashImage": null
+  }
+ },
+ {
+  "id": "pentecost",
+  "nameAr": "عيد العنصرة",
+  "nameEn": "Pentecost",
+  "descriptionAr": "أحمر ناري ودفء.",
+  "descriptionEn": "Fire red and warmth.",
+  "enabled": true,
+  "builtIn": true,
+  "palette": {
+   "primary": "#B5382A",
+   "primaryLight": "#BF5448",
+   "primaryDark": "#82281E",
+   "accent": "#F0A830",
+   "accentLight": "#F9DEB0",
+   "accentSoft": "#FCEFDA",
+   "background": "#FFF4EA",
+   "surface": "#FFFAF4",
+   "tint": "#FFE3D6",
+   "card": "#FFF6EC",
+   "lavender": "#F1DDD2",
+   "textDark": "#3F1410",
+   "textMuted": "#7C5A54",
+   "screenTop": "#FFFAF6",
+   "screenMid": "#FFECE1",
+   "screenBottom": "#FBE1D5",
+   "cardTop": "#FFFBF7",
+   "cardBottom": "#FFECE0",
+   "accentGradTop": "#FAE5C1",
+   "accentGradBottom": "#F6C97F"
+  },
+  "typography": {
+   "headingWeight": 800,
+   "fontScale": 1.0
+  },
+  "backgroundImage": null,
+  "bannerImage": null,
+  "decorations": [
+   {
+    "kind": "icon",
+    "value": "local_fire_department",
+    "alignment": "topEnd",
+    "size": 60,
+    "opacity": 0.12,
+    "color": "#B5382A"
+   }
+  ],
+  "effects": [
+   {
+    "type": "sparkles",
+    "intensity": 0.5,
+    "speed": 1.0,
+    "color": "#F0A830"
+   }
+  ],
+  "platformAssets": {
+   "androidIcon": null,
+   "iosIcon": null,
+   "webIcon": null,
+   "splashImage": null
+  }
+ },
+ {
+  "id": "cross",
+  "nameAr": "عيد الصليب",
+  "nameEn": "Feast of the Cross",
+  "descriptionAr": "أحمر عميق وذهب.",
+  "descriptionEn": "Deep red and gold.",
+  "enabled": true,
+  "builtIn": true,
+  "palette": {
+   "primary": "#8C1C2B",
+   "primaryLight": "#9C3C49",
+   "primaryDark": "#65141F",
+   "accent": "#D9B04A",
+   "accentLight": "#F1E1BA",
+   "accentSoft": "#F8F1DE",
+   "background": "#F8F1EE",
+   "surface": "#FDF9F7",
+   "tint": "#F3DADC",
+   "card": "#FAF4F1",
+   "lavender": "#E7D3D3",
+   "textDark": "#3A0F14",
+   "textMuted": "#725A5D",
+   "screenTop": "#FCF9F7",
+   "screenMid": "#F6E7E6",
+   "screenBottom": "#EFD8D9",
+   "cardTop": "#FDFBF9",
+   "cardBottom": "#F6E6E5",
+   "accentGradTop": "#F4E7C9",
+   "accentGradBottom": "#E7CE8F"
+  },
+  "typography": {
+   "headingWeight": 800,
+   "fontScale": 1.0
+  },
+  "backgroundImage": null,
+  "bannerImage": null,
+  "decorations": [
+   {
+    "kind": "cross",
+    "value": "cross",
+    "alignment": "topEnd",
+    "size": 60,
+    "opacity": 0.1,
+    "color": "#8C1C2B"
+   }
+  ],
+  "effects": [],
+  "platformAssets": {
+   "androidIcon": null,
+   "iosIcon": null,
+   "webIcon": null,
+   "splashImage": null
+  }
+ },
+ {
+  "id": "nayrouz",
+  "nameAr": "عيد النيروز",
+  "nameEn": "Nayrouz",
+  "descriptionAr": "بداية السنة القبطية وتذكار الشهداء.",
+  "descriptionEn": "Coptic New Year and the martyrs.",
+  "enabled": true,
+  "builtIn": true,
+  "palette": {
+   "primary": "#8F1A2E",
+   "primaryLight": "#9F3A4B",
+   "primaryDark": "#671321",
+   "accent": "#D8A83E",
+   "accentLight": "#F0DEB6",
+   "accentSoft": "#F8EFDC",
+   "background": "#FBF1EC",
+   "surface": "#FFF9F6",
+   "tint": "#F6DAD9",
+   "card": "#FBF3EF",
+   "lavender": "#E8D2D0",
+   "textDark": "#3A0F14",
+   "textMuted": "#74595C",
+   "screenTop": "#FDF9F6",
+   "screenMid": "#F9E7E3",
+   "screenBottom": "#F2D8D6",
+   "cardTop": "#FDFAF9",
+   "cardBottom": "#F8E5E3",
+   "accentGradTop": "#F3E5C5",
+   "accentGradBottom": "#E7C987"
+  },
+  "typography": {
+   "headingWeight": 800,
+   "fontScale": 1.0
+  },
+  "backgroundImage": null,
+  "bannerImage": null,
+  "decorations": [
+   {
+    "kind": "cross",
+    "value": "cross",
+    "alignment": "topEnd",
+    "size": 56,
+    "opacity": 0.09,
+    "color": "#8F1A2E"
+   }
+  ],
+  "effects": [
+   {
+    "type": "sparkles",
+    "intensity": 0.3,
+    "speed": 0.8,
+    "color": "#D8A83E"
+   }
+  ],
+  "platformAssets": {
+   "androidIcon": null,
+   "iosIcon": null,
+   "webIcon": null,
+   "splashImage": null
+  }
+ }
+]

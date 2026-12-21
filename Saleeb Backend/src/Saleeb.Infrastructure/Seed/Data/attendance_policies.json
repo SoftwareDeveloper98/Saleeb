@@ -1,0 +1,29 @@
+{
+ "qrValiditySeconds": 300,
+ "lateAfterMinutes": 15,
+ "pointsForPresent": 10,
+ "pointsForLate": 5,
+ "allowOtherClassStudents": true,
+ "statusTypes": [
+  {
+   "id": "present",
+   "labelAr": "حاضر",
+   "countsAsAttended": true
+  },
+  {
+   "id": "late",
+   "labelAr": "متأخر",
+   "countsAsAttended": true
+  },
+  {
+   "id": "absent",
+   "labelAr": "غائب",
+   "countsAsAttended": false
+  },
+  {
+   "id": "excused",
+   "labelAr": "معذور",
+   "countsAsAttended": false
+  }
+ ]
+}

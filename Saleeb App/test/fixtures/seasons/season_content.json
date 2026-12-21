@@ -1,0 +1,674 @@
+[
+ {
+  "seasonId": "regular",
+  "greetingAr": "سلام ونعمة",
+  "greetingEn": "Grace and peace",
+  "bannerTitleAr": "أسرة صليب",
+  "bannerTitleEn": "Osret Saleeb",
+  "bannerBodyAr": "نصلي لكم ونفرح بوجودكم معنا.",
+  "bannerBodyEn": "We pray for you and are glad you are with us.",
+  "bannerImage": null,
+  "announcements": [],
+  "readings": [
+   {
+    "refAr": "مزمور ٢٣",
+    "refEn": "Psalm 23",
+    "noteAr": "",
+    "noteEn": "",
+    "route": "/shared/bible/OT-19/23"
+   }
+  ],
+  "prayers": [
+   {
+    "titleAr": "صلاة باكر",
+    "titleEn": "Prime",
+    "route": "/shared/agpeya"
+   }
+  ],
+  "activities": [
+   {
+    "titleAr": "اتفرج على فعاليات الأسرة",
+    "titleEn": "See the family events",
+    "route": "/shared/events"
+   }
+  ],
+  "featured": [],
+  "events": []
+ },
+ {
+  "seasonId": "nativity_fast",
+  "greetingAr": "صوم الميلاد مبارك",
+  "greetingEn": "Blessed Nativity Fast",
+  "bannerTitleAr": "نستعد لميلاد المسيح",
+  "bannerTitleEn": "Preparing for the birth of Christ",
+  "bannerBodyAr": "أيام صلاة وتوبة وانتظار بفرح.",
+  "bannerBodyEn": "Days of prayer, repentance and joyful waiting.",
+  "bannerImage": null,
+  "announcements": [],
+  "readings": [
+   {
+    "refAr": "إشعياء ٧: ١٤ و٩: ٦",
+    "refEn": "Isaiah 7:14 and 9:6",
+    "noteAr": "",
+    "noteEn": "",
+    "route": null
+   },
+   {
+    "refAr": "لوقا ١: ٢٦–٣٨",
+    "refEn": "Luke 1:26-38",
+    "noteAr": "",
+    "noteEn": "",
+    "route": "/shared/bible/NT-03/1"
+   }
+  ],
+  "prayers": [
+   {
+    "titleAr": "صلاة باكر",
+    "titleEn": "Prime",
+    "route": "/shared/agpeya"
+   },
+   {
+    "titleAr": "صلاة الغروب",
+    "titleEn": "Vespers",
+    "route": "/shared/agpeya"
+   }
+  ],
+  "activities": [
+   {
+    "titleAr": "صلاة قصيرة كل يوم قبل النوم",
+    "titleEn": "A short prayer each night",
+    "route": null
+   },
+   {
+    "titleAr": "فعاليات الأسرة",
+    "titleEn": "Family events",
+    "route": "/shared/events"
+   }
+  ],
+  "featured": [],
+  "events": []
+ },
+ {
+  "seasonId": "nativity_feast",
+  "greetingAr": "كل سنة وأنتم طيبين — المسيح وُلد، بالحقيقة وُلد",
+  "greetingEn": "Merry Christmas — Christ is born, truly He is born",
+  "bannerTitleAr": "عيد الميلاد المجيد",
+  "bannerTitleEn": "The Feast of the Nativity",
+  "bannerBodyAr": "نفرح معًا بميلاد مخلصنا.",
+  "bannerBodyEn": "We rejoice together at the birth of our Saviour.",
+  "bannerImage": null,
+  "announcements": [],
+  "readings": [
+   {
+    "refAr": "لوقا ٢: ١–٢٠",
+    "refEn": "Luke 2:1-20",
+    "noteAr": "",
+    "noteEn": "",
+    "route": "/shared/bible/NT-03/2"
+   },
+   {
+    "refAr": "متى ٢: ١–١٢",
+    "refEn": "Matthew 2:1-12",
+    "noteAr": "",
+    "noteEn": "",
+    "route": "/shared/bible/NT-01/2"
+   }
+  ],
+  "prayers": [
+   {
+    "titleAr": "صلاة باكر",
+    "titleEn": "Prime",
+    "route": "/shared/agpeya"
+   }
+  ],
+  "activities": [
+   {
+    "titleAr": "شارك تهنئة في المجتمع",
+    "titleEn": "Share a greeting in the community",
+    "route": "/shared/community"
+   },
+   {
+    "titleAr": "فعاليات الأسرة",
+    "titleEn": "Family events",
+    "route": "/shared/events"
+   }
+  ],
+  "featured": [],
+  "events": []
+ },
+ {
+  "seasonId": "epiphany",
+  "greetingAr": "كل سنة وأنتم طيبين بعيد الغطاس",
+  "greetingEn": "Happy Epiphany",
+  "bannerTitleAr": "عيد الغطاس المجيد",
+  "bannerTitleEn": "The Feast of Epiphany",
+  "bannerBodyAr": "معمودية المسيح وإعلان الثالوث.",
+  "bannerBodyEn": "The baptism of Christ and the revelation of the Trinity.",
+  "bannerImage": null,
+  "announcements": [],
+  "readings": [
+   {
+    "refAr": "متى ٣: ١٣–١٧",
+    "refEn": "Matthew 3:13-17",
+    "noteAr": "",
+    "noteEn": "",
+    "route": "/shared/bible/NT-01/3"
+   },
+   {
+    "refAr": "يوحنا ٢: ١–١١ (عرس قانا الجليل)",
+    "refEn": "John 2:1-11 (Wedding at Cana)",
+    "noteAr": "",
+    "noteEn": "",
+    "route": "/shared/bible/NT-04/2"
+   }
+  ],
+  "prayers": [
+   {
+    "titleAr": "صلاة باكر",
+    "titleEn": "Prime",
+    "route": "/shared/agpeya"
+   }
+  ],
+  "activities": [],
+  "featured": [],
+  "events": []
+ },
+ {
+  "seasonId": "nineveh_fast",
+  "greetingAr": "صوم مبارك",
+  "greetingEn": "A blessed fast",
+  "bannerTitleAr": "صوم يونان",
+  "bannerTitleEn": "Jonah's Fast",
+  "bannerBodyAr": "ثلاثة أيام توبة مثل أهل نينوى.",
+  "bannerBodyEn": "Three days of repentance like the people of Nineveh.",
+  "bannerImage": null,
+  "announcements": [],
+  "readings": [
+   {
+    "refAr": "يونان ٣",
+    "refEn": "Jonah 3",
+    "noteAr": "",
+    "noteEn": "",
+    "route": "/shared/bible/OT-32/3"
+   }
+  ],
+  "prayers": [
+   {
+    "titleAr": "صلاة باكر",
+    "titleEn": "Prime",
+    "route": "/shared/agpeya"
+   }
+  ],
+  "activities": [
+   {
+    "titleAr": "ثلاثة أيام صلاة وتوبة",
+    "titleEn": "Three days of prayer and repentance",
+    "route": null
+   }
+  ],
+  "featured": [],
+  "events": []
+ },
+ {
+  "seasonId": "great_lent",
+  "greetingAr": "صوم مبارك",
+  "greetingEn": "A blessed Lent",
+  "bannerTitleAr": "الصوم الكبير",
+  "bannerTitleEn": "Great Lent",
+  "bannerBodyAr": "فترة توبة وصلاة وصدقة. كل يوم خطوة أقرب للمسيح.",
+  "bannerBodyEn": "A time of repentance, prayer and almsgiving. Each day, a step closer to Christ.",
+  "bannerImage": null,
+  "announcements": [],
+  "readings": [
+   {
+    "refAr": "مزمور ٥١",
+    "refEn": "Psalm 51",
+    "noteAr": "",
+    "noteEn": "",
+    "route": "/shared/bible/OT-19/51"
+   },
+   {
+    "refAr": "متى ٦: ١–١٨",
+    "refEn": "Matthew 6:1-18",
+    "noteAr": "",
+    "noteEn": "",
+    "route": "/shared/bible/NT-01/6"
+   },
+   {
+    "refAr": "إشعياء ٥٨",
+    "refEn": "Isaiah 58",
+    "noteAr": "",
+    "noteEn": "",
+    "route": "/shared/bible/OT-23/58"
+   }
+  ],
+  "prayers": [
+   {
+    "titleAr": "صلاة باكر",
+    "titleEn": "Prime",
+    "route": "/shared/agpeya"
+   },
+   {
+    "titleAr": "الساعة التاسعة",
+    "titleEn": "Ninth hour",
+    "route": "/shared/agpeya"
+   }
+  ],
+  "activities": [
+   {
+    "titleAr": "خطة قراءة الكتاب المقدس",
+    "titleEn": "Bible reading plan",
+    "route": "/shared/bible"
+   },
+   {
+    "titleAr": "الصلاة والصدقة والصوم",
+    "titleEn": "Prayer, almsgiving and fasting",
+    "route": null
+   }
+  ],
+  "featured": [],
+  "events": []
+ },
+ {
+  "seasonId": "palm_week",
+  "greetingAr": "أوشعنا في الأعالي",
+  "greetingEn": "Hosanna in the highest",
+  "bannerTitleAr": "سبت لعازر وأحد الشعانين",
+  "bannerTitleEn": "Lazarus Saturday and Palm Sunday",
+  "bannerBodyAr": "نستقبل المسيح الملك ونستعد لأسبوع الآلام.",
+  "bannerBodyEn": "We welcome Christ the King and prepare for Holy Week.",
+  "bannerImage": null,
+  "announcements": [],
+  "readings": [
+   {
+    "refAr": "يوحنا ١١: ١–٤٥",
+    "refEn": "John 11:1-45",
+    "noteAr": "",
+    "noteEn": "",
+    "route": "/shared/bible/NT-04/11"
+   },
+   {
+    "refAr": "متى ٢١: ١–١١",
+    "refEn": "Matthew 21:1-11",
+    "noteAr": "",
+    "noteEn": "",
+    "route": "/shared/bible/NT-01/21"
+   }
+  ],
+  "prayers": [
+   {
+    "titleAr": "صلاة باكر",
+    "titleEn": "Prime",
+    "route": "/shared/agpeya"
+   }
+  ],
+  "activities": [],
+  "featured": [],
+  "events": []
+ },
+ {
+  "seasonId": "holy_week",
+  "greetingAr": "أسبوع الآلام المقدس",
+  "greetingEn": "Holy Week",
+  "bannerTitleAr": "البصخة المقدسة",
+  "bannerTitleEn": "Holy Pascha Week",
+  "bannerBodyAr": "أيام هدوء وخشوع. نتبع المسيح في طريق الصليب.",
+  "bannerBodyEn": "Days of quiet and reverence. We follow Christ on the way of the Cross.",
+  "bannerImage": null,
+  "announcements": [],
+  "readings": [
+   {
+    "refAr": "إنجيل يوحنا ١٣–١٩",
+    "refEn": "John 13-19",
+    "noteAr": "",
+    "noteEn": "",
+    "route": "/shared/bible/NT-04/13"
+   },
+   {
+    "refAr": "إشعياء ٥٣",
+    "refEn": "Isaiah 53",
+    "noteAr": "",
+    "noteEn": "",
+    "route": "/shared/bible/OT-23/53"
+   }
+  ],
+  "prayers": [
+   {
+    "titleAr": "الساعة الثالثة",
+    "titleEn": "Third hour",
+    "route": "/shared/agpeya"
+   },
+   {
+    "titleAr": "الساعة السادسة",
+    "titleEn": "Sixth hour",
+    "route": "/shared/agpeya"
+   },
+   {
+    "titleAr": "الساعة التاسعة",
+    "titleEn": "Ninth hour",
+    "route": "/shared/agpeya"
+   }
+  ],
+  "activities": [
+   {
+    "titleAr": "حضور صلوات البصخة",
+    "titleEn": "Attend the Holy Week prayers",
+    "route": null
+   }
+  ],
+  "featured": [],
+  "events": []
+ },
+ {
+  "seasonId": "easter",
+  "greetingAr": "المسيح قام! بالحقيقة قام!",
+  "greetingEn": "Christ is risen! Truly He is risen!",
+  "bannerTitleAr": "عيد القيامة المجيد",
+  "bannerTitleEn": "The Feast of the Resurrection",
+  "bannerBodyAr": "كل سنة وأنتم طيبين. فرح القيامة لكل بيت.",
+  "bannerBodyEn": "Happy Easter. The joy of the Resurrection to every home.",
+  "bannerImage": null,
+  "announcements": [],
+  "readings": [
+   {
+    "refAr": "متى ٢٨: ١–١٠",
+    "refEn": "Matthew 28:1-10",
+    "noteAr": "",
+    "noteEn": "",
+    "route": "/shared/bible/NT-01/28"
+   },
+   {
+    "refAr": "يوحنا ٢٠: ١–١٨",
+    "refEn": "John 20:1-18",
+    "noteAr": "",
+    "noteEn": "",
+    "route": "/shared/bible/NT-04/20"
+   }
+  ],
+  "prayers": [
+   {
+    "titleAr": "صلاة باكر",
+    "titleEn": "Prime",
+    "route": "/shared/agpeya"
+   }
+  ],
+  "activities": [
+   {
+    "titleAr": "شارك تهنئة في المجتمع",
+    "titleEn": "Share a greeting in the community",
+    "route": "/shared/community"
+   }
+  ],
+  "featured": [],
+  "events": []
+ },
+ {
+  "seasonId": "resurrection_season",
+  "greetingAr": "المسيح قام! بالحقيقة قام!",
+  "greetingEn": "Christ is risen! Truly He is risen!",
+  "bannerTitleAr": "أيام الخماسين",
+  "bannerTitleEn": "The Fifty Days",
+  "bannerBodyAr": "نعيش فرح القيامة خمسين يومًا.",
+  "bannerBodyEn": "We live the joy of the Resurrection for fifty days.",
+  "bannerImage": null,
+  "announcements": [],
+  "readings": [
+   {
+    "refAr": "يوحنا ٢٠: ١٩–٣١",
+    "refEn": "John 20:19-31",
+    "noteAr": "",
+    "noteEn": "",
+    "route": "/shared/bible/NT-04/20"
+   },
+   {
+    "refAr": "أعمال الرسل ٢",
+    "refEn": "Acts 2",
+    "noteAr": "",
+    "noteEn": "",
+    "route": "/shared/bible/NT-05/2"
+   }
+  ],
+  "prayers": [
+   {
+    "titleAr": "صلاة باكر",
+    "titleEn": "Prime",
+    "route": "/shared/agpeya"
+   }
+  ],
+  "activities": [],
+  "featured": [],
+  "events": []
+ },
+ {
+  "seasonId": "ascension",
+  "greetingAr": "كل سنة وأنتم طيبين بعيد الصعود",
+  "greetingEn": "Happy Ascension",
+  "bannerTitleAr": "عيد الصعود المجيد",
+  "bannerTitleEn": "The Feast of the Ascension",
+  "bannerBodyAr": "صعد المسيح بالمجد.",
+  "bannerBodyEn": "Christ ascended in glory.",
+  "bannerImage": null,
+  "announcements": [],
+  "readings": [
+   {
+    "refAr": "أعمال الرسل ١: ١–١١",
+    "refEn": "Acts 1:1-11",
+    "noteAr": "",
+    "noteEn": "",
+    "route": "/shared/bible/NT-05/1"
+   }
+  ],
+  "prayers": [],
+  "activities": [],
+  "featured": [],
+  "events": []
+ },
+ {
+  "seasonId": "pentecost",
+  "greetingAr": "كل سنة وأنتم طيبين بعيد العنصرة",
+  "greetingEn": "Happy Pentecost",
+  "bannerTitleAr": "عيد العنصرة",
+  "bannerTitleEn": "The Feast of Pentecost",
+  "bannerBodyAr": "حلول الروح القدس.",
+  "bannerBodyEn": "The descent of the Holy Spirit.",
+  "bannerImage": null,
+  "announcements": [],
+  "readings": [
+   {
+    "refAr": "أعمال الرسل ٢: ١–١٣",
+    "refEn": "Acts 2:1-13",
+    "noteAr": "",
+    "noteEn": "",
+    "route": "/shared/bible/NT-05/2"
+   }
+  ],
+  "prayers": [],
+  "activities": [],
+  "featured": [],
+  "events": []
+ },
+ {
+  "seasonId": "apostles_fast",
+  "greetingAr": "صوم مبارك",
+  "greetingEn": "A blessed fast",
+  "bannerTitleAr": "صوم الرسل",
+  "bannerTitleEn": "Apostles' Fast",
+  "bannerBodyAr": "نتشبه بالرسل في الصلاة والخدمة.",
+  "bannerBodyEn": "We follow the apostles in prayer and service.",
+  "bannerImage": null,
+  "announcements": [],
+  "readings": [
+   {
+    "refAr": "أعمال الرسل ١٣: ١–٣",
+    "refEn": "Acts 13:1-3",
+    "noteAr": "",
+    "noteEn": "",
+    "route": "/shared/bible/NT-05/13"
+   }
+  ],
+  "prayers": [
+   {
+    "titleAr": "صلاة باكر",
+    "titleEn": "Prime",
+    "route": "/shared/agpeya"
+   }
+  ],
+  "activities": [],
+  "featured": [],
+  "events": []
+ },
+ {
+  "seasonId": "st_mary_fast",
+  "greetingAr": "صوم العذراء مبارك",
+  "greetingEn": "A blessed fast of the Virgin",
+  "bannerTitleAr": "صوم السيدة العذراء",
+  "bannerTitleEn": "The Fast of the Virgin",
+  "bannerBodyAr": "نطلب شفاعة السيدة العذراء ونتشبه بإيمانها.",
+  "bannerBodyEn": "We ask the Virgin's intercession and follow her faith.",
+  "bannerImage": null,
+  "announcements": [],
+  "readings": [
+   {
+    "refAr": "لوقا ١: ٤٦–٥٥ (تسبحة العذراء)",
+    "refEn": "Luke 1:46-55 (the Magnificat)",
+    "noteAr": "",
+    "noteEn": "",
+    "route": "/shared/bible/NT-03/1"
+   }
+  ],
+  "prayers": [
+   {
+    "titleAr": "صلاة باكر",
+    "titleEn": "Prime",
+    "route": "/shared/agpeya"
+   }
+  ],
+  "activities": [
+   {
+    "titleAr": "تسبحة العذراء",
+    "titleEn": "Hymns of the Virgin",
+    "route": null
+   }
+  ],
+  "featured": [],
+  "events": []
+ },
+ {
+  "seasonId": "assumption",
+  "greetingAr": "كل سنة وأنتم طيبين بعيد السيدة العذراء",
+  "greetingEn": "Happy Feast of the Virgin",
+  "bannerTitleAr": "عيد صعود جسد العذراء",
+  "bannerTitleEn": "Assumption of the Virgin",
+  "bannerBodyAr": "نفرح بسيرة العذراء مريم.",
+  "bannerBodyEn": "We rejoice in the Virgin Mary.",
+  "bannerImage": null,
+  "announcements": [],
+  "readings": [
+   {
+    "refAr": "لوقا ١: ٢٦–٣٨",
+    "refEn": "Luke 1:26-38",
+    "noteAr": "",
+    "noteEn": "",
+    "route": "/shared/bible/NT-03/1"
+   }
+  ],
+  "prayers": [],
+  "activities": [],
+  "featured": [],
+  "events": []
+ },
+ {
+  "seasonId": "annunciation",
+  "greetingAr": "كل سنة وأنتم طيبين بعيد البشارة",
+  "greetingEn": "Happy Annunciation",
+  "bannerTitleAr": "عيد البشارة",
+  "bannerTitleEn": "The Annunciation",
+  "bannerBodyAr": "بشارة الملاك للعذراء.",
+  "bannerBodyEn": "The angel's announcement to the Virgin.",
+  "bannerImage": null,
+  "announcements": [],
+  "readings": [
+   {
+    "refAr": "لوقا ١: ٢٦–٣٨",
+    "refEn": "Luke 1:26-38",
+    "noteAr": "",
+    "noteEn": "",
+    "route": "/shared/bible/NT-03/1"
+   }
+  ],
+  "prayers": [],
+  "activities": [],
+  "featured": [],
+  "events": []
+ },
+ {
+  "seasonId": "nayrouz",
+  "greetingAr": "كل سنة وأنتم طيبين بالسنة القبطية الجديدة",
+  "greetingEn": "Happy Coptic New Year",
+  "bannerTitleAr": "عيد النيروز",
+  "bannerTitleEn": "Nayrouz",
+  "bannerBodyAr": "بداية السنة القبطية وتذكار الشهداء.",
+  "bannerBodyEn": "The start of the Coptic year and the memory of the martyrs.",
+  "bannerImage": null,
+  "announcements": [],
+  "readings": [],
+  "prayers": [
+   {
+    "titleAr": "صلاة باكر",
+    "titleEn": "Prime",
+    "route": "/shared/agpeya"
+   }
+  ],
+  "activities": [],
+  "featured": [],
+  "events": []
+ },
+ {
+  "seasonId": "cross_feast",
+  "greetingAr": "كل سنة وأنتم طيبين بعيد الصليب",
+  "greetingEn": "Happy Feast of the Cross",
+  "bannerTitleAr": "عيد الصليب",
+  "bannerTitleEn": "The Feast of the Cross",
+  "bannerBodyAr": "نفتخر بصليب ربنا.",
+  "bannerBodyEn": "We boast in the cross of our Lord.",
+  "bannerImage": null,
+  "announcements": [],
+  "readings": [
+   {
+    "refAr": "غلاطية ٦: ١٤",
+    "refEn": "Galatians 6:14",
+    "noteAr": "",
+    "noteEn": "",
+    "route": "/shared/bible/NT-09/6"
+   }
+  ],
+  "prayers": [],
+  "activities": [],
+  "featured": [],
+  "events": []
+ },
+ {
+  "seasonId": "cross_discovery",
+  "greetingAr": "كل سنة وأنتم طيبين بعيد الصليب",
+  "greetingEn": "Happy Feast of the Cross",
+  "bannerTitleAr": "عيد ظهور الصليب",
+  "bannerTitleEn": "Discovery of the Cross",
+  "bannerBodyAr": "نفتخر بصليب ربنا.",
+  "bannerBodyEn": "We boast in the cross of our Lord.",
+  "bannerImage": null,
+  "announcements": [],
+  "readings": [
+   {
+    "refAr": "غلاطية ٦: ١٤",
+    "refEn": "Galatians 6:14",
+    "noteAr": "",
+    "noteEn": "",
+    "route": "/shared/bible/NT-09/6"
+   }
+  ],
+  "prayers": [],
+  "activities": [],
+  "featured": [],
+  "events": []
+ }
+]

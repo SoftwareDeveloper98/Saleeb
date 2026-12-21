@@ -1,0 +1,112 @@
+[
+ {
+  "id": "CC-S-HAPPY",
+  "familyId": "FAM-001",
+  "nameAr": "فرحان",
+  "nameEn": "Happy",
+  "emoji": "😊",
+  "displayOrder": 0,
+  "isActive": true,
+  "availabilityScope": "both"
+ },
+ {
+  "id": "CC-S-SAD",
+  "familyId": "FAM-001",
+  "nameAr": "زعلان",
+  "nameEn": "Sad",
+  "emoji": "😢",
+  "displayOrder": 1,
+  "isActive": true,
+  "availabilityScope": "both"
+ },
+ {
+  "id": "CC-S-FUN",
+  "familyId": "FAM-001",
+  "nameAr": "ضحك",
+  "nameEn": "Funny",
+  "emoji": "😂",
+  "displayOrder": 2,
+  "isActive": true,
+  "availabilityScope": "reels"
+ },
+ {
+  "id": "CC-S-LOVE",
+  "familyId": "FAM-001",
+  "nameAr": "محبة",
+  "nameEn": "Love",
+  "emoji": "❤️",
+  "displayOrder": 3,
+  "isActive": true,
+  "availabilityScope": "both"
+ },
+ {
+  "id": "CC-S-CHEER",
+  "familyId": "FAM-001",
+  "nameAr": "تشجيع",
+  "nameEn": "Encouragement",
+  "emoji": "👍",
+  "displayOrder": 4,
+  "isActive": true,
+  "availabilityScope": "both"
+ },
+ {
+  "id": "CC-S-PRAY",
+  "familyId": "FAM-001",
+  "nameAr": "صلاة",
+  "nameEn": "Prayer",
+  "emoji": "🙏",
+  "displayOrder": 5,
+  "isActive": true,
+  "availabilityScope": "community"
+ },
+ {
+  "id": "CC-S-GEN",
+  "familyId": "FAM-001",
+  "nameAr": "ردود عامة",
+  "nameEn": "General",
+  "emoji": "💬",
+  "displayOrder": 6,
+  "isActive": true,
+  "availabilityScope": "both"
+ },
+ {
+  "id": "CC-S-OLD",
+  "familyId": "FAM-001",
+  "nameAr": "قديم (موقوف)",
+  "nameEn": "Old (disabled)",
+  "emoji": "📦",
+  "displayOrder": 7,
+  "isActive": false,
+  "availabilityScope": "both"
+ },
+ {
+  "id": "CC-V-HAPPY",
+  "familyId": "FAM-002",
+  "nameAr": "فرحان",
+  "nameEn": "Happy",
+  "emoji": "😊",
+  "displayOrder": 0,
+  "isActive": true,
+  "availabilityScope": "both"
+ },
+ {
+  "id": "CC-V-CHEER",
+  "familyId": "FAM-002",
+  "nameAr": "تشجيع",
+  "nameEn": "Encouragement",
+  "emoji": "👍",
+  "displayOrder": 1,
+  "isActive": true,
+  "availabilityScope": "both"
+ },
+ {
+  "id": "CC-V-ASK",
+  "familyId": "FAM-002",
+  "nameAr": "أسئلة وردود",
+  "nameEn": "Replies",
+  "emoji": "💬",
+  "displayOrder": 2,
+  "isActive": true,
+  "availabilityScope": "community"
+ }
+]

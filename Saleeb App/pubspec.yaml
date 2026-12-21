@@ -1,0 +1,64 @@
+name: saleeb_app
+description: >-
+  Saleeb (صليب) - a church student platform: attendance by QR, notifications,
+  competition, rewards and spiritual content. Flutter, BLoC and Clean Architecture.
+publish_to: 'none'
+
+version: 2.0.0+2
+
+environment:
+  sdk: ^3.14.0
+  flutter: '>=3.50.0'
+
+dependencies:
+  flutter:
+    sdk: flutter
+
+  flutter_localizations:
+    sdk: flutter
+  intl: any
+  flutter_web_plugins:
+    sdk: flutter
+
+  # UI
+  google_fonts: ^8.0.0 # Cairo (Arabic) is fetched at runtime and cached
+  confetti: ^0.8.0 # celebration effects
+
+  # Architecture
+  bloc: ^9.0.0
+  flutter_bloc: ^9.1.0
+  equatable: ^2.0.7
+  get_it: ^9.1.0
+  go_router: ^17.0.1
+
+  # Data
+  dio: ^5.9.0 # HTTP infrastructure (real API is plugged in later)
+  shared_preferences: ^2.5.3 # session + mock profile persistence
+  flutter_secure_storage: ^9.2.4 # JWT access/refresh tokens (Keystore / Keychain)
+
+  # Logging (debug builds only; release builds are silent)
+  logger: ^2.6.2 # pretty colored console output (LoggerService)
+  pretty_dio_logger: ^1.4.0 # compact HTTP request/response lines in debug
+
+  # QR attendance
+  mobile_scanner: ^7.4.0 # real camera-based QR scanner (CameraX / ML Kit)
+  qr_flutter: ^4.1.0 # renders the student's QR code
+
+  # Media
+  video_player: ^2.10.0 # in-app reels playback (network + asset)
+  image_picker: ^1.1.2 # choose photos/videos from the gallery or camera
+
+dev_dependencies:
+  flutter_test:
+    sdk: flutter
+  flutter_lints: ^6.0.0
+  bloc_test: ^10.0.0
+  mocktail: ^1.0.4
+
+flutter:
+  uses-material-design: true
+  assets:
+    - assets/images/saleeb/
+    - assets/content/bible/
+    - assets/content/agpeya/
+    - assets/content/onboarding/

@@ -1,0 +1,274 @@
+import 'package:flutter/material.dart';
+import 'package:saleeb_app/app/injection_container.dart';
+import 'package:saleeb_app/core/constants/app_colors.dart';
+import 'package:saleeb_app/core/l10n/l10n.dart';
+import 'package:saleeb_app/core/routing/nav.dart';
+import 'package:saleeb_app/core/theme/app_text_theme.dart';
+import 'package:saleeb_app/core/widgets/app_snack.dart';
+import 'package:saleeb_app/core/widgets/saleeb_buttons.dart';
+import 'package:saleeb_app/features/community/domain/interaction_core.dart';
+import 'package:saleeb_app/features/community/domain/interaction_repository.dart';
+import 'package:saleeb_app/features/community/presentation/widgets/post_widgets.dart' show showFailure;
+
+/// Emoji for a reaction id. The defaults are known up front; ids a family
+/// added are remembered the first time its catalog is loaded.
+final Map<String, String> _emojiCache = {for (final r in defaultReactions) r.id: r.emoji};
+
+String emojiOfReaction(String id) => _emojiCache[id] ?? '👍';
+
+/// The reactions the viewer may pick on [kind] (per family, active only).
+Future<List<ReactionDef>> loadReactionCatalog(BuildContext context, ContentKind kind) async {
+  final r = await sl<InteractionRepository>().reactionCatalog(context.me, kind);
+  final list = r.valueOrNull ?? defaultReactions.where((d) => d.active).toList();
+  for (final d in list) {
+    _emojiCache[d.id] = d.emoji;
+  }
+  return list;
+}
+
+/// Opens the reaction picker and returns the chosen reaction id.
+Future<String?> pickReaction(BuildContext context, ContentKind kind) async {
+  final catalog = await loadReactionCatalog(context, kind);
+  if (!context.mounted) return null;
+  return showDialog<String>(
+    context: context,
+    builder: (ctx) => Dialog(
+      backgroundColor: AppColors.ivory,
+      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(30)),
+      child: Padding(
+        padding: const EdgeInsets.all(12),
+        child: Wrap(
+          alignment: WrapAlignment.center,
+          spacing: 4,
+          runSpacing: 4,
+          children: [
+            for (final r in catalog)
+              Tooltip(
+                message: r.name(ctx.isArabic),
+                child: InkWell(
+                  borderRadius: BorderRadius.circular(20),
+                  onTap: () => Navigator.of(ctx).pop(r.id),
+                  child: Padding(padding: const EdgeInsets.all(6), child: Text(r.emoji, style: const TextStyle(fontSize: 34))),
+                ),
+              ),
+          ],
+        ),
+      ),
+    ),
+  );
+}
+
+/// Opens the comment picker. Returns `true` when a comment was published.
+Future<bool> showPredefinedCommentSheet(BuildContext context, ContentKind kind, String contentId) async {
+  final ok = await showModalBottomSheet<bool>(
+    context: context,
+    isScrollControlled: true,
+    backgroundColor: AppColors.ivory,
+    shape: const RoundedRectangleBorder(borderRadius: BorderRadius.vertical(top: Radius.circular(28))),
+    builder: (_) => PredefinedCommentSheet(kind: kind, contentId: contentId),
+  );
+  return ok ?? false;
+}
+
+/// Category -> predefined comment -> preview -> Send.
+/// There is deliberately NO text field here: a student can only publish one
+/// of the comments their family's managers configured, so no keyboard opens.
+class PredefinedCommentSheet extends StatefulWidget {
+  const PredefinedCommentSheet({required this.kind, required this.contentId, super.key});
+
+  final ContentKind kind;
+  final String contentId;
+
+  @override
+  State<PredefinedCommentSheet> createState() => _PredefinedCommentSheetState();
+}
+
+class _PredefinedCommentSheetState extends State<PredefinedCommentSheet> {
+  final _repo = sl<InteractionRepository>();
+  List<CategoryChoices>? _choices;
+  bool _failed = false;
+  String? _categoryId;
+  String? _templateId;
+  bool _sending = false;
+
+  @override
+  void initState() {
+    super.initState();
+    WidgetsBinding.instance.addPostFrameCallback((_) => _load());
+  }
+
+  Future<void> _load() async {
+    final r = await _repo.choices(context.me, widget.kind, widget.contentId);
+    if (!mounted) return;
+    setState(() {
+      _choices = r.valueOrNull;
+      _failed = r.isErr;
+      _categoryId = _choices?.firstOrNull?.category.id;
+    });
+  }
+
+  PredefinedComment? get _selected {
+    for (final c in _choices ?? const <CategoryChoices>[]) {
+      for (final t in c.comments) {
+        if (t.id == _templateId) return t;
+      }
+    }
+    return null;
+  }
+
+  Future<void> _send() async {
+    final id = _templateId;
+    if (id == null || _sending) return;
+    setState(() => _sending = true);
+    final r = await _repo.submitPredefined(context.me, widget.kind, widget.contentId, id);
+    if (!mounted) return;
+    final f = r.failureOrNull;
+    if (f != null) {
+      setState(() => _sending = false);
+      showFailure(context, f);
+      return;
+    }
+    showAppSnack(context, context.t('comm.sent'));
+    Navigator.of(context).pop(true);
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final ar = context.isArabic;
+    final choices = _choices;
+    final current = choices?.where((c) => c.category.id == _categoryId).firstOrNull;
+    final sel = _selected;
+    return SafeArea(
+      child: SizedBox(
+        height: MediaQuery.sizeOf(context).height * 0.72,
+        child: Padding(
+          padding: const EdgeInsets.fromLTRB(16, 14, 16, 12),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Text(context.t('comm.pickTitle'), style: AppText.h2),
+              const SizedBox(height: 10),
+              if (_failed)
+                Expanded(child: Center(child: TextButton(onPressed: _load, child: Text(context.t('common.retry')))))
+              else if (choices == null)
+                const Expanded(child: Center(child: CircularProgressIndicator()))
+              else if (choices.isEmpty)
+                Expanded(child: Center(child: Text(context.t('comm.noneAvailable'), style: AppText.bodyMuted, textAlign: TextAlign.center)))
+              else ...[
+                Text(context.t('comm.step1'), style: AppText.caption),
+                const SizedBox(height: 6),
+                Wrap(
+                  spacing: 8,
+                  runSpacing: 4,
+                  children: [
+                    for (final c in choices)
+                      ChoiceChip(
+                        label: Text('${c.category.emoji} ${c.category.name(ar)}'.trim()),
+                        selected: c.category.id == _categoryId,
+                        onSelected: (_) => setState(() {
+                          _categoryId = c.category.id;
+                          _templateId = null;
+                        }),
+                      ),
+                  ],
+                ),
+                const SizedBox(height: 10),
+                Text(context.t('comm.step2'), style: AppText.caption),
+                Expanded(
+                  child: ListView(
+                    children: [
+                      for (final t in current?.comments ?? const <PredefinedComment>[])
+                        RadioListTile<String>(
+                          value: t.id,
+                          groupValue: _templateId,
+                          onChanged: (v) => setState(() => _templateId = v),
+                          dense: true,
+                          title: Text(t.snapshot(ar), style: AppText.body),
+                        ),
+                    ],
+                  ),
+                ),
+                if (sel != null)
+                  Container(
+                    width: double.infinity,
+                    margin: const EdgeInsets.only(bottom: 8),
+                    padding: const EdgeInsets.all(12),
+                    decoration: BoxDecoration(color: AppColors.white, borderRadius: BorderRadius.circular(16), border: Border.all(color: AppColors.gold)),
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Text(context.t('comm.preview'), style: AppText.caption),
+                        const SizedBox(height: 4),
+                        Text(sel.snapshot(ar), style: AppText.body),
+                      ],
+                    ),
+                  ),
+                PrimaryButton(label: context.t('common.send'), icon: Icons.send_rounded, loading: _sending, onPressed: sel == null ? null : _send),
+              ],
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+/// Replaces the keyboard composer for students: one tappable bar.
+class StudentCommentBar extends StatelessWidget {
+  const StudentCommentBar({required this.kind, required this.contentId, required this.onPosted, super.key});
+
+  final ContentKind kind;
+  final String contentId;
+  final VoidCallback onPosted;
+
+  @override
+  Widget build(BuildContext context) {
+    return InkWell(
+      borderRadius: BorderRadius.circular(24),
+      onTap: () async {
+        if (await showPredefinedCommentSheet(context, kind, contentId)) onPosted();
+      },
+      child: Container(
+        padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
+        decoration: BoxDecoration(color: AppColors.white, borderRadius: BorderRadius.circular(24)),
+        child: Row(
+          children: [
+            Icon(Icons.chat_bubble_outline_rounded, color: AppColors.wine, size: 18),
+            const SizedBox(width: 10),
+            Expanded(child: Text(context.t('comm.chooseComment'), style: AppText.bodyMuted)),
+            Icon(Icons.keyboard_arrow_up_rounded, color: AppColors.wine),
+          ],
+        ),
+      ),
+    );
+  }
+}
+
+/// Shows [child] only when the viewer may publish [kind] right now (the
+/// repository answers from the same rule that guards the create call).
+class PublishGate extends StatefulWidget {
+  const PublishGate({required this.kind, required this.child, super.key});
+
+  final ContentKind kind;
+  final Widget child;
+
+  @override
+  State<PublishGate> createState() => _PublishGateState();
+}
+
+class _PublishGateState extends State<PublishGate> {
+  late Future<bool> _can;
+
+  @override
+  void initState() {
+    super.initState();
+    final me = context.me;
+    _can = Future<bool>.delayed(Duration.zero, () => sl<InteractionRepository>().canPublish(me, widget.kind));
+  }
+
+  @override
+  Widget build(BuildContext context) => FutureBuilder<bool>(
+    future: _can,
+    builder: (context, snap) => snap.data == true ? widget.child : const SizedBox.shrink(),
+  );
+}

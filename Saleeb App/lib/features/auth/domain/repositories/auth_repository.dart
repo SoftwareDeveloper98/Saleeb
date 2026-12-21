@@ -1,0 +1,53 @@
+import 'package:saleeb_app/core/result/result.dart';
+import 'package:saleeb_app/features/auth/domain/entities/app_user.dart';
+
+/// Authentication contract.
+///
+/// The mock implementation lives in `data/`. A future .NET implementation
+/// (JWT + refresh token) implements the same interface.
+abstract interface class AuthRepository {
+  /// The user of the persisted session, or `null` when signed out.
+  Future<Result<AppUser?>> restoreSession();
+
+  /// [identifier] is an email, a phone number or a unique ID (students: their
+  /// Student ID only). The repository recognises which one it is.
+  Future<Result<AppUser>> logIn({
+    required String identifier,
+    required String password,
+  });
+
+  /// Changes the signed-in user's own password (and clears the
+  /// "must change" flag of a temporary password).
+  Future<Result<void>> changePassword({
+    required String userId,
+    required String currentPassword,
+    required String newPassword,
+  });
+
+  /// Registers a new *student* account and signs it in.
+  Future<Result<AppUser>> register({
+    required String fullName,
+    required String phone,
+    required String password,
+    required String gradeId,
+  });
+
+  Future<Result<void>> logOut();
+
+  Future<Result<List<GradeOption>>> getGrades();
+
+  /// Re-reads the user (after a profile edit).
+  Future<Result<AppUser>> refreshUser(String userId);
+
+  /// Starts a password reset for [identifier] (phone, email or account id).
+  /// Returns the one-time code only in demo flavors (a real backend sends it
+  /// by SMS and returns `null`).
+  Future<Result<String?>> requestPasswordReset(String identifier);
+
+  /// Sets a new password when [code] matches the one issued for [identifier].
+  Future<Result<void>> resetPassword({
+    required String identifier,
+    required String code,
+    required String newPassword,
+  });
+}

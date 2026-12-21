@@ -1,0 +1,278 @@
+[
+ {
+  "id": "STU-0001",
+  "fullName": "مينا ماجد صبحي",
+  "displayName": "مينا",
+  "phone": "01000000001",
+  "gradeId": "GRD-PREP2",
+  "classId": "CLS-PREP2-A",
+  "familyId": "FAM-001",
+  "churchId": "CH-001",
+  "avatar": "assets/images/saleeb/avatar_mina.jpg",
+  "birthDate": "2012-12-07",
+  "confessionFather": null,
+  "talents": [
+   "موسيقى",
+   "رسم",
+   "رياضة"
+  ],
+  "guardian": {
+   "name": "ماجد صبحي (الأب)",
+   "phone": "01200000001",
+   "relation": "أب"
+  },
+  "joinedAt": "2026-09-18"
+ },
+ {
+  "id": "STU-0002",
+  "fullName": "مريم عادل فكري",
+  "displayName": "مريم",
+  "phone": "01000000002",
+  "gradeId": "GRD-PREP2",
+  "classId": "CLS-PREP2-A",
+  "familyId": "FAM-001",
+  "churchId": "CH-001",
+  "avatar": "assets/images/saleeb/avatar_mariam.jpg",
+  "birthDate": "2011-03-12",
+  "confessionFather": "أبونا بيشوي",
+  "talents": [
+   "رياضة"
+  ],
+  "guardian": {
+   "name": "ولي الأمر",
+   "phone": "01200000002",
+   "relation": "أب"
+  },
+  "joinedAt": "2026-09-18"
+ },
+ {
+  "id": "STU-0003",
+  "fullName": "يوسف حنا مرقس",
+  "displayName": "يوسف",
+  "phone": "01000000003",
+  "gradeId": "GRD-PREP2",
+  "classId": "CLS-PREP2-A",
+  "familyId": "FAM-001",
+  "churchId": "CH-001",
+  "avatar": "assets/images/saleeb/avatar_youssef.jpg",
+  "birthDate": "2012-04-13",
+  "confessionFather": "أبونا بيشوي",
+  "talents": [
+   "رياضة"
+  ],
+  "guardian": {
+   "name": "ولي الأمر",
+   "phone": "01200000003",
+   "relation": "أب"
+  },
+  "joinedAt": "2026-09-18"
+ },
+ {
+  "id": "STU-0004",
+  "fullName": "بيتر سامي نجيب",
+  "displayName": "بيتر",
+  "phone": "01000000004",
+  "gradeId": "GRD-PREP2",
+  "classId": "CLS-PREP2-A",
+  "familyId": "FAM-001",
+  "churchId": "CH-001",
+  "avatar": "assets/images/saleeb/avatar_peter.jpg",
+  "birthDate": "2011-05-14",
+  "confessionFather": "أبونا بيشوي",
+  "talents": [
+   "رياضة"
+  ],
+  "guardian": {
+   "name": "ولي الأمر",
+   "phone": "01200000004",
+   "relation": "أب"
+  },
+  "joinedAt": "2026-09-18"
+ },
+ {
+  "id": "STU-0005",
+  "fullName": "مارينا ميلاد عزمي",
+  "displayName": "مارينا",
+  "phone": "01000000005",
+  "gradeId": "GRD-PREP2",
+  "classId": "CLS-PREP2-A",
+  "familyId": "FAM-001",
+  "churchId": "CH-001",
+  "avatar": null,
+  "birthDate": "2012-06-15",
+  "confessionFather": "أبونا بيشوي",
+  "talents": [
+   "رياضة"
+  ],
+  "guardian": {
+   "name": "ولي الأمر",
+   "phone": "01200000005",
+   "relation": "أب"
+  },
+  "joinedAt": "2026-09-18"
+ },
+ {
+  "id": "STU-0006",
+  "fullName": "كيرلس إيهاب لبيب",
+  "displayName": "كيرلس",
+  "phone": "01000000006",
+  "gradeId": "GRD-PREP2",
+  "classId": "CLS-PREP2-A",
+  "familyId": "FAM-001",
+  "churchId": "CH-001",
+  "avatar": null,
+  "birthDate": "2011-07-16",
+  "confessionFather": "أبونا بيشوي",
+  "talents": [
+   "رياضة"
+  ],
+  "guardian": {
+   "name": "ولي الأمر",
+   "phone": "01200000006",
+   "relation": "أب"
+  },
+  "joinedAt": "2026-09-18"
+ },
+ {
+  "id": "STU-0007",
+  "fullName": "دميانة وجيه شفيق",
+  "displayName": "دميانة",
+  "phone": "01000000007",
+  "gradeId": "GRD-PREP2",
+  "classId": "CLS-PREP2-A",
+  "familyId": "FAM-001",
+  "churchId": "CH-001",
+  "avatar": null,
+  "birthDate": "2012-08-17",
+  "confessionFather": "أبونا بيشوي",
+  "talents": [
+   "رياضة"
+  ],
+  "guardian": {
+   "name": "ولي الأمر",
+   "phone": "01200000007",
+   "relation": "أب"
+  },
+  "joinedAt": "2026-09-18"
+ },
+ {
+  "id": "STU-0008",
+  "fullName": "أندرو رأفت سعد",
+  "displayName": "أندرو",
+  "phone": "01000000008",
+  "gradeId": "GRD-PREP2",
+  "classId": "CLS-PREP2-A",
+  "familyId": "FAM-001",
+  "churchId": "CH-001",
+  "avatar": null,
+  "birthDate": "2011-01-18",
+  "confessionFather": "أبونا بيشوي",
+  "talents": [
+   "رياضة"
+  ],
+  "guardian": {
+   "name": "ولي الأمر",
+   "phone": "01200000008",
+   "relation": "أب"
+  },
+  "joinedAt": "2026-09-18"
+ },
+ {
+  "id": "STU-0009",
+  "fullName": "جورج نبيل ثابت",
+  "displayName": "جورج",
+  "phone": "01000000009",
+  "gradeId": "GRD-PREP3",
+  "classId": "CLS-PREP3-A",
+  "familyId": "FAM-001",
+  "churchId": "CH-001",
+  "avatar": null,
+  "birthDate": "2012-02-10",
+  "confessionFather": "أبونا بيشوي",
+  "talents": [
+   "رياضة"
+  ],
+  "guardian": {
+   "name": "ولي الأمر",
+   "phone": "01200000009",
+   "relation": "أب"
+  },
+  "joinedAt": "2026-09-18"
+ },
+ {
+  "id": "STU-0010",
+  "fullName": "ماريا هاني يوسف",
+  "displayName": "ماريا",
+  "phone": "01000000010",
+  "gradeId": "GRD-PREP3",
+  "classId": "CLS-PREP3-A",
+  "familyId": "FAM-001",
+  "churchId": "CH-001",
+  "avatar": null,
+  "birthDate": "2011-03-11",
+  "confessionFather": "أبونا بيشوي",
+  "talents": [
+   "رياضة"
+  ],
+  "guardian": {
+   "name": "ولي الأمر",
+   "phone": "01200000010",
+   "relation": "أب"
+  },
+  "joinedAt": "2026-09-18"
+ },
+ {
+  "id": "STU-0011",
+  "fullName": "كيرلس ناجح",
+  "displayName": "كيرلس",
+  "phone": "01000000011",
+  "familyId": "FAM-001",
+  "churchId": "CH-001",
+  "avatar": null,
+  "birthDate": "2012-05-10",
+  "confessionFather": null,
+  "talents": [],
+  "guardian": {
+   "name": "ولي الأمر",
+   "phone": "01200000011",
+   "relation": "أب"
+  },
+  "joinedAt": "2026-09-18"
+ },
+ {
+  "id": "STU-0012",
+  "fullName": "روماني بولس",
+  "displayName": "روماني",
+  "phone": "01000000012",
+  "familyId": "FAM-002",
+  "churchId": "CH-001",
+  "avatar": null,
+  "birthDate": "2012-05-10",
+  "confessionFather": null,
+  "talents": [],
+  "guardian": {
+   "name": "ولي الأمر",
+   "phone": "01200000012",
+   "relation": "أب"
+  },
+  "joinedAt": "2026-09-18"
+ },
+ {
+  "id": "STU-0013",
+  "fullName": "سارة مجدي",
+  "displayName": "سارة",
+  "phone": "01000000013",
+  "familyId": "FAM-002",
+  "churchId": "CH-001",
+  "avatar": null,
+  "birthDate": "2012-05-10",
+  "confessionFather": null,
+  "talents": [],
+  "guardian": {
+   "name": "ولي الأمر",
+   "phone": "01200000013",
+   "relation": "أب"
+  },
+  "joinedAt": "2026-09-18"
+ }
+]

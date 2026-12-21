@@ -1,0 +1,274 @@
+import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:go_router/go_router.dart';
+import 'package:flutter/material.dart';
+import 'package:saleeb_app/app/app_routes.dart';
+import 'package:saleeb_app/core/constants/app_colors.dart';
+import 'package:saleeb_app/core/constants/app_strings.dart';
+import 'package:saleeb_app/core/l10n/l10n.dart';
+import 'package:saleeb_app/core/theme/app_text_theme.dart';
+import 'package:saleeb_app/core/utils/arabic.dart';
+import 'package:saleeb_app/core/widgets/app_background.dart';
+import 'package:saleeb_app/core/widgets/gold_pill.dart';
+import 'package:saleeb_app/core/widgets/saleeb_buttons.dart';
+import 'package:saleeb_app/core/widgets/saleeb_card.dart';
+import 'package:saleeb_app/core/widgets/saleeb_header.dart';
+import 'package:saleeb_app/core/widgets/skeleton.dart';
+import 'package:saleeb_app/core/widgets/state_views.dart';
+import 'package:saleeb_app/core/widgets/user_avatar.dart';
+import 'package:saleeb_app/features/attendance/domain/entities/attendance_entities.dart';
+import 'package:saleeb_app/features/attendance/presentation/cubit/sessions_cubit.dart';
+import 'package:saleeb_app/features/attendance/presentation/widgets/session_card.dart';
+import 'package:saleeb_app/features/auth/presentation/bloc/auth_bloc.dart';
+import 'package:saleeb_app/features/home/presentation/cubit/servant_home_cubit.dart';
+import 'package:saleeb_app/features/notifications/presentation/bloc/notifications_bloc.dart';
+import 'package:saleeb_app/features/seasons/presentation/season_banner.dart';
+
+class ServantHomePage extends StatelessWidget {
+  const ServantHomePage({super.key});
+
+  @override
+  Widget build(BuildContext context) {
+    final user = context.watch<AuthBloc>().state.user;
+    final unread = context.select((NotificationsBloc b) => b.state.unreadCount);
+    return Scaffold(
+      backgroundColor: AppColors.cream,
+      body: AppBackground(
+        child: RefreshIndicator(
+          color: AppColors.wine,
+          edgeOffset: 120,
+          onRefresh: () => context.read<ServantHomeCubit>().load(),
+          child: ListView(
+            padding: EdgeInsets.zero,
+            children: [
+              SaleebHeader(title: AppStrings.tagline),
+              const SeasonBanner(),
+              Padding(
+                padding: const EdgeInsets.fromLTRB(16, 0, 16, 12),
+                child: Row(
+                  children: [
+                    UserAvatar(
+                      name: user?.displayName ?? '',
+                      imagePath: user?.avatar,
+                      radius: 24,
+                    ),
+                    const SizedBox(width: 10),
+                    Expanded(
+                      child: Text(
+                        context.t('home.greeting', {'name': user?.displayName ?? ''}),
+                        style: AppText.h2,
+                      ),
+                    ),
+                    IconButton(
+                      onPressed: () =>
+                          context.go(AppRoutes.servantNotifications),
+                      icon: Badge(
+                        isLabelVisible: unread > 0,
+                        label: Text(ar(unread)),
+                        child: Icon(
+                          Icons.notifications_none_rounded,
+                          color: AppColors.wine,
+                          size: 30,
+                        ),
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+              BlocBuilder<ServantHomeCubit, ServantHomeState>(
+                builder: (context, state) {
+                  switch (state.status) {
+                    case LoadStatus.loading:
+                      return const Padding(
+                        padding: EdgeInsets.all(16),
+                        child: Column(
+                          children: [
+                            SkeletonBox(height: 110, radius: 22),
+                            SizedBox(height: 12),
+                            SkeletonBox(height: 140, radius: 22),
+                          ],
+                        ),
+                      );
+                    case LoadStatus.failure:
+                      return ConstrainedBox(
+                        constraints: const BoxConstraints(minHeight: 300),
+                        child: ErrorState(
+                          onRetry: () =>
+                              context.read<ServantHomeCubit>().load(),
+                        ),
+                      );
+                    case LoadStatus.success:
+                      final active = state.activeSession;
+                      final last = state.lastClosed;
+                      return Padding(
+                        padding: const EdgeInsets.symmetric(horizontal: 16),
+                        child: Column(
+                          children: [
+                            Row(
+                              children: [
+                                Expanded(
+                                  child: _Metric(
+                                    icon: Icons.groups_rounded,
+                                    value: ar(state.studentCount),
+                                    label: context.t('home.servant.studentsCount'),
+                                  ),
+                                ),
+                                const SizedBox(width: 10),
+                                Expanded(
+                                  child: _Metric(
+                                    icon: Icons.insights_rounded,
+                                    value:
+                                        last == null || last.totalStudents == 0
+                                        ? '—'
+                                        : '${ar((last.attendedCount * 100 / last.totalStudents).round())}٪',
+                                    label: context.t('home.servant.lastAttendance'),
+                                  ),
+                                ),
+                              ],
+                            ),
+                            const SizedBox(height: 14),
+                            SectionTitle(context.t('home.servant.session')),
+                            const SizedBox(height: 10),
+                            if (active == null)
+                              SaleebCard(
+                                child: Center(child: Text(context.t('home.servant.noUpcoming'))),
+                              )
+                            else ...[
+                              SessionCard(
+                                session: active,
+                                onTap: () => context.push(
+                                  AppRoutes.sessionDetail(active.id),
+                                ),
+                              ),
+                              const SizedBox(height: 10),
+                              PrimaryButton(
+                                label: active.isOpen
+                                    ? context.t('home.servant.startScan')
+                                    : context.t('home.servant.openSession'),
+                                icon: Icons.qr_code_scanner_rounded,
+                                onPressed: () async {
+                                  await context.push(
+                                    active.isOpen
+                                        ? AppRoutes.sessionScan(active.id)
+                                        : AppRoutes.sessionDetail(active.id),
+                                  );
+                                  if (context.mounted) {
+                                    context.read<ServantHomeCubit>().load();
+                                  }
+                                },
+                              ),
+                            ],
+                            const SizedBox(height: 16),
+                            SectionTitle(context.t('home.servant.shortcuts')),
+                            const SizedBox(height: 10),
+                            Row(
+                              children: [
+                                Expanded(
+                                  child: _Shortcut(
+                                    icon: Icons.groups_outlined,
+                                    label: context.t('common.tab.students'),
+                                    onTap: () =>
+                                        context.go(AppRoutes.servantStudents),
+                                  ),
+                                ),
+                                const SizedBox(width: 10),
+                                Expanded(
+                                  child: _Shortcut(
+                                    icon: Icons.fact_check_outlined,
+                                    label: context.t('home.servant.allSessions'),
+                                    onTap: () =>
+                                        context.go(AppRoutes.servantAttendance),
+                                  ),
+                                ),
+                                const SizedBox(width: 10),
+                                Expanded(
+                                  child: _Shortcut(
+                                    icon: Icons.account_circle_outlined,
+                                    label: context.t('common.tab.account'),
+                                    onTap: () =>
+                                        context.go(AppRoutes.servantProfile),
+                                  ),
+                                ),
+                              ],
+                            ),
+                            if (state.sessions.length > 1) ...[
+                              const SizedBox(height: 16),
+                              SectionTitle(context.t('home.servant.lastSessions')),
+                              const SizedBox(height: 10),
+                              for (final s
+                                  in state.sessions
+                                      .where(
+                                        (s) => s.status == SessionStatus.closed,
+                                      )
+                                      .take(2))
+                                Padding(
+                                  padding: const EdgeInsets.only(bottom: 10),
+                                  child: SessionCard(
+                                    session: s,
+                                    onTap: () => context.push(
+                                      AppRoutes.sessionDetail(s.id),
+                                    ),
+                                  ),
+                                ),
+                            ],
+                            const SizedBox(height: 16),
+                          ],
+                        ),
+                      );
+                  }
+                },
+              ),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+class _Metric extends StatelessWidget {
+  const _Metric({required this.icon, required this.value, required this.label});
+
+  final IconData icon;
+  final String value;
+  final String label;
+
+  @override
+  Widget build(BuildContext context) {
+    return SaleebCard(
+      child: Column(
+        children: [
+          Icon(icon, color: AppColors.wine, size: 30),
+          Text(value, style: AppText.h1),
+          Text(label, style: AppText.caption, textAlign: TextAlign.center),
+        ],
+      ),
+    );
+  }
+}
+
+class _Shortcut extends StatelessWidget {
+  const _Shortcut({
+    required this.icon,
+    required this.label,
+    required this.onTap,
+  });
+
+  final IconData icon;
+  final String label;
+  final VoidCallback onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    return SaleebCard(
+      onTap: onTap,
+      padding: const EdgeInsets.symmetric(vertical: 14, horizontal: 6),
+      child: Column(
+        children: [
+          Icon(icon, color: AppColors.wine, size: 30),
+          const SizedBox(height: 4),
+          Text(label, style: AppText.chip, textAlign: TextAlign.center),
+        ],
+      ),
+    );
+  }
+}

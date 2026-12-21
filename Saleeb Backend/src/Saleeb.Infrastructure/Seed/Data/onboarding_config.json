@@ -1,0 +1,90 @@
+{
+ "revision": 1,
+ "seasonalEnabled": true,
+ "settings": {
+  "skipVisible": true,
+  "showPrevious": true,
+  "nextAr": "",
+  "nextEn": "",
+  "prevAr": "",
+  "prevEn": "",
+  "startAr": "",
+  "startEn": "",
+  "skipAr": "",
+  "skipEn": ""
+ },
+ "pages": [
+  {
+   "id": "page-1",
+   "enabled": true,
+   "titleAr": "أسرة واحدة، فرحة واحدة",
+   "titleEn": "One family, one joy",
+   "subtitleAr": "اتابع اجتماعاتك وإشعارات الأسرة وآية اليوم في مكان واحد.",
+   "subtitleEn": "Follow your meetings, family notifications and the verse of the day in one place.",
+   "image": "assets/images/saleeb/hero_home.jpg",
+   "animation": "slide",
+   "layout": "imageTop",
+   "align": "center"
+  },
+  {
+   "id": "page-2",
+   "enabled": true,
+   "titleAr": "افتح كتابك وصلّي",
+   "titleEn": "Open your Bible and pray",
+   "subtitleAr": "الكتاب المقدس والأجبية معاك في أي وقت.",
+   "subtitleEn": "The Bible and the Agpeya are with you any time.",
+   "image": "assets/images/saleeb/bible_banner.jpg",
+   "animation": "fade",
+   "layout": "imageTop",
+   "align": "center"
+  },
+  {
+   "id": "page-3",
+   "enabled": true,
+   "titleAr": "اكسب ستافرو واستمتع",
+   "titleEn": "Earn Stafro and enjoy",
+   "subtitleAr": "سجّل حضورك، شارك في المنافسة، وبدّل ستافروك بهدايا.",
+   "subtitleEn": "Check in, join the competition and trade your Stafro for gifts.",
+   "image": "assets/images/saleeb/card_trip.jpg",
+   "animation": "scale",
+   "layout": "imageTop",
+   "align": "center"
+  }
+ ],
+ "seasonal": {
+  "nativity_feast": {
+   "enabled": true,
+   "patches": {
+    "page-1": {
+     "titleAr": "كل سنة وأنتم طيبين",
+     "titleEn": "Merry Christmas",
+     "subtitleAr": "ميلاد مجيد لكل الأسرة.",
+     "subtitleEn": "A blessed Nativity to the whole family.",
+     "image": "assets/images/saleeb/hero_community.jpg"
+    }
+   }
+  },
+  "great_lent": {
+   "enabled": true,
+   "patches": {
+    "page-2": {
+     "titleAr": "صوم مبارك",
+     "titleEn": "A blessed fast",
+     "subtitleAr": "صلّي واقرأ كل يوم مع الأسرة.",
+     "subtitleEn": "Pray and read every day with the family."
+    }
+   }
+  },
+  "easter": {
+   "enabled": true,
+   "patches": {
+    "page-1": {
+     "titleAr": "المسيح قام!",
+     "titleEn": "Christ is risen!",
+     "subtitleAr": "بالحقيقة قام.",
+     "subtitleEn": "Truly He is risen."
+    }
+   }
+  }
+ }
+}

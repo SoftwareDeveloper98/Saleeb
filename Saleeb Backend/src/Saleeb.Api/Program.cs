@@ -1,0 +1,194 @@
+using System.Globalization;
+using System.Text;
+using System.Text.Json;
+using System.Text.Json.Serialization;
+using System.Threading.RateLimiting;
+using Microsoft.AspNetCore.Authentication.JwtBearer;
+using Microsoft.AspNetCore.HttpOverrides;
+using Microsoft.AspNetCore.Mvc;
+using Microsoft.EntityFrameworkCore;
+using Microsoft.Extensions.FileProviders;
+using Microsoft.IdentityModel.Tokens;
+using Microsoft.OpenApi.Models;
+using Saleeb.Api.Common;
+using Saleeb.Api.Extensions;
+using Saleeb.Application;
+using Saleeb.Infrastructure;
+using Saleeb.Infrastructure.Persistence;
+using Serilog;
+
+var builder = WebApplication.CreateBuilder(args);
+
+// Local runs of the Production environment (launch profile "production-local") read the same user-secrets store as
+// Development, so the JWT key and seed passwords never live in the repository. A deployed server never sets this flag.
+if (!builder.Environment.IsDevelopment() && builder.Configuration.GetValue("UseUserSecrets", false))
+{
+    builder.Configuration.AddUserSecrets<Program>(optional: true);
+    builder.Configuration.AddEnvironmentVariables();   // environment variables keep the last word, as in Development
+}
+
+// --------------------------------------------------------------------------- observability
+// Serilog + OpenTelemetry must be registered before Build() so startup logs are captured
+// and every request gets a trace id that is reused as `traceId` in error responses.
+builder.AddObservability();
+
+var cfg = builder.Configuration;
+
+// ---------------------------------------------------------------- database + infrastructure (SQL Server; SQLite only in automated tests) and application services
+var provider = cfg["Database:Provider"] ?? "SqlServer";
+builder.Services.AddInfrastructure(cfg);
+builder.Services.AddApplication();
+builder.Services.AddSingleton(new Saleeb.Application.Features.RecoveryOptions(
+    cfg.GetValue("Seed:DemoData", false) || builder.Environment.IsDevelopment(),
+    builder.Environment.IsDevelopment() || builder.Environment.IsEnvironment("Testing")));
+
+// ---------------------------------------------------------------- auth
+var jwt = cfg.GetSection("Jwt").Get<JwtOptions>() ?? new JwtOptions();
+if (string.IsNullOrWhiteSpace(jwt.SigningKey) || jwt.SigningKey.Length < 32)
+    throw new InvalidOperationException("Jwt:SigningKey must be set (environment variable Jwt__SigningKey) and be at least 32 characters.");
+builder.Services.AddAuthentication(JwtBearerDefaults.AuthenticationScheme).AddJwtBearer(o =>
+{
+    o.MapInboundClaims = false;
+    o.TokenValidationParameters = new TokenValidationParameters
+    {
+        ValidateIssuer = true, ValidIssuer = jwt.Issuer,
+        ValidateAudience = true, ValidAudience = jwt.Audience,
+        ValidateIssuerSigningKey = true, IssuerSigningKey = new SymmetricSecurityKey(Encoding.UTF8.GetBytes(jwt.SigningKey)),
+        ValidateLifetime = true, ClockSkew = TimeSpan.FromSeconds(30),
+        RoleClaimType = System.Security.Claims.ClaimTypes.Role, NameClaimType = "sub",
+    };
+    o.Events = new JwtBearerEvents
+    {
+        // Reject access tokens issued before a password change / deactivation (credential version) without a DB hit on the happy path being avoidable.
+        OnTokenValidated = async ctx =>
+        {
+            var sub = ctx.Principal?.FindFirst("sub")?.Value; var cv = ctx.Principal?.FindFirst("cv")?.Value;
+            if (!Guid.TryParse(sub, out var id)) { ctx.Fail("bad subject"); return; }
+            var state = ctx.HttpContext.RequestServices.GetRequiredService<IAuthStateCache>();
+            if (!await state.IsTokenValidAsync(id, cv, ctx.HttpContext.RequestAborted)) ctx.Fail("token revoked");
+        },
+        // Every 401/403 uses the same RFC 7807 envelope as ApiException (code + errors + traceId).
+        OnChallenge = async ctx =>
+        {
+            var (code, title, www) = JwtProblem.Describe(ctx.AuthenticateFailure);
+            ctx.HandleResponse();
+            await ProblemResponse.WriteAsync(ctx.HttpContext, StatusCodes.Status401Unauthorized, code, title, configureHeaders: r => r.Headers.WWWAuthenticate = www);
+        },
+        OnForbidden = async ctx =>
+        {
+            await ProblemResponse.WriteAsync(ctx.HttpContext, StatusCodes.Status403Forbidden, "forbidden", "You are not allowed to perform this action.");
+        }
+    };
+});
+builder.Services.AddAuthorization();
+builder.Services.AddHttpContextAccessor();
+builder.Services.AddHostedService<Saleeb.Api.Features.HotNotificationWorker>();
+builder.Services.AddScoped<ICurrentUser, HttpCurrentUser>();
+
+// ---------------------------------------------------------------- MVC / JSON (camelCase, enums as camelCase strings, ISO-8601 UTC dates)
+builder.Services.AddControllers()
+    .ConfigureApiBehaviorOptions(o => o.InvalidModelStateResponseFactory = ValidationFormat.Factory)
+    .AddJsonOptions(o =>
+    {
+        o.JsonSerializerOptions.PropertyNamingPolicy = JsonNamingPolicy.CamelCase;
+        o.JsonSerializerOptions.DictionaryKeyPolicy = JsonNamingPolicy.CamelCase;
+        o.JsonSerializerOptions.DefaultIgnoreCondition = JsonIgnoreCondition.Never;
+        o.JsonSerializerOptions.Converters.Add(new JsonStringEnumConverter(JsonNamingPolicy.CamelCase));
+        o.JsonSerializerOptions.Converters.Add(new UtcDateTimeConverter());
+    });
+
+// ---------------------------------------------------------------- CORS (per environment)
+var origins = cfg.GetSection("Cors:AllowedOrigins").Get<string[]>() ?? Array.Empty<string>();
+builder.Services.AddCors(o => o.AddDefaultPolicy(p =>
+{
+    if (origins.Length > 0) p.WithOrigins(origins).AllowAnyHeader().AllowAnyMethod().WithExposedHeaders("X-Total-Count", ProblemResponse.CorrelationHeader, "Retry-After");
+}));
+
+// ---------------------------------------------------------------- rate limiting (login, refresh, register, spin-like writes)
+builder.Services.AddRateLimiter(o =>
+{
+    o.RejectionStatusCode = 429;
+    o.OnRejected = async (ctx, _) =>
+    {
+        var retryAfter = ctx.Lease.TryGetMetadata(MetadataName.RetryAfter, out var window)
+            ? Math.Max(1, (int)Math.Ceiling(window.TotalSeconds))
+            : 60;
+        await ProblemResponse.WriteAsync(ctx.HttpContext, StatusCodes.Status429TooManyRequests, "rate_limited", "Too many requests. Please try again later.",
+            configureHeaders: r => r.Headers["Retry-After"] = retryAfter.ToString(CultureInfo.InvariantCulture));
+    };
+    o.AddPolicy("auth", ctx => RateLimitPartition.GetFixedWindowLimiter(ctx.Connection.RemoteIpAddress?.ToString() ?? "unknown", _ => new FixedWindowRateLimiterOptions { PermitLimit = cfg.GetValue("RateLimit:AuthPerMinute", 20), Window = TimeSpan.FromMinutes(1) }));
+    o.AddPolicy("write", ctx => RateLimitPartition.GetFixedWindowLimiter(ctx.User.Identity?.Name ?? ctx.Connection.RemoteIpAddress?.ToString() ?? "unknown", _ => new FixedWindowRateLimiterOptions { PermitLimit = cfg.GetValue("RateLimit:WritePerMinute", 120), Window = TimeSpan.FromMinutes(1) }));
+});
+
+// ---------------------------------------------------------------- Swagger
+builder.Services.AddEndpointsApiExplorer();
+builder.Services.AddSwaggerGen(o =>
+{
+    o.SwaggerDoc("v1", new OpenApiInfo { Title = "Saleeb API", Version = "v1", Description = "Backend for the Saleeb (أسرة صليب) Flutter application. All lists are paginated server-side. Errors use RFC 7807 with `code`, `errors` and `traceId`." });
+    o.AddSecurityDefinition("Bearer", new OpenApiSecurityScheme { Type = SecuritySchemeType.Http, Scheme = "bearer", BearerFormat = "JWT", Description = "Paste the access token (no 'Bearer ' prefix)." });
+    o.OperationFilter<Saleeb.Api.Common.BearerOperationFilter>();
+    var xml = Path.Combine(AppContext.BaseDirectory, "Saleeb.Api.xml");
+    if (File.Exists(xml)) o.IncludeXmlComments(xml, true);
+    var appXml = Path.Combine(AppContext.BaseDirectory, "Saleeb.Application.xml");   // DTO summaries now live in the Application project
+    if (File.Exists(appXml)) o.IncludeXmlComments(appXml, true);
+    // Schema ids stay exactly what they were before the DTOs moved to the Application project (keeps generated clients / docs stable).
+    o.CustomSchemaIds(t => t.FullName!.Replace("Saleeb.Application.Features.", "Features.").Replace("Saleeb.Api.", "").Replace(", Saleeb.Application,", ", Saleeb.Api,").Replace("+", "."));
+    o.SupportNonNullableReferenceTypes();
+});
+
+builder.Services.AddHealthChecks()
+    .AddDbContextCheck<AppDbContext>("database", tags: new[] { "ready" })
+    .AddCheck<StorageWritableHealthCheck>("storage", tags: new[] { "ready" });
+builder.Services.Configure<ForwardedHeadersOptions>(o => { o.ForwardedHeaders = ForwardedHeaders.XForwardedFor | ForwardedHeaders.XForwardedProto; o.KnownIPNetworks.Clear(); o.KnownProxies.Clear(); });
+
+var app = builder.Build();
+
+app.UseForwardedHeaders();
+app.UseMiddleware<CorrelationIdMiddleware>();
+app.UseMiddleware<SecurityHeadersMiddleware>();
+// Request logging wraps the exception boundary so expected 4xx problem responses are logged
+// with their final status instead of being reported as unhandled 500 errors.
+if (!app.Environment.IsDevelopment() && cfg.GetValue("Https:Redirect", true)) { app.UseHsts(); app.UseHttpsRedirection(); }
+// Health probes and media GETs would otherwise dominate request logs; keep them out of Serilog's request log.
+app.UseWhen(ctx => !ctx.Request.Path.StartsWithSegments("/health") && !ctx.Request.Path.StartsWithSegments("/media"),
+    branch => branch.UseSerilogRequestLogging());
+app.UseMiddleware<ExceptionMiddleware>();
+app.UseCors();
+app.UseRateLimiter();
+
+// media files (uploads) – served read-only from the storage folder. A broken/unwritable storage path does not
+// crash startup; /health/ready reports it as unhealthy and /media is simply unavailable until it is fixed.
+var storage = cfg.GetSection("Storage").Get<StorageOptions>() ?? new StorageOptions();
+string? storageRoot = null;
+try
+{
+    var fullPath = Path.GetFullPath(storage.Path);
+    Directory.CreateDirectory(fullPath);
+    storageRoot = fullPath;
+}
+catch (Exception ex) when (ex is IOException or UnauthorizedAccessException or ArgumentException or NotSupportedException)
+{
+    app.Logger.LogError(ex, "Storage path {StoragePath} is not usable; /media is disabled and /health/ready will report unhealthy.", storage.Path);
+}
+if (storageRoot != null)
+    app.UseStaticFiles(new StaticFileOptions { FileProvider = new PhysicalFileProvider(storageRoot), RequestPath = "/media", OnPrepareResponse = c => c.Context.Response.Headers["Cache-Control"] = "public,max-age=86400" });
+
+app.UseAuthentication();
+app.UseAuthorization();
+
+if (cfg.GetValue("Swagger:Enabled", true))
+{
+    app.UseSwagger();
+    app.UseSwaggerUI(o => { o.SwaggerEndpoint("/swagger/v1/swagger.json", "Saleeb API v1"); o.DocumentTitle = "Saleeb API"; });
+}
+
+app.MapControllers();
+app.MapHealthChecks("/health/live", new() { Predicate = _ => false });
+app.MapHealthChecks("/health/ready", new() { Predicate = r => r.Tags.Contains("ready") });
+app.MapGet("/", () => Results.Redirect("/swagger")).ExcludeFromDescription();
+
+await app.Services.InitializeDatabaseAsync(cfg, app.Logger);
+
+app.Run();
+
+public partial class Program { }

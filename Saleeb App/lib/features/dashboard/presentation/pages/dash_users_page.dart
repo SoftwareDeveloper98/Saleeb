@@ -1,0 +1,367 @@
+import 'package:flutter/material.dart';
+import 'package:go_router/go_router.dart';
+import 'package:saleeb_app/core/dialogs/app_dialogs.dart';
+import 'package:saleeb_app/app/app_routes.dart';
+import 'package:saleeb_app/app/injection_container.dart';
+import 'package:saleeb_app/core/auth/rbac.dart';
+import 'package:saleeb_app/core/auth/rbac_store.dart';
+import 'package:saleeb_app/core/constants/app_colors.dart';
+import 'package:saleeb_app/core/l10n/l10n.dart';
+import 'package:saleeb_app/core/routing/nav.dart';
+import 'package:saleeb_app/core/theme/app_text_theme.dart';
+import 'package:saleeb_app/core/widgets/saleeb_buttons.dart';
+import 'package:saleeb_app/features/auth/domain/entities/app_user.dart';
+import 'package:saleeb_app/features/community/presentation/widgets/post_widgets.dart';
+import 'package:saleeb_app/features/dashboard/domain/user_admin.dart';
+import 'package:saleeb_app/features/dashboard/presentation/widgets/dash_widgets.dart';
+
+String roleLabel(BuildContext c, ManagedUser u) {
+  final custom = u.customRoleId == null ? null : Rbac.customRole(u.customRoleId!);
+  if (custom != null) return c.isArabic ? custom.nameAr : custom.nameEn;
+  return c.t(u.role.labelKey);
+}
+
+class DashUsersPage extends StatefulWidget {
+  const DashUsersPage({super.key});
+
+  @override
+  State<DashUsersPage> createState() => _DashUsersPageState();
+}
+
+class _DashUsersPageState extends State<DashUsersPage> {
+  final _repo = sl<UserAdminRepository>();
+  List<ManagedUser>? _users;
+  UserLookups? _lookups;
+  Object? _error;
+  int _tab = 0;
+  String? _grade;
+
+  @override
+  void initState() {
+    super.initState();
+    _load();
+  }
+
+  Future<void> _load() async {
+    final me = context.me;
+    final r = await _repo.list(me);
+    final l = await _repo.lookups();
+    if (!mounted) return;
+    setState(() {
+      _users = r.valueOrNull;
+      _error = r.failureOrNull;
+      _lookups = l.valueOrNull;
+    });
+  }
+
+  bool _canManage(AppUser me, ManagedUser u) => u.isStudent
+      ? Rbac.can(me, Permission.manageStudents, classId: u.classId, familyId: u.familyId, churchId: 'CH-001')
+      : Rbac.has(me, Permission.manageUsers) && (u.role != UserRole.admin || me.role == UserRole.admin);
+
+  Future<void> _edit({ManagedUser? user, required bool student}) async {
+    final lookups = _lookups;
+    if (lookups == null) return;
+    final saved = await showDialog<bool>(
+      context: context,
+      barrierDismissible: false,
+      builder: (_) => _UserDialog(repo: _repo, lookups: lookups, existing: user, student: student, actor: context.me),
+    );
+    if (saved == true && mounted) {
+      showAppSnackSafe(context, context.t('users.saved'));
+      await _load();
+    }
+  }
+
+  Future<void> _run(Future<dynamic> Function() action, String doneKey) async {
+    final r = await action();
+    await sl<RbacStore>().save();
+    if (!mounted) return;
+    final f = r.failureOrNull;
+    if (f != null) {
+      showFailure(context, f);
+    } else {
+      showAppSnackSafe(context, context.t(doneKey));
+    }
+    await _load();
+  }
+
+  Future<void> _resetPassword(ManagedUser u) async {
+    final c = TextEditingController();
+    final pw = await showDialog<String>(
+      context: context,
+      builder: (ctx) => AlertDialog(
+        title: Text(ctx.t('users.resetPw')),
+        content: TextField(controller: c, obscureText: false, decoration: InputDecoration(labelText: ctx.t('users.newPassword'))),
+        actions: [TextButton(onPressed: () => Navigator.pop(ctx), child: Text(ctx.t('common.cancel'))), FilledButton(onPressed: () => Navigator.pop(ctx, c.text), child: Text(ctx.t('common.save')))],
+      ),
+    );
+    c.dispose();
+    if (pw == null || !mounted) return;
+    await _run(() => _repo.resetPassword(context.me, u.id, pw), 'users.saved');
+  }
+
+  Future<void> _delete(ManagedUser u) async {
+    final ok = await AppDialogs.confirm(context, destructive: true, title: context.t('users.deleteTitle'), message: context.t('users.deleteBody', {'name': u.fullName}), confirmLabel: context.t('common.delete'));
+    if (ok && mounted) await _run(() => _repo.delete(context.me, u.id), 'users.deleted');
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final me = context.me;
+    if (_users == null && _error == null) return const Center(child: CircularProgressIndicator());
+    if (_error != null) return Center(child: Text(context.t('state.unauthorizedMsg')));
+    final all = _users!;
+    final hasStaff = all.any((u) => !u.isStudent);
+    final students = [for (final u in all) if (u.isStudent) u];
+    final staff = [for (final u in all) if (!u.isStudent) u];
+    final tab = hasStaff ? _tab : 0;
+    final canCreateStudent = Rbac.has(me, Permission.manageStudents);
+    final canCreateStaff = Rbac.has(me, Permission.manageUsers);
+    final gradeName = {for (final g in _lookups?.grades ?? const <Option>[]) g.id: g.name};
+    final className = {for (final g in _lookups?.classes ?? const <Option>[]) g.id: g.name};
+    final shownStudents = _grade == null ? students : [for (final s in students) if (s.gradeId == _grade) s];
+
+    Widget actions(ManagedUser u) {
+      if (!_canManage(me, u)) return const SizedBox.shrink();
+      return Row(mainAxisSize: MainAxisSize.min, children: [
+        IconButton(tooltip: context.t('common.edit'), icon: const Icon(Icons.edit_outlined), onPressed: () => _edit(user: u, student: u.isStudent)),
+        PopupMenuButton<String>(
+          onSelected: (v) {
+            switch (v) {
+              case 'active':
+                _run(() => _repo.setActive(me, u.id, !u.active), 'users.saved');
+              case 'pw':
+                _resetPassword(u);
+              case 'del':
+                _delete(u);
+            }
+          },
+          itemBuilder: (_) => [
+            PopupMenuItem(value: 'active', child: Text(context.t(u.active ? 'users.deactivate' : 'users.activate'))),
+            PopupMenuItem(value: 'pw', child: Text(context.t('users.resetPw'))),
+            if (u.id != me.id) PopupMenuItem(value: 'del', child: Text(context.t('common.delete'))),
+          ],
+        ),
+      ]);
+    }
+
+    Widget status(ManagedUser u) => Pill(context.t(u.active ? 'users.active' : 'users.inactive'), color: u.active ? AppColors.success : AppColors.textMuted);
+
+    return ListView(
+      children: [
+        Row(children: [
+          Expanded(child: Text(context.t('dash.m.users'), style: AppText.h1)),
+          if (tab == 0 && canCreateStudent) PrimaryButton(icon: Icons.person_add_alt_1, label: context.t('users.newStudent'), onPressed: () => _edit(student: true)),
+          if (tab == 1 && canCreateStaff) PrimaryButton(icon: Icons.badge_outlined, label: context.t('users.newStaff'), onPressed: () => _edit(student: false)),
+        ]),
+        Text(context.t('dash.scopeHint'), style: AppText.bodyMuted),
+        const SizedBox(height: 12),
+        if (hasStaff)
+          Padding(
+            padding: const EdgeInsets.only(bottom: 12),
+            child: SegmentedButton<int>(
+              segments: [ButtonSegment(value: 0, label: Text('${context.t('dash.s.students')} (${students.length})')), ButtonSegment(value: 1, label: Text('${context.t('dash.s.staff')} (${staff.length})'))],
+              selected: {tab},
+              onSelectionChanged: (v) => setState(() => _tab = v.first),
+            ),
+          ),
+        if (tab == 0)
+          PagedTable<ManagedUser>(
+            rows: shownStudents,
+            searchText: (r) => '${r.fullName} ${r.phone} ${gradeName[r.gradeId] ?? ''} ${className[r.classId] ?? ''}',
+            onTap: (r) => context.push(AppRoutes.staffStudent(r.id)),
+            actions: actions,
+            toolbar: [
+              DropdownButton<String?>(
+                value: _grade,
+                hint: Text(context.t('dash.allGrades')),
+                items: [DropdownMenuItem<String?>(value: null, child: Text(context.t('dash.allGrades'))), for (final g in _lookups?.grades ?? const <Option>[]) DropdownMenuItem(value: g.id, child: Text(g.name))],
+                onChanged: (v) => setState(() => _grade = v),
+              ),
+            ],
+            cols: [
+              TableCol(context.t('dash.c.name'), (r) => r.fullName, sort: (r) => r.fullName),
+              TableCol(context.t('users.phone'), (r) => r.phone),
+              TableCol(context.t('dash.c.grade'), (r) => gradeName[r.gradeId] ?? '—', sort: (r) => gradeName[r.gradeId] ?? ''),
+              TableCol(context.t('dash.c.class'), (r) => className[r.classId] ?? '—', sort: (r) => className[r.classId] ?? ''),
+              TableCol(context.t('wheel.a.status'), (r) => context.t(r.active ? 'users.active' : 'users.inactive'), cell: status),
+            ],
+          )
+        else
+          PagedTable<ManagedUser>(
+            rows: staff,
+            searchText: (r) => '${r.fullName} ${r.phone} ${roleLabel(context, r)}',
+            actions: actions,
+            cols: [
+              TableCol(context.t('dash.c.name'), (r) => r.fullName, sort: (r) => r.fullName),
+              TableCol(context.t('users.phone'), (r) => r.phone),
+              TableCol(context.t('dash.c.role'), (r) => roleLabel(context, r), sort: (r) => roleLabel(context, r), cell: (r) => Pill(roleLabel(context, r))),
+              TableCol(context.t('wheel.a.status'), (r) => context.t(r.active ? 'users.active' : 'users.inactive'), cell: status),
+            ],
+          ),
+        const SizedBox(height: 24),
+      ],
+    );
+  }
+}
+
+void showAppSnackSafe(BuildContext c, String m) => ScaffoldMessenger.of(c).showSnackBar(SnackBar(content: Text(m)));
+
+class _UserDialog extends StatefulWidget {
+  const _UserDialog({required this.repo, required this.lookups, required this.existing, required this.student, required this.actor});
+
+  final UserAdminRepository repo;
+  final UserLookups lookups;
+  final ManagedUser? existing;
+  final bool student;
+  final AppUser actor;
+
+  @override
+  State<_UserDialog> createState() => _UserDialogState();
+}
+
+class _UserDialogState extends State<_UserDialog> {
+  late final _full = TextEditingController(text: widget.existing?.fullName);
+  late final _display = TextEditingController(text: widget.existing?.displayName);
+  late final _phone = TextEditingController(text: widget.existing?.phone);
+  final _password = TextEditingController();
+  late final _gName = TextEditingController(text: widget.existing?.guardianName);
+  late final _gPhone = TextEditingController(text: widget.existing?.guardianPhone);
+  late String? _grade = widget.existing?.gradeId;
+  late String? _class = widget.existing?.classId;
+  late String? _family = widget.existing?.familyId ?? (widget.lookups.families.isEmpty ? null : widget.lookups.families.first.id);
+  late final Set<String> _classIds = {...?widget.existing?.classIds};
+  late bool _active = widget.existing?.active ?? true;
+  late String _roleKey = widget.existing == null ? 'servant' : (widget.existing!.customRoleId != null ? 'c:${widget.existing!.customRoleId}' : widget.existing!.role.id);
+  bool _busy = false;
+
+  @override
+  void dispose() {
+    for (final c in [_full, _display, _phone, _password, _gName, _gPhone]) {
+      c.dispose();
+    }
+    super.dispose();
+  }
+
+  List<(String, String)> _roleChoices(BuildContext c) => [
+    ('servant', c.t('role.servant')),
+    ('assistant_secretary', c.t('role.assistant_secretary')),
+    ('secretary', c.t('role.secretary')),
+    if (widget.actor.role == UserRole.admin) ('admin', c.t('role.admin')),
+    for (final r in Rbac.customRoles) ('c:${r.id}', c.isArabic ? r.nameAr : r.nameEn),
+  ];
+
+  Future<void> _save() async {
+    final isCustom = _roleKey.startsWith('c:');
+    final customId = isCustom ? _roleKey.substring(2) : null;
+    final role = widget.student ? UserRole.student : (isCustom ? (Rbac.customRole(customId!)?.baseRole ?? UserRole.servant) : UserRole.fromId(_roleKey));
+    final draft = UserDraft(
+      role: role,
+      fullName: _full.text,
+      displayName: _display.text.trim().isEmpty ? _full.text.trim().split(RegExp(r'\s+')).first : _display.text,
+      phone: _phone.text,
+      password: _password.text,
+      customRoleId: customId,
+      gradeId: _grade,
+      classId: _class,
+      familyId: _family,
+      classIds: _classIds.toList(),
+      guardianName: _gName.text,
+      guardianPhone: _gPhone.text,
+      active: _active,
+    );
+    setState(() => _busy = true);
+    final r = widget.existing == null ? await widget.repo.create(widget.actor, draft) : await widget.repo.update(widget.actor, widget.existing!.id, draft);
+    if (!mounted) return;
+    setState(() => _busy = false);
+    final f = r.failureOrNull;
+    if (f != null) return showFailure(context, f);
+    final saved = r.valueOrNull;
+    if (!widget.student) {
+      if (saved != null) Rbac.assignCustomRole(saved.id, customId);
+      await sl<RbacStore>().save();
+    }
+    if (mounted) Navigator.pop(context, true);
+  }
+
+  Widget _drop(String label, String? value, List<Option> opts, void Function(String?) set) => SizedBox(
+    width: 260,
+    child: DropdownButtonFormField<String?>(
+      initialValue: opts.any((o) => o.id == value) ? value : null,
+      isExpanded: true,
+      decoration: InputDecoration(labelText: label, isDense: true, border: OutlineInputBorder(borderRadius: BorderRadius.circular(10))),
+      items: [for (final o in opts) DropdownMenuItem<String?>(value: o.id, child: Text(o.name, overflow: TextOverflow.ellipsis))],
+      onChanged: set,
+    ),
+  );
+
+  Widget _field(String label, TextEditingController c, {bool obscure = false, TextInputType? type}) => SizedBox(
+    width: 260,
+    child: TextField(controller: c, obscureText: obscure, keyboardType: type, decoration: InputDecoration(labelText: label, isDense: true, border: OutlineInputBorder(borderRadius: BorderRadius.circular(10)))),
+  );
+
+  @override
+  Widget build(BuildContext context) {
+    final l = widget.lookups;
+    final isEdit = widget.existing != null;
+    final classesForGrade = widget.student && _grade != null ? [for (final c in l.classes) if (l.classGrade[c.id] == _grade) c] : l.classes;
+    return AlertDialog(
+      title: Text(context.t(isEdit ? (widget.student ? 'users.editStudent' : 'users.editStaff') : (widget.student ? 'users.newStudent' : 'users.newStaff'))),
+      content: SizedBox(
+        width: 580,
+        child: SingleChildScrollView(
+          child: Wrap(spacing: 12, runSpacing: 12, children: [
+            _field(context.t('users.fullName'), _full),
+            _field(context.t('users.displayName'), _display),
+            _field(context.t('users.phone'), _phone, type: TextInputType.phone),
+            _field(context.t(isEdit ? 'users.newPasswordOptional' : 'users.password'), _password),
+            if (widget.student) ...[
+              _drop(context.t('dash.c.grade'), _grade, l.grades, (v) => setState(() {
+                _grade = v;
+                if (_class != null && l.classGrade[_class] != v) _class = null;
+              })),
+              _drop(context.t('dash.c.class'), _class, classesForGrade, (v) => setState(() {
+                _class = v;
+                if (v != null) {
+                  final f = l.classFamily[v];
+                  if (f != null && f.isNotEmpty) _family = f;
+                  final g = l.classGrade[v];
+                  if (g != null && g.isNotEmpty) _grade = g;
+                }
+              })),
+              _drop(context.t('wheel.a.family'), _family, l.families, (v) => setState(() => _family = v)),
+              _field(context.t('users.guardianName'), _gName),
+              _field(context.t('users.guardianPhone'), _gPhone, type: TextInputType.phone),
+            ] else ...[
+              SizedBox(
+                width: 260,
+                child: DropdownButtonFormField<String>(
+                  initialValue: _roleChoices(context).any((e) => e.$1 == _roleKey) ? _roleKey : 'servant',
+                  isExpanded: true,
+                  decoration: InputDecoration(labelText: context.t('dash.c.role'), isDense: true, border: OutlineInputBorder(borderRadius: BorderRadius.circular(10))),
+                  items: [for (final r in _roleChoices(context)) DropdownMenuItem(value: r.$1, child: Text(r.$2))],
+                  onChanged: (v) => setState(() => _roleKey = v ?? 'servant'),
+                ),
+              ),
+              _drop(context.t('wheel.a.family'), _family, l.families, (v) => setState(() => _family = v)),
+              SizedBox(
+                width: 540,
+                child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+                  Text(context.t('users.assignedClasses'), style: AppText.caption),
+                  Wrap(spacing: 6, children: [
+                    for (final c in l.classes) FilterChip(label: Text(c.name), selected: _classIds.contains(c.id), onSelected: (v) => setState(() => v ? _classIds.add(c.id) : _classIds.remove(c.id))),
+                  ]),
+                ]),
+              ),
+            ],
+            SizedBox(width: 540, child: SwitchListTile(contentPadding: EdgeInsets.zero, title: Text(context.t('users.active')), subtitle: Text(context.t('users.activeHint')), value: _active, onChanged: (v) => setState(() => _active = v))),
+          ]),
+        ),
+      ),
+      actions: [
+        TextButton(onPressed: _busy ? null : () => Navigator.pop(context, false), child: Text(context.t('common.cancel'))),
+        FilledButton(onPressed: _busy ? null : _save, child: Text(context.t('common.save'))),
+      ],
+    );
+  }
+}

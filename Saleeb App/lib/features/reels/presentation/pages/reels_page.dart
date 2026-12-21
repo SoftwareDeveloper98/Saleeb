@@ -1,0 +1,594 @@
+import 'dart:io' show File;
+
+import 'package:flutter/material.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:go_router/go_router.dart';
+import 'package:saleeb_app/app/app_routes.dart';
+import 'package:saleeb_app/core/async/async_state.dart';
+import 'package:saleeb_app/core/constants/app_colors.dart';
+import 'package:saleeb_app/core/l10n/l10n.dart';
+import 'package:saleeb_app/core/media/media_picker.dart';
+import 'package:saleeb_app/core/media/media_ref.dart';
+import 'package:saleeb_app/core/media/media_viewer.dart';
+import 'package:saleeb_app/core/routing/nav.dart';
+import 'package:saleeb_app/core/theme/app_text_theme.dart';
+import 'package:saleeb_app/core/widgets/animations.dart';
+import 'package:saleeb_app/core/widgets/app_image.dart';
+import 'package:saleeb_app/core/widgets/saleeb_buttons.dart';
+import 'package:saleeb_app/core/widgets/saleeb_header.dart';
+import 'package:saleeb_app/features/community/domain/feed_domain.dart';
+import 'package:saleeb_app/features/community/presentation/widgets/post_widgets.dart';
+import 'package:saleeb_app/features/community/domain/interaction_core.dart' show ContentKind;
+import 'package:saleeb_app/features/community/presentation/widgets/interaction_widgets.dart';
+import 'package:saleeb_app/features/reels/domain/reels_domain.dart';
+import 'package:saleeb_app/features/reels/presentation/cubit/reels_cubit.dart';
+import 'package:video_player/video_player.dart';
+import 'package:saleeb_app/app/injection_container.dart';
+
+/// Full-screen vertical reels with in-app video playback.
+///
+/// [asTab] is true inside the student shell (no back button / header).
+class ReelsPage extends StatefulWidget {
+  const ReelsPage({this.initialId, this.asTab = false, super.key});
+
+  final String? initialId;
+  final bool asTab;
+
+  @override
+  State<ReelsPage> createState() => _ReelsPageState();
+}
+
+class _ReelsPageState extends State<ReelsPage> {
+  PageController? _pages;
+  int _index = 0;
+
+  @override
+  void dispose() {
+    _pages?.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return ColoredBox(
+      color: Colors.black,
+      child: Stack(
+        children: [
+          AsyncView<ReelsCubit, List<Reel>>(
+            isEmpty: (d) => d.isEmpty,
+            emptyTitle: context.t('reels.empty'),
+            emptyIcon: Icons.movie_outlined,
+            builder: (context, reels, busy) {
+              _pages ??= PageController(
+                initialPage: (() {
+                  final i = reels.indexWhere((r) => r.id == widget.initialId);
+                  return i < 0 ? 0 : i;
+                })(),
+              );
+              return PageView.builder(
+                scrollDirection: Axis.vertical,
+                controller: _pages,
+                itemCount: reels.length,
+                onPageChanged: (i) {
+                  setState(() => _index = i);
+                  // Fetch the next batch while the viewer is still 3 reels away.
+                  if (i >= reels.length - 3) context.read<ReelsCubit>().loadMore();
+                },
+                itemBuilder: (context, i) => _ReelItem(reel: reels[i], active: i == _index),
+              );
+            },
+          ),
+          SafeArea(
+            child: Padding(
+              padding: const EdgeInsets.all(8),
+              child: Row(
+                children: [
+                  if (!widget.asTab)
+                    IconButton(
+                      onPressed: context.backOrHome,
+                      icon: const Icon(Icons.arrow_back_rounded, color: Colors.white),
+                    ),
+                  const Spacer(),
+                  PublishGate(
+                    kind: ContentKind.reel,
+                    child: IconButton(
+                      tooltip: context.t('reels.upload'),
+                      onPressed: () async {
+                        await context.push(AppRoutes.reelUpload);
+                        if (context.mounted) context.read<ReelsCubit>().load();
+                      },
+                      icon: const Icon(Icons.add_box_outlined, color: Colors.white),
+                    ),
+                  ),
+                  IconButton(
+                    tooltip: context.t('comm.saved'),
+                    onPressed: () => context.push(AppRoutes.saved),
+                    icon: const Icon(Icons.bookmarks_outlined, color: Colors.white),
+                  ),
+                ],
+              ),
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+class _ReelItem extends StatefulWidget {
+  const _ReelItem({required this.reel, required this.active});
+
+  final Reel reel;
+  final bool active;
+
+  @override
+  State<_ReelItem> createState() => _ReelItemState();
+}
+
+class _ReelItemState extends State<_ReelItem> {
+  VideoPlayerController? _video;
+  bool _failed = false;
+  bool _muted = false;
+
+  @override
+  void initState() {
+    super.initState();
+    if (widget.active && widget.reel.isVideo) _init();
+  }
+
+  VideoPlayerController _controllerFor(String ref) {
+    final src = MediaRef.source(ref);
+    if (MediaRef.isNetwork(ref)) return VideoPlayerController.networkUrl(Uri.parse(src));
+    if (MediaRef.isAsset(ref)) return VideoPlayerController.asset(src);
+    return VideoPlayerController.file(File(src));
+  }
+
+  Future<void> _init() async {
+    if (_video != null) return;
+    final c = _controllerFor(widget.reel.videoUrl);
+    _video = c;
+    setState(() => _failed = false);
+    try {
+      await c.initialize();
+      await c.setLooping(true);
+      if (!mounted) return;
+      setState(() {});
+      if (widget.active) await c.play();
+    } on Object {
+      if (mounted) setState(() => _failed = true);
+    }
+  }
+
+  @override
+  void didUpdateWidget(_ReelItem old) {
+    super.didUpdateWidget(old);
+    if (!widget.reel.isVideo) return;
+    if (widget.active && !old.active) {
+      if (_video == null) {
+        _init();
+      } else {
+        _video!.play();
+      }
+    } else if (!widget.active && old.active) {
+      _video?.pause();
+    }
+  }
+
+  @override
+  void dispose() {
+    _video?.dispose();
+    super.dispose();
+  }
+
+  void _retry() {
+    _video?.dispose();
+    _video = null;
+    _init();
+  }
+
+  void _togglePlay() {
+    if (!widget.reel.isVideo) {
+      openMediaViewer(context, [widget.reel.videoUrl]);
+      return;
+    }
+    final v = _video;
+    if (v == null || !v.value.isInitialized) return;
+    v.value.isPlaying ? v.pause() : v.play();
+    setState(() {});
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final r = widget.reel;
+    final v = _video;
+    final isVideo = r.isVideo;
+    final ready = isVideo && v != null && v.value.isInitialized;
+    final cubit = context.read<ReelsCubit>();
+    return GestureDetector(
+      onTap: _togglePlay,
+      child: Stack(
+        fit: StackFit.expand,
+        children: [
+          if (!isVideo)
+            AppImage(r.videoUrl, fit: BoxFit.cover)
+          else if (r.thumbnail != null)
+            AppImage(r.thumbnail!, fit: BoxFit.cover),
+          if (ready)
+            FittedBox(
+              fit: BoxFit.cover,
+              child: SizedBox(
+                width: v.value.size.width,
+                height: v.value.size.height,
+                child: VideoPlayer(v),
+              ),
+            ),
+          if (isVideo && !ready && !_failed && widget.active) Center(child: CircularProgressIndicator(color: AppColors.gold)),
+          if (_failed && isVideo)
+            Center(
+              child: Column(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  const Icon(Icons.wifi_off_rounded, color: Colors.white, size: 40),
+                  const SizedBox(height: 8),
+                  Text(context.t('reels.videoError'), style: AppText.body.copyWith(color: Colors.white)),
+                  const SizedBox(height: 8),
+                  PrimaryButton(label: context.t('common.retry'), onPressed: _retry, dense: true),
+                ],
+              ),
+            ),
+          if (ready && !v.value.isPlaying)
+            const Center(child: Icon(Icons.play_arrow_rounded, color: Colors.white70, size: 80)),
+          const DecoratedBox(
+            decoration: BoxDecoration(
+              gradient: LinearGradient(
+                begin: Alignment.topCenter,
+                end: Alignment.bottomCenter,
+                colors: [Colors.transparent, Colors.transparent, Color(0xCC000000)],
+              ),
+            ),
+          ),
+          PositionedDirectional(
+            start: 16,
+            end: 90,
+            bottom: 28,
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                if (r.badge.isNotEmpty)
+                  Container(
+                    padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 3),
+                    decoration: BoxDecoration(color: AppColors.gold, borderRadius: BorderRadius.circular(12)),
+                    child: Text(r.badge, style: AppText.caption.copyWith(color: AppColors.textDark)),
+                  ),
+                const SizedBox(height: 6),
+                Text(r.title, style: AppText.h2.copyWith(color: Colors.white)),
+                if (r.subtitle.isNotEmpty) Text(r.subtitle, style: AppText.body.copyWith(color: Colors.white70)),
+                if (r.author != null)
+                  GestureDetector(
+                    onTap: () => context.push(AppRoutes.profile(r.author!.id)),
+                    child: Text('@${r.author!.displayName}', style: AppText.caption.copyWith(color: Colors.white70)),
+                  ),
+                if (ready) ...[
+                  const SizedBox(height: 8),
+                  VideoProgressBar(controller: v),
+                ],
+              ],
+            ),
+          ),
+          PositionedDirectional(
+            end: 10,
+            bottom: 40,
+            child: Column(
+              children: [
+                _Action(
+                  icon: r.liked ? Icons.favorite : Icons.favorite_border,
+                  color: r.liked ? Colors.redAccent : Colors.white,
+                  emoji: r.myReaction == null ? null : emojiOfReaction(r.myReaction!),
+                  label: context.l10n.number(r.likes),
+                  // Tap: love / remove. Long press: the family's reaction catalog.
+                  onTap: () async {
+                    final f = await cubit.react(r.id, r.myReaction == null ? 'love' : null);
+                    if (f != null && context.mounted) showFailure(context, f);
+                  },
+                  onLongPress: () async {
+                    final choice = await pickReaction(context, ContentKind.reel);
+                    if (choice == null) return;
+                    final f = await cubit.react(r.id, choice);
+                    if (f != null && context.mounted) showFailure(context, f);
+                  },
+                ),
+                _Action(
+                  icon: Icons.mode_comment_outlined,
+                  label: context.t('feed.comments'),
+                  onTap: () => showModalBottomSheet<void>(
+                    context: context,
+                    isScrollControlled: true,
+                    backgroundColor: AppColors.ivory,
+                    builder: (_) => _ReelComments(reelId: r.id),
+                  ),
+                ),
+                _Action(
+                  icon: Icons.share_outlined,
+                  label: context.l10n.number(r.shares),
+                  onTap: () async {
+                    final f = await cubit.share(r.id);
+                    if (!context.mounted) return;
+                    if (f != null) {
+                      showFailure(context, f);
+                    } else {
+                      await copyLink(context, AppRoutes.reel(r.id));
+                    }
+                  },
+                ),
+                _Action(
+                  icon: r.saved ? Icons.bookmark : Icons.bookmark_border,
+                  color: r.saved ? AppColors.gold : Colors.white,
+                  label: context.t(r.saved ? 'common.saved' : 'common.save'),
+                  onTap: () async {
+                    final f = await cubit.save(r.id);
+                    if (f != null && context.mounted) showFailure(context, f);
+                  },
+                ),
+                if (isVideo)
+                  _Action(
+                  icon: _muted ? Icons.volume_off : Icons.volume_up,
+                  label: '',
+                  onTap: () {
+                    setState(() => _muted = !_muted);
+                    _video?.setVolume(_muted ? 0 : 1);
+                  },
+                ),
+              ],
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+class VideoProgressBar extends StatelessWidget {
+  const VideoProgressBar({required this.controller, super.key});
+
+  final VideoPlayerController controller;
+
+  @override
+  Widget build(BuildContext context) {
+    return ValueListenableBuilder<VideoPlayerValue>(
+      valueListenable: controller,
+      builder: (context, v, _) {
+        final total = v.duration.inMilliseconds;
+        final frac = total == 0 ? 0.0 : (v.position.inMilliseconds / total).clamp(0.0, 1.0);
+        return ClipRRect(
+          borderRadius: BorderRadius.circular(4),
+          child: LinearProgressIndicator(
+            value: frac,
+            minHeight: 3,
+            backgroundColor: Colors.white24,
+            valueColor: AlwaysStoppedAnimation(AppColors.gold),
+          ),
+        );
+      },
+    );
+  }
+}
+
+class _Action extends StatelessWidget {
+  const _Action({required this.icon, required this.label, required this.onTap, this.color = Colors.white, this.emoji, this.onLongPress});
+
+  final IconData icon;
+  final String? emoji;
+  final VoidCallback? onLongPress;
+  final String label;
+  final VoidCallback onTap;
+  final Color color;
+
+  @override
+  Widget build(BuildContext context) {
+    return Padding(
+      padding: const EdgeInsets.symmetric(vertical: 8),
+      child: InkWell(
+        onTap: onTap,
+        onLongPress: onLongPress,
+        borderRadius: BorderRadius.circular(30),
+        child: Column(
+          children: [
+            BounceOnChange(trigger: emoji ?? color, child: emoji != null ? Text(emoji!, style: const TextStyle(fontSize: 28)) : Icon(icon, color: color, size: 30)),
+            if (label.isNotEmpty) Text(label, style: AppText.caption.copyWith(color: Colors.white)),
+          ],
+        ),
+      ),
+    );
+  }
+}
+
+/// Comments of a reel (re-uses the community comment store).
+class _ReelComments extends StatefulWidget {
+  const _ReelComments({required this.reelId});
+
+  final String reelId;
+
+  @override
+  State<_ReelComments> createState() => _ReelCommentsState();
+}
+
+class _ReelCommentsState extends State<_ReelComments> {
+  final _repo = sl<FeedRepository>();
+  final _text = TextEditingController();
+  List<FeedComment>? _items;
+  Object? _error;
+  int _shown = 20;
+
+  @override
+  void initState() {
+    super.initState();
+    _load();
+  }
+
+  @override
+  void dispose() {
+    _text.dispose();
+    super.dispose();
+  }
+
+  Future<void> _load() async {
+    final r = await _repo.comments(context.me, 'reel', widget.reelId);
+    if (!mounted) return;
+    setState(() {
+      _items = r.valueOrNull;
+      _error = r.failureOrNull;
+    });
+  }
+
+  Future<void> _send() async {
+    final r = await _repo.addComment(context.me, 'reel', widget.reelId, _text.text);
+    if (!mounted) return;
+    final f = r.failureOrNull;
+    if (f != null) {
+      showFailure(context, f);
+    } else {
+      _text.clear();
+      _load();
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return Padding(
+      padding: EdgeInsets.only(bottom: MediaQuery.viewInsetsOf(context).bottom),
+      child: SizedBox(
+        height: MediaQuery.sizeOf(context).height * 0.6,
+        child: Column(
+          children: [
+            Padding(padding: const EdgeInsets.all(14), child: Text(context.t('feed.comments'), style: AppText.h2)),
+            Expanded(
+              child: _error != null
+                  ? failureView(context, null, _load)
+                  : _items == null
+                  ? const Center(child: CircularProgressIndicator())
+                  : _items!.isEmpty
+                  ? Center(child: Text(context.t('feed.noComments'), style: AppText.bodyMuted))
+                  : ListView(
+                      children: [
+                        for (final c in _items!.take(_shown))
+                          ListTile(
+                            title: Text(c.author.displayName, style: AppText.chip),
+                            subtitle: Text(c.predefined && !context.isArabic ? (c.textEn ?? c.text) : c.text, style: AppText.body),
+                          ),
+                        if (_items!.length > _shown)
+                          TextButton(onPressed: () => setState(() => _shown += 20), child: Text(context.t('common.loadMore'))),
+                      ],
+                    ),
+            ),
+            Padding(
+              padding: const EdgeInsets.all(10),
+              child: context.me.isStudent
+                  // No text field and no keyboard for students.
+                  ? StudentCommentBar(kind: ContentKind.reel, contentId: widget.reelId, onPosted: _load)
+                  : Row(
+                      children: [
+                        Expanded(child: TextField(controller: _text, maxLength: 300, decoration: InputDecoration(hintText: context.t('feed.commentHint'), counterText: ''))),
+                        IconButton(onPressed: _send, icon: Icon(Icons.send_rounded, color: AppColors.wine)),
+                      ],
+                    ),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+}
+
+/// Mock reel upload with a real progress bar (staff only).
+class ReelUploadPage extends StatefulWidget {
+  const ReelUploadPage({super.key});
+
+  @override
+  State<ReelUploadPage> createState() => _ReelUploadPageState();
+}
+
+class _ReelUploadPageState extends State<ReelUploadPage> {
+  final _title = TextEditingController();
+  final _desc = TextEditingController();
+  String _media = '';
+
+  Future<void> _pick() async {
+    final ref = await pickMedia(context, videos: true);
+    if (ref != null && mounted) setState(() => _media = ref);
+  }
+
+  @override
+  void dispose() {
+    _title.dispose();
+    _desc.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return SaleebPage(
+      title: context.t('reels.upload'),
+      onBack: context.backOrHome,
+      child: BlocConsumer<UploadCubit, UploadState>(
+        listener: (context, s) {
+          if (s.failure != null) showFailure(context, s.failure!);
+          if (s.done) context.pop();
+        },
+        builder: (context, s) => ListView(
+          padding: const EdgeInsets.all(16),
+          children: [
+            Text(context.t('reels.uploadNote'), style: AppText.caption),
+            const SizedBox(height: 12),
+            GestureDetector(
+              onTap: s.uploading ? null : (_media.isEmpty ? _pick : () => openMediaViewer(context, [_media])),
+              child: ClipRRect(
+                borderRadius: BorderRadius.circular(18),
+                child: SizedBox(
+                  height: 180,
+                  child: _media.isEmpty
+                      ? ColoredBox(
+                          color: AppColors.blush,
+                          child: Column(
+                            mainAxisAlignment: MainAxisAlignment.center,
+                            children: [
+                              Icon(Icons.add_photo_alternate_outlined, color: AppColors.wine, size: 36),
+                              const SizedBox(height: 6),
+                              Text(context.t('reels.choosePhotoOrVideo'), style: AppText.caption),
+                            ],
+                          ),
+                        )
+                      : MediaRef.isVideo(_media)
+                      ? ColoredBox(
+                          color: Colors.black,
+                          child: Center(child: Icon(Icons.play_circle_fill_rounded, color: Colors.white70, size: 64)),
+                        )
+                      : AppImage(_media, width: double.infinity, height: 180),
+                ),
+              ),
+            ),
+            if (_media.isNotEmpty && !s.uploading)
+              TextButton.icon(
+                onPressed: _pick,
+                icon: const Icon(Icons.swap_horiz),
+                label: Text(context.t('reels.changeMedia')),
+              ),
+            const SizedBox(height: 8),
+            TextField(controller: _title, enabled: !s.uploading, maxLength: 80, decoration: InputDecoration(labelText: context.t('reels.titleLabel'))),
+            TextField(controller: _desc, enabled: !s.uploading, maxLength: 200, decoration: InputDecoration(labelText: context.t('reels.descLabel'))),
+            const SizedBox(height: 16),
+            if (s.uploading) ...[
+              LinearProgressIndicator(value: s.fraction, minHeight: 8, color: AppColors.wine, backgroundColor: AppColors.goldSoft),
+              const SizedBox(height: 6),
+              Text('${(s.fraction * 100).round()}%', style: AppText.caption),
+            ] else
+              PrimaryButton(
+                label: context.t('reels.publish'),
+                onPressed: () => context.read<UploadCubit>().start(_title.text, _desc.text, _media),
+              ),
+          ],
+        ),
+      ),
+    );
+  }
+}

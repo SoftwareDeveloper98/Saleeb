@@ -1,0 +1,41 @@
+[
+ {
+  "id": "FAM-001",
+  "churchId": "CH-001",
+  "name": "أسرة صليب",
+  "tagline": "خليها على الله",
+  "description": "أسرة الإعدادي بكنيسة السيدة العذراء",
+  "logo": null,
+  "secretaryUserId": "SRV-0003",
+  "enabled": true,
+  "nameEn": "Saleeb Family",
+  "taglineEn": "Leave it to God",
+  "descriptionEn": "Preparatory family at St. Virgin Mary Church"
+ },
+ {
+  "id": "FAM-002",
+  "churchId": "CH-001",
+  "name": "أسرة العذراء",
+  "tagline": "",
+  "description": "أسرة الثانوي",
+  "logo": null,
+  "secretaryUserId": "SRV-0030",
+  "enabled": true,
+  "nameEn": "St. Mary Family",
+  "taglineEn": "",
+  "descriptionEn": "Secondary family"
+ },
+ {
+  "id": "FAM-003",
+  "churchId": "CH-001",
+  "name": "أسرة مارمينا",
+  "tagline": "",
+  "description": "أسرة جديدة بدون أمين بعد",
+  "logo": null,
+  "secretaryUserId": null,
+  "enabled": true,
+  "nameEn": "St. Mina Family",
+  "taglineEn": "",
+  "descriptionEn": "A new family without a secretary yet"
+ }
+]

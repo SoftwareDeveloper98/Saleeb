@@ -1,0 +1,154 @@
+# Deployment Guide (Production, VPS)
+
+Two supported paths: **A. Docker Compose** (recommended) and **B. systemd + nginx** without Docker. Both need a Linux VPS (Ubuntu 22.04/24.04, ≥ 2 GB RAM) and a domain pointing at it (e.g. `api.example.com`).
+
+> Nothing in this repository contains a real secret. Every value you must supply is listed in section 3.
+
+## 1. Environments
+
+There are two environments; the former `Testing` environment was removed.
+
+| | Development (this PC) | Production |
+|---|---|---|
+| `ASPNETCORE_ENVIRONMENT` | `Development` | `Production` |
+| Config file | `appsettings.Development.json` | `appsettings.Production.json` |
+| Database | SQL Server `.` → `OsretSaleeb` | SQL Server (own database; locally the `production-local` launch profile also uses `.` → `OsretSaleeb`) |
+| Migrations | applied on startup | applied by you (`dotnet ef database update` / SQL script) — startup migration is off by default (on in `production-local`) |
+| Demo data | yes, synchronised on every start (`Seed__DemoData`, `Seed__DemoDataMode=Sync`) | off by default (on in `production-local`); a public deployment should keep it off |
+| Swagger | on | **off** (`Swagger__Enabled=true` to expose) |
+| CORS | localhost origins | your production web origin only |
+| Log level | Debug | Information |
+
+Use **separate** databases, JWT signing keys, admin credentials and storage folders for your PC and the server.
+
+## 2. Option A — Docker Compose
+
+```bash
+# on the VPS
+sudo apt update && sudo apt install -y docker.io docker-compose-v2 git
+unzip Saleeb_Backend.zip && cd Saleeb_Backend
+cp .env.example .env && nano .env            # fill every CHANGE_ME
+docker compose up -d --build                 # db -> db-init (restricted login saleeb_app) -> migrate (as sa, idempotent) -> api (as saleeb_app; 127.0.0.1:8080)
+docker compose logs -f api                   # wait for "Now listening"
+curl -s localhost:8080/health/ready          # -> Healthy
+```
+
+HTTPS: either use the bundled proxy profile (`docker compose --profile proxy up -d` after putting `fullchain.pem`/`privkey.pem` in `deploy/certs`) or install host nginx/Caddy (`deploy/nginx.conf`, `deploy/Caddyfile`). Let's Encrypt with nginx: `sudo apt install certbot python3-certbot-nginx && sudo certbot --nginx -d api.example.com`.
+
+Update: `git pull`/unzip the new version → `docker compose up -d --build`. Back up first (section 7).
+
+## 3. Everything you must supply (environment variables)
+
+ASP.NET maps `Section__Key` to `Section:Key`. Arrays use an index (`Cors__AllowedOrigins__0`).
+
+| Variable | Required | Meaning |
+|---|---|---|
+| `ConnectionStrings__Default` | **yes** | SQL Server connection string, e.g. `Server=HOST;Database=Saleeb;User Id=saleeb_app;Password=…;TrustServerCertificate=True` (use a least-privilege SQL login, not `sa`, in production) |
+| `Database__Provider` | no (`SqlServer`) | `SqlServer` or `Sqlite` (local/tests only) |
+| `Database__ApplyMigrationsOnStartup` | no | `true` in Development; `false` in Production (apply migrations yourself) |
+| `Jwt__SigningKey` | **yes** | ≥ 32 random chars (`openssl rand -base64 48`). The app refuses to start without it. Rotating it logs everyone out |
+| `Jwt__Issuer`, `Jwt__Audience` | no | differ per environment |
+| `Jwt__AccessMinutes`, `Jwt__RefreshDays` | no | 15 / 30 |
+| `Qr__Secret` | no | separate secret for attendance QR codes (defaults to a value derived from the JWT key) |
+| `Cors__AllowedOrigins__N` | for web | exact origins of the Flutter Web/PWA build, no trailing slash |
+| `Storage__Path` | no | folder for uploads (mount a persistent volume) |
+| `Storage__PublicBaseUrl` | recommended | public base URL used in returned media links (`https://api.example.com`) |
+| `Storage__MaxImageBytes`, `Storage__MaxVideoBytes` | no | 5 MB / 50 MB |
+| `Seed__AdminPhone`, `Seed__AdminPassword`, `Seed__AdminName` | first run | creates the first admin if no admin exists. Change the password after first login and remove the variables afterwards if you like |
+| `Seed__DemoData`, `Seed__DemoPassword`, `Seed__DemoDataMode` | no | demo families/users. Runs on every start: missing seed rows are inserted; `Sync` (default) also resets existing seed rows to the seed files, `InsertMissing` leaves them as edited. Passwords changed in the app are kept. Keep it off on a public server |
+| `RateLimit__AuthPerMinute`, `RateLimit__WritePerMinute` | no | 20 / 120 per client |
+| `Swagger__Enabled` | no | `true` exposes `/swagger` |
+| `Serilog__MinimumLevel__Default` | no | `Information` |
+| `Scripture__DefaultEdition` | no | Edition served by the Bible "current edition" endpoints (empty → earliest imported edition). See `docs/SCRIPTURE.md` |
+| `Scripture__ImporterUserId` | no | GUID of the only account allowed to import Bible chapters (empty → administrators) |
+| `Scripture__Books__{CODE}__*` | no | Optional book display metadata (`NameAr`, `NameEn`, `Order`, `IsOldTestament`) |
+| `Agpeya__Hours__{hourId}__*` | no | Agpeya prayer text (`Source`, `Sections__N__Title`, `Sections__N__Paragraphs__M`). Nothing is bundled; unconfigured hours return `hasText=false` / `404` |
+
+**Not included / external services you must decide on:** push notifications (FCM/APNs) — the API stores device tokens and creates notifications, but delivery goes through `IPushSender`, which only logs until you register a provider implementation with your Firebase/APNs credentials; SMS/email (none are sent: temporary passwords are shown once to the admin who creates/resets an account); object storage/CDN (files go to local disk; mount a volume or put nginx/CDN in front of `/media`).
+
+## 4. Database & migrations
+
+The model is shipped as 24 EF Core migrations (`src/Saleeb.Infrastructure/Persistence/Migrations`, latest `20261219040535_LegacyEngagement`) plus an idempotent script (`database/Saleeb_idempotent.sql`, all migrations). `database/001_InitialCreate.sql` is kept only as the original baseline.
+
+* **Auto (Development / local production preview):** `Database__ApplyMigrationsOnStartup=true`.
+* **Manual with the EF tool (Production):**
+  ```bash
+  dotnet tool install --global dotnet-ef --version 10.0.16
+  export ConnectionStrings__Default="Server=…;Database=Saleeb;User Id=…;Password=…;TrustServerCertificate=True"
+  dotnet ef database update --project src/Saleeb.Infrastructure --startup-project src/Saleeb.Infrastructure
+  ```
+* **Manual with SQL:** run `database/Saleeb_idempotent.sql` in SSMS/Azure Data Studio/`sqlcmd -C -I -S host -U user -P … -d Saleeb -i database/Saleeb_idempotent.sql`. Create the empty database first (`CREATE DATABASE Saleeb;`). The script is idempotent: it creates what is missing (tracked by `__EFMigrationsHistory`) and is safe to run repeatedly.
+* **New migration after changing entities:**
+  ```bash
+  dotnet ef migrations add <Name> --project src/Saleeb.Infrastructure --startup-project src/Saleeb.Infrastructure --output-dir Persistence/Migrations
+  dotnet ef migrations script --idempotent --project src/Saleeb.Infrastructure --startup-project src/Saleeb.Infrastructure -o database/Saleeb_idempotent.sql
+  ```
+  Then refresh `docs/swagger.json` and run `node tools/generate-api-docs.mjs` if the API surface changed.
+  If a migration calls `migrationBuilder.Sql(...)` with SQL that references a column added in that same migration, wrap it as `EXEC(N'...')` (as `ShopOffersRich` and `InteractionModule` do): EF scripts keep one migration per batch, and SQL Server binds names before the `ALTER TABLE` in that batch runs.
+
+Data model notes: every table has `Id` (GUID v7), audit columns and soft delete (`IsDeleted`, filtered out globally); foreign keys are `RESTRICT` except notification/device-token/permission rows that belong to a user; uniqueness (phone, email, username, one attendance record per student per session, one order per idempotency key, one vote/like per user, one Father/one Mother per student, one open assignment per pair, one legacy challenge progress per student/challenge, one legacy daily spin per student/Cairo day…) is enforced by filtered unique indexes; date-range assignments are stored as half-open `[FromDate, ToDate)` with CHECK constraints (`[ToDate] IS NULL OR [ToDate] > [FromDate]`); points and currency are append-only ledgers (balance = `SUM`). Current size: 85 tables, 150 indexes (49 unique). The last migrations add `Posts.DurationSeconds`/`ThumbnailUrl` (`ReelMetadata`) and the `LegacyChallengeProgresses`/`LegacySpins` tables (`LegacyEngagement`).
+
+## 5. Option B — systemd + nginx (no Docker)
+
+```bash
+# 1. runtime
+sudo apt install -y aspnetcore-runtime-10.0 nginx        # or install from packages.microsoft.com
+# 2. publish on any machine with the SDK
+dotnet publish src/Saleeb.Api/Saleeb.Api.csproj -c Release -o publish
+# 3. copy
+sudo useradd -r -s /usr/sbin/nologin saleeb
+sudo mkdir -p /opt/saleeb/api /var/saleeb/storage /etc/saleeb
+sudo cp -r publish/* /opt/saleeb/api/ && sudo chown -R saleeb /opt/saleeb /var/saleeb
+# 4. secrets file (root-readable only)
+sudo tee /etc/saleeb/api.env >/dev/null <<'ENV'
+ConnectionStrings__Default=Server=...;Database=Saleeb;User Id=...;Password=...;TrustServerCertificate=True
+Jwt__SigningKey=PUT_48_RANDOM_CHARS_HERE
+Cors__AllowedOrigins__0=https://app.example.com
+Storage__Path=/var/saleeb/storage
+Storage__PublicBaseUrl=https://api.example.com
+Seed__AdminPhone=01000000000
+Seed__AdminPassword=PUT_A_STRONG_PASSWORD
+ENV
+sudo chmod 600 /etc/saleeb/api.env
+# 5. service
+sudo cp deploy/saleeb-api.service /etc/systemd/system/ && sudo systemctl daemon-reload
+sudo systemctl enable --now saleeb-api && sudo journalctl -u saleeb-api -f
+# 6. nginx + HTTPS
+sudo cp deploy/nginx.conf /etc/nginx/conf.d/saleeb.conf   # change proxy_pass to http://127.0.0.1:8080 and the certificate paths
+sudo certbot --nginx -d api.example.com && sudo nginx -t && sudo systemctl reload nginx
+```
+
+## 6. HTTPS, proxy, health, logs, media
+
+* **HTTPS:** terminate TLS at nginx/Caddy; the API trusts `X-Forwarded-For/Proto` (`ForwardedHeaders` is enabled) and sends HSTS + redirects to HTTPS outside Development. Keep Kestrel bound to `127.0.0.1`/the Docker network only; do not publish port 8080 to the internet.
+* **Firewall:** `ufw allow OpenSSH && ufw allow 80,443/tcp && ufw enable`; never expose SQL Server (1433).
+* **Health checks:** `GET /health/live` (process up) and `GET /health/ready` (database reachable and the upload storage folder writable) - use them for Docker/uptime monitors/load balancers. A broken storage path returns 503 instead of crashing startup, and `/media` stays disabled until it is fixed.
+* **Logs:** Serilog writes to the console (docker logs / journald) and to rolling files `logs/saleeb-YYYYMMDD.log` (14 days). Each error response carries a `traceId` that appears in the log line.
+* **Media:** uploads land in `Storage__Path` and are served from `/media/<random-name>`. Only images (jpg/png/webp/gif) and videos (mp4/mov/webm) pass size, extension, content-type and magic-byte checks; original names are never used on disk. Mount `Storage__Path` on a persistent volume and back it up. For scale, serve `/media/` directly from nginx (see the commented block in `deploy/nginx.conf`) or move files behind a CDN.
+* **Rate limits:** login/refresh/register/change-password and uploads are limited per client IP/user. Behind a proxy the real client IP comes from `X-Forwarded-For`.
+
+## 7. Backups & upgrades
+
+* **Database:** nightly `BACKUP DATABASE Saleeb TO DISK='/var/opt/mssql/backup/saleeb.bak' WITH COMPRESSION` (Docker: `docker exec` + copy out) and keep 7–30 days off-server.
+* **Media:** `rsync -a /var/saleeb/storage/ backup-host:/backups/saleeb-media/` (or a volume snapshot).
+* **Upgrade:** back up → deploy new build → run new migrations (section 4) → check `/health/ready` → smoke-test login. Roll back by restoring the backup and the previous build.
+
+## 8. Release publish
+
+```bash
+dotnet publish src/Saleeb.Api/Saleeb.Api.csproj -c Release -o publish
+cd publish && ASPNETCORE_ENVIRONMENT=Production \
+  ConnectionStrings__Default="…" Jwt__SigningKey="…" dotnet Saleeb.Api.dll
+```
+
+The publish output includes `appsettings*.json` (placeholders only) and `Saleeb.Api.xml` (Swagger descriptions).
+
+## 9. Go-live checklist
+
+- [ ] Unique, random `Jwt__SigningKey` and SQL password per environment
+- [ ] `Swagger__Enabled=false`, `Seed__DemoData=false` in Production
+- [ ] `Cors__AllowedOrigins` = only your real web origin(s)
+- [ ] HTTPS certificate valid and auto-renewing; port 8080/1433 not public
+- [ ] First admin logged in, password changed, `Seed__Admin*` removed from the environment
+- [ ] Backups scheduled and a restore tested
+- [ ] Flutter built with the right `API_BASE_URL` (the app has no mock mode; see `Flutter_Integration_Guide.md`) §8

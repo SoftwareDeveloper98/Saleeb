@@ -1,0 +1,46 @@
+[
+ {
+  "id": "CM-01",
+  "targetType": "post",
+  "targetId": "FP-01",
+  "parentId": null,
+  "authorId": "STU-0001",
+  "text": "حاضر يا أبونا!",
+  "minutesAgo": 30,
+  "reactions": {
+   "like": 2
+  }
+ },
+ {
+  "id": "CM-02",
+  "targetType": "post",
+  "targetId": "FP-01",
+  "parentId": "CM-01",
+  "authorId": "SRV-0001",
+  "text": "ربنا يباركك يا مينا",
+  "minutesAgo": 28,
+  "reactions": {
+   "like": 1
+  }
+ },
+ {
+  "id": "CM-03",
+  "targetType": "post",
+  "targetId": "FP-02",
+  "parentId": null,
+  "authorId": "STU-0003",
+  "text": "فعلاً كان درس جميل",
+  "minutesAgo": 150,
+  "reactions": {}
+ },
+ {
+  "id": "CM-04",
+  "targetType": "reel",
+  "targetId": "RL-01",
+  "parentId": null,
+  "authorId": "STU-0002",
+  "text": "ميرسي على الفيديو",
+  "minutesAgo": 60,
+  "reactions": {}
+ }
+]

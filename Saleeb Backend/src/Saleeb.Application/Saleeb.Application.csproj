@@ -1,0 +1,26 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <TargetFramework>net10.0</TargetFramework>
+    <Nullable>enable</Nullable>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <GenerateDocumentationFile>true</GenerateDocumentationFile>
+    <!-- XML docs are published for Swagger/DTO summaries; missing-member docs are not enforced repo-wide. -->
+    <NoWarn>$(NoWarn);CS1591;CS1573;CS1587;CS1570;CS1572;CS1574</NoWarn>
+  </PropertyGroup>
+  <ItemGroup>
+    <EmbeddedResource Include="Features\Defaults\seasons_default.json" LogicalName="seasons.default.json" />
+  </ItemGroup>
+  <ItemGroup>
+    <ProjectReference Include="..\Saleeb.Domain\Saleeb.Domain.csproj" />
+  </ItemGroup>
+  <ItemGroup>
+    <!-- Application queries through IAppDbContext (DbSet<T> + EF async LINQ) without knowing the
+         concrete DbContext or provider; Infrastructure supplies the SQL Server / SQLite implementation. -->
+    <PackageReference Include="Microsoft.EntityFrameworkCore" Version="10.0.16" />
+    <PackageReference Include="Microsoft.EntityFrameworkCore.Relational" Version="10.0.16" />
+    <PackageReference Include="Microsoft.Extensions.Logging.Abstractions" Version="10.0.16" />
+    <PackageReference Include="Microsoft.Extensions.DependencyInjection.Abstractions" Version="10.0.16" />
+    <PackageReference Include="Microsoft.Extensions.Caching.Memory" Version="10.0.16" />
+    <PackageReference Include="Microsoft.Extensions.Options" Version="10.0.16" />
+  </ItemGroup>
+</Project>

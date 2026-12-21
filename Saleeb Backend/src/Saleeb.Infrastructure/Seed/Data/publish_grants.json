@@ -1,0 +1,20 @@
+[
+ {
+  "id": "SPG-S-DEFAULT",
+  "familyId": "FAM-001",
+  "studentId": "*",
+  "communityCanPublish": false,
+  "reelsCanPublish": false,
+  "grantedBy": "",
+  "updatedAt": null
+ },
+ {
+  "id": "SPG-S-0002",
+  "familyId": "FAM-001",
+  "studentId": "STU-0002",
+  "communityCanPublish": true,
+  "reelsCanPublish": false,
+  "grantedBy": "SRV-0003",
+  "updatedAt": "2026-12-01T10:00:00Z"
+ }
+]

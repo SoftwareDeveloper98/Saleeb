@@ -1,0 +1,44 @@
+[
+ {
+  "id": "EV-01",
+  "type": "trip",
+  "title": "رحلة الأسرة",
+  "description": "رحلة يوم واحد للأسرة كلها. التفاصيل والمعاد قريباً.",
+  "startsInDays": 14,
+  "location": "كنيسة الأسرة",
+  "capacity": 40,
+  "attendeeIds": [],
+  "allDay": false,
+  "titleEn": "Family Trip",
+  "descriptionEn": "A one-day trip for the whole family. Details and timing coming soon.",
+  "locationEn": "Family Church"
+ },
+ {
+  "id": "EV-02",
+  "type": "mass",
+  "title": "قداس الأسرة",
+  "description": "تعالى نصلي مع بعض.",
+  "startsInDays": 3,
+  "location": "كنيسة الأسرة",
+  "capacity": 40,
+  "attendeeIds": [],
+  "allDay": false,
+  "titleEn": "Family Mass",
+  "descriptionEn": "Come let's pray together.",
+  "locationEn": "Family Church"
+ },
+ {
+  "id": "EV-03",
+  "type": "announcement",
+  "title": "اجتماع الجمعة الجاية",
+  "description": "الاجتماع في معاده الساعة ٦ مساءً. متنساش تجيب إنجيلك.",
+  "startsInDays": 5,
+  "location": "كنيسة الأسرة",
+  "capacity": 40,
+  "attendeeIds": [],
+  "allDay": false,
+  "titleEn": "Next Friday's Meeting",
+  "descriptionEn": "The meeting is at 6 PM as usual. Don't forget to bring your Bible.",
+  "locationEn": "Family Church"
+ }
+]

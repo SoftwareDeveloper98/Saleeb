@@ -1,0 +1,530 @@
+[
+ {
+  "code": "GEN",
+  "nameAr": "التكوين",
+  "nameEn": "Genesis",
+  "chapters": 50,
+  "testament": "OT",
+  "order": 1
+ },
+ {
+  "code": "EXO",
+  "nameAr": "الخروج",
+  "nameEn": "Exodus",
+  "chapters": 40,
+  "testament": "OT",
+  "order": 2
+ },
+ {
+  "code": "LEV",
+  "nameAr": "اللاويين",
+  "nameEn": "Leviticus",
+  "chapters": 27,
+  "testament": "OT",
+  "order": 3
+ },
+ {
+  "code": "NUM",
+  "nameAr": "العدد",
+  "nameEn": "Numbers",
+  "chapters": 36,
+  "testament": "OT",
+  "order": 4
+ },
+ {
+  "code": "DEU",
+  "nameAr": "التثنية",
+  "nameEn": "Deuteronomy",
+  "chapters": 34,
+  "testament": "OT",
+  "order": 5
+ },
+ {
+  "code": "JOS",
+  "nameAr": "يشوع",
+  "nameEn": "Joshua",
+  "chapters": 24,
+  "testament": "OT",
+  "order": 6
+ },
+ {
+  "code": "JDG",
+  "nameAr": "القضاة",
+  "nameEn": "Judges",
+  "chapters": 21,
+  "testament": "OT",
+  "order": 7
+ },
+ {
+  "code": "RUT",
+  "nameAr": "راعوث",
+  "nameEn": "Ruth",
+  "chapters": 4,
+  "testament": "OT",
+  "order": 8
+ },
+ {
+  "code": "1SA",
+  "nameAr": "صموئيل الأول",
+  "nameEn": "1 Samuel",
+  "chapters": 31,
+  "testament": "OT",
+  "order": 9
+ },
+ {
+  "code": "2SA",
+  "nameAr": "صموئيل الثاني",
+  "nameEn": "2 Samuel",
+  "chapters": 24,
+  "testament": "OT",
+  "order": 10
+ },
+ {
+  "code": "1KI",
+  "nameAr": "الملوك الأول",
+  "nameEn": "1 Kings",
+  "chapters": 22,
+  "testament": "OT",
+  "order": 11
+ },
+ {
+  "code": "2KI",
+  "nameAr": "الملوك الثاني",
+  "nameEn": "2 Kings",
+  "chapters": 25,
+  "testament": "OT",
+  "order": 12
+ },
+ {
+  "code": "1CH",
+  "nameAr": "أخبار الأيام الأول",
+  "nameEn": "1 Chronicles",
+  "chapters": 29,
+  "testament": "OT",
+  "order": 13
+ },
+ {
+  "code": "2CH",
+  "nameAr": "أخبار الأيام الثاني",
+  "nameEn": "2 Chronicles",
+  "chapters": 36,
+  "testament": "OT",
+  "order": 14
+ },
+ {
+  "code": "EZR",
+  "nameAr": "عزرا",
+  "nameEn": "Ezra",
+  "chapters": 10,
+  "testament": "OT",
+  "order": 15
+ },
+ {
+  "code": "NEH",
+  "nameAr": "نحميا",
+  "nameEn": "Nehemiah",
+  "chapters": 13,
+  "testament": "OT",
+  "order": 16
+ },
+ {
+  "code": "EST",
+  "nameAr": "أستير",
+  "nameEn": "Esther",
+  "chapters": 10,
+  "testament": "OT",
+  "order": 17
+ },
+ {
+  "code": "JOB",
+  "nameAr": "أيوب",
+  "nameEn": "Job",
+  "chapters": 42,
+  "testament": "OT",
+  "order": 18
+ },
+ {
+  "code": "PSA",
+  "nameAr": "المزامير",
+  "nameEn": "Psalms",
+  "chapters": 150,
+  "testament": "OT",
+  "order": 19
+ },
+ {
+  "code": "PRO",
+  "nameAr": "الأمثال",
+  "nameEn": "Proverbs",
+  "chapters": 31,
+  "testament": "OT",
+  "order": 20
+ },
+ {
+  "code": "ECC",
+  "nameAr": "الجامعة",
+  "nameEn": "Ecclesiastes",
+  "chapters": 12,
+  "testament": "OT",
+  "order": 21
+ },
+ {
+  "code": "SNG",
+  "nameAr": "نشيد الأنشاد",
+  "nameEn": "Song of Songs",
+  "chapters": 8,
+  "testament": "OT",
+  "order": 22
+ },
+ {
+  "code": "ISA",
+  "nameAr": "إشعياء",
+  "nameEn": "Isaiah",
+  "chapters": 66,
+  "testament": "OT",
+  "order": 23
+ },
+ {
+  "code": "JER",
+  "nameAr": "إرميا",
+  "nameEn": "Jeremiah",
+  "chapters": 52,
+  "testament": "OT",
+  "order": 24
+ },
+ {
+  "code": "LAM",
+  "nameAr": "مراثي إرميا",
+  "nameEn": "Lamentations",
+  "chapters": 5,
+  "testament": "OT",
+  "order": 25
+ },
+ {
+  "code": "EZK",
+  "nameAr": "حزقيال",
+  "nameEn": "Ezekiel",
+  "chapters": 48,
+  "testament": "OT",
+  "order": 26
+ },
+ {
+  "code": "DAN",
+  "nameAr": "دانيال",
+  "nameEn": "Daniel",
+  "chapters": 12,
+  "testament": "OT",
+  "order": 27
+ },
+ {
+  "code": "HOS",
+  "nameAr": "هوشع",
+  "nameEn": "Hosea",
+  "chapters": 14,
+  "testament": "OT",
+  "order": 28
+ },
+ {
+  "code": "JOL",
+  "nameAr": "يوئيل",
+  "nameEn": "Joel",
+  "chapters": 3,
+  "testament": "OT",
+  "order": 29
+ },
+ {
+  "code": "AMO",
+  "nameAr": "عاموس",
+  "nameEn": "Amos",
+  "chapters": 9,
+  "testament": "OT",
+  "order": 30
+ },
+ {
+  "code": "OBA",
+  "nameAr": "عوبديا",
+  "nameEn": "Obadiah",
+  "chapters": 1,
+  "testament": "OT",
+  "order": 31
+ },
+ {
+  "code": "JON",
+  "nameAr": "يونان",
+  "nameEn": "Jonah",
+  "chapters": 4,
+  "testament": "OT",
+  "order": 32
+ },
+ {
+  "code": "MIC",
+  "nameAr": "ميخا",
+  "nameEn": "Micah",
+  "chapters": 7,
+  "testament": "OT",
+  "order": 33
+ },
+ {
+  "code": "NAM",
+  "nameAr": "ناحوم",
+  "nameEn": "Nahum",
+  "chapters": 3,
+  "testament": "OT",
+  "order": 34
+ },
+ {
+  "code": "HAB",
+  "nameAr": "حبقوق",
+  "nameEn": "Habakkuk",
+  "chapters": 3,
+  "testament": "OT",
+  "order": 35
+ },
+ {
+  "code": "ZEP",
+  "nameAr": "صفنيا",
+  "nameEn": "Zephaniah",
+  "chapters": 3,
+  "testament": "OT",
+  "order": 36
+ },
+ {
+  "code": "HAG",
+  "nameAr": "حجي",
+  "nameEn": "Haggai",
+  "chapters": 2,
+  "testament": "OT",
+  "order": 37
+ },
+ {
+  "code": "ZEC",
+  "nameAr": "زكريا",
+  "nameEn": "Zechariah",
+  "chapters": 14,
+  "testament": "OT",
+  "order": 38
+ },
+ {
+  "code": "MAL",
+  "nameAr": "ملاخي",
+  "nameEn": "Malachi",
+  "chapters": 4,
+  "testament": "OT",
+  "order": 39
+ },
+ {
+  "code": "MAT",
+  "nameAr": "متى",
+  "nameEn": "Matthew",
+  "chapters": 28,
+  "testament": "NT",
+  "order": 40
+ },
+ {
+  "code": "MRK",
+  "nameAr": "مرقس",
+  "nameEn": "Mark",
+  "chapters": 16,
+  "testament": "NT",
+  "order": 41
+ },
+ {
+  "code": "LUK",
+  "nameAr": "لوقا",
+  "nameEn": "Luke",
+  "chapters": 24,
+  "testament": "NT",
+  "order": 42
+ },
+ {
+  "code": "JHN",
+  "nameAr": "يوحنا",
+  "nameEn": "John",
+  "chapters": 21,
+  "testament": "NT",
+  "order": 43
+ },
+ {
+  "code": "ACT",
+  "nameAr": "أعمال الرسل",
+  "nameEn": "Acts",
+  "chapters": 28,
+  "testament": "NT",
+  "order": 44
+ },
+ {
+  "code": "ROM",
+  "nameAr": "رومية",
+  "nameEn": "Romans",
+  "chapters": 16,
+  "testament": "NT",
+  "order": 45
+ },
+ {
+  "code": "1CO",
+  "nameAr": "كورنثوس الأولى",
+  "nameEn": "1 Corinthians",
+  "chapters": 16,
+  "testament": "NT",
+  "order": 46
+ },
+ {
+  "code": "2CO",
+  "nameAr": "كورنثوس الثانية",
+  "nameEn": "2 Corinthians",
+  "chapters": 13,
+  "testament": "NT",
+  "order": 47
+ },
+ {
+  "code": "GAL",
+  "nameAr": "غلاطية",
+  "nameEn": "Galatians",
+  "chapters": 6,
+  "testament": "NT",
+  "order": 48
+ },
+ {
+  "code": "EPH",
+  "nameAr": "أفسس",
+  "nameEn": "Ephesians",
+  "chapters": 6,
+  "testament": "NT",
+  "order": 49
+ },
+ {
+  "code": "PHP",
+  "nameAr": "فيلبي",
+  "nameEn": "Philippians",
+  "chapters": 4,
+  "testament": "NT",
+  "order": 50
+ },
+ {
+  "code": "COL",
+  "nameAr": "كولوسي",
+  "nameEn": "Colossians",
+  "chapters": 4,
+  "testament": "NT",
+  "order": 51
+ },
+ {
+  "code": "1TH",
+  "nameAr": "تسالونيكي الأولى",
+  "nameEn": "1 Thessalonians",
+  "chapters": 5,
+  "testament": "NT",
+  "order": 52
+ },
+ {
+  "code": "2TH",
+  "nameAr": "تسالونيكي الثانية",
+  "nameEn": "2 Thessalonians",
+  "chapters": 3,
+  "testament": "NT",
+  "order": 53
+ },
+ {
+  "code": "1TI",
+  "nameAr": "تيموثاوس الأولى",
+  "nameEn": "1 Timothy",
+  "chapters": 6,
+  "testament": "NT",
+  "order": 54
+ },
+ {
+  "code": "2TI",
+  "nameAr": "تيموثاوس الثانية",
+  "nameEn": "2 Timothy",
+  "chapters": 4,
+  "testament": "NT",
+  "order": 55
+ },
+ {
+  "code": "TIT",
+  "nameAr": "تيطس",
+  "nameEn": "Titus",
+  "chapters": 3,
+  "testament": "NT",
+  "order": 56
+ },
+ {
+  "code": "PHM",
+  "nameAr": "فليمون",
+  "nameEn": "Philemon",
+  "chapters": 1,
+  "testament": "NT",
+  "order": 57
+ },
+ {
+  "code": "HEB",
+  "nameAr": "العبرانيين",
+  "nameEn": "Hebrews",
+  "chapters": 13,
+  "testament": "NT",
+  "order": 58
+ },
+ {
+  "code": "JAS",
+  "nameAr": "يعقوب",
+  "nameEn": "James",
+  "chapters": 5,
+  "testament": "NT",
+  "order": 59
+ },
+ {
+  "code": "1PE",
+  "nameAr": "بطرس الأولى",
+  "nameEn": "1 Peter",
+  "chapters": 5,
+  "testament": "NT",
+  "order": 60
+ },
+ {
+  "code": "2PE",
+  "nameAr": "بطرس الثانية",
+  "nameEn": "2 Peter",
+  "chapters": 3,
+  "testament": "NT",
+  "order": 61
+ },
+ {
+  "code": "1JN",
+  "nameAr": "يوحنا الأولى",
+  "nameEn": "1 John",
+  "chapters": 5,
+  "testament": "NT",
+  "order": 62
+ },
+ {
+  "code": "2JN",
+  "nameAr": "يوحنا الثانية",
+  "nameEn": "2 John",
+  "chapters": 1,
+  "testament": "NT",
+  "order": 63
+ },
+ {
+  "code": "3JN",
+  "nameAr": "يوحنا الثالثة",
+  "nameEn": "3 John",
+  "chapters": 1,
+  "testament": "NT",
+  "order": 64
+ },
+ {
+  "code": "JUD",
+  "nameAr": "يهوذا",
+  "nameEn": "Jude",
+  "chapters": 1,
+  "testament": "NT",
+  "order": 65
+ },
+ {
+  "code": "REV",
+  "nameAr": "رؤيا يوحنا اللاهوتي",
+  "nameEn": "Revelation",
+  "chapters": 22,
+  "testament": "NT",
+  "order": 66
+ }
+]

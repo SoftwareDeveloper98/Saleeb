@@ -1,0 +1,62 @@
+[
+ {
+  "id": "SA-01",
+  "familyId": "FAM-001",
+  "studentId": "STU-0002",
+  "achievementId": "GA-F1-01",
+  "atMinutesAgo": 1440,
+  "sourceType": "challenge",
+  "sourceId": "CH-F1-01",
+  "grantKey": "seed:SA-01"
+ },
+ {
+  "id": "SA-02",
+  "familyId": "FAM-001",
+  "studentId": "STU-0003",
+  "achievementId": "GA-F1-04",
+  "atMinutesAgo": 4320,
+  "sourceType": "manual",
+  "sourceId": "SRV-0003",
+  "grantKey": "seed:SA-02"
+ },
+ {
+  "id": "SA-03",
+  "familyId": "FAM-001",
+  "studentId": "STU-0003",
+  "achievementId": "GA-F1-06",
+  "atMinutesAgo": 5730,
+  "sourceType": "competition",
+  "sourceId": "GC-F1-04",
+  "grantKey": "seed:SA-03"
+ },
+ {
+  "id": "SA-04",
+  "familyId": "FAM-001",
+  "studentId": "STU-0004",
+  "achievementId": "GA-F1-02",
+  "atMinutesAgo": 14400,
+  "sourceType": "manual",
+  "sourceId": "SRV-0003",
+  "grantKey": "seed:SA-04"
+ },
+ {
+  "id": "SA-05",
+  "familyId": "FAM-001",
+  "studentId": "STU-0001",
+  "achievementId": "GA-F1-05",
+  "atMinutesAgo": 8640,
+  "sourceType": "manual",
+  "sourceId": "SRV-0003",
+  "grantKey": "seed:SA-05"
+ },
+ {
+  "id": "SA-06",
+  "familyId": "FAM-002",
+  "studentId": "STU-0013",
+  "achievementId": "GA-F2-01",
+  "atMinutesAgo": 1440,
+  "sourceType": "manual",
+  "sourceId": "SRV-0030",
+  "grantKey": "seed:SA-06"
+ }
+]

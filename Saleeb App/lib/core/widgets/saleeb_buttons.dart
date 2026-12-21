@@ -1,0 +1,152 @@
+import 'package:flutter/material.dart';
+import 'package:saleeb_app/core/constants/app_colors.dart';
+import 'package:saleeb_app/core/theme/app_text_theme.dart';
+
+/// Wine gradient button with a tactile press animation.
+class PrimaryButton extends StatefulWidget {
+  const PrimaryButton({
+    required this.label,
+    required this.onPressed,
+    this.icon,
+    this.loading = false,
+    this.gold = false,
+    this.dense = false,
+    super.key,
+  });
+
+  final String label;
+  final VoidCallback? onPressed;
+  final IconData? icon;
+  final bool loading;
+  final bool gold;
+  final bool dense;
+
+  @override
+  State<PrimaryButton> createState() => _PrimaryButtonState();
+}
+
+class _PrimaryButtonState extends State<PrimaryButton> {
+  bool _down = false;
+
+  bool get _enabled => widget.onPressed != null && !widget.loading;
+
+  @override
+  Widget build(BuildContext context) {
+    final fg = widget.gold ? AppColors.textDark : AppColors.white;
+    return AnimatedScale(
+      scale: _down && _enabled ? 0.96 : 1,
+      duration: const Duration(milliseconds: 90),
+      child: Opacity(
+        opacity: widget.onPressed == null ? 0.5 : 1,
+        child: GestureDetector(
+          behavior: HitTestBehavior.opaque,
+          onTapDown: (_) => setState(() => _down = true),
+          onTapUp: (_) => setState(() => _down = false),
+          onTapCancel: () => setState(() => _down = false),
+          onTap: _enabled ? widget.onPressed : null,
+          child: Container(
+            height: widget.dense ? 42 : 54,
+            padding: const EdgeInsets.symmetric(horizontal: 22),
+            decoration: BoxDecoration(
+              gradient: widget.gold
+                  ? AppColors.goldGradient
+                  : AppColors.wineGradient,
+              borderRadius: BorderRadius.circular(30),
+              border: Border.all(color: AppColors.gold, width: 1.5),
+              boxShadow: [
+                BoxShadow(
+                  color: (widget.gold ? AppColors.gold : AppColors.wine)
+                      .withValues(alpha: 0.35),
+                  blurRadius: 12,
+                  offset: const Offset(0, 5),
+                ),
+              ],
+            ),
+            alignment: Alignment.center,
+            child: widget.loading
+                ? SizedBox(
+                    width: 22,
+                    height: 22,
+                    child: CircularProgressIndicator(
+                      strokeWidth: 2.5,
+                      color: fg,
+                    ),
+                  )
+                : Row(
+                    mainAxisSize: MainAxisSize.min,
+                    mainAxisAlignment: MainAxisAlignment.center,
+                    children: [
+                      if (widget.icon != null) ...[
+                        Icon(widget.icon, color: fg, size: 22),
+                        const SizedBox(width: 8),
+                      ],
+                      Flexible(
+                        child: Text(
+                          widget.label,
+                          overflow: TextOverflow.ellipsis,
+                          style: AppText.button.copyWith(
+                            color: fg,
+                            fontSize: widget.dense ? 14 : 16,
+                          ),
+                        ),
+                      ),
+                    ],
+                  ),
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+/// Outlined cream button for secondary actions.
+class SecondaryButton extends StatelessWidget {
+  const SecondaryButton({
+    required this.label,
+    required this.onPressed,
+    this.icon,
+    super.key,
+  });
+
+  final String label;
+  final VoidCallback? onPressed;
+  final IconData? icon;
+
+  @override
+  Widget build(BuildContext context) {
+    return Material(
+      color: AppColors.ivory,
+      shape: StadiumBorder(
+        side: BorderSide(
+          color: AppColors.wine.withValues(alpha: 0.8),
+          width: 1.5,
+        ),
+      ),
+      child: InkWell(
+        customBorder: const StadiumBorder(),
+        onTap: onPressed,
+        child: Container(
+          height: 50,
+          padding: const EdgeInsets.symmetric(horizontal: 22),
+          alignment: Alignment.center,
+          child: Row(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              if (icon != null) ...[
+                Icon(icon, color: AppColors.wine, size: 20),
+                const SizedBox(width: 8),
+              ],
+              Flexible(
+                child: Text(
+                  label,
+                  overflow: TextOverflow.ellipsis,
+                  style: AppText.h3.copyWith(color: AppColors.wine),
+                ),
+              ),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+}

@@ -1,0 +1,11 @@
+{
+  "applinks": {
+    "apps": [],
+    "details": [
+      {
+        "appID": "REPLACE_TEAMID.com.saleeb.app",
+        "paths": ["/shared/*", "/student/*", "/servant/*", "/staff/*"]
+      }
+    ]
+  }
+}

@@ -1,0 +1,108 @@
+import 'package:equatable/equatable.dart';
+import 'package:saleeb_app/core/people/person_info.dart';
+import 'package:saleeb_app/core/result/result.dart';
+import 'package:saleeb_app/features/auth/domain/entities/app_user.dart';
+import 'package:saleeb_app/features/community/domain/feed_domain.dart';
+import 'package:saleeb_app/features/my_account/domain/my_account_core.dart' show FriendRelation;
+
+/// Relation between the viewer and the profile owner.
+enum FriendStatus {
+  self,
+  none,
+
+  /// The viewer sent a request that is still pending.
+  requestSent,
+
+  /// The profile owner sent the viewer a request.
+  requestReceived,
+  friends,
+}
+
+/// An Instagram-style public profile as the viewer is allowed to see it.
+class SocialProfile extends Equatable {
+  const SocialProfile({
+    required this.person,
+    required this.bio,
+    required this.status,
+    required this.friendCount,
+    required this.postCount,
+    required this.canViewMedia,
+    required this.photos,
+    required this.videos,
+    required this.posts,
+    required this.canChat,
+    this.mutualCount = 0,
+    this.relation = FriendRelation.notFriends,
+  });
+
+  /// Number of friends the viewer and the owner have in common (students only).
+  final int mutualCount;
+
+  /// Finer than [status]: also tells a rejected or cancelled request.
+  final FriendRelation relation;
+
+  final PersonInfo person;
+  final String bio;
+  final FriendStatus status;
+  final int friendCount;
+  final int postCount;
+
+  /// Students' photos/videos are only for themselves, their friends and staff
+  /// in scope (child safety). Staff profiles are open.
+  final bool canViewMedia;
+  final List<String> photos;
+  final List<String> videos;
+  final List<FeedPost> posts;
+  final bool canChat;
+
+  @override
+  List<Object?> get props => [person, bio, status, friendCount, postCount, canViewMedia, photos, videos, posts, mutualCount, relation];
+}
+
+class FriendRequest extends Equatable {
+  const FriendRequest({required this.from, required this.minutesAgo});
+
+  final PersonInfo from;
+  final int minutesAgo;
+
+  @override
+  List<Object?> get props => [from.id];
+}
+
+class FriendsOverview extends Equatable {
+  const FriendsOverview({required this.friends, required this.incoming, required this.sent});
+
+  final List<PersonInfo> friends;
+  final List<FriendRequest> incoming;
+  final List<PersonInfo> sent;
+
+  @override
+  List<Object?> get props => [friends, incoming, sent];
+}
+
+abstract interface class SocialRepository {
+  Future<Result<SocialProfile>> profile(AppUser viewer, String userId);
+
+  /// Everyone the viewer is friends with / has pending requests with.
+  Future<Result<FriendsOverview>> overview(AppUser viewer);
+
+  Future<Result<void>> sendRequest(AppUser viewer, String userId);
+
+  Future<Result<void>> cancelRequest(AppUser viewer, String userId);
+
+  Future<Result<void>> accept(AppUser viewer, String userId);
+
+  Future<Result<void>> decline(AppUser viewer, String userId);
+
+  Future<Result<void>> unfriend(AppUser viewer, String userId);
+
+  /// Students the viewer may discover and befriend: SAME family only,
+  /// excluding themself, matched by name.
+  Future<Result<List<PersonInfo>>> searchStudents(AppUser viewer, String query);
+
+  /// Friends in common with [userId]. Empty unless the viewer may see that profile.
+  Future<Result<List<PersonInfo>>> mutualFriends(AppUser viewer, String userId);
+
+  /// Own profile only: bio and/or profile picture.
+  Future<Result<void>> updateProfile(AppUser viewer, {String? bio, String? avatar});
+}

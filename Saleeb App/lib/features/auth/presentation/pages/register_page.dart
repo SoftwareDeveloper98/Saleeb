@@ -1,0 +1,259 @@
+import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:go_router/go_router.dart';
+import 'package:flutter/material.dart';
+import 'package:saleeb_app/app/app_routes.dart';
+import 'package:saleeb_app/core/constants/app_assets.dart';
+import 'package:saleeb_app/core/constants/app_colors.dart';
+import 'package:saleeb_app/core/theme/app_text_theme.dart';
+import 'package:saleeb_app/core/utils/validators.dart';
+import 'package:saleeb_app/core/widgets/app_background.dart';
+import 'package:saleeb_app/core/widgets/app_image.dart';
+import 'package:saleeb_app/core/dialogs/app_dialogs.dart';
+import 'package:saleeb_app/core/l10n/l10n.dart';
+import 'package:saleeb_app/core/widgets/password_strength_indicator.dart';
+import 'package:saleeb_app/core/widgets/saleeb_buttons.dart';
+import 'package:saleeb_app/core/widgets/saleeb_card.dart';
+import 'package:saleeb_app/core/widgets/saleeb_text_field.dart';
+import 'package:saleeb_app/core/widgets/stafro_chip.dart';
+import 'package:saleeb_app/features/auth/presentation/auth_failure_message.dart';
+import 'package:saleeb_app/features/auth/presentation/bloc/auth_bloc.dart';
+import 'package:saleeb_app/features/auth/presentation/cubit/register_cubit.dart';
+
+class RegisterPage extends StatefulWidget {
+  const RegisterPage({super.key});
+
+  @override
+  State<RegisterPage> createState() => _RegisterPageState();
+}
+
+class _RegisterPageState extends State<RegisterPage> {
+  final _formKey = GlobalKey<FormState>();
+  final _name = TextEditingController();
+  final _phone = TextEditingController();
+  final _password = TextEditingController();
+  final _confirm = TextEditingController();
+  String? _gradeId;
+  bool _gradeError = false;
+
+  @override
+  void dispose() {
+    _name.dispose();
+    _phone.dispose();
+    _password.dispose();
+    _confirm.dispose();
+    super.dispose();
+  }
+
+  Future<void> _pickGrade(RegisterState state) async {
+    final id = await showOptionPicker(
+      context,
+      title: context.t('auth.grade'),
+      selectedId: _gradeId,
+      options: [for (final g in state.grades) (id: g.id, label: g.name)],
+    );
+    if (id != null) {
+      setState(() {
+        _gradeId = id;
+        _gradeError = false;
+      });
+    }
+  }
+
+  void _submit() {
+    final valid = _formKey.currentState?.validate() ?? false;
+    setState(() => _gradeError = _gradeId == null);
+    if (_password.text != _confirm.text) {
+      AppDialogs.warning(context, message: context.t('auth.err.mismatch'));
+      return;
+    }
+    if (!valid || _gradeId == null) return;
+    context.read<RegisterCubit>().submit(
+      fullName: _name.text,
+      phone: _phone.text,
+      password: _password.text,
+      gradeId: _gradeId!,
+    );
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return BlocConsumer<RegisterCubit, RegisterState>(
+      listener: (context, state) {
+        if (state.status.isSuccess && state.user != null) {
+          final user = state.user!;
+          AppDialogs.success(
+            context,
+            title: context.t('auth.registerDone'),
+            message: context.t('auth.registerDoneMsg', {'name': user.displayName, 'id': user.accountId}),
+          ).then((_) {
+            if (context.mounted) context.read<AuthBloc>().add(AuthSignedIn(user));
+          });
+        } else if (state.status.isFailure && state.failure != null) {
+          AppDialogs.error(context, message: authFailureMessage(context, state.failure!));
+        }
+      },
+      builder: (context, state) {
+        final gradeName = state.grades
+            .where((g) => g.id == _gradeId)
+            .map((g) => g.name)
+            .firstOrNull;
+        return Scaffold(
+          backgroundColor: AppColors.cream,
+          body: AppBackground(
+            child: SingleChildScrollView(
+              child: Column(
+                children: [
+                  Stack(
+                    children: [
+                      AppImage(
+                        AppAssets.heroSignup,
+                        width: double.infinity,
+                        height: 250,
+                      ),
+                      Container(
+                        height: 250,
+                        decoration: BoxDecoration(
+                          gradient: LinearGradient(
+                            begin: Alignment.topCenter,
+                            end: Alignment.bottomCenter,
+                            colors: [
+                              AppColors.purple.withValues(alpha: 0.75),
+                              Colors.transparent,
+                              AppColors.cream,
+                            ],
+                            stops: const [0, 0.55, 1],
+                          ),
+                        ),
+                      ),
+                      SafeArea(
+                        child: Column(
+                          children: [
+                            const SizedBox(height: 8),
+                            const AppImage(
+                              AppAssets.icon,
+                              width: 56,
+                              height: 56,
+                              fit: BoxFit.contain,
+                            ),
+                            Text(
+                              context.t('app.name'),
+                              style: AppText.h1.copyWith(
+                                color: AppColors.white,
+                              ),
+                            ),
+                            Text(
+                              context.t('common.tagline'),
+                              style: AppText.bodyMuted.copyWith(
+                                color: AppColors.goldLight,
+                              ),
+                            ),
+                          ],
+                        ),
+                      ),
+                    ],
+                  ),
+                  Padding(
+                    padding: const EdgeInsets.fromLTRB(24, 0, 24, 24),
+                    child: Form(
+                      key: _formKey,
+                      child: Column(
+                        children: [
+                          Text(context.t('auth.createAccount'), style: AppText.h1),
+                          const SizedBox(height: 14),
+                          SaleebTextField(
+                            label: context.t('auth.fullName'),
+                            icon: Icons.person_outline_rounded,
+                            controller: _name,
+                            textInputAction: TextInputAction.next,
+                            validator: (v) =>
+                                Validators.isValidFullName(v ?? '')
+                                ? null
+                                : context.t('auth.err.name'),
+                          ),
+                          const SizedBox(height: 12),
+                          SaleebTextField(
+                            label: context.t('auth.phone'),
+                            icon: Icons.phone_outlined,
+                            controller: _phone,
+                            keyboardType: TextInputType.phone,
+                            textInputAction: TextInputAction.next,
+                            validator: (v) =>
+                                Validators.isValidEgyptianMobile(v ?? '')
+                                ? null
+                                : context.t('auth.err.phone'),
+                          ),
+                          const SizedBox(height: 12),
+                          SaleebTextField(
+                            label: context.t('auth.password'),
+                            icon: Icons.lock_outline_rounded,
+                            controller: _password,
+                            obscure: true,
+                            onChanged: (_) => setState(() {}),
+                            validator: (v) =>
+                                Validators.isValidPassword(v ?? '')
+                                ? null
+                                : context.t('auth.err.weak'),
+                          ),
+                          if (_password.text.isNotEmpty)
+                            PasswordStrengthIndicator(password: _password.text),
+                          const SizedBox(height: 12),
+                          SaleebTextField(
+                            label: context.t('auth.confirmPassword'),
+                            icon: Icons.lock_reset_rounded,
+                            controller: _confirm,
+                            obscure: true,
+                            validator: (v) => (v == null || v.isEmpty) ? context.t('auth.err.passwordRequired') : null,
+                          ),
+                          const SizedBox(height: 12),
+                          SelectField(
+                            label: context.t('auth.grade'),
+                            icon: Icons.school_outlined,
+                            value: gradeName,
+                            errorText: _gradeError
+                                ? context.t('auth.err.grade')
+                                : null,
+                            onTap: () => _pickGrade(state),
+                          ),
+                          const SizedBox(height: 20),
+                          PrimaryButton(
+                            label: context.t('auth.register'),
+                            loading: state.status.isSubmitting,
+                            onPressed: _submit,
+                          ),
+                          const SizedBox(height: 14),
+                          SaleebCard(
+                            child: Row(
+                              children: [
+                                Icon(
+                                  Icons.card_giftcard_rounded,
+                                  color: AppColors.wine,
+                                  size: 34,
+                                ),
+                                const SizedBox(width: 12),
+                                Expanded(
+                                  child: Text(context.t('auth.welcomeGift'), style: AppText.h3),
+                                ),
+                                const StafroChip(amount: 50),
+                              ],
+                            ),
+                          ),
+                          TextButton(
+                            onPressed: () => context.go(AppRoutes.login),
+                            child: Text(
+                              context.t('auth.haveAccount'),
+                              style: AppText.h3.copyWith(color: AppColors.wine),
+                            ),
+                          ),
+                        ],
+                      ),
+                    ),
+                  ),
+                ],
+              ),
+            ),
+          ),
+        );
+      },
+    );
+  }
+}

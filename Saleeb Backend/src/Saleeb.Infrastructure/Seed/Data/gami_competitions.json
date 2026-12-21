@@ -1,0 +1,263 @@
+[
+ {
+  "id": "GC-F1-01",
+  "familyId": "FAM-001",
+  "titleAr": "منافسة صوم الميلاد",
+  "titleEn": "Nativity Fast competition",
+  "descAr": "كل التحديات المرتبطة بالصوم والقراءة والخدمة. الأول يكسب كأس الأسرة.",
+  "descEn": "Every fasting, reading and service challenge counts. First place wins the family cup.",
+  "scope": "family",
+  "groupIds": [],
+  "stageIds": [],
+  "familyIds": [],
+  "managerIds": [],
+  "startInMinutes": -28800,
+  "endInMinutes": 28800,
+  "status": "active",
+  "scoring": "linked",
+  "autoEnroll": true,
+  "showLeaderboard": true,
+  "prizePoints": [
+   200,
+   100,
+   50
+  ],
+  "achievementId": "GA-F1-06",
+  "milestones": [
+   100,
+   200,
+   400,
+   600
+  ],
+  "createdBy": "SRV-0003",
+  "createdAtMinutesAgo": 43200
+ },
+ {
+  "id": "GC-F1-02",
+  "familyId": "FAM-001",
+  "titleAr": "منافسة المجموعة الأولى",
+  "titleEn": "First group competition",
+  "descAr": "منافسة بين طلاب مجموعتك بس.",
+  "descEn": "Only for the students of your group.",
+  "scope": "group",
+  "groupIds": [
+   "CLS-PREP1-A"
+  ],
+  "stageIds": [],
+  "familyIds": [],
+  "managerIds": [],
+  "startInMinutes": -14400,
+  "endInMinutes": 14400,
+  "status": "active",
+  "scoring": "all",
+  "autoEnroll": true,
+  "showLeaderboard": true,
+  "prizePoints": [],
+  "achievementId": null,
+  "milestones": [
+   50,
+   100,
+   200
+  ],
+  "createdBy": "SRV-0002",
+  "createdAtMinutesAgo": 43200
+ },
+ {
+  "id": "GC-F1-03",
+  "familyId": "FAM-001",
+  "titleAr": "تحدي المجموعات التانية",
+  "titleEn": "Second-year groups challenge",
+  "descAr": "",
+  "descEn": "",
+  "scope": "groups",
+  "groupIds": [
+   "CLS-PREP2-A",
+   "CLS-PREP2-B"
+  ],
+  "stageIds": [],
+  "familyIds": [],
+  "managerIds": [],
+  "startInMinutes": 4320,
+  "endInMinutes": 24480,
+  "status": "scheduled",
+  "scoring": "linked",
+  "autoEnroll": true,
+  "showLeaderboard": true,
+  "prizePoints": [
+   100,
+   50
+  ],
+  "achievementId": null,
+  "milestones": [
+   50,
+   100,
+   200,
+   300
+  ],
+  "createdBy": "SRV-0003",
+  "createdAtMinutesAgo": 43200
+ },
+ {
+  "id": "GC-F1-04",
+  "familyId": "FAM-001",
+  "titleAr": "منافسة نوفمبر",
+  "titleEn": "November competition",
+  "descAr": "",
+  "descEn": "",
+  "scope": "family",
+  "groupIds": [],
+  "stageIds": [],
+  "familyIds": [],
+  "managerIds": [],
+  "startInMinutes": -57600,
+  "endInMinutes": -5760,
+  "status": "completed",
+  "scoring": "linked",
+  "autoEnroll": true,
+  "showLeaderboard": true,
+  "prizePoints": [
+   150,
+   100,
+   50
+  ],
+  "achievementId": null,
+  "milestones": [
+   50,
+   100,
+   200,
+   300
+  ],
+  "createdBy": "SRV-0003",
+  "createdAtMinutesAgo": 43200,
+  "resultsPublishedAtMinutesAgo": 5700
+ },
+ {
+  "id": "GC-F1-05",
+  "familyId": "FAM-001",
+  "titleAr": "مسابقة الصيف (مسودة)",
+  "titleEn": "Summer quiz (draft)",
+  "descAr": "",
+  "descEn": "",
+  "scope": "family",
+  "groupIds": [],
+  "stageIds": [],
+  "familyIds": [],
+  "managerIds": [],
+  "startInMinutes": 86400,
+  "endInMinutes": 129600,
+  "status": "draft",
+  "scoring": "linked",
+  "autoEnroll": true,
+  "showLeaderboard": true,
+  "prizePoints": [],
+  "achievementId": null,
+  "milestones": [
+   50,
+   100,
+   200,
+   300
+  ],
+  "createdBy": "SRV-0003",
+  "createdAtMinutesAgo": 43200
+ },
+ {
+  "id": "GC-F2-01",
+  "familyId": "FAM-002",
+  "titleAr": "منافسة أسرة العذراء",
+  "titleEn": "Virgin Mary family competition",
+  "descAr": "",
+  "descEn": "",
+  "scope": "family",
+  "groupIds": [],
+  "stageIds": [],
+  "familyIds": [],
+  "managerIds": [],
+  "startInMinutes": -17280,
+  "endInMinutes": 25920,
+  "status": "active",
+  "scoring": "linked",
+  "autoEnroll": true,
+  "showLeaderboard": true,
+  "prizePoints": [
+   100,
+   60
+  ],
+  "achievementId": "GA-F2-02",
+  "milestones": [
+   50,
+   100,
+   200,
+   300
+  ],
+  "createdBy": "SRV-0030",
+  "createdAtMinutesAgo": 43200
+ },
+ {
+  "id": "GC-F2-02",
+  "familyId": "FAM-002",
+  "titleAr": "منافسة المجموعة",
+  "titleEn": "Group competition",
+  "descAr": "",
+  "descEn": "",
+  "scope": "group",
+  "groupIds": [
+   "CLS-F2-SEC1-A"
+  ],
+  "stageIds": [],
+  "familyIds": [],
+  "managerIds": [],
+  "startInMinutes": -7200,
+  "endInMinutes": 12960,
+  "status": "active",
+  "scoring": "all",
+  "autoEnroll": true,
+  "showLeaderboard": true,
+  "prizePoints": [],
+  "achievementId": null,
+  "milestones": [
+   50,
+   100,
+   200,
+   300
+  ],
+  "createdBy": "SRV-0032",
+  "createdAtMinutesAgo": 43200
+ },
+ {
+  "id": "GC-X-01",
+  "familyId": "FAM-001",
+  "titleAr": "منافسة الأسرة الكبرى",
+  "titleEn": "Great family challenge",
+  "descAr": "منافسة مشتركة بين أسرة مار جرجس وأسرة العذراء.",
+  "descEn": "A shared competition between St George and Virgin Mary families.",
+  "scope": "crossFamily",
+  "groupIds": [],
+  "stageIds": [],
+  "familyIds": [
+   "FAM-001",
+   "FAM-002"
+  ],
+  "managerIds": [
+   "SRV-0003"
+  ],
+  "startInMinutes": -1440,
+  "endInMinutes": 20160,
+  "status": "active",
+  "scoring": "all",
+  "autoEnroll": false,
+  "showLeaderboard": true,
+  "prizePoints": [
+   300,
+   200,
+   100
+  ],
+  "achievementId": null,
+  "milestones": [
+   100,
+   250,
+   500
+  ],
+  "createdBy": "SRV-0003",
+  "createdAtMinutesAgo": 4320
+ }
+]

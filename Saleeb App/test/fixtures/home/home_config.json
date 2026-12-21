@@ -1,0 +1,291 @@
+{
+ "sections": [
+  {
+   "id": "competitions",
+   "type": "competitions",
+   "enabled": true,
+   "titleAr": "المسابقات والإنجازات",
+   "titleEn": "Competitions & Achievements",
+   "descAr": "",
+   "descEn": "",
+   "icon": "trophy",
+   "audience": [],
+   "source": "posts",
+   "items": [],
+   "settings": {
+    "route": "competition"
+   }
+  },
+  {
+   "id": "season",
+   "type": "seasonBanner",
+   "enabled": true,
+   "titleAr": "",
+   "titleEn": "",
+   "descAr": "",
+   "descEn": "",
+   "audience": [],
+   "source": "posts",
+   "items": [],
+   "settings": {
+    "showName": true,
+    "showGreeting": true,
+    "showTitle": true,
+    "showBody": true,
+    "showImage": true,
+    "showLinks": true,
+    "maxItems": 6
+   }
+  },
+  {
+   "id": "verse",
+   "type": "verse",
+   "enabled": true,
+   "titleAr": "آية اليوم",
+   "titleEn": "Verse of the day",
+   "image": "assets/images/saleeb/hero_home.jpg"
+  },
+  {
+   "id": "banner",
+   "type": "banner",
+   "enabled": false,
+   "titleAr": "العروض والحملات",
+   "titleEn": "Campaigns",
+   "descAr": "مرحباً بكم في الموسم الجديد",
+   "descEn": "Welcome to the new season",
+   "items": [
+    {
+     "id": "b-fast",
+     "titleAr": "صوم الميلاد المجيد",
+     "titleEn": "Christmas Fast",
+     "subtitleAr": "٤٣ يومًا من الصلاة والتوبة",
+     "subtitleEn": "43 days of prayer and repentance",
+     "enabled": true,
+     "descAr": "ننتظر الميلاد بقلب نقي. انضم لبرنامج القراءات اليومية.",
+     "descEn": "Prepare your heart for Christmas with daily readings.",
+     "ctaAr": "ابدأ القراءة",
+     "ctaEn": "Start reading",
+     "image": "assets/images/saleeb/bible_banner.jpg",
+     "route": "bible",
+     "startsAt": "2026-11-24T22:00:00Z",
+     "endsAt": "2027-01-06T22:00:00Z",
+     "priority": 10,
+     "occasion": "christmasFast"
+    },
+    {
+     "id": "b-trip",
+     "titleAr": "رحلة الأسرة",
+     "titleEn": "Family trip",
+     "subtitleAr": "سجّل قبل نفاد الأماكن",
+     "subtitleEn": "Register before spots run out",
+     "enabled": true,
+     "ctaAr": "التفاصيل",
+     "ctaEn": "Details",
+     "image": "assets/images/saleeb/card_trip.jpg",
+     "route": "events",
+     "priority": 5,
+     "occasion": "event",
+     "startsAt": "2026-12-01T00:00:00Z",
+     "endsAt": "2026-12-30T22:00:00Z"
+    },
+    {
+     "id": "b-epiphany",
+     "titleAr": "عيد الغطاس المجيد",
+     "titleEn": "Feast of Epiphany",
+     "subtitleAr": "يبدأ قريبًا",
+     "subtitleEn": "Starting soon",
+     "enabled": true,
+     "descAr": "قداس العيد وأنشطة الأسرة.",
+     "descEn": "Feast liturgy and family activities.",
+     "ctaAr": "اعرف أكثر",
+     "ctaEn": "Learn more",
+     "image": "assets/images/saleeb/hero_home.jpg",
+     "route": "events",
+     "priority": 1,
+     "occasion": "epiphany",
+     "startsAt": "2027-01-10T22:00:00Z",
+     "endsAt": "2027-01-20T22:00:00Z"
+    },
+    {
+     "id": "b-nayrouz",
+     "titleAr": "عيد النيروز",
+     "titleEn": "Nayrouz",
+     "subtitleAr": "انتهى",
+     "subtitleEn": "Ended",
+     "enabled": true,
+     "image": "assets/images/saleeb/hero_home.jpg",
+     "route": "events",
+     "occasion": "nayrouz",
+     "startsAt": "2026-09-09T22:00:00Z",
+     "endsAt": "2026-09-20T22:00:00Z"
+    },
+    {
+     "id": "b-servants",
+     "titleAr": "إعلان للخدام فقط",
+     "titleEn": "Servants only",
+     "subtitleAr": "",
+     "subtitleEn": "",
+     "enabled": true,
+     "route": "chat",
+     "audience": [
+      "servant",
+      "secretary",
+      "assistantSecretary"
+     ],
+     "priority": 20
+    }
+   ],
+   "settings": {
+    "autoSlide": true,
+    "intervalSec": 5,
+    "arrows": true,
+    "dots": true,
+    "aspect": "wide"
+   }
+  },
+  {
+   "id": "shortcuts",
+   "type": "shortcuts",
+   "enabled": true,
+   "titleAr": "اختصارات",
+   "titleEn": "Shortcuts",
+   "items": [
+    {
+     "id": "s1",
+     "titleAr": "خريطة المنافسة",
+     "titleEn": "Competition",
+     "subtitleAr": "",
+     "subtitleEn": "",
+     "enabled": true,
+     "icon": "trophy",
+     "route": "competition"
+    },
+    {
+     "id": "s2",
+     "titleAr": "الشوب",
+     "titleEn": "Shop",
+     "subtitleAr": "",
+     "subtitleEn": "",
+     "enabled": true,
+     "icon": "shop",
+     "route": "shop"
+    },
+    {
+     "id": "s3",
+     "titleAr": "الكوميونيتي",
+     "titleEn": "Community",
+     "subtitleAr": "",
+     "subtitleEn": "",
+     "enabled": true,
+     "icon": "groups",
+     "route": "community"
+    },
+    {
+     "id": "s4",
+     "titleAr": "الكتاب المقدس",
+     "titleEn": "Bible",
+     "subtitleAr": "",
+     "subtitleEn": "",
+     "enabled": true,
+     "icon": "book",
+     "route": "bible"
+    },
+    {
+     "id": "s5",
+     "titleAr": "الأجبية",
+     "titleEn": "Agpeya",
+     "subtitleAr": "",
+     "subtitleEn": "",
+     "enabled": true,
+     "icon": "pray",
+     "route": "agpeya"
+    },
+    {
+     "id": "s6",
+     "titleAr": "الريلز",
+     "titleEn": "Reels",
+     "subtitleAr": "",
+     "subtitleEn": "",
+     "enabled": true,
+     "icon": "movie",
+     "route": "reels"
+    }
+   ]
+  },
+  {
+   "id": "offers",
+   "type": "offers",
+   "enabled": true,
+   "titleAr": "عروض محدودة",
+   "titleEn": "Limited-time offers",
+   "descAr": "",
+   "descEn": "",
+   "audience": [],
+   "source": "posts",
+   "items": [],
+   "settings": {
+    "maxItems": 4,
+    "layout": "carousel",
+    "countdown": true,
+    "viewAll": true,
+    "featuredIds": [
+     "SF-S-01"
+    ]
+   }
+  },
+  {
+   "id": "meeting",
+   "type": "nextMeeting",
+   "enabled": true,
+   "titleAr": "اجتماع الأسرة القادم",
+   "titleEn": "Next family meeting"
+  },
+  {
+   "id": "announcements",
+   "type": "announcements",
+   "enabled": true,
+   "titleAr": "إعلانات",
+   "titleEn": "Announcements",
+   "icon": "campaign",
+   "items": [
+    {
+     "id": "a1",
+     "titleAr": "رحلة الأسرة يوم الجمعة القادم",
+     "titleEn": "Family trip next Friday",
+     "subtitleAr": "سجّل اسمك عند خادمك",
+     "subtitleEn": "Sign up with your servant",
+     "enabled": true
+    },
+    {
+     "id": "a2",
+     "titleAr": "اجتماع الخدام الأحد",
+     "titleEn": "Servants meeting on Sunday",
+     "subtitleAr": "",
+     "subtitleEn": "",
+     "enabled": true
+    }
+   ]
+  },
+  {
+   "id": "feat-events",
+   "type": "featured",
+   "source": "events",
+   "enabled": true,
+   "titleAr": "أحداث مميزة",
+   "titleEn": "Featured events",
+   "icon": "event",
+   "items": [
+    {
+     "id": "fe1",
+     "refId": "EV-02",
+     "enabled": true
+    },
+    {
+     "id": "fe2",
+     "refId": "EV-01",
+     "enabled": true
+    }
+   ]
+  }
+ ]
+}

@@ -1,0 +1,174 @@
+[
+ {
+  "id": "SRV-0001",
+  "fullName": "كيرلس ميخائيل",
+  "displayName": "كيرلس",
+  "phone": "01000000100",
+  "churchId": "CH-001",
+  "familyId": "FAM-001",
+  "avatar": null
+ },
+ {
+  "id": "SRV-0002",
+  "fullName": "مينا رزق",
+  "displayName": "مينا",
+  "phone": "01000000200",
+  "churchId": "CH-001",
+  "familyId": "FAM-001",
+  "avatar": null
+ },
+ {
+  "id": "SRV-0003",
+  "fullName": "أحمد سمير",
+  "displayName": "أحمد",
+  "phone": "01000000300",
+  "churchId": "CH-001",
+  "familyId": "FAM-001",
+  "avatar": null,
+  "staffRole": "secretary"
+ },
+ {
+  "id": "SRV-0004",
+  "fullName": "محمد فؤاد",
+  "displayName": "محمد",
+  "phone": "01000000400",
+  "churchId": "CH-001",
+  "familyId": "FAM-001",
+  "avatar": null,
+  "staffRole": "assistant_secretary"
+ },
+ {
+  "id": "SRV-0005",
+  "fullName": "أبونا بيشوي",
+  "displayName": "أبونا بيشوي",
+  "phone": "01000000500",
+  "churchId": "CH-001",
+  "familyId": "FAM-001",
+  "avatar": null,
+  "staffRole": "admin"
+ },
+ {
+  "id": "SRV-0011",
+  "fullName": "أندرو سمير",
+  "displayName": "أندرو",
+  "phone": "01000001011",
+  "churchId": "CH-001",
+  "familyId": "FAM-001",
+  "avatar": null
+ },
+ {
+  "id": "SRV-0012",
+  "fullName": "بيشوي نادر",
+  "displayName": "بيشوي",
+  "phone": "01000001012",
+  "churchId": "CH-001",
+  "familyId": "FAM-001",
+  "avatar": null,
+  "staffRole": "assistant_secretary"
+ },
+ {
+  "id": "SRV-0013",
+  "fullName": "جرجس صموئيل",
+  "displayName": "جرجس",
+  "phone": "01000001013",
+  "churchId": "CH-001",
+  "familyId": "FAM-001",
+  "avatar": null,
+  "staffRole": "assistant_secretary"
+ },
+ {
+  "id": "SRV-0014",
+  "fullName": "بيتر وليم",
+  "displayName": "بيتر",
+  "phone": "01000001014",
+  "churchId": "CH-001",
+  "familyId": "FAM-001",
+  "avatar": null
+ },
+ {
+  "id": "SRV-0015",
+  "fullName": "مينا أسعد",
+  "displayName": "مينا",
+  "phone": "01000001015",
+  "churchId": "CH-001",
+  "familyId": "FAM-001",
+  "avatar": null,
+  "staffRole": "assistant_secretary"
+ },
+ {
+  "id": "SRV-0016",
+  "fullName": "مارك إميل",
+  "displayName": "مارك",
+  "phone": "01000001016",
+  "churchId": "CH-001",
+  "familyId": "FAM-001",
+  "avatar": null
+ },
+ {
+  "id": "SRV-0017",
+  "fullName": "أندرو عادل",
+  "displayName": "أندرو",
+  "phone": "01000001017",
+  "churchId": "CH-001",
+  "familyId": "FAM-001",
+  "avatar": null,
+  "staffRole": "assistant_secretary"
+ },
+ {
+  "id": "SRV-0018",
+  "fullName": "ديفيد ماهر",
+  "displayName": "ديفيد",
+  "phone": "01000001018",
+  "churchId": "CH-001",
+  "familyId": "FAM-001",
+  "avatar": null
+ },
+ {
+  "id": "SRV-0019",
+  "fullName": "فادي رمزي",
+  "displayName": "فادي",
+  "phone": "01000001019",
+  "churchId": "CH-001",
+  "familyId": "FAM-001",
+  "avatar": null,
+  "staffRole": "assistant_secretary"
+ },
+ {
+  "id": "SRV-0020",
+  "fullName": "بيشوي ثروت",
+  "displayName": "بيشوي",
+  "phone": "01000001020",
+  "churchId": "CH-001",
+  "familyId": "FAM-001",
+  "avatar": null
+ },
+ {
+  "id": "SRV-0030",
+  "fullName": "بولا نادر",
+  "displayName": "بولا",
+  "phone": "01000001030",
+  "churchId": "CH-001",
+  "familyId": "FAM-002",
+  "avatar": null,
+  "staffRole": "secretary"
+ },
+ {
+  "id": "SRV-0031",
+  "fullName": "إيريني وجيه",
+  "displayName": "إيريني",
+  "phone": "01000001031",
+  "churchId": "CH-001",
+  "familyId": "FAM-002",
+  "avatar": null,
+  "staffRole": "assistant_secretary"
+ },
+ {
+  "id": "SRV-0032",
+  "fullName": "يوستينا حنا",
+  "displayName": "يوستينا",
+  "phone": "01000001032",
+  "churchId": "CH-001",
+  "familyId": "FAM-002",
+  "avatar": null
+ }
+]

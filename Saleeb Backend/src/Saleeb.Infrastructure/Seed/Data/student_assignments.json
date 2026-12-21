@@ -1,0 +1,119 @@
+[
+ {
+  "id": "SA-001",
+  "studentId": "STU-0001",
+  "servantId": "SRV-0002",
+  "groupId": "CLS-PREP1-A",
+  "assignedAt": "2026-09-18T10:00:00",
+  "isPrimary": true,
+  "status": "active"
+ },
+ {
+  "id": "SA-002",
+  "studentId": "STU-0002",
+  "servantId": "SRV-0002",
+  "groupId": "CLS-PREP1-A",
+  "assignedAt": "2026-09-18T10:00:00",
+  "isPrimary": true,
+  "status": "active"
+ },
+ {
+  "id": "SA-003",
+  "studentId": "STU-0003",
+  "servantId": "SRV-0011",
+  "groupId": "CLS-PREP1-A",
+  "assignedAt": "2026-09-18T10:00:00",
+  "isPrimary": true,
+  "status": "active"
+ },
+ {
+  "id": "SA-004",
+  "studentId": "STU-0004",
+  "servantId": "SRV-0011",
+  "groupId": "CLS-PREP1-A",
+  "assignedAt": "2026-09-18T10:00:00",
+  "isPrimary": true,
+  "status": "active"
+ },
+ {
+  "id": "SA-005",
+  "studentId": "STU-0005",
+  "servantId": "SRV-0014",
+  "groupId": "CLS-PREP1-B",
+  "assignedAt": "2026-09-18T10:00:00",
+  "isPrimary": true,
+  "status": "active"
+ },
+ {
+  "id": "SA-006",
+  "studentId": "STU-0006",
+  "servantId": "SRV-0014",
+  "groupId": "CLS-PREP1-B",
+  "assignedAt": "2026-09-18T10:00:00",
+  "isPrimary": true,
+  "status": "active"
+ },
+ {
+  "id": "SA-007",
+  "studentId": "STU-0007",
+  "servantId": "SRV-0016",
+  "groupId": "CLS-PREP2-A",
+  "assignedAt": "2026-09-18T10:00:00",
+  "isPrimary": true,
+  "status": "active"
+ },
+ {
+  "id": "SA-008",
+  "studentId": "STU-0008",
+  "servantId": "SRV-0016",
+  "groupId": "CLS-PREP2-A",
+  "assignedAt": "2026-09-18T10:00:00",
+  "isPrimary": true,
+  "status": "active"
+ },
+ {
+  "id": "SA-009",
+  "studentId": "STU-0009",
+  "servantId": "SRV-0018",
+  "groupId": "CLS-PREP2-B",
+  "assignedAt": "2026-09-18T10:00:00",
+  "isPrimary": true,
+  "status": "active"
+ },
+ {
+  "id": "SA-010",
+  "studentId": "STU-0010",
+  "servantId": "SRV-0020",
+  "groupId": "CLS-PREP2-C",
+  "assignedAt": "2026-09-18T10:00:00",
+  "isPrimary": true,
+  "status": "active"
+ },
+ {
+  "id": "SA-011",
+  "studentId": "STU-0011",
+  "servantId": "SRV-0001",
+  "groupId": "CLS-PREP3-A",
+  "assignedAt": "2026-09-18T10:00:00",
+  "isPrimary": true,
+  "status": "active"
+ },
+ {
+  "id": "SA-012",
+  "studentId": "STU-0012",
+  "servantId": "SRV-0032",
+  "groupId": "CLS-F2-SEC1-A",
+  "assignedAt": "2026-09-18T10:00:00",
+  "isPrimary": true,
+  "status": "active"
+ },
+ {
+  "id": "SA-013",
+  "studentId": "STU-0013",
+  "servantId": "SRV-0032",
+  "groupId": "CLS-F2-SEC1-A",
+  "assignedAt": "2026-09-18T10:00:00",
+  "isPrimary": true,
+  "status": "active"
+ }
+]

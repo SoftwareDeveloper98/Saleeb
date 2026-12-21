@@ -1,0 +1,48 @@
+[
+  {
+    "familyId": "FAM-001",
+    "enabled": true,
+    "titleAr": "عجلة أسرة صليب",
+    "titleEn": "Saleeb Family Wheel",
+    "reset": "calendarDay",
+    "regular": {
+      "enabled": true,
+      "freePerDay": 1
+    },
+    "hot": {
+      "enabled": true,
+      "freePerDay": 1
+    },
+    "points": {
+      "enabled": true,
+      "pointsPerSpin": 10,
+      "maxExtraPerDay": 3,
+      "allowRegular": true,
+      "allowHot": true
+    },
+    "lowStockThreshold": 3
+  },
+  {
+    "familyId": "FAM-002",
+    "enabled": true,
+    "titleAr": "عجلة أسرة العذراء",
+    "titleEn": "Virgin Family Wheel",
+    "reset": "rolling24h",
+    "regular": {
+      "enabled": true,
+      "freePerDay": 2
+    },
+    "hot": {
+      "enabled": true,
+      "freePerDay": 2
+    },
+    "points": {
+      "enabled": true,
+      "pointsPerSpin": 15,
+      "maxExtraPerDay": 2,
+      "allowRegular": true,
+      "allowHot": false
+    },
+    "lowStockThreshold": 2
+  }
+]

@@ -1,0 +1,46 @@
+[
+ {
+  "id": "GRD-PREP1",
+  "familyId": "FAM-001",
+  "name": "المرحلة الأولى الإعدادي",
+  "description": "",
+  "order": 1,
+  "status": "active",
+  "createdAt": "2026-09-18T10:00:00",
+  "updatedAt": "2026-09-18T10:00:00",
+  "nameEn": "First Preparatory Stage"
+ },
+ {
+  "id": "GRD-PREP2",
+  "familyId": "FAM-001",
+  "name": "المرحلة الثانية الإعدادي",
+  "description": "",
+  "order": 2,
+  "status": "active",
+  "createdAt": "2026-09-18T10:00:00",
+  "updatedAt": "2026-09-18T10:00:00",
+  "nameEn": "Second Preparatory Stage"
+ },
+ {
+  "id": "GRD-PREP3",
+  "familyId": "FAM-001",
+  "name": "المرحلة الثالثة الإعدادي",
+  "description": "",
+  "order": 3,
+  "status": "active",
+  "createdAt": "2026-09-18T10:00:00",
+  "updatedAt": "2026-09-18T10:00:00",
+  "nameEn": "Third Preparatory Stage"
+ },
+ {
+  "id": "GRD-F2-SEC1",
+  "familyId": "FAM-002",
+  "name": "المرحلة الأولى الثانوي",
+  "description": "",
+  "order": 1,
+  "status": "active",
+  "createdAt": "2026-09-18T10:00:00",
+  "updatedAt": "2026-09-18T10:00:00",
+  "nameEn": "First Secondary Stage"
+ }
+]

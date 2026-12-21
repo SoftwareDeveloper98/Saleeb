@@ -1,0 +1,21 @@
+# systemd unit for a non-Docker install (see docs/Deployment_Guide.md, option B)
+[Unit]
+Description=Saleeb API
+After=network.target
+
+[Service]
+WorkingDirectory=/opt/saleeb/api
+ExecStart=/usr/bin/dotnet /opt/saleeb/api/Saleeb.Api.dll
+Restart=always
+RestartSec=5
+User=saleeb
+EnvironmentFile=/etc/saleeb/api.env
+Environment=ASPNETCORE_ENVIRONMENT=Production
+Environment=ASPNETCORE_URLS=http://127.0.0.1:8080
+KillSignal=SIGINT
+SyslogIdentifier=saleeb-api
+NoNewPrivileges=true
+PrivateTmp=true
+
+[Install]
+WantedBy=multi-user.target

@@ -1,0 +1,44 @@
+{
+  "version": "0.2.0",
+  "configurations": [
+    {
+      "name": "Production + local API (Chrome, web 8080)",
+      "request": "launch",
+      "type": "dart",
+      "deviceId": "chrome",
+      "program": "lib/main_production.dart",
+      "args": [
+        "--dart-define-from-file=env/production.localhost.json",
+        "--web-port=8080"
+      ]
+    },
+    {
+      "name": "Production + local API (Android emulator)",
+      "request": "launch",
+      "type": "dart",
+      "program": "lib/main_production.dart",
+      "args": [
+        "--dart-define-from-file=env/production.emulator.env"
+      ]
+    },
+    {
+      "name": "Production + local API (real phone)",
+      "request": "launch",
+      "type": "dart",
+      "program": "lib/main_production.dart",
+      "args": [
+        "--dart-define-from-file=env/production.device.env"
+      ]
+    },
+    {
+      "name": "Production + deployed API (release)",
+      "request": "launch",
+      "type": "dart",
+      "flutterMode": "release",
+      "program": "lib/main_production.dart",
+      "args": [
+        "--dart-define-from-file=env/production.release.env"
+      ]
+    }
+  ]
+}

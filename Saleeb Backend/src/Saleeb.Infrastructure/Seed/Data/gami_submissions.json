@@ -1,0 +1,143 @@
+[
+ {
+  "id": "CS-01",
+  "familyId": "FAM-001",
+  "challengeId": "CH-F1-01",
+  "studentId": "STU-0001",
+  "participationId": "CP-01",
+  "groupId": "CLS-PREP1-A",
+  "assignedReviewerId": "SRV-0002",
+  "note": "حضرت القداس مع الأسرة وتعلمت عن الصبر",
+  "evidence": [],
+  "status": "submitted",
+  "submittedAtMinutesAgo": 120,
+  "reviews": [],
+  "awardTxId": ""
+ },
+ {
+  "id": "CS-02",
+  "familyId": "FAM-001",
+  "challengeId": "CH-F1-01",
+  "studentId": "STU-0002",
+  "participationId": "CP-02",
+  "groupId": "CLS-PREP1-A",
+  "assignedReviewerId": "SRV-0002",
+  "note": "حضرت وشاركت في الألحان",
+  "evidence": [],
+  "status": "approved",
+  "submittedAtMinutesAgo": 2820,
+  "reviews": [
+   {
+    "id": "CR-01",
+    "reviewerId": "SRV-0002",
+    "approved": true,
+    "reason": "",
+    "atMinutesAgo": 2040,
+    "override": false
+   }
+  ],
+  "awardTxId": "TX-S-A1"
+ },
+ {
+  "id": "CS-03",
+  "familyId": "FAM-001",
+  "challengeId": "CH-F1-02",
+  "studentId": "STU-0004",
+  "participationId": "CP-04",
+  "groupId": "CLS-PREP1-A",
+  "assignedReviewerId": "SRV-0011",
+  "note": "قرأت",
+  "evidence": [],
+  "status": "rejected",
+  "submittedAtMinutesAgo": 2880,
+  "reviews": [
+   {
+    "id": "CR-02",
+    "reviewerId": "SRV-0011",
+    "approved": false,
+    "reason": "اكتب أسماء الإصحاحات اللي قريتها",
+    "atMinutesAgo": 1440,
+    "override": false
+   }
+  ],
+  "awardTxId": ""
+ },
+ {
+  "id": "CS-04",
+  "familyId": "FAM-001",
+  "challengeId": "CH-F1-02",
+  "studentId": "STU-0005",
+  "participationId": "CP-05",
+  "groupId": "CLS-PREP1-B",
+  "assignedReviewerId": "SRV-0014",
+  "note": "قريت يوحنا ١ إلى ٧ وعجبتني آية الحياة",
+  "evidence": [],
+  "status": "submitted",
+  "submittedAtMinutesAgo": 300,
+  "reviews": [],
+  "awardTxId": ""
+ },
+ {
+  "id": "CS-05",
+  "familyId": "FAM-001",
+  "challengeId": "CH-F1-03",
+  "studentId": "STU-0003",
+  "participationId": "CP-06",
+  "groupId": "CLS-PREP1-A",
+  "assignedReviewerId": "SRV-0011",
+  "note": "ساعدت جاري في شنطته",
+  "evidence": [],
+  "status": "approved",
+  "submittedAtMinutesAgo": 4260,
+  "reviews": [
+   {
+    "id": "CR-03",
+    "reviewerId": "SRV-0011",
+    "approved": true,
+    "reason": "",
+    "atMinutesAgo": 2880,
+    "override": false
+   }
+  ],
+  "awardTxId": "TX-S-A2"
+ },
+ {
+  "id": "CS-06",
+  "familyId": "FAM-002",
+  "challengeId": "CH-F2-01",
+  "studentId": "STU-0012",
+  "participationId": "CP-08",
+  "groupId": "CLS-F2-SEC1-A",
+  "assignedReviewerId": "SRV-0032",
+  "note": "الملخص: الله محبة",
+  "evidence": [],
+  "status": "submitted",
+  "submittedAtMinutesAgo": 200,
+  "reviews": [],
+  "awardTxId": ""
+ },
+ {
+  "id": "CS-07",
+  "familyId": "FAM-002",
+  "challengeId": "CH-F2-01",
+  "studentId": "STU-0013",
+  "participationId": "CP-09",
+  "groupId": "CLS-F2-SEC1-A",
+  "assignedReviewerId": "SRV-0032",
+  "note": "اتكلمنا عن الغفران",
+  "evidence": [],
+  "status": "approved",
+  "submittedAtMinutesAgo": 1940,
+  "reviews": [
+   {
+    "id": "CR-04",
+    "reviewerId": "SRV-0032",
+    "approved": true,
+    "reason": "",
+    "atMinutesAgo": 1440,
+    "override": false
+   }
+  ],
+  "awardTxId": "TX-S-B1"
+ }
+]

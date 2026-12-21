@@ -1,0 +1,236 @@
+[
+ {
+  "id": "REC-0001",
+  "sessionId": "SES-1101",
+  "studentId": "STU-0001",
+  "status": "present",
+  "recordedAt": "2026-11-27T18:10:00",
+  "method": "qr",
+  "recordedBy": "SRV-0002"
+ },
+ {
+  "id": "REC-0002",
+  "sessionId": "SES-1101",
+  "studentId": "STU-0002",
+  "status": "present",
+  "recordedAt": "2026-11-27T18:10:00",
+  "method": "manual",
+  "recordedBy": "SRV-0002"
+ },
+ {
+  "id": "REC-0003",
+  "sessionId": "SES-1101",
+  "studentId": "STU-0003",
+  "status": "late",
+  "recordedAt": "2026-11-27T18:10:00",
+  "method": "qr",
+  "recordedBy": "SRV-0011"
+ },
+ {
+  "id": "REC-0004",
+  "sessionId": "SES-1101",
+  "studentId": "STU-0004",
+  "status": "present",
+  "recordedAt": "2026-11-27T18:10:00",
+  "method": "manual",
+  "recordedBy": "SRV-0011"
+ },
+ {
+  "id": "REC-0005",
+  "sessionId": "SES-1102",
+  "studentId": "STU-0001",
+  "status": "present",
+  "recordedAt": "2026-12-04T18:10:00",
+  "method": "manual",
+  "recordedBy": "SRV-0002"
+ },
+ {
+  "id": "REC-0006",
+  "sessionId": "SES-1102",
+  "studentId": "STU-0002",
+  "status": "late",
+  "recordedAt": "2026-12-04T18:10:00",
+  "method": "qr",
+  "recordedBy": "SRV-0002"
+ },
+ {
+  "id": "REC-0007",
+  "sessionId": "SES-1102",
+  "studentId": "STU-0003",
+  "status": "present",
+  "recordedAt": "2026-12-04T18:10:00",
+  "method": "manual",
+  "recordedBy": "SRV-0011"
+ },
+ {
+  "id": "REC-0008",
+  "sessionId": "SES-1102",
+  "studentId": "STU-0004",
+  "status": "excused",
+  "recordedAt": "2026-12-04T18:10:00",
+  "method": "qr",
+  "recordedBy": "SRV-0011"
+ },
+ {
+  "id": "REC-0009",
+  "sessionId": "SES-1201",
+  "studentId": "STU-0005",
+  "status": "present",
+  "recordedAt": "2026-11-27T18:10:00",
+  "method": "qr",
+  "recordedBy": "SRV-0014"
+ },
+ {
+  "id": "REC-0010",
+  "sessionId": "SES-1201",
+  "studentId": "STU-0006",
+  "status": "present",
+  "recordedAt": "2026-11-27T18:10:00",
+  "method": "manual",
+  "recordedBy": "SRV-0014"
+ },
+ {
+  "id": "REC-0011",
+  "sessionId": "SES-1202",
+  "studentId": "STU-0005",
+  "status": "present",
+  "recordedAt": "2026-12-04T18:10:00",
+  "method": "manual",
+  "recordedBy": "SRV-0014"
+ },
+ {
+  "id": "REC-0012",
+  "sessionId": "SES-1202",
+  "studentId": "STU-0006",
+  "status": "late",
+  "recordedAt": "2026-12-04T18:10:00",
+  "method": "qr",
+  "recordedBy": "SRV-0014"
+ },
+ {
+  "id": "REC-0013",
+  "sessionId": "SES-0001",
+  "studentId": "STU-0007",
+  "status": "present",
+  "recordedAt": "2026-11-27T18:10:00",
+  "method": "qr",
+  "recordedBy": "SRV-0016"
+ },
+ {
+  "id": "REC-0014",
+  "sessionId": "SES-0001",
+  "studentId": "STU-0008",
+  "status": "present",
+  "recordedAt": "2026-11-27T18:10:00",
+  "method": "manual",
+  "recordedBy": "SRV-0016"
+ },
+ {
+  "id": "REC-0015",
+  "sessionId": "SES-0002",
+  "studentId": "STU-0007",
+  "status": "present",
+  "recordedAt": "2026-12-04T18:10:00",
+  "method": "manual",
+  "recordedBy": "SRV-0016"
+ },
+ {
+  "id": "REC-0016",
+  "sessionId": "SES-0002",
+  "studentId": "STU-0008",
+  "status": "late",
+  "recordedAt": "2026-12-04T18:10:00",
+  "method": "qr",
+  "recordedBy": "SRV-0016"
+ },
+ {
+  "id": "REC-0017",
+  "sessionId": "SES-1401",
+  "studentId": "STU-0009",
+  "status": "present",
+  "recordedAt": "2026-11-27T18:10:00",
+  "method": "qr",
+  "recordedBy": "SRV-0018"
+ },
+ {
+  "id": "REC-0018",
+  "sessionId": "SES-1402",
+  "studentId": "STU-0009",
+  "status": "present",
+  "recordedAt": "2026-12-04T18:10:00",
+  "method": "manual",
+  "recordedBy": "SRV-0018"
+ },
+ {
+  "id": "REC-0019",
+  "sessionId": "SES-1501",
+  "studentId": "STU-0010",
+  "status": "present",
+  "recordedAt": "2026-11-27T18:10:00",
+  "method": "qr",
+  "recordedBy": "SRV-0020"
+ },
+ {
+  "id": "REC-0020",
+  "sessionId": "SES-1502",
+  "studentId": "STU-0010",
+  "status": "present",
+  "recordedAt": "2026-12-04T18:10:00",
+  "method": "manual",
+  "recordedBy": "SRV-0020"
+ },
+ {
+  "id": "REC-0021",
+  "sessionId": "SES-1601",
+  "studentId": "STU-0011",
+  "status": "present",
+  "recordedAt": "2026-11-27T18:10:00",
+  "method": "qr",
+  "recordedBy": "SRV-0001"
+ },
+ {
+  "id": "REC-0022",
+  "sessionId": "SES-1602",
+  "studentId": "STU-0011",
+  "status": "present",
+  "recordedAt": "2026-12-04T18:10:00",
+  "method": "manual",
+  "recordedBy": "SRV-0001"
+ },
+ {
+  "id": "REC-0023",
+  "sessionId": "SES-1001",
+  "studentId": "STU-0012",
+  "status": "present",
+  "recordedAt": "2026-11-27T18:10:00",
+  "method": "qr",
+  "recordedBy": "SRV-0032"
+ },
+ {
+  "id": "REC-0024",
+  "sessionId": "SES-1001",
+  "studentId": "STU-0013",
+  "status": "present",
+  "recordedAt": "2026-11-27T18:10:00",
+  "method": "manual",
+  "recordedBy": "SRV-0032"
+ },
+ {
+  "id": "REC-0025",
+  "sessionId": "SES-1002",
+  "studentId": "STU-0012",
+  "status": "present",
+  "recordedAt": "2026-12-04T18:10:00",
+  "method": "manual",
+  "recordedBy": "SRV-0032"
+ },
+ {
+  "id": "REC-0026",
+  "sessionId": "SES-1002",
+  "studentId": "STU-0013",
+  "status": "late",
+  "recordedAt": "2026-12-04T18:10:00",
+  "method": "qr",
+  "recordedBy": "SRV-0032"
+ }
+]

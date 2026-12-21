@@ -1,0 +1,90 @@
+[
+ {
+  "id": "FR-S-01",
+  "requesterId": "STU-0001",
+  "receiverId": "STU-0002",
+  "status": "accepted",
+  "createdAt": "2026-12-03T10:00:00Z",
+  "updatedAt": "2026-12-03T12:00:00Z"
+ },
+ {
+  "id": "FR-S-02",
+  "requesterId": "STU-0003",
+  "receiverId": "STU-0001",
+  "status": "accepted",
+  "createdAt": "2026-12-03T10:00:00Z",
+  "updatedAt": "2026-12-03T12:00:00Z"
+ },
+ {
+  "id": "FR-S-03",
+  "requesterId": "STU-0001",
+  "receiverId": "STU-0004",
+  "status": "accepted",
+  "createdAt": "2026-12-03T10:00:00Z",
+  "updatedAt": "2026-12-03T12:00:00Z"
+ },
+ {
+  "id": "FR-S-04",
+  "requesterId": "STU-0002",
+  "receiverId": "STU-0003",
+  "status": "accepted",
+  "createdAt": "2026-12-03T10:00:00Z",
+  "updatedAt": "2026-12-03T12:00:00Z"
+ },
+ {
+  "id": "FR-S-05",
+  "requesterId": "STU-0005",
+  "receiverId": "STU-0002",
+  "status": "accepted",
+  "createdAt": "2026-12-03T10:00:00Z",
+  "updatedAt": "2026-12-03T12:00:00Z"
+ },
+ {
+  "id": "FR-S-06",
+  "requesterId": "STU-0004",
+  "receiverId": "STU-0005",
+  "status": "accepted",
+  "createdAt": "2026-12-03T10:00:00Z",
+  "updatedAt": "2026-12-03T12:00:00Z"
+ },
+ {
+  "id": "FR-S-07",
+  "requesterId": "STU-0006",
+  "receiverId": "STU-0001",
+  "status": "pending",
+  "createdAt": "2026-12-08T10:00:00Z",
+  "updatedAt": "2026-12-08T12:00:00Z"
+ },
+ {
+  "id": "FR-S-08",
+  "requesterId": "STU-0001",
+  "receiverId": "STU-0007",
+  "status": "pending",
+  "createdAt": "2026-12-09T10:00:00Z",
+  "updatedAt": "2026-12-09T12:00:00Z"
+ },
+ {
+  "id": "FR-S-09",
+  "requesterId": "STU-0008",
+  "receiverId": "STU-0001",
+  "status": "rejected",
+  "createdAt": "2026-12-05T10:00:00Z",
+  "updatedAt": "2026-12-05T12:00:00Z"
+ },
+ {
+  "id": "FR-S-10",
+  "requesterId": "STU-0001",
+  "receiverId": "STU-0009",
+  "status": "cancelled",
+  "createdAt": "2026-12-06T10:00:00Z",
+  "updatedAt": "2026-12-06T12:00:00Z"
+ },
+ {
+  "id": "FR-S-11",
+  "requesterId": "STU-0012",
+  "receiverId": "STU-0013",
+  "status": "accepted",
+  "createdAt": "2026-12-03T10:00:00Z",
+  "updatedAt": "2026-12-03T12:00:00Z"
+ }
+]

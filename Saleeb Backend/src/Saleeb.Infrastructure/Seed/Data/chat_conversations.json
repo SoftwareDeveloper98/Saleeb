@@ -1,0 +1,41 @@
+[
+ {
+  "id": "CV-01",
+  "type": "group",
+  "title": "أسرة تانية إعدادي (أ)",
+  "memberIds": [
+   "STU-0001",
+   "STU-0002",
+   "STU-0003",
+   "STU-0004",
+   "SRV-0001",
+   "SRV-0003"
+  ],
+  "createdBy": "SRV-0001",
+  "titleEn": "Second Preparatory Family (A) Group"
+ },
+ {
+  "id": "CV-02",
+  "type": "private",
+  "title": null,
+  "memberIds": [
+   "STU-0001",
+   "SRV-0001"
+  ],
+  "createdBy": "STU-0001"
+ },
+ {
+  "id": "CV-03",
+  "type": "group",
+  "title": "خدام الأسرة",
+  "memberIds": [
+   "SRV-0001",
+   "SRV-0002",
+   "SRV-0003",
+   "SRV-0004",
+   "SRV-0005"
+  ],
+  "createdBy": "SRV-0005",
+  "titleEn": "Family Servants"
+ }
+]
