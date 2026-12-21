@@ -2,6 +2,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:saleeb_app/core/logging/log_level.dart' as app_log;
 import 'package:saleeb_app/core/logging/providers/talker_logger_provider.dart';
 import 'package:saleeb_app/core/logging/talker_service.dart';
+import 'package:talker_flutter/talker_flutter.dart';
 
 void main() {
   final provider = TalkerLoggerProvider();
