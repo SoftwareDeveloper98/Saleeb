@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_localizations/flutter_localizations.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:saleeb_app/core/l10n/l10n.dart';
 import 'package:saleeb_app/core/l10n/translations_ar.dart';
@@ -10,7 +11,10 @@ void main() {
     await tester.pumpWidget(MaterialApp(
       locale: locale,
       supportedLocales: AppLocales.supported,
-      localizationsDelegates: const [AppLocalizations.delegate],
+      localizationsDelegates: const [
+        AppLocalizations.delegate,
+        ...GlobalMaterialLocalizations.delegates,
+      ],
       home: const Scaffold(
         body: OsretyBrand(showDescription: true),
       ),

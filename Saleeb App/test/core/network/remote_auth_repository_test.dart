@@ -88,7 +88,7 @@ void main() {
     expect(tokens.accessToken, 'a1');
     expect(tokens.refreshToken, 'r1');
     final body = fake.seen.single.data as Map;
-    expect(body['identifier'], '01012345678');
+    expect(body['nationalId'], '01012345678');
     expect(body['deviceId'], 'test');
   });
 

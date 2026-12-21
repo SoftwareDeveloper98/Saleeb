@@ -3,12 +3,15 @@ import 'package:flutter_localizations/flutter_localizations.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:saleeb_app/core/l10n/l10n.dart';
 import 'package:saleeb_app/core/theme/app_theme.dart';
+import 'package:saleeb_app/core/widgets/gold_pill.dart';
+import 'package:saleeb_app/core/widgets/osrety_brand.dart';
 import 'package:saleeb_app/core/widgets/password_strength_indicator.dart';
 import 'package:saleeb_app/core/widgets/saleeb_bottom_nav.dart';
 import 'package:saleeb_app/core/widgets/saleeb_buttons.dart';
 import 'package:saleeb_app/core/widgets/saleeb_card.dart';
 import 'package:saleeb_app/core/widgets/stafro_chip.dart';
 import 'package:saleeb_app/core/widgets/state_views.dart';
+import 'package:saleeb_app/core/widgets/user_avatar.dart';
 import 'package:saleeb_app/features/placeholder/presentation/pages/coming_soon_page.dart';
 import 'package:saleeb_app/features/settings/presentation/diagnostics_screen.dart';
 
@@ -88,7 +91,12 @@ void main() {
       AuditViewport(name: 'Tablet (800x1200)', size: Size(800, 1200)),
     ];
 
-    testWidgets('Audits core screens and widgets across constrained viewports for RenderFlex overflows', (tester) async {
+    const locales = <Locale>[
+      Locale('en'),
+      Locale('ar'),
+    ];
+
+    testWidgets('Audits core screens and widgets across constrained viewports and locales for RenderFlex overflows', (tester) async {
       final targetComponents = <String, Widget>{
         'ComingSoonPage': const ComingSoonPage(title: 'Spiritual Trips'),
         'DiagnosticsScreen': const DiagnosticsScreen(),
@@ -120,6 +128,13 @@ void main() {
           label: 'Submit Attendance Scan Now',
           onPressed: () {},
         ),
+        'SecondaryButton': SecondaryButton(
+          label: 'Cancel Action',
+          onPressed: () {},
+        ),
+        'OsretyBrand': const OsretyBrand(showDescription: true),
+        'UserAvatar': const UserAvatar(name: 'George Victor'),
+        'GoldPill': const GoldPill('Stafro Rewards'),
       };
 
       final collectedErrors = <String>[];
@@ -131,27 +146,30 @@ void main() {
       };
 
       try {
-        for (final viewport in viewports) {
-          tester.view.physicalSize = viewport.size;
-          tester.view.devicePixelRatio = 1.0;
-          addTearDown(tester.view.resetPhysicalSize);
-          addTearDown(tester.view.resetDevicePixelRatio);
+        for (final locale in locales) {
+          for (final viewport in viewports) {
+            tester.view.physicalSize = viewport.size;
+            tester.view.devicePixelRatio = 1.0;
+            addTearDown(tester.view.resetPhysicalSize);
+            addTearDown(tester.view.resetDevicePixelRatio);
 
-          for (final entry in targetComponents.entries) {
-            final widget = entry.value;
+            for (final entry in targetComponents.entries) {
+              final widget = entry.value;
 
-            await tester.pumpWidget(
-              _buildTestHarness(
-                child: widget,
-                viewport: viewport,
-              ),
-            );
+              await tester.pumpWidget(
+                _buildTestHarness(
+                  child: widget,
+                  viewport: viewport,
+                  locale: locale,
+                ),
+              );
 
-            await tester.pump();
-            try {
-              await tester.pumpAndSettle(const Duration(milliseconds: 100));
-            } catch (_) {
-              // Bounded pump catches infinite spinners/animations gracefully
+              await tester.pump();
+              try {
+                await tester.pumpAndSettle(const Duration(milliseconds: 100));
+              } catch (_) {
+                // Bounded pump catches infinite spinners/animations gracefully
+              }
             }
           }
         }
@@ -171,7 +189,7 @@ void main() {
       expect(
         collectedErrors,
         isEmpty,
-        reason: 'Detected ${collectedErrors.length} RenderFlex / UI error(s) during multi-viewport audit.',
+        reason: 'Detected ${collectedErrors.length} RenderFlex / UI error(s) during multi-viewport and multi-locale audit.',
       );
     });
   });
