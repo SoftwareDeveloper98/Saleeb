@@ -1,5 +1,5 @@
 import 'package:flutter_test/flutter_test.dart';
-import 'package:saleeb_app/core/logging/log_level.dart';
+import 'package:saleeb_app/core/logging/log_level.dart' as app_log;
 import 'package:saleeb_app/core/logging/providers/talker_logger_provider.dart';
 import 'package:saleeb_app/core/logging/talker_service.dart';
 
@@ -9,14 +9,14 @@ void main() {
   setUp(() => TalkerService.instance.cleanHistory());
 
   test('Talker history keeps structured application logs searchable', () {
-    provider.log(LogLevel.info, 'startup ready');
+    provider.log(app_log.LogLevel.info, 'startup ready');
 
     expect(TalkerService.instance.history.text(), contains('startup ready'));
   });
 
   test('diagnostic history redacts credentials and personal identifiers', () {
     provider.log(
-      LogLevel.info,
+      app_log.LogLevel.info,
       '{"password":"private-pass", "accessToken":"private-token", '
       '"nationalId":"12345678901234", "email":"person@example.test", '
       '"phone":"01012345678"}',
