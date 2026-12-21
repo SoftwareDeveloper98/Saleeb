@@ -362,6 +362,11 @@ class _CommentsTabState extends State<_CommentsTab> {
             child: Column(
               mainAxisSize: MainAxisSize.min,
               children: [
+                Text(
+                  ctx.t('comm.mgmt.safeTemplatesNote'),
+                  style: AppText.caption,
+                ),
+                const SizedBox(height: 8),
                 TextField(controller: ar, decoration: InputDecoration(labelText: ctx.t('comm.mgmt.textAr')), maxLength: 140),
                 TextField(controller: en, decoration: InputDecoration(labelText: ctx.t('comm.mgmt.textEn')), maxLength: 140),
                 TextField(controller: emoji, decoration: InputDecoration(labelText: ctx.t('comm.mgmt.emoji')), maxLength: 4),
@@ -398,6 +403,19 @@ class _CommentsTabState extends State<_CommentsTab> {
     return ListView(
       padding: const EdgeInsets.all(16),
       children: [
+        Container(
+          width: double.infinity,
+          margin: const EdgeInsets.only(bottom: 10),
+          padding: const EdgeInsets.all(12),
+          decoration: BoxDecoration(
+            color: AppColors.goldSoft,
+            borderRadius: BorderRadius.circular(14),
+          ),
+          child: Text(
+            context.t('comm.mgmt.safeTemplatesNote'),
+            style: AppText.caption,
+          ),
+        ),
         Row(
           children: [
             Expanded(child: Text(context.t('comm.mgmt.categories'), style: AppText.h3)),

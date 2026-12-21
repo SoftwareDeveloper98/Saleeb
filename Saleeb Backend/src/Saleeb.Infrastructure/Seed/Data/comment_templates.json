@@ -53,8 +53,8 @@
   "id": "PC-S-SAD-01",
   "familyId": "FAM-001",
   "categoryId": "CC-S-SAD",
-  "textAr": "أنا زعلان",
-  "textEn": "I am sad",
+  "textAr": "كل يوم فرصة جديدة.",
+  "textEn": "Each day is a new opportunity.",
   "emoji": "😢",
   "displayOrder": 0,
   "isActive": true
@@ -63,8 +63,8 @@
   "id": "PC-S-SAD-02",
   "familyId": "FAM-001",
   "categoryId": "CC-S-SAD",
-  "textAr": "محتاج أصلي.",
-  "textEn": "I need to pray.",
+  "textAr": "نبدأ من جديد بخطوة جميلة.",
+  "textEn": "Let's start again with a good step.",
   "emoji": "",
   "displayOrder": 1,
   "isActive": true
@@ -73,8 +73,8 @@
   "id": "PC-S-SAD-03",
   "familyId": "FAM-001",
   "categoryId": "CC-S-SAD",
-  "textAr": "مش في أحسن حال.",
-  "textEn": "Not at my best.",
+  "textAr": "كل يوم فيه حاجة جميلة.",
+  "textEn": "Every day has something good.",
   "emoji": "",
   "displayOrder": 2,
   "isActive": true
@@ -83,8 +83,8 @@
   "id": "PC-S-SAD-04",
   "familyId": "FAM-001",
   "categoryId": "CC-S-SAD",
-  "textAr": "محتاج تشجيع.",
-  "textEn": "I need encouragement.",
+  "textAr": "دايمًا بنشجعك ونفرح بنجاحك.",
+  "textEn": "We are always cheering you on.",
   "emoji": "",
   "displayOrder": 3,
   "isActive": true
@@ -93,8 +93,8 @@
   "id": "PC-S-SAD-05",
   "familyId": "FAM-001",
   "categoryId": "CC-S-SAD",
-  "textAr": "ربنا يفرح قلبي.",
-  "textEn": "May God cheer my heart.",
+  "textAr": "أتمنى لكم يومًا مليئًا بالفرح.",
+  "textEn": "Wishing you a joyful day.",
   "emoji": "",
   "displayOrder": 4,
   "isActive": true
@@ -203,8 +203,8 @@
   "id": "PC-S-PRAY-01",
   "familyId": "FAM-001",
   "categoryId": "CC-S-PRAY",
-  "textAr": "صلّوا من أجلي.",
-  "textEn": "Please pray for me.",
+  "textAr": "ربنا يبارككم ويحفظكم.",
+  "textEn": "May God bless you and keep you.",
   "emoji": "🙏",
   "displayOrder": 0,
   "isActive": true
@@ -233,8 +233,8 @@
   "id": "PC-S-GEN-01",
   "familyId": "FAM-001",
   "categoryId": "CC-S-GEN",
-  "textAr": "أنا جاي.",
-  "textEn": "I am coming.",
+  "textAr": "شكرًا على التوضيح.",
+  "textEn": "Thanks for clarifying.",
   "emoji": "",
   "displayOrder": 0,
   "isActive": true
@@ -243,8 +243,8 @@
   "id": "PC-S-GEN-02",
   "familyId": "FAM-001",
   "categoryId": "CC-S-GEN",
-  "textAr": "أنا مش جاي.",
-  "textEn": "I am not coming.",
+  "textAr": "فكرة جميلة.",
+  "textEn": "A lovely idea.",
   "emoji": "",
   "displayOrder": 1,
   "isActive": true
@@ -263,8 +263,8 @@
   "id": "PC-S-GEN-04",
   "familyId": "FAM-001",
   "categoryId": "CC-S-GEN",
-  "textAr": "مش موافق.",
-  "textEn": "Not agreed.",
+  "textAr": "اختلاف الرأي طبيعي، شكرًا لوجهة نظرك.",
+  "textEn": "Different views are welcome—thanks for sharing yours.",
   "emoji": "",
   "displayOrder": 3,
   "isActive": true
@@ -378,5 +378,505 @@
   "emoji": "",
   "displayOrder": 99,
   "isActive": false
+ },
+ {
+  "id": "PC-S-HAPPY-06",
+  "familyId": "FAM-001",
+  "categoryId": "CC-S-HAPPY",
+  "textAr": "الكلام ده فرّحني جدًا 😊",
+  "textEn": "This really brightened my day 😊",
+  "emoji": "😊",
+  "displayOrder": 5,
+  "isActive": true
+ },
+ {
+  "id": "PC-S-HAPPY-07",
+  "familyId": "FAM-001",
+  "categoryId": "CC-S-HAPPY",
+  "textAr": "فرحت بالمشاركة دي 👏",
+  "textEn": "I enjoyed this post 👏",
+  "emoji": "👏",
+  "displayOrder": 6,
+  "isActive": true
+ },
+ {
+  "id": "PC-S-HAPPY-08",
+  "familyId": "FAM-001",
+  "categoryId": "CC-S-HAPPY",
+  "textAr": "يوم جميل ومليان طاقة حلوة ✨",
+  "textEn": "A bright day full of positive energy ✨",
+  "emoji": "✨",
+  "displayOrder": 7,
+  "isActive": true
+ },
+ {
+  "id": "PC-S-HAPPY-09",
+  "familyId": "FAM-001",
+  "categoryId": "CC-S-HAPPY",
+  "textAr": "ربنا يديم الأفراح والنجاح 🌟",
+  "textEn": "Wishing everyone more joy and success 🌟",
+  "emoji": "🌟",
+  "displayOrder": 8,
+  "isActive": true
+ },
+ {
+  "id": "PC-S-HAPPY-10",
+  "familyId": "FAM-001",
+  "categoryId": "CC-S-HAPPY",
+  "textAr": "ضحكتكم فرّحتنا 😊",
+  "textEn": "Your smiles made the day 😊",
+  "emoji": "😊",
+  "displayOrder": 9,
+  "isActive": true
+ },
+ {
+  "id": "PC-S-SAD-06",
+  "familyId": "FAM-001",
+  "categoryId": "CC-S-SAD",
+  "textAr": "كل يوم فرصة جديدة لبداية جميلة 🌱",
+  "textEn": "Each day is a new chance for a fresh start 🌱",
+  "emoji": "🌱",
+  "displayOrder": 5,
+  "isActive": true
+ },
+ {
+  "id": "PC-S-SAD-07",
+  "familyId": "FAM-001",
+  "categoryId": "CC-S-SAD",
+  "textAr": "شكرًا إنك شاركتنا اللحظة دي 💛",
+  "textEn": "Thanks for sharing this moment with us 💛",
+  "emoji": "💛",
+  "displayOrder": 6,
+  "isActive": true
+ },
+ {
+  "id": "PC-S-SAD-08",
+  "familyId": "FAM-001",
+  "categoryId": "CC-S-SAD",
+  "textAr": "دايمًا بنشجعك ونفرح بنجاحك 🌟",
+  "textEn": "We are cheering you on and celebrating your progress 🌟",
+  "emoji": "🌟",
+  "displayOrder": 7,
+  "isActive": true
+ },
+ {
+  "id": "PC-S-SAD-09",
+  "familyId": "FAM-001",
+  "categoryId": "CC-S-SAD",
+  "textAr": "خطوة حلوة، كمل بنفس الروح 👏",
+  "textEn": "A great step—keep going with the same spirit 👏",
+  "emoji": "👏",
+  "displayOrder": 8,
+  "isActive": true
+ },
+ {
+  "id": "PC-S-SAD-10",
+  "familyId": "FAM-001",
+  "categoryId": "CC-S-SAD",
+  "textAr": "نتمنى لك يومًا مليئًا بالسلام والفرح 🕊️",
+  "textEn": "Wishing you a peaceful and joyful day 🕊️",
+  "emoji": "🕊️",
+  "displayOrder": 9,
+  "isActive": true
+ },
+ {
+  "id": "PC-S-FUN-05",
+  "familyId": "FAM-001",
+  "categoryId": "CC-S-FUN",
+  "textAr": "الضحكة دي عدّت علينا كلنا 😂",
+  "textEn": "That laugh got all of us 😂",
+  "emoji": "😂",
+  "displayOrder": 4,
+  "isActive": true
+ },
+ {
+  "id": "PC-S-FUN-06",
+  "familyId": "FAM-001",
+  "categoryId": "CC-S-FUN",
+  "textAr": "خفّة دم جميلة 😄",
+  "textEn": "Such a cheerful moment 😄",
+  "emoji": "😄",
+  "displayOrder": 5,
+  "isActive": true
+ },
+ {
+  "id": "PC-S-FUN-07",
+  "familyId": "FAM-001",
+  "categoryId": "CC-S-FUN",
+  "textAr": "أحلى لقطة في اليوم! 🌟",
+  "textEn": "Best moment of the day! 🌟",
+  "emoji": "🌟",
+  "displayOrder": 6,
+  "isActive": true
+ },
+ {
+  "id": "PC-S-FUN-08",
+  "familyId": "FAM-001",
+  "categoryId": "CC-S-FUN",
+  "textAr": "الطاقة الحلوة وصلت 😎",
+  "textEn": "The good vibes came through 😎",
+  "emoji": "😎",
+  "displayOrder": 7,
+  "isActive": true
+ },
+ {
+  "id": "PC-S-FUN-09",
+  "familyId": "FAM-001",
+  "categoryId": "CC-S-FUN",
+  "textAr": "محتوى جميل يفرّح القلب 😊",
+  "textEn": "A lovely post that brings joy 😊",
+  "emoji": "😊",
+  "displayOrder": 8,
+  "isActive": true
+ },
+ {
+  "id": "PC-S-LOVE-04",
+  "familyId": "FAM-001",
+  "categoryId": "CC-S-LOVE",
+  "textAr": "ربنا يملأ أيامكم بالمحبة والسلام ❤️",
+  "textEn": "May your days be filled with love and peace ❤️",
+  "emoji": "❤️",
+  "displayOrder": 3,
+  "isActive": true
+ },
+ {
+  "id": "PC-S-LOVE-05",
+  "familyId": "FAM-001",
+  "categoryId": "CC-S-LOVE",
+  "textAr": "أسرتنا أجمل بوجودكم 💛",
+  "textEn": "Our family is brighter with you 💛",
+  "emoji": "💛",
+  "displayOrder": 4,
+  "isActive": true
+ },
+ {
+  "id": "PC-S-LOVE-06",
+  "familyId": "FAM-001",
+  "categoryId": "CC-S-LOVE",
+  "textAr": "محبة وفرح لكل الأسرة 🙌",
+  "textEn": "Love and joy to the whole family 🙌",
+  "emoji": "🙌",
+  "displayOrder": 5,
+  "isActive": true
+ },
+ {
+  "id": "PC-S-LOVE-07",
+  "familyId": "FAM-001",
+  "categoryId": "CC-S-LOVE",
+  "textAr": "دايمًا مع بعض في الخير 🤝",
+  "textEn": "Together in goodness 🤝",
+  "emoji": "🤝",
+  "displayOrder": 6,
+  "isActive": true
+ },
+ {
+  "id": "PC-S-LOVE-08",
+  "familyId": "FAM-001",
+  "categoryId": "CC-S-LOVE",
+  "textAr": "ربنا يبارك خدمتكم ومجهودكم 🙏",
+  "textEn": "May God bless your service and effort 🙏",
+  "emoji": "🙏",
+  "displayOrder": 7,
+  "isActive": true
+ },
+ {
+  "id": "PC-S-CHEER-04",
+  "familyId": "FAM-001",
+  "categoryId": "CC-S-CHEER",
+  "textAr": "مجهود رائع، شكرًا ليكم 👏",
+  "textEn": "Wonderful effort—thank you all 👏",
+  "emoji": "👏",
+  "displayOrder": 3,
+  "isActive": true
+ },
+ {
+  "id": "PC-S-CHEER-05",
+  "familyId": "FAM-001",
+  "categoryId": "CC-S-CHEER",
+  "textAr": "استمروا، خطواتكم بتفرق 🌟",
+  "textEn": "Keep going—your steps make a difference 🌟",
+  "emoji": "🌟",
+  "displayOrder": 4,
+  "isActive": true
+ },
+ {
+  "id": "PC-S-CHEER-06",
+  "familyId": "FAM-001",
+  "categoryId": "CC-S-CHEER",
+  "textAr": "فخورين بالمجهود الجميل ده 💪",
+  "textEn": "Proud of this great effort 💪",
+  "emoji": "💪",
+  "displayOrder": 5,
+  "isActive": true
+ },
+ {
+  "id": "PC-S-CHEER-07",
+  "familyId": "FAM-001",
+  "categoryId": "CC-S-CHEER",
+  "textAr": "شغل منظم وجميل جدًا ✨",
+  "textEn": "Such thoughtful, well-organized work ✨",
+  "emoji": "✨",
+  "displayOrder": 6,
+  "isActive": true
+ },
+ {
+  "id": "PC-S-CHEER-08",
+  "familyId": "FAM-001",
+  "categoryId": "CC-S-CHEER",
+  "textAr": "برافو على الفكرة والتنفيذ 🙌",
+  "textEn": "Bravo on the idea and execution 🙌",
+  "emoji": "🙌",
+  "displayOrder": 7,
+  "isActive": true
+ },
+ {
+  "id": "PC-S-PRAY-04",
+  "familyId": "FAM-001",
+  "categoryId": "CC-S-PRAY",
+  "textAr": "ربنا يبارك اليوم وكل الموجودين 🙏",
+  "textEn": "May God bless the day and everyone here 🙏",
+  "emoji": "🙏",
+  "displayOrder": 3,
+  "isActive": true
+ },
+ {
+  "id": "PC-S-PRAY-05",
+  "familyId": "FAM-001",
+  "categoryId": "CC-S-PRAY",
+  "textAr": "شكرًا على المشاركة الجميلة، ربنا يبارككم ✨",
+  "textEn": "Thank you for sharing this, blessings to you ✨",
+  "emoji": "✨",
+  "displayOrder": 4,
+  "isActive": true
+ },
+ {
+  "id": "PC-S-PRAY-06",
+  "familyId": "FAM-001",
+  "categoryId": "CC-S-PRAY",
+  "textAr": "آمين، يوم مبارك للجميع 🙏",
+  "textEn": "Amen—wishing everyone a blessed day 🙏",
+  "emoji": "🙏",
+  "displayOrder": 5,
+  "isActive": true
+ },
+ {
+  "id": "PC-S-PRAY-07",
+  "familyId": "FAM-001",
+  "categoryId": "CC-S-PRAY",
+  "textAr": "ربنا يفرح قلوبكم دايمًا 💛",
+  "textEn": "May God fill your hearts with joy 💛",
+  "emoji": "💛",
+  "displayOrder": 6,
+  "isActive": true
+ },
+ {
+  "id": "PC-S-PRAY-08",
+  "familyId": "FAM-001",
+  "categoryId": "CC-S-PRAY",
+  "textAr": "نعمة وسلام لكل الأسرة 🕊️",
+  "textEn": "Grace and peace to the whole family 🕊️",
+  "emoji": "🕊️",
+  "displayOrder": 7,
+  "isActive": true
+ },
+ {
+  "id": "PC-S-GEN-08",
+  "familyId": "FAM-001",
+  "categoryId": "CC-S-GEN",
+  "textAr": "وصلت الفكرة، شكرًا على المشاركة 💬",
+  "textEn": "Got the message—thanks for sharing 💬",
+  "emoji": "💬",
+  "displayOrder": 7,
+  "isActive": true
+ },
+ {
+  "id": "PC-S-GEN-09",
+  "familyId": "FAM-001",
+  "categoryId": "CC-S-GEN",
+  "textAr": "تفاصيل جميلة ومفيدة 👌",
+  "textEn": "Beautiful and helpful details 👌",
+  "emoji": "👌",
+  "displayOrder": 8,
+  "isActive": true
+ },
+ {
+  "id": "PC-S-GEN-10",
+  "familyId": "FAM-001",
+  "categoryId": "CC-S-GEN",
+  "textAr": "مشاركة موفقة جدًا 🌟",
+  "textEn": "A wonderful post 🌟",
+  "emoji": "🌟",
+  "displayOrder": 9,
+  "isActive": true
+ },
+ {
+  "id": "PC-S-GEN-11",
+  "familyId": "FAM-001",
+  "categoryId": "CC-S-GEN",
+  "textAr": "اتفرجت للنهاية، تسلموا 👏",
+  "textEn": "Watched to the end—thank you 👏",
+  "emoji": "👏",
+  "displayOrder": 10,
+  "isActive": true
+ },
+ {
+  "id": "PC-S-GEN-12",
+  "familyId": "FAM-001",
+  "categoryId": "CC-S-GEN",
+  "textAr": "شكرًا على وقتكم ومجهودكم 🙌",
+  "textEn": "Thanks for your time and effort 🙌",
+  "emoji": "🙌",
+  "displayOrder": 11,
+  "isActive": true
+ },
+ {
+  "id": "PC-V-HAPPY-03",
+  "familyId": "FAM-002",
+  "categoryId": "CC-V-HAPPY",
+  "textAr": "مشاركة جميلة جدًا 😊",
+  "textEn": "Such a lovely post 😊",
+  "emoji": "😊",
+  "displayOrder": 2,
+  "isActive": true
+ },
+ {
+  "id": "PC-V-HAPPY-04",
+  "familyId": "FAM-002",
+  "categoryId": "CC-V-HAPPY",
+  "textAr": "يوم سعيد ومبارك للجميع 🌟",
+  "textEn": "A happy and blessed day to everyone 🌟",
+  "emoji": "🌟",
+  "displayOrder": 3,
+  "isActive": true
+ },
+ {
+  "id": "PC-V-HAPPY-05",
+  "familyId": "FAM-002",
+  "categoryId": "CC-V-HAPPY",
+  "textAr": "فرحت بمتابعة اللحظة دي 👏",
+  "textEn": "Glad I got to see this moment 👏",
+  "emoji": "👏",
+  "displayOrder": 4,
+  "isActive": true
+ },
+ {
+  "id": "PC-V-HAPPY-06",
+  "familyId": "FAM-002",
+  "categoryId": "CC-V-HAPPY",
+  "textAr": "الفرحة باينة في كل التفاصيل ✨",
+  "textEn": "Joy shines through every detail ✨",
+  "emoji": "✨",
+  "displayOrder": 5,
+  "isActive": true
+ },
+ {
+  "id": "PC-V-HAPPY-07",
+  "familyId": "FAM-002",
+  "categoryId": "CC-V-HAPPY",
+  "textAr": "دايمًا أيامكم مليانة خير 💛",
+  "textEn": "Wishing you days full of good things 💛",
+  "emoji": "💛",
+  "displayOrder": 6,
+  "isActive": true
+ },
+ {
+  "id": "PC-V-CHEER-03",
+  "familyId": "FAM-002",
+  "categoryId": "CC-V-CHEER",
+  "textAr": "شكرًا لكل اللي شارك 👏",
+  "textEn": "Thanks to everyone who took part 👏",
+  "emoji": "👏",
+  "displayOrder": 2,
+  "isActive": true
+ },
+ {
+  "id": "PC-V-CHEER-04",
+  "familyId": "FAM-002",
+  "categoryId": "CC-V-CHEER",
+  "textAr": "فكرة رائعة وتنفيذ أجمل 🌟",
+  "textEn": "A wonderful idea, beautifully done 🌟",
+  "emoji": "🌟",
+  "displayOrder": 3,
+  "isActive": true
+ },
+ {
+  "id": "PC-V-CHEER-05",
+  "familyId": "FAM-002",
+  "categoryId": "CC-V-CHEER",
+  "textAr": "كملوا بنفس الحماس 💪",
+  "textEn": "Keep going with the same enthusiasm 💪",
+  "emoji": "💪",
+  "displayOrder": 4,
+  "isActive": true
+ },
+ {
+  "id": "PC-V-CHEER-06",
+  "familyId": "FAM-002",
+  "categoryId": "CC-V-CHEER",
+  "textAr": "مجهود يستحق كل التقدير 🙌",
+  "textEn": "Your effort deserves appreciation 🙌",
+  "emoji": "🙌",
+  "displayOrder": 5,
+  "isActive": true
+ },
+ {
+  "id": "PC-V-CHEER-07",
+  "familyId": "FAM-002",
+  "categoryId": "CC-V-CHEER",
+  "textAr": "ربنا يبارك كل خطوة ✨",
+  "textEn": "May every step be blessed ✨",
+  "emoji": "✨",
+  "displayOrder": 6,
+  "isActive": true
+ },
+ {
+  "id": "PC-V-ASK-03",
+  "familyId": "FAM-002",
+  "categoryId": "CC-V-ASK",
+  "textAr": "ممكن تفاصيل أكتر عن الفكرة؟ 💬",
+  "textEn": "Could you share a little more about the idea? 💬",
+  "emoji": "💬",
+  "displayOrder": 2,
+  "isActive": true
+ },
+ {
+  "id": "PC-V-ASK-04",
+  "familyId": "FAM-002",
+  "categoryId": "CC-V-ASK",
+  "textAr": "إمتى اللقاء القادم؟ 📅",
+  "textEn": "When is the next gathering? 📅",
+  "emoji": "📅",
+  "displayOrder": 3,
+  "isActive": true
+ },
+ {
+  "id": "PC-V-ASK-05",
+  "familyId": "FAM-002",
+  "categoryId": "CC-V-ASK",
+  "textAr": "هل في نشاط مشابه قريبًا؟ 😊",
+  "textEn": "Will there be a similar activity soon? 😊",
+  "emoji": "😊",
+  "displayOrder": 4,
+  "isActive": true
+ },
+ {
+  "id": "PC-V-ASK-06",
+  "familyId": "FAM-002",
+  "categoryId": "CC-V-ASK",
+  "textAr": "إيه أكتر جزء عجبكم؟ 🌟",
+  "textEn": "Which part did you enjoy most? 🌟",
+  "emoji": "🌟",
+  "displayOrder": 5,
+  "isActive": true
+ },
+ {
+  "id": "PC-V-ASK-07",
+  "familyId": "FAM-002",
+  "categoryId": "CC-V-ASK",
+  "textAr": "شكرًا على المشاركة، فين نعرف التفاصيل؟ 👌",
+  "textEn": "Thanks for sharing—where can we find the details? 👌",
+  "emoji": "👌",
+  "displayOrder": 6,
+  "isActive": true
  }
 ]

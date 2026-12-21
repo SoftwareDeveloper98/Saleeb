@@ -38,7 +38,9 @@ void main() {
         home: MediaQuery(
           data: const MediaQueryData(
             size: viewport,
-            textScaler: TextScaler.linear(1.5),
+            // Stress the compact layout beyond typical default accessibility
+            // sizing so both the title and CTA must fit the banner height.
+            textScaler: TextScaler.linear(2.5),
           ),
           child: const Center(
             child: SizedBox(
