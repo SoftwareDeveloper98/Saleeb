@@ -73,7 +73,7 @@ jobs:
 
       - name: Upload test artifacts
         if: always()
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v7
         with:
           name: saleeb-quality-${{ github.sha }}
           if-no-files-found: warn
@@ -117,7 +117,7 @@ jobs:
         run: dotnet test tests/Saleeb.IntegrationTests/Saleeb.IntegrationTests.csproj -c Release --no-build --nologo --logger 'trx;LogFileName=sqlserver-tests.trx' --results-directory ../artifacts/sqlserver
       - name: Upload SQL Server test results
         if: always()
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v7
         with:
           name: saleeb-sqlserver-${{ github.sha }}
           if-no-files-found: warn
