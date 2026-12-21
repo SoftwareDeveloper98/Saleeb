@@ -11,11 +11,15 @@ abstract final class AppConfig {
   /// Prevents production binaries from silently using local or example hosts.
   /// Development builds may still use emulator, LAN and localhost environment files.
   static void validateReleaseConfiguration() {
-    if (!kReleaseMode) return;
+    if (!kReleaseMode) {
+      return;
+    }
     final api = Uri.tryParse(apiBaseUrl);
     final web = Uri.tryParse(webBaseUrl);
     if (api == null || !_isPublicHttps(api) || !api.path.endsWith('/api/v1/')) {
-      throw StateError('Release API_BASE_URL must be a public HTTPS URL ending in /api/v1/.');
+      throw StateError(
+        'Release API_BASE_URL must be a public HTTPS URL ending in /api/v1/.',
+      );
     }
     if (web == null || !_isPublicHttps(web) || web.host != webHost.toLowerCase()) {
       throw StateError('Release WEB_BASE_URL must be public HTTPS and its host must match WEB_HOST.');
@@ -25,7 +29,9 @@ abstract final class AppConfig {
   static bool _isPublicHttps(Uri uri) {
     final host = uri.host.toLowerCase();
     if (uri.scheme != 'https' || host.isEmpty || uri.userInfo.isNotEmpty ||
-        uri.hasQuery || uri.hasFragment) return false;
+        uri.hasQuery || uri.hasFragment) {
+      return false;
+    }
     if (host == 'localhost' ||
         host.endsWith('.localhost') ||
         host.endsWith('.local') ||
@@ -35,7 +41,9 @@ abstract final class AppConfig {
         host == 'example.com' ||
         host.endsWith('.example.com') ||
         host.contains('yourdomain') ||
-        host.contains('replace-with')) return false;
+        host.contains('replace-with')) {
+      return false;
+    }
     final ip = Uri.tryParse('https://$host')?.host;
     if (ip != null && (ip.contains(':') || ip.split('.').length == 4)) {
       return false; // require a stable DNS name; do not embed literal IP endpoints
