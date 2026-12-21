@@ -53,7 +53,7 @@ class Reel extends Equatable {
   List<Object?> get props => [id, likes, liked, saved, shares, title, myReaction, commentCount, reactions.length];
 }
 
-/// Progress of a mock upload: 0..1, then `done`.
+/// Progress of a reel upload: 0..1, then `done`.
 class UploadProgress extends Equatable {
   const UploadProgress(this.fraction, {this.done = false, this.reelId});
 
@@ -68,8 +68,8 @@ class UploadProgress extends Equatable {
 abstract interface class ReelsRepository {
   Future<Result<List<Reel>>> feed(AppUser viewer);
 
-  /// One page of the reels feed. Production contract:
-  /// `GET /reels?limit=10&cursor=<opaque>`. The mock slices [feed].
+  /// One page of the unified Reels feed. The API maps this to
+  /// `/community/posts?kind=reel&page=&pageSize=` and returns one ordered page.
   Future<Result<PageResult<Reel>>> feedPage(AppUser viewer, PageRequest request);
 
   Future<Result<void>> toggleLike(AppUser viewer, String reelId);
@@ -82,8 +82,8 @@ abstract interface class ReelsRepository {
   Future<Result<void>> registerShare(AppUser viewer, String reelId);
 
   /// Streams upload progress. [media] is a picked photo or video reference
-  /// (see `MediaRef`); the mock stores the reference on the device, the real
-  /// implementation will stream a multipart request.
+  /// (see `MediaRef`); the remote repository uploads it as multipart media,
+  /// then creates a family-scoped post.
   Stream<UploadProgress> upload(
     AppUser viewer, {
     required String title,

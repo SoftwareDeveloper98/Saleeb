@@ -5,7 +5,7 @@ namespace Saleeb.Application.Features;
 
 public interface ICommunityService
 {
-    Task<PagedResult<PostDto>> Posts(Guid familyId, PageQuery p, string? kind, Guid? authorId, CancellationToken ct);
+    Task<PagedResult<PostDto>> Posts(Guid familyId, PageQuery p, string? kind, Guid? authorId, Guid? aroundId, CancellationToken ct);
     Task<PostDto> GetPost(Guid familyId, Guid id, CancellationToken ct);
     Task<ApiResult> Create(Guid familyId, PostWrite w, CancellationToken ct);
     Task<PostDto> Update(Guid familyId, Guid id, PostWrite w, CancellationToken ct);
@@ -31,7 +31,7 @@ public sealed class CommunityService : ServiceBase, ICommunityService
 
     private async Task<bool> CanModerateAsync(Guid familyId, CancellationToken ct) => !(await _a.ScopeAsync(ct)).IsStudent && await _a.CanPermitAsync("community.manage_comments", familyId, ct);
 
-    public async Task<PagedResult<PostDto>> Posts(Guid familyId, PageQuery p, string? kind, Guid? authorId, CancellationToken ct)
+    public async Task<PagedResult<PostDto>> Posts(Guid familyId, PageQuery p, string? kind, Guid? authorId, Guid? aroundId, CancellationToken ct)
     {
         await _a.EnsureFamilyAsync(familyId, ct); var s = await _a.ScopeAsync(ct); var me = s.UserId;
         if (!s.IsStudent) await _a.RequirePermissionAsync("community.view", familyId, ct);
@@ -41,10 +41,27 @@ public sealed class CommunityService : ServiceBase, ICommunityService
         var q = _db.Posts.Where(x => x.FamilyId == familyId);
         q = q.Where(x => !_db.UserBlocks.Any(b => b.BlockerId == me && b.BlockedId == x.AuthorId));
         if (!mod) q = q.Where(x => x.Status == "published" || x.AuthorId == me);
-        if (!string.IsNullOrWhiteSpace(kind)) q = q.Where(x => x.Kind == kind);
+        var reelsFeed = string.Equals(kind, "reel", StringComparison.OrdinalIgnoreCase) || string.Equals(kind, "reels", StringComparison.OrdinalIgnoreCase);
+        if (reelsFeed) q = q.Where(x => x.Kind == "video" || x.Kind == "photo");
+        else if (!string.IsNullOrWhiteSpace(kind)) q = q.Where(x => x.Kind == kind);
         if (authorId.HasValue) q = q.Where(x => x.AuthorId == authorId);
         if (!string.IsNullOrWhiteSpace(p.Q)) q = q.Where(x => (x.Text != null && EF.Functions.Like(x.Text, Text.Like(p.Q!), "\\")) || (x.TextEn != null && EF.Functions.Like(x.TextEn, Text.Like(p.Q!), "\\")));
-        q = q.OrderByDescending(x => x.Pinned).ThenByDescending(x => x.CreatedAt);
+        // Reels use newest-first ordering; stable tie-breaking prevents pagination overlap.
+        q = reelsFeed
+            ? q.OrderByDescending(x => x.CreatedAt).ThenByDescending(x => x.Id)
+            : q.OrderByDescending(x => x.Pinned).ThenByDescending(x => x.CreatedAt).ThenByDescending(x => x.Id);
+        if (reelsFeed && aroundId.HasValue)
+        {
+            var anchor = await q.Where(x => x.Id == aroundId.Value).Select(x => new { x.CreatedAt, x.Id }).FirstOrDefaultAsync(ct)
+                ?? throw ApiException.NotFound("Reel");
+            var newerCount = await q.CountAsync(x => x.CreatedAt > anchor.CreatedAt, ct);
+            // Let the database apply the same GUID tie-break order as the feed query.
+            var tiedIds = await q.Where(x => x.CreatedAt == anchor.CreatedAt).OrderByDescending(x => x.Id).Select(x => x.Id).ToListAsync(ct);
+            var anchorOffset = tiedIds.IndexOf(anchor.Id);
+            if (anchorOffset < 0) throw ApiException.NotFound("Reel");
+            var rank = newerCount + anchorOffset;
+            p.Page = rank / Math.Clamp(p.PageSize, 1, PageQuery.MaxPageSize) + 1;
+        }
         var res = await q.ToPagedAsync(p, x => new PostDto(x.Id, x.FamilyId, x.AuthorId, _db.Users.Where(u => u.Id == x.AuthorId).Select(u => u.DisplayName ?? u.FullName).FirstOrDefault() ?? "", _db.Users.Where(u => u.Id == x.AuthorId).Select(u => u.Avatar).FirstOrDefault(), x.Kind, x.Text, x.MediaUrl, x.Pinned, x.Status, x.CreatedAt,
             _db.PostReactions.Count(r => r.PostId == x.Id), _db.PostComments.Count(c => c.PostId == x.Id), _db.PostReactions.Any(r => r.PostId == x.Id && r.UserId == me), editAny || x.AuthorId == me, delAny || x.AuthorId == me, _db.PostReactions.Where(r => r.PostId == x.Id && r.UserId == me).Select(r => r.Reaction).FirstOrDefault(), null, 0, false, null, x.DurationSeconds, x.ThumbnailUrl, x.TextEn), ct);
         var ids = res.Items.Select(i => i.Id).ToList();
@@ -62,11 +79,14 @@ public sealed class CommunityService : ServiceBase, ICommunityService
         if (w.Kind is not ("text" or "photo" or "video")) throw ApiException.Validation("kind", "Kind must be text, photo or video.");
         if (string.IsNullOrWhiteSpace(w.Text) && string.IsNullOrWhiteSpace(w.MediaUrl)) throw ApiException.Validation("text", "A post needs text or media.");
         if (w.Kind != "text" && string.IsNullOrWhiteSpace(w.MediaUrl)) throw ApiException.Validation("mediaUrl", "Photo/video posts need mediaUrl.");
+        // Every photo/video post is surfaced in the Reels feed, so publishing uses
+        // the independent Reels grant and permission rather than Community's text-post grant.
+        var publishingKind = w.Kind == "text" ? "community" : "reels";
         if (s.IsStudent)
         {
-            if (!await PublishPolicy.StudentMayAsync(_db, familyId, s.UserId, "community", ct)) throw ApiException.Forbidden("You are not allowed to publish. Ask a servant.");
+            if (!await PublishPolicy.StudentMayAsync(_db, familyId, s.UserId, publishingKind, ct)) throw ApiException.Forbidden("You are not allowed to publish. Ask a servant.");
         }
-        else await _a.RequirePermissionAsync("community.create", familyId, ct);
+        else await _a.RequirePermissionAsync(publishingKind == "reels" ? "community.reels_create" : "community.create", familyId, ct);
         var post = new Post { FamilyId = familyId, AuthorId = s.UserId, Kind = w.Kind, Text = w.Text?.Trim(), TextEn = string.IsNullOrWhiteSpace(w.TextEn) ? null : w.TextEn.Trim(), MediaUrl = w.MediaUrl, DurationSeconds = w.DurationSeconds, ThumbnailUrl = string.IsNullOrWhiteSpace(w.ThumbnailUrl) ? null : w.ThumbnailUrl.Trim(), CreatedBy = s.UserId };
         _db.Posts.Add(post); await _db.SaveChangesAsync(ct);
         return Created("", await One(post.Id, familyId, ct));

@@ -10,10 +10,9 @@ import 'package:saleeb_app/features/auth/domain/entities/app_user.dart';
 import 'package:saleeb_app/features/community/data/remote_feed_repository.dart';
 import 'package:saleeb_app/features/reels/domain/reels_domain.dart';
 
-/// Reels are community posts of kind `video` or `photo`
-/// (`GET/POST api/v1/families/{id}/community/posts`), so visibility, publishing
-/// grants and moderation are the community rules. Uploads go through
-/// `POST api/v1/media` first.
+/// Reels are photo/video community posts. The server exposes one newest-first
+/// paged stream through `kind=reel` and applies the independent Reels publish
+/// grant/permission. Uploads go through `POST api/v1/media` first.
 ///
 /// Reactions, saves and the share counter go through
 /// `api/v1/families/{id}/community/interaction/reel/{id}/...`.
@@ -32,7 +31,8 @@ class RemoteReelsRepository implements ReelsRepository {
     final lines = p.text.split('\n');
     final title = lines.first.trim();
     final rest = lines.skip(1).join('\n').trim();
-    final likes = p.reactions['like'] ?? 0;
+    // All configured reactions contribute to the social reaction total.
+    final likes = p.reactions.values.fold<int>(0, (total, count) => total + count);
     return Reel(
       id: p.id,
       badge: '',
@@ -41,7 +41,7 @@ class RemoteReelsRepository implements ReelsRepository {
       videoUrl: j['kind'] == 'video' && p.media.isNotEmpty ? MediaRef.video(p.media.first) : (p.media.isEmpty ? '' : p.media.first),
       durationSeconds: (j['durationSeconds'] as num?)?.toInt() ?? 0,
       likes: likes,
-      liked: p.myReaction == 'like',
+      liked: p.myReaction != null,
       saved: j['savedByMe'] == true,
       shares: (j['shares'] as num?)?.toInt() ?? 0,
       author: p.author,
@@ -53,20 +53,24 @@ class RemoteReelsRepository implements ReelsRepository {
     );
   }
 
-  Future<List<Map<String, dynamic>>> _page(AppUser v, int page, int size) async {
-    final out = <Map<String, dynamic>>[];
-    for (final kind in const ['video', 'photo']) {
-      final d = (await _dio.get<Map<String, dynamic>>('${_c(v)}/posts', queryParameters: {'kind': kind, 'page': page, 'pageSize': size})).data!;
-      out.addAll([for (final e in (d['items'] as List)) (e as Map).cast<String, dynamic>()]);
-    }
-    out.sort((a, b) => '${b['createdAt']}'.compareTo('${a['createdAt']}'));
-    return out;
+  Future<Map<String, dynamic>> _page(AppUser viewer, int page, int size, {String? aroundId}) async {
+    final d = (await _dio.get<Map<String, dynamic>>(
+      '${_c(viewer)}/posts',
+      queryParameters: {
+        'kind': 'reel',
+        'page': page,
+        'pageSize': size,
+        if (aroundId != null && aroundId.isNotEmpty) 'aroundId': aroundId,
+      },
+    )).data!;
+    return d;
   }
 
   @override
   Future<Result<List<Reel>>> feed(AppUser viewer) async {
     try {
-      return Result.ok([for (final j in await _page(viewer, 1, 100)) _reel(j)]);
+      final d = await _page(viewer, 1, 100);
+      return Result.ok([for (final e in (d['items'] as List)) _reel((e as Map).cast<String, dynamic>())]);
     } on Object catch (e) {
       return Result.err(apiFailure(e));
     }
@@ -76,9 +80,16 @@ class RemoteReelsRepository implements ReelsRepository {
   Future<Result<PageResult<Reel>>> feedPage(AppUser viewer, PageRequest request) async {
     try {
       final page = request.cursor != null ? int.tryParse(request.cursor!) ?? 1 : request.page;
-      final rows = await _page(viewer, page, request.size);
-      final more = rows.length >= request.size;
-      return Result.ok(PageResult<Reel>([for (final j in rows) _reel(j)], nextCursor: more ? '${page + 1}' : null, hasMore: more));
+      final d = await _page(viewer, page, request.size, aroundId: request.filters['aroundId']);
+      final rows = (d['items'] as List).cast<Map>().map((e) => e.cast<String, dynamic>());
+      final more = d['hasNext'] == true;
+      final actualPage = (d['page'] as num?)?.toInt() ?? page;
+      return Result.ok(PageResult<Reel>(
+        [for (final j in rows) _reel(j)],
+        nextCursor: more ? '${actualPage + 1}' : null,
+        hasMore: more,
+        total: (d['totalCount'] as num?)?.toInt(),
+      ));
     } on Object catch (e) {
       return Result.err(apiFailure(e));
     }
@@ -146,7 +157,7 @@ class RemoteReelsRepository implements ReelsRepository {
           final part = source.startsWith('blob:')
               ? MultipartFile.fromBytes((await _dio.get<List<int>>(source, options: Options(responseType: ResponseType.bytes))).data!, filename: 'reel${MediaRef.isVideo(media) ? '.mp4' : '.jpg'}')
               : await MultipartFile.fromFile(source);
-          final form = FormData.fromMap({'file': part});
+          final form = FormData.fromMap({'file': part, 'familyId': viewer.familyId});
           final res = await _dio.post<Map<String, dynamic>>('media', data: form, onSendProgress: (sent, total) {
             if (total > 0 && !controller.isClosed) controller.add(UploadProgress(0.9 * sent / total));
           });

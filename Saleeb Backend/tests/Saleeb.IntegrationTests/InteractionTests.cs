@@ -67,7 +67,7 @@ public class InteractionTests
         Assert.Equal(HttpStatusCode.NoContent, (await sec.DeleteAsync($"{C}/comment-categories/{cat}")).StatusCode);
         Assert.DoesNotContain((await (await sec.GetAsync($"{C}/comment-templates")).J()).EnumerateArray(), x => x.GetProperty("categoryId").GetGuid() == cat);
         Assert.Equal(HttpStatusCode.NoContent, (await sec.DeleteAsync($"{C}/comment-categories/{reelsCat}")).StatusCode);
-        // a reel is not on the API yet: honest 404, no fake success
+        // Unknown reel content is consistently hidden as not found.
         Assert.Equal(HttpStatusCode.NotFound, (await stu.GetAsync($"{C}/interaction/reel/{Guid.NewGuid()}/comment-choices")).StatusCode);
     }
 
@@ -135,4 +135,39 @@ public class InteractionTests
         // restore the family default for other tests
         await sec.PutAsJsonAsync($"{C}/publish-default", new { community = before.GetProperty("community").GetBoolean() });
     }
+
+    [Fact] public async Task Reels_feed_is_unified_chronological_and_uses_independent_student_publishing()
+    {
+        var (sid, phone) = _t.NewUser(Roles.Student, _t.FamA, _t.GroupA1);
+        var sec = await _t.ClientAsync(_t.SecA);
+        var student = await _t.ClientAsync(phone: phone);
+
+        // A Reels grant cannot be substituted by the Community publishing switch.
+        Assert.Equal(HttpStatusCode.Forbidden, (await student.PostAsJsonAsync($"{C}/posts", new { text = "not a reel", mediaUrl = "https://cdn.test/a.mp4", kind = "video" })).StatusCode);
+        Assert.Equal(HttpStatusCode.NoContent, (await sec.PutAsJsonAsync($"{C}/publish-state/{sid}", new { reels = true, community = false })).StatusCode);
+        var videoResponse = await student.PostAsJsonAsync($"{C}/posts", new { text = "Video reel", mediaUrl = "https://cdn.test/a.mp4", kind = "video", durationSeconds = 12 });
+        Assert.Equal(HttpStatusCode.Created, videoResponse.StatusCode);
+        var videoId = (await videoResponse.J()).GetProperty("id").GetGuid();
+        var photoResponse = await student.PostAsJsonAsync($"{C}/posts", new { text = "Photo reel", mediaUrl = "https://cdn.test/a.jpg", kind = "photo" });
+        Assert.Equal(HttpStatusCode.Created, photoResponse.StatusCode);
+        var photoId = (await photoResponse.J()).GetProperty("id").GetGuid();
+        Assert.Equal(HttpStatusCode.Forbidden, (await student.PostAsJsonAsync($"{C}/posts", new { text = "community text" })).StatusCode);
+
+        // The `reel` alias returns both supported media kinds on one DB-paged stream,
+        // excludes text posts, and respects newest-first ordering across kinds.
+        var page1 = await (await student.GetAsync($"{C}/posts?kind=reel&page=1&pageSize=100")).J();
+        var rows = page1.GetProperty("items").EnumerateArray().ToList();
+        var video = rows.FindIndex(x => x.GetProperty("id").GetGuid() == videoId);
+        var photo = rows.FindIndex(x => x.GetProperty("id").GetGuid() == photoId);
+        Assert.True(video >= 0); Assert.True(photo >= 0);
+        Assert.All(rows, row => Assert.Contains(row.GetProperty("kind").GetString(), new[] { "video", "photo" }));
+        for (var i = 1; i < rows.Count; i++)
+            Assert.True(rows[i - 1].GetProperty("createdAt").GetDateTime() >= rows[i].GetProperty("createdAt").GetDateTime());
+        var anchored = await (await student.GetAsync($"{C}/posts?kind=reel&aroundId={videoId}&pageSize=1")).J();
+        Assert.Equal(videoId, anchored.GetProperty("items")[0].GetProperty("id").GetGuid());
+        var videos = await (await student.GetAsync($"{C}/posts?kind=video&pageSize=100")).J();
+        Assert.Contains(videos.GetProperty("items").EnumerateArray(), row => row.GetProperty("id").GetGuid() == videoId);
+        Assert.DoesNotContain(videos.GetProperty("items").EnumerateArray(), row => row.GetProperty("id").GetGuid() == photoId);
+    }
+
 }

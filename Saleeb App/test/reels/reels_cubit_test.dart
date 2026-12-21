@@ -76,6 +76,24 @@ void main() {
       expect(cubit.more.value, MoreStatus.idle);
     });
 
+    test('deep-link anchor applies only to the first page, not subsequent cursor pages', () async {
+      final requests = <PageRequest>[];
+      when(() => repo.feedPage(studentUser, any())).thenAnswer((inv) async {
+        final request = inv.positionalArguments[1] as PageRequest;
+        requests.add(request);
+        return Ok(PageResult([_reel('r-${requests.length}')], nextCursor: requests.length == 1 ? '9' : null, hasMore: requests.length == 1));
+      });
+      final cubit = ReelsCubit(viewer: studentUser, repo: repo, initialId: 'shared-id');
+      addTearDown(cubit.close);
+
+      await cubit.load();
+      await cubit.loadMore();
+
+      expect(requests.first.filters['aroundId'], 'shared-id');
+      expect(requests.last.filters, isEmpty);
+      expect(requests.last.cursor, '9');
+    });
+
     test('load failure reports the failure and no data', () async {
       when(() => repo.feedPage(studentUser, any())).thenAnswer(
         (_) async => const Result<PageResult<Reel>>.err(NetworkFailure()),

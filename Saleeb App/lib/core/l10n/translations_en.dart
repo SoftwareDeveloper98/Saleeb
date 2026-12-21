@@ -97,7 +97,7 @@ const Map<String, String> enStrings = {
   'reels.title': 'Reels',
   'reels.empty': 'No reels yet',
   'reels.upload': 'Upload reel',
-  'reels.uploadNote': 'In this demo the file stays on this device; uploading to a server is not connected yet.',
+  'reels.uploadNote': 'Choose a photo or video to publish to your family Reels feed.',
   'reels.titleLabel': 'Title',
   'reels.descLabel': 'Description',
   'reels.publish': 'Publish reel',
