@@ -28,7 +28,7 @@ cp .env.example .env
 openssl rand -base64 48        # use as JWT_SIGNING_KEY
 nano .env
 ```
-Set: `SQL_SA_PASSWORD` (admin; used only by the one-shot setup containers), `SQL_APP_PASSWORD` (the restricted login `saleeb_app` the API uses; strong, no single quote), `JWT_SIGNING_KEY`, `ADMIN_PHONE`, `ADMIN_PASSWORD`, `PUBLIC_BASE_URL=https://api.yourdomain.com`, `CORS_ORIGIN_0=https://your-web-app-origin` (exact, no trailing slash), `SWAGGER_ENABLED=false`, `MIGRATE_ON_UP=true`. `chmod 600 .env`.
+Set: `SQL_SA_PASSWORD` (admin; used only by the one-shot setup containers), `SQL_APP_PASSWORD` (the restricted login `saleeb_app` the API uses; strong, no single quote), `JWT_SIGNING_KEY`, `ADMIN_PHONE` (contact only), `ADMIN_NATIONAL_ID` (unique 14-digit login ID), `ADMIN_PASSWORD`, `PUBLIC_BASE_URL=https://api.yourdomain.com`, `CORS_ORIGIN_0=https://your-web-app-origin` (exact, no trailing slash), `SWAGGER_ENABLED=false`, `MIGRATE_ON_UP=true`. Sign-in requires National ID plus password; phone and other identifiers are not accepted. `chmod 600 .env`.
 
 ## 5. Start
 ```bash

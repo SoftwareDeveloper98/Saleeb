@@ -60,7 +60,7 @@ public class PaginationValidationTests
     [Fact] public async Task Validation_errors_use_the_common_error_shape()
     {
         var c = _t.Factory.CreateClient();
-        var r = await c.PostAsJsonAsync("/api/v1/auth/login", new { identifier = "", password = "" });
+        var r = await c.PostAsJsonAsync("/api/v1/auth/login", new { nationalId = "", password = "" });
         Assert.Equal(HttpStatusCode.BadRequest, r.StatusCode);
         var j = await r.J();
         Assert.Equal(400, j.GetProperty("status").GetInt32());

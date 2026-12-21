@@ -41,7 +41,7 @@ public class PasswordResetTests
         Assert.Equal(HttpStatusCode.BadRequest, (await serv.PostAsJsonAsync($"{R}/{id}/set-password", new { password = "1" })).StatusCode);
         var tmp = await serv.PostAsync($"{R}/{id}/temporary", null);
         Assert.Equal(HttpStatusCode.OK, tmp.StatusCode); var pw = (await tmp.J()).GetProperty("password").GetString()!;
-        var login = await _t.Factory.CreateClient().PostAsJsonAsync("/api/v1/auth/login", new { identifier = phone, password = pw });
+        var login = await _t.Factory.CreateClient().PostAsJsonAsync("/api/v1/auth/login", new { nationalId = _t.NationalIdOf(sid), password = pw });
         Assert.Equal(HttpStatusCode.OK, login.StatusCode);
         // closed: no second completion, history has the steps but never the password
         Assert.Equal(HttpStatusCode.Conflict, (await serv.PostAsync($"{R}/{id}/temporary", null)).StatusCode);

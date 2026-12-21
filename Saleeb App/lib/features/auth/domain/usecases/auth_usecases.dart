@@ -34,7 +34,7 @@ class LogIn implements UseCase<AppUser, LogInParams> {
 class LogInParams extends Equatable {
   const LogInParams({required this.identifier, required this.password});
 
-  /// Email, phone number or unique ID (students: Student ID).
+  /// The 14-digit National ID; phone, email, username, and account codes are not accepted.
   final String identifier;
   final String password;
 

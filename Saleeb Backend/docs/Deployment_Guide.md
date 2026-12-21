@@ -54,7 +54,7 @@ ASP.NET maps `Section__Key` to `Section:Key`. Arrays use an index (`Cors__Allowe
 | `Storage__Path` | no | folder for uploads (mount a persistent volume) |
 | `Storage__PublicBaseUrl` | recommended | public base URL used in returned media links (`https://api.example.com`) |
 | `Storage__MaxImageBytes`, `Storage__MaxVideoBytes` | no | 5 MB / 50 MB |
-| `Seed__AdminPhone`, `Seed__AdminPassword`, `Seed__AdminName` | first run | creates the first admin if no admin exists. Change the password after first login and remove the variables afterwards if you like |
+| `Seed__AdminPhone`, `Seed__AdminNationalId`, `Seed__AdminPassword`, `Seed__AdminName` | first run | creates the first admin if no admin exists; the National ID must be unique and exactly 14 digits. Login uses National ID + password only; phone is contact data. Change the password after first login and remove the variables afterwards if you like |
 | `Seed__DemoData`, `Seed__DemoPassword`, `Seed__DemoDataMode` | no | demo families/users. Runs on every start: missing seed rows are inserted; `Sync` (default) also resets existing seed rows to the seed files, `InsertMissing` leaves them as edited. Passwords changed in the app are kept. Keep it off on a public server |
 | `RateLimit__AuthPerMinute`, `RateLimit__WritePerMinute` | no | 20 / 120 per client |
 | `Swagger__Enabled` | no | `true` exposes `/swagger` |

@@ -43,7 +43,8 @@ Set these values in `.env`:
 | `SQL_SA_PASSWORD` | strong admin password (used only by the one-shot setup containers) |
 | `SQL_APP_PASSWORD` | strong password for the restricted login `saleeb_app` (no single quote) |
 | `JWT_SIGNING_KEY` | output of `openssl rand -base64 48` |
-| `ADMIN_PHONE` / `ADMIN_PASSWORD` | first admin account |
+| `ADMIN_PHONE` | contact phone for the first admin account (not a login identifier) |
+| `ADMIN_NATIONAL_ID` | unique 14-digit National ID used with `ADMIN_PASSWORD` to sign in |
 | `PUBLIC_BASE_URL` | `https://api.yourdomain.com` |
 | `CORS_ORIGIN_0` | exact web origin, no trailing slash |
 | `SWAGGER_ENABLED` | `false` |

@@ -437,6 +437,7 @@ class _SubmissionDetail extends StatelessWidget {
     final me = context.me;
     final s = view.submission;
     final ar = context.isArabic;
+    final displayNote = ar ? (s.note.isNotEmpty ? s.note : s.noteEn) : (s.noteEn.isNotEmpty ? s.noteEn : s.note);
     final canApprove = s.status.isPending && _can(context, GamiPerm.chApprove, familyId);
     final canReject = s.status.isPending && _can(context, GamiPerm.chReject, familyId);
     return Panel(
@@ -449,7 +450,7 @@ class _SubmissionDetail extends StatelessWidget {
         if (view.reviewerName.isNotEmpty) Text('${context.t('gami.assignedTo')}: ${view.reviewerName}', style: AppText.caption),
         if (view.challenge.requirements(ar).isNotEmpty) Padding(padding: const EdgeInsets.only(top: 8), child: Text('${context.t('gami.requirements')}: ${view.challenge.requirements(ar)}', style: AppText.caption)),
         const SizedBox(height: 10),
-        Container(width: double.infinity, padding: const EdgeInsets.all(12), decoration: BoxDecoration(color: AppColors.blush, borderRadius: BorderRadius.circular(12)), child: Text(s.note.isEmpty ? context.t('gami.noNote') : s.note, style: AppText.body)),
+        Container(width: double.infinity, padding: const EdgeInsets.all(12), decoration: BoxDecoration(color: AppColors.blush, borderRadius: BorderRadius.circular(12)), child: Text(displayNote.isEmpty ? context.t('gami.noNote') : displayNote, style: AppText.body)),
         if (s.evidence.isNotEmpty) ...[const SizedBox(height: 10), Wrap(spacing: 8, runSpacing: 8, children: [for (final e in s.evidence) ClipRRect(borderRadius: BorderRadius.circular(12), child: SizedBox(width: 120, height: 120, child: AppImage(e, fit: BoxFit.cover)))])],
         if (s.reviews.isNotEmpty) ...[
           const SizedBox(height: 12),

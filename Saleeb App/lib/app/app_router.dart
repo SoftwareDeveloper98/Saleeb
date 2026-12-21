@@ -1,3 +1,5 @@
+import 'package:saleeb_app/features/settings/presentation/diagnostics_screen.dart';
+import 'package:saleeb_app/core/config/app_config.dart';
 import 'package:saleeb_app/features/accounts/presentation/user_details_page.dart';
 import 'package:saleeb_app/features/accounts/presentation/accounts_page.dart';
 import 'package:saleeb_app/features/accounts/presentation/change_password_page.dart';
@@ -5,6 +7,7 @@ import 'package:saleeb_app/features/accounts/presentation/reset_requests_page.da
 import 'package:saleeb_app/features/accounts/domain/reset_repository.dart';
 import 'package:saleeb_app/features/org/presentation/my_groups_page.dart';
 import 'package:saleeb_app/features/org/presentation/org_management_page.dart';
+import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:saleeb_app/features/dashboard/presentation/dash_modules.dart';
 import 'package:saleeb_app/features/dashboard/presentation/dashboard_shell.dart';
@@ -156,6 +159,8 @@ abstract final class AppRouter {
         state.uri.queryParameters['from'],
       ),
       routes: [
+        if (kDebugMode && AppConfig.enableLogging)
+          _page(AppRoutes.diagnostics, (_) => const DiagnosticsScreen()),
         GoRoute(
           path: AppRoutes.splash,
           builder: (_, _) => BlocProvider(

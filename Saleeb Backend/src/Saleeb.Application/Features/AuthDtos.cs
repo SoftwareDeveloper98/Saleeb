@@ -4,7 +4,7 @@ using System.ComponentModel.DataAnnotations;
 namespace Saleeb.Application.Features;
 
 
-public sealed record LoginRequest([Required, StringLength(256)] string Identifier, [Required, StringLength(128)] string Password, [StringLength(100)] string? DeviceId);
+public sealed record LoginRequest([Required, RegularExpression(@"^\d{14}$", ErrorMessage = "National ID must be 14 digits.")] string NationalId, [Required, StringLength(128)] string Password, [StringLength(100)] string? DeviceId);
 
 public sealed record RegisterRequest([Required, StringLength(200, MinimumLength = 3)] string FullName, [Required, RegularExpression(@"^\+?[0-9]{8,15}$", ErrorMessage = "Phone must be 8-15 digits.")] string Phone, [Required, StringLength(128)] string Password, [Required] Guid GradeId, [StringLength(32)] string? NationalId = null);
 
@@ -23,7 +23,7 @@ public sealed record RecoveryConfirmRequest([Required, StringLength(256, Minimum
 /// <summary>Recovery code envelope. `code` is null in production (the code is only delivered out-of-band / in demo builds) and "123456" in demo/testing.</summary>
 public sealed record RecoveryCodeDto(string? Code);
 
-/// <summary>Runtime switch deciding whether recovery codes are echoed back (demo/testing) or kept out-of-band (production), and whether legacy login identifiers (phone/email/username/legacy code) are still accepted alongside the National ID (development/testing only).</summary>
+/// <summary>Runtime recovery switches; legacy identifiers may locate an account for recovery in Development/Testing only, never for login.</summary>
 public sealed record RecoveryOptions(bool DemoMode, bool AllowLegacyIdentifiers = false);
 
 /// <summary>Universal personal QR code for any signed-in account (role-independent).</summary>

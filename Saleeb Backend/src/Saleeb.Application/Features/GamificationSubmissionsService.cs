@@ -33,14 +33,14 @@ public sealed class GamificationSubmissionsService : ServiceBase, IGamificationS
         var targets = await _db.GamiTargets.Where(t => t.TargetId == c.Id).Select(t => new { t.GroupId, t.StudentId }).ToListAsync(ct);
         if (targets.Count > 0) { if (!targets.Any(t => (t.GroupId.HasValue && s.GroupIds.Contains(t.GroupId.Value)) || t.StudentId == s.UserId)) throw ApiException.NotFound("Challenge"); }
         else if (c.GroupId.HasValue && !s.GroupIds.Contains(c.GroupId.Value)) throw ApiException.NotFound("Challenge");
-        if (string.IsNullOrWhiteSpace(r.Text) && string.IsNullOrWhiteSpace(r.MediaUrl)) throw ApiException.Validation("text", "Provide text or media.");
+        if (string.IsNullOrWhiteSpace(r.Text) && string.IsNullOrWhiteSpace(r.TextEn) && string.IsNullOrWhiteSpace(r.MediaUrl)) throw ApiException.Validation("text", "Provide text or media.");
         if (await _db.ChallengeSubmissions.AnyAsync(x => x.ChallengeId == id && x.StudentId == s.UserId && x.Status != "cancelled" && x.Status != "rejected", ct)) throw ApiException.Conflict("You already submitted this challenge.", "duplicate_submission");
-        var sub = new ChallengeSubmission { ChallengeId = id, FamilyId = familyId, StudentId = s.UserId, Text = r.Text, MediaUrl = r.MediaUrl, CreatedBy = s.UserId };
+        var sub = new ChallengeSubmission { ChallengeId = id, FamilyId = familyId, StudentId = s.UserId, Text = r.Text, TextEn = r.TextEn, MediaUrl = r.MediaUrl, CreatedBy = s.UserId };
         _db.ChallengeSubmissions.Add(sub); await _db.SaveChangesAsync(ct);
         if (!c.RequiresReview) await ApproveAsync(sub, c, null, null, ct);
         var name = await _db.Users.Where(u => u.Id == s.UserId).Select(u => u.DisplayName ?? u.FullName).FirstAsync(ct);
         var titleEn = await TitleEnAsync(id, ct);
-        return Created($"api/v1/families/{familyId}/gamification/submissions/{sub.Id}", new SubmissionDto(sub.Id, id, c.Title, s.UserId, name, sub.Text, sub.MediaUrl, sub.Status, sub.ReviewNote, sub.CreatedAt, sub.ReviewedAt, c.Points, titleEn));
+        return Created($"api/v1/families/{familyId}/gamification/submissions/{sub.Id}", new SubmissionDto(sub.Id, id, c.Title, s.UserId, name, sub.Text, sub.MediaUrl, sub.Status, sub.ReviewNote, sub.CreatedAt, sub.ReviewedAt, c.Points, titleEn, sub.TextEn));
     }
 
 
@@ -54,7 +54,7 @@ public sealed class GamificationSubmissionsService : ServiceBase, IGamificationS
         if (!string.IsNullOrWhiteSpace(status)) q = q.Where(x => x.Status == status);
         if (challengeId.HasValue) q = q.Where(x => x.ChallengeId == challengeId);
         q = p.Desc ? q.OrderBy(x => x.CreatedAt) : q.OrderByDescending(x => x.CreatedAt);
-        var page = await q.ToPagedAsync(p, x => new SubmissionDto(x.Id, x.ChallengeId, _db.Challenges.Where(c => c.Id == x.ChallengeId).Select(c => c.Title).FirstOrDefault() ?? "", x.StudentId, _db.Users.Where(u => u.Id == x.StudentId).Select(u => u.DisplayName ?? u.FullName).FirstOrDefault() ?? "", x.Text, x.MediaUrl, x.Status, x.ReviewNote, x.CreatedAt, x.ReviewedAt, _db.Challenges.Where(c => c.Id == x.ChallengeId).Select(c => c.Points).FirstOrDefault()), ct);
+        var page = await q.ToPagedAsync(p, x => new SubmissionDto(x.Id, x.ChallengeId, _db.Challenges.Where(c => c.Id == x.ChallengeId).Select(c => c.Title).FirstOrDefault() ?? "", x.StudentId, _db.Users.Where(u => u.Id == x.StudentId).Select(u => u.DisplayName ?? u.FullName).FirstOrDefault() ?? "", x.Text, x.MediaUrl, x.Status, x.ReviewNote, x.CreatedAt, x.ReviewedAt, _db.Challenges.Where(c => c.Id == x.ChallengeId).Select(c => c.Points).FirstOrDefault(), TextEn: x.TextEn), ct);
         var cids = page.Items.Select(x => x.ChallengeId).Distinct().ToList();
         var extras = await _db.GamiExtras.Where(x => cids.Contains(x.TargetId)).Select(x => new { x.TargetId, x.Json }).ToDictionaryAsync(x => x.TargetId, x => x.Json, ct);
         return new PagedResult<SubmissionDto> { Items = page.Items.Select(x => x with { ChallengeTitleEn = extras.TryGetValue(x.ChallengeId, out var j) ? TitleEnFromJson(j) : null }).ToList(), Page = page.Page, PageSize = page.PageSize, TotalCount = page.TotalCount, TotalPages = page.TotalPages, HasNext = page.HasNext, HasPrevious = page.HasPrevious };
@@ -78,7 +78,7 @@ public sealed class GamificationSubmissionsService : ServiceBase, IGamificationS
         }
         var name = await _db.Users.Where(u => u.Id == sub.StudentId).Select(u => u.DisplayName ?? u.FullName).FirstAsync(ct);
         var titleEn = await TitleEnAsync(c.Id, ct);
-        return new SubmissionDto(sub.Id, c.Id, c.Title, sub.StudentId, name, sub.Text, sub.MediaUrl, sub.Status, sub.ReviewNote, sub.CreatedAt, sub.ReviewedAt, c.Points, titleEn);
+        return new SubmissionDto(sub.Id, c.Id, c.Title, sub.StudentId, name, sub.Text, sub.MediaUrl, sub.Status, sub.ReviewNote, sub.CreatedAt, sub.ReviewedAt, c.Points, titleEn, sub.TextEn);
     }
 
 

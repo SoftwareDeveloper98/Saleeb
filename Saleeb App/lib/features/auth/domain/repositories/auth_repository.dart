@@ -9,8 +9,7 @@ abstract interface class AuthRepository {
   /// The user of the persisted session, or `null` when signed out.
   Future<Result<AppUser?>> restoreSession();
 
-  /// [identifier] is an email, a phone number or a unique ID (students: their
-  /// Student ID only). The repository recognises which one it is.
+  /// [identifier] is the user's 14-digit National ID. No other identifier is accepted for login.
   Future<Result<AppUser>> logIn({
     required String identifier,
     required String password,

@@ -12,7 +12,8 @@
   "status": "submitted",
   "submittedAtMinutesAgo": 120,
   "reviews": [],
-  "awardTxId": ""
+  "awardTxId": "",
+  "noteEn": "I attended the liturgy with my family and learned about patience."
  },
  {
   "id": "CS-02",
@@ -36,7 +37,8 @@
     "override": false
    }
   ],
-  "awardTxId": "TX-S-A1"
+  "awardTxId": "TX-S-A1",
+  "noteEn": "I attended and participated in the hymns."
  },
  {
   "id": "CS-03",
@@ -60,7 +62,8 @@
     "override": false
    }
   ],
-  "awardTxId": ""
+  "awardTxId": "",
+  "noteEn": "I read."
  },
  {
   "id": "CS-04",
@@ -75,7 +78,8 @@
   "status": "submitted",
   "submittedAtMinutesAgo": 300,
   "reviews": [],
-  "awardTxId": ""
+  "awardTxId": "",
+  "noteEn": "I read John 1 through 7, and I liked the verse about life."
  },
  {
   "id": "CS-05",
@@ -99,7 +103,8 @@
     "override": false
    }
   ],
-  "awardTxId": "TX-S-A2"
+  "awardTxId": "TX-S-A2",
+  "noteEn": "I helped my neighbor carry his bags."
  },
  {
   "id": "CS-06",
@@ -114,7 +119,8 @@
   "status": "submitted",
   "submittedAtMinutesAgo": 200,
   "reviews": [],
-  "awardTxId": ""
+  "awardTxId": "",
+  "noteEn": "The summary: God is love."
  },
  {
   "id": "CS-07",
@@ -138,6 +144,7 @@
     "override": false
    }
   ],
-  "awardTxId": "TX-S-B1"
+  "awardTxId": "TX-S-B1",
+  "noteEn": "We talked about forgiveness."
  }
 ]

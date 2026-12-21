@@ -52,6 +52,8 @@ param(
     [string]$ConnectionString = '',
     [string]$PublicBaseUrl = '',
     [string]$AdminPhone = '01000000000',
+    [ValidatePattern('^\d{14}$')]
+    [string]$AdminNationalId = '30000000000001',
     [string]$AdminPassword = 'Admin@123',
     [bool]$DemoData = $true,
     [ValidateSet('Sync', 'InsertMissing')]
@@ -139,7 +141,7 @@ $appliedEnv = @(
     'ASPNETCORE_ENVIRONMENT', 'ASPNETCORE_URLS', 'Https__Redirect', 'Jwt__SigningKey',
     'ConnectionStrings__Default', 'Database__Provider', 'Database__ApplyMigrationsOnStartup',
     'Cors__AllowedOrigins__0', 'Storage__Path', 'Storage__PublicBaseUrl',
-    'Seed__AdminPhone', 'Seed__AdminPassword', 'Seed__AdminName', 'Seed__DemoData', 'Seed__DemoDataMode', 'Seed__DemoPassword', 'Seed__DemoAdminPassword', 'Seed__ResetPasswords', 'Swagger__Enabled'
+    'Seed__AdminPhone', 'Seed__AdminNationalId', 'Seed__AdminPassword', 'Seed__AdminName', 'Seed__DemoData', 'Seed__DemoDataMode', 'Seed__DemoPassword', 'Seed__DemoAdminPassword', 'Seed__ResetPasswords', 'Swagger__Enabled'
 )
 $env:ASPNETCORE_ENVIRONMENT = 'Production'
 $env:ASPNETCORE_URLS = "http://127.0.0.1:$Port"
@@ -152,6 +154,7 @@ $env:Cors__AllowedOrigins__0 = $WebOrigin
 $env:Storage__Path = $storageDir
 $env:Storage__PublicBaseUrl = $PublicBaseUrl
 $env:Seed__AdminPhone = $AdminPhone
+$env:Seed__AdminNationalId = $AdminNationalId
 $env:Seed__AdminPassword = $AdminPassword
 $env:Seed__AdminName = 'Administrator'
 $env:Seed__DemoData = $(if ($DemoData) { 'true' } else { 'false' })

@@ -9,6 +9,7 @@ import 'package:saleeb_app/app/injection_container.dart';
 import 'package:saleeb_app/core/constants/app_colors.dart';
 import 'package:saleeb_app/core/constants/app_strings.dart';
 import 'package:saleeb_app/core/l10n/l10n.dart';
+import 'package:saleeb_app/core/layout/responsive.dart';
 import 'package:saleeb_app/core/logging/logger_service.dart';
 import 'package:saleeb_app/core/theme/app_theme.dart';
 import 'package:saleeb_app/core/widgets/app_error_boundary.dart';
@@ -120,12 +121,11 @@ class _SaleebAppState extends State<SaleebApp> with WidgetsBindingObserver {
           builder: (context, child) {
             Widget content = _SessionScope(child: child ?? const SizedBox.shrink());
             content = _SeasonLayers(child: content);
-            // Keeps phone-shaped layouts readable on very wide web windows.
-            content = Center(
-              child: ConstrainedBox(
-                constraints: const BoxConstraints(maxWidth: 1100),
-                child: content,
-              ),
+            // Give phone/tablet layouts a sensible desktop canvas without
+            // forcing a minimum width or clipping resized browser windows.
+            content = ColoredBox(
+              color: AppColors.cream,
+              child: ResponsiveViewport(maxWidth: 1440, child: content),
             );
             return Directionality(
               textDirection: locale.languageCode == 'ar' ? TextDirection.rtl : TextDirection.ltr,

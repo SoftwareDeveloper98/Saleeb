@@ -9,7 +9,9 @@
   "minutesAgo": 30,
   "reactions": {
    "like": 2
-  }
+  },
+  "textAr": "حاضر يا أبونا!",
+  "textEn": "I will, Father!"
  },
  {
   "id": "CM-02",
@@ -21,7 +23,9 @@
   "minutesAgo": 28,
   "reactions": {
    "like": 1
-  }
+  },
+  "textAr": "ربنا يباركك يا مينا",
+  "textEn": "God bless you, Mina."
  },
  {
   "id": "CM-03",
@@ -31,7 +35,9 @@
   "authorId": "STU-0003",
   "text": "فعلاً كان درس جميل",
   "minutesAgo": 150,
-  "reactions": {}
+  "reactions": {},
+  "textAr": "فعلاً كان درس جميل",
+  "textEn": "It really was a wonderful lesson."
  },
  {
   "id": "CM-04",
@@ -41,6 +47,8 @@
   "authorId": "STU-0002",
   "text": "ميرسي على الفيديو",
   "minutesAgo": 60,
-  "reactions": {}
+  "reactions": {},
+  "textAr": "ميرسي على الفيديو",
+  "textEn": "Thanks for the video!"
  }
 ]

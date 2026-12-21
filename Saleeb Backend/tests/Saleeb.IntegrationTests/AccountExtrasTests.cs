@@ -15,7 +15,8 @@ public class AccountExtrasTests
         var sec = await _t.ClientAsync(_t.SecA); var admin = await _t.ClientAsync(_t.Admin); var secB = await _t.ClientAsync(_t.SecB);
         var phone = "0129" + Random.Shared.Next(1000000, 9999999);
         var c = await sec.PostAsJsonAsync(A, new { role = "student", fullName = "Guard Test", phone, familyId = _t.FamA, groupId = _t.GroupA1, guardianName = "Dad", guardianPhone = "01234567890" });
-        Assert.Equal(HttpStatusCode.Created, c.StatusCode); var id = (await c.J()).GetProperty("id").GetGuid();
+        Assert.Equal(HttpStatusCode.Created, c.StatusCode); var created = await c.J(); var id = created.GetProperty("id").GetGuid();
+        Assert.Matches(@"^\d{14}$", created.GetProperty("nationalId").GetString()!);
         var d = await (await sec.GetAsync($"{A}/{id}")).J();
         Assert.Equal("Dad", d.GetProperty("guardianName").GetString());
         // an update that omits the guardian keeps it; "" clears it
@@ -28,7 +29,7 @@ public class AccountExtrasTests
         Assert.Equal(HttpStatusCode.NotFound, (await secB.PostAsJsonAsync($"{A}/{id}/set-password", new { password = "Newpass123!" })).StatusCode);
         Assert.Equal(HttpStatusCode.BadRequest, (await sec.PostAsJsonAsync($"{A}/{id}/set-password", new { password = "1" })).StatusCode);
         Assert.Equal(HttpStatusCode.NoContent, (await sec.PostAsJsonAsync($"{A}/{id}/set-password", new { password = "Newpass123!" })).StatusCode);
-        var login = await _t.Factory.CreateClient().PostAsJsonAsync("/api/v1/auth/login", new { identifier = phone, password = "Newpass123!" });
+        var login = await _t.Factory.CreateClient().PostAsJsonAsync("/api/v1/auth/login", new { nationalId = _t.NationalIdOf(id), password = "Newpass123!" });
         Assert.Equal(HttpStatusCode.OK, login.StatusCode);
         // history: the secretary sees actions about their accounts; another family does not
         var hist = await (await sec.GetAsync($"{A}/history")).J();
@@ -41,7 +42,7 @@ public class AccountExtrasTests
         // delete: only an admin
         Assert.Equal(HttpStatusCode.Forbidden, (await sec.DeleteAsync($"{A}/{id}")).StatusCode);
         Assert.Equal(HttpStatusCode.NoContent, (await admin.DeleteAsync($"{A}/{id}")).StatusCode);
-        Assert.NotEqual(HttpStatusCode.OK, (await _t.Factory.CreateClient().PostAsJsonAsync("/api/v1/auth/login", new { identifier = phone, password = "Newpass123!" })).StatusCode);
+        Assert.NotEqual(HttpStatusCode.OK, (await _t.Factory.CreateClient().PostAsJsonAsync("/api/v1/auth/login", new { nationalId = _t.NationalIdOf(id), password = "Newpass123!" })).StatusCode);
         Assert.Equal(HttpStatusCode.BadRequest, (await admin.DeleteAsync($"{A}/{_t.Admin}")).StatusCode); // not yourself
     }
 }

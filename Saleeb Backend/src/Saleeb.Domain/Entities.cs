@@ -225,6 +225,7 @@ public class ChallengeSubmission : BaseEntity
     public Guid FamilyId { get; set; }
     public Guid StudentId { get; set; }
     public string? Text { get; set; }
+    public string? TextEn { get; set; }
     public string? MediaUrl { get; set; }
     public string Status { get; set; } = "pending"; // pending | approved | rejected | cancelled
     public Guid? ReviewedBy { get; set; }

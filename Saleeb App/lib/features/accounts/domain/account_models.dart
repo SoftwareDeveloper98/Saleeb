@@ -46,17 +46,15 @@ class AccountDraft {
 }
 
 class CreatedAccount {
-  CreatedAccount({required this.id, required this.accountId, required this.fullName, required this.role, this.loginIdentifiers = const [], this._initialPassword});
+  CreatedAccount({required this.id, required this.accountId, required this.fullName, required this.role, required this.nationalId, this._initialPassword});
 
   final String id;
 
-  /// The unique ID the person logs in with (the Student ID for students).
+  /// A familiar account/reference ID (for example a student ID); it is not a login credential.
   final String accountId;
+  final String nationalId;
   final String fullName;
   final UserRole role;
-
-  /// Everything the person can sign in with (email, phone, ID).
-  final List<String> loginIdentifiers;
 
   String? _initialPassword;
 

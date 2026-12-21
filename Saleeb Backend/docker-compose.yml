@@ -65,6 +65,7 @@ services:
       Storage__PublicBaseUrl: ${PUBLIC_BASE_URL:-https://api.example.com}
       Seed__AdminName: ${ADMIN_NAME:-Administrator}
       Seed__AdminPhone: ${ADMIN_PHONE:?set ADMIN_PHONE in .env}
+      Seed__AdminNationalId: ${ADMIN_NATIONAL_ID:?set ADMIN_NATIONAL_ID in .env (14 digits)}
       Seed__AdminPassword: ${ADMIN_PASSWORD:?set ADMIN_PASSWORD in .env}
       Swagger__Enabled: ${SWAGGER_ENABLED:-false}
       # OpenTelemetry is opt-in: leave the endpoint empty to disable OTLP export (logs still go to console + file).

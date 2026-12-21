@@ -245,7 +245,7 @@ Creates an account. The caller's role must outrank the new role (admin may creat
 | accountId | string |  |  |
 | fullName | string |  |  |
 | role | string |  |  |
-| loginIdentifiers | string[] |  |  |
+| nationalId | string | yes | The sole login identifier; share securely with the user. |
 | generatedPassword | string \\| null |  |  |
 
 </details>
@@ -891,7 +891,7 @@ Counts by status and the attendance rate for the caller's groups in a date range
 
 ### `POST /api/v1/auth/login`
 
-Signs in with phone, email or account id + password.
+Signs in using a 14-digit National ID and password only. Phone numbers, emails, usernames, and legacy account codes are not accepted.
 
 Locks the account for 10 minutes after 5 consecutive failures. Rate limited per IP. Errors: 400 validation, 401 invalid credentials, 423 locked.
 
@@ -905,7 +905,7 @@ Locks the account for 10 minutes after 5 consecutive failures. Rate limited per 
 
 | Field | Type | Required | Notes |
 |---|---|---|---|
-| identifier | string |  |  |
+| nationalId | string | yes | Exactly 14 digits. |
 | password | string |  |  |
 | deviceId | string \\| null |  |  |
 
@@ -4549,8 +4549,9 @@ A student submits evidence for an active challenge of their family/group (self.s
 
 | Field | Type | Required | Notes |
 |---|---|---|---|
-| text | string \\| null |  |  |
+| text | string \\| null |  | Arabic text (optional when English text or media is supplied). |
 | mediaUrl | string \\| null |  |  |
+| textEn | string \\| null |  | English translation (optional). |
 
 **`SubmissionDto`**
 
@@ -4568,6 +4569,8 @@ A student submits evidence for an active challenge of their family/group (self.s
 | createdAt | ISO-8601 UTC |  |  |
 | reviewedAt | ISO-8601 UTC \\| null |  |  |
 | points | integer (int32) |  |  |
+| challengeTitleEn | string \\| null |  | English challenge title when available. |
+| textEn | string \\| null |  | English translation of the submission. |
 
 </details>
 

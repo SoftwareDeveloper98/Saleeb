@@ -84,7 +84,7 @@ class _RegisterPageState extends State<RegisterPage> {
           AppDialogs.success(
             context,
             title: context.t('auth.registerDone'),
-            message: context.t('auth.registerDoneMsg', {'name': user.displayName, 'id': user.accountId}),
+            message: context.t('auth.registerDoneMsg', {'name': user.displayName, 'id': user.nationalId ?? ''}),
           ).then((_) {
             if (context.mounted) context.read<AuthBloc>().add(AuthSignedIn(user));
           });

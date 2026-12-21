@@ -41,7 +41,7 @@ public class OpsHardeningTests
         var okId = CorrelationHeader(ok);
         Assert.False(string.IsNullOrWhiteSpace(okId));
 
-        var bad = await anon.PostAsJsonAsync("/api/v1/auth/login", new { identifier = "no-such-account", password = "wrong" });
+        var bad = await anon.PostAsJsonAsync("/api/v1/auth/login", new { nationalId = "39999999999999", password = "wrong" });
         Assert.Equal(HttpStatusCode.Unauthorized, bad.StatusCode);
         Assert.Equal("application/problem+json", bad.Content.Headers.ContentType?.MediaType);
         var problem = await bad.J();
@@ -50,7 +50,7 @@ public class OpsHardeningTests
         Assert.Equal(traceId, CorrelationHeader(bad));
 
         // Model-state validation responses carry the same content type, traceId and header.
-        var validation = await anon.PostAsJsonAsync("/api/v1/auth/login", new { identifier = "", password = "" });
+        var validation = await anon.PostAsJsonAsync("/api/v1/auth/login", new { nationalId = "", password = "" });
         Assert.Equal(HttpStatusCode.BadRequest, validation.StatusCode);
         Assert.Equal("application/problem+json", validation.Content.Headers.ContentType?.MediaType);
         var validationTrace = (await validation.J()).GetProperty("traceId").GetString();
@@ -134,11 +134,11 @@ public class OpsHardeningTests
     {
         using var factory = new OverrideFactory(new Dictionary<string, string?> { ["RateLimit:AuthPerMinute"] = "1" });
         var c = factory.CreateClient();
-        var phone = _t.PhoneOf(_t.StuA1);
-        var first = await c.PostAsJsonAsync("/api/v1/auth/login", new { identifier = phone, password = TestApp.Pw });
+        var nationalId = _t.NationalIdOf(_t.StuA1);
+        var first = await c.PostAsJsonAsync("/api/v1/auth/login", new { nationalId, password = TestApp.Pw });
         Assert.Equal(HttpStatusCode.OK, first.StatusCode);
 
-        var r = await c.PostAsJsonAsync("/api/v1/auth/login", new { identifier = phone, password = TestApp.Pw });
+        var r = await c.PostAsJsonAsync("/api/v1/auth/login", new { nationalId, password = TestApp.Pw });
         Assert.Equal((HttpStatusCode)429, r.StatusCode);
         Assert.Equal("application/problem+json", r.Content.Headers.ContentType?.MediaType);
         var j = await r.J();

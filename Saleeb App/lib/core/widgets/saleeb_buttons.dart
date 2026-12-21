@@ -45,8 +45,8 @@ class _PrimaryButtonState extends State<PrimaryButton> {
           onTapCancel: () => setState(() => _down = false),
           onTap: _enabled ? widget.onPressed : null,
           child: Container(
-            height: widget.dense ? 42 : 54,
-            padding: const EdgeInsets.symmetric(horizontal: 22),
+            constraints: BoxConstraints(minHeight: widget.dense ? 42 : 54),
+            padding: const EdgeInsets.symmetric(horizontal: 22, vertical: 8),
             decoration: BoxDecoration(
               gradient: widget.gold
                   ? AppColors.goldGradient
@@ -83,6 +83,8 @@ class _PrimaryButtonState extends State<PrimaryButton> {
                       Flexible(
                         child: Text(
                           widget.label,
+                          maxLines: 2,
+                          textAlign: TextAlign.center,
                           overflow: TextOverflow.ellipsis,
                           style: AppText.button.copyWith(
                             color: fg,
@@ -126,8 +128,8 @@ class SecondaryButton extends StatelessWidget {
         customBorder: const StadiumBorder(),
         onTap: onPressed,
         child: Container(
-          height: 50,
-          padding: const EdgeInsets.symmetric(horizontal: 22),
+          constraints: const BoxConstraints(minHeight: 50),
+          padding: const EdgeInsets.symmetric(horizontal: 22, vertical: 8),
           alignment: Alignment.center,
           child: Row(
             mainAxisSize: MainAxisSize.min,
@@ -139,6 +141,8 @@ class SecondaryButton extends StatelessWidget {
               Flexible(
                 child: Text(
                   label,
+                  maxLines: 2,
+                  textAlign: TextAlign.center,
                   overflow: TextOverflow.ellipsis,
                   style: AppText.h3.copyWith(color: AppColors.wine),
                 ),

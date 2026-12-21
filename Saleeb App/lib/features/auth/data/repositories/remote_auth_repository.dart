@@ -80,7 +80,7 @@ class RemoteAuthRepository implements AuthRepository {
       }
       if (api.hasField('current')) return const WrongCurrentPasswordFailure();
       if (api.hasField('confirm')) return const PasswordMismatchFailure();
-      if (api.hasField('identifier')) return const EmptyCredentialsFailure();
+      if (api.hasField('nationalId')) return const EmptyCredentialsFailure();
       return ValidationFailure(api.message);
     }
     return DioClient.mapError(e);
@@ -120,7 +120,7 @@ class RemoteAuthRepository implements AuthRepository {
       final res = await _dio.post<Map<String, dynamic>>(
         'auth/login',
         data: {
-          'identifier': identifier.trim(),
+          'nationalId': identifier.trim(),
           'password': password,
           if (deviceId != null) 'deviceId': deviceId,
         },
