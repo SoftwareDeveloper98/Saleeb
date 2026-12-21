@@ -1,6 +1,8 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:saleeb_app/core/l10n/l10n.dart';
+import 'package:saleeb_app/core/l10n/translations_ar.dart';
+import 'package:saleeb_app/core/l10n/translations_en.dart';
 import 'package:saleeb_app/core/widgets/osrety_brand.dart';
 
 void main() {
@@ -21,7 +23,7 @@ void main() {
     expect(find.text('Osrety'), findsOneWidget);
     expect(find.text('أسرتي'), findsOneWidget);
     expect(find.text('“My family”'), findsOneWidget);
-    expect(find.text(enStrings['app.description']), findsOneWidget);
+    expect(find.text(enStrings['app.description']!), findsOneWidget);
   });
 
   testWidgets('keeps the identity and description localized in Arabic', (tester) async {
@@ -29,6 +31,6 @@ void main() {
     expect(find.text('Osrety'), findsOneWidget);
     expect(find.text('أسرتي'), findsOneWidget);
     expect(find.text('“My family”'), findsOneWidget);
-    expect(find.text(arStrings['app.description']), findsOneWidget);
+    expect(find.text(arStrings['app.description']!), findsOneWidget);
   });
 }
