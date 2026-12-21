@@ -1,6 +1,6 @@
 # Family-based Home Page & In-App Introduction content
 
-Every family (أسرة صليب, أسرة العذراء, any future one) owns **its own** Home Page
+Every family (أسرتي, أسرة العذراء, any future one) owns **its own** Home Page
 layout, Daily Verses and In-App Introduction. Nothing is shared between
 families unless an admin copies it explicitly (the copy is a new record owned by
 the other family).
@@ -37,7 +37,7 @@ its own models, keys and completion tracking. It is untouched.
   Preview, Publishing & Scheduling), Content Permissions, Content Statistics.
 * The header shows the family and a breadcrumb
   `Admin Dashboard / Content Management / <family> / <area> / <section>`.
-  The family switcher keeps the **area and section** (Daily Verse of صليب →
+  The family switcher keeps the **area and section** (Daily Verse of Osrety →
   Daily Verse of العذراء). Every body is keyed by family + section so no state
   survives a switch.
 * The route's family id is **not trusted**: the workspace checks

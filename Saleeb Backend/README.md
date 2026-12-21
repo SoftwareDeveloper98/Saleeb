@@ -1,8 +1,8 @@
-# Saleeb (أسرة صليب) — ASP.NET Core Web API
+# Osrety — ASP.NET Core Web API
 
-Production-oriented **single backend monolith** for the **Saleeb** Flutter church-student app (Android, iOS, Web/PWA). .NET 10, EF Core 10, SQL Server (Development on this PC and Production) or SQLite (automated tests only), JWT + rotating refresh tokens, role + permission + family/group scope enforcement on the server.
+Production-oriented **single backend monolith** for the **Osrety (أسرتي)** Flutter church-student app (Android, iOS, Web/PWA). .NET 10, EF Core 10, SQL Server (Development on this PC and Production) or SQLite (automated tests only), JWT + rotating refresh tokens, role + permission + family/group scope enforcement on the server.
 
-This solution merges the original **Saleeb Backend 1** (the API contract used by the Flutter app) and the unique modules of **Saleeb Backend 2** (Scripture and Church Management) into one cleanly layered codebase. See section 8. It follows clean-architecture conventions (layering, sealed types, XML-doc rationale, NetArchTest architecture rules, Serilog + OpenTelemetry wiring) while deliberately preserving Saleeb's service-based use cases and the Flutter HTTP contract — see section 9.
+This solution merges the original **Saleeb Backend 1** (the API contract used by the Flutter app) and the unique modules of **Saleeb Backend 2** (Scripture and Church Management) into one cleanly layered codebase. See section 8. It follows clean-architecture conventions (layering, sealed types, XML-doc rationale, NetArchTest architecture rules, Serilog + OpenTelemetry wiring) while deliberately preserving the existing service-based use cases and the Flutter HTTP contract — see section 9.
 
 ```
 Saleeb Backend/

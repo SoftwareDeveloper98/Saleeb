@@ -19,7 +19,7 @@ void main() {
   setUp(() {
     seq = 0;
     families = [
-      {'id': 'FAM-001', 'name': 'صليب', 'secretaryUserId': 'SEC-1', 'enabled': true},
+      {'id': 'FAM-001', 'name': 'أسرتي', 'secretaryUserId': 'SEC-1', 'enabled': true},
       {'id': 'FAM-002', 'name': 'العذراء', 'secretaryUserId': null, 'enabled': true},
     ];
     people = {

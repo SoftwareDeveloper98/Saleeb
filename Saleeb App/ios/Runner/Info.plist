@@ -9,6 +9,7 @@
 			<string>com.saleeb.app</string>
 			<key>CFBundleURLSchemes</key>
 			<array>
+				<string>osrety</string>
 				<string>saleeb</string>
 			</array>
 		</dict>
@@ -20,7 +21,7 @@
 	<key>CFBundleDevelopmentRegion</key>
 	<string>$(DEVELOPMENT_LANGUAGE)</string>
 	<key>CFBundleDisplayName</key>
-	<string>صليب</string>
+	<string>Osrety</string>
 	<key>CFBundleExecutable</key>
 	<string>$(EXECUTABLE_NAME)</string>
 	<key>CFBundleIdentifier</key>
@@ -28,7 +29,7 @@
 	<key>CFBundleInfoDictionaryVersion</key>
 	<string>6.0</string>
 	<key>CFBundleName</key>
-	<string>saleeb_app</string>
+	<string>Osrety</string>
 	<key>CFBundlePackageType</key>
 	<string>APPL</string>
 	<key>CFBundleShortVersionString</key>
@@ -44,7 +45,7 @@
 	<key>NSMicrophoneUsageDescription</key>
 	<string>لتسجيل الصوت عند تصوير فيديو داخل التطبيق.</string>
 	<key>NSCameraUsageDescription</key>
-	<string>صليب يحتاج الكاميرا لمسح كود الحضور (QR).</string>
+	<string>يستخدم Osrety الكاميرا لمسح رموز الحضور QR.</string>
 	<key>UIApplicationSceneManifest</key>
 	<dict>
 		<key>UIApplicationSupportsMultipleScenes</key>

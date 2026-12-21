@@ -137,7 +137,7 @@ class Redemption extends Equatable {
   final String id;
   final Reward reward;
 
-  /// Human readable coupon code. The QR encodes `saleeb://coupon?...`.
+  /// Human readable coupon code. The QR encodes `osrety://coupon?...`. Legacy Saleeb codes remain readable where supported.
   final String code;
   final String studentId;
 

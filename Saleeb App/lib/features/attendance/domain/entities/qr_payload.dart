@@ -19,7 +19,8 @@ class QrPayload extends Equatable {
     this.token,
   });
 
-  static const scheme = 'saleeb';
+  static const scheme = 'osrety';
+  static const legacyScheme = 'saleeb';
   static const host = 'attendance';
   static const version = '1';
 
@@ -51,7 +52,11 @@ class QrPayload extends Equatable {
     final signed = _parseSigned(raw.trim());
     if (signed != null) return signed;
     final uri = Uri.tryParse(raw.trim());
-    if (uri == null || uri.scheme != scheme || uri.host != host) return null;
+    if (uri == null ||
+        (uri.scheme != scheme && uri.scheme != legacyScheme) ||
+        uri.host != host) {
+      return null;
+    }
     final params = uri.queryParameters;
     if (params['v'] != version) return null;
     final sid = params['sid'];

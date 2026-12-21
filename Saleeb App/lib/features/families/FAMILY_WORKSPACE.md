@@ -30,7 +30,7 @@ Everything runs on mock JSON. Sections marked **PROPOSED** describe the backend 
 Same rules as `accounts/USER_MANAGEMENT.md`, with the family scope above. Global admin copy rows carry the family name. Passwords, hashes and tokens are never copied; national ID and notes need explicit grants.
 
 ## 4. Mock data
-`assets/mock/church`: FAM-001 أسرة صليب (3 stages), FAM-002 أسرة العذراء (1 stage, 1 group), FAM-003 empty family. Each has its own secretary, assistant, servant and students (FAM-002: SEC-1002, AST-1007, SVT-1008, STU-0012, STU-0013). FAM-002 is small; add rows to the `church` and `auth` JSON files to grow it.
+`assets/mock/church`: FAM-001 أسرتي (3 stages), FAM-002 أسرة العذراء (1 stage, 1 group), FAM-003 empty family. Each has its own secretary, assistant, servant and students (FAM-002: SEC-1002, AST-1007, SVT-1008, STU-0012, STU-0013). FAM-002 is small; add rows to the `church` and `auth` JSON files to grow it.
 
 ## 5. Tests
 - `test/families/family_isolation_test.dart` (repository level, needs `flutter test`): admin global vs scoped lists, both secretaries refused across families (list, profile, copy, bulk, create, move), assistant/servant/student reach, audit.

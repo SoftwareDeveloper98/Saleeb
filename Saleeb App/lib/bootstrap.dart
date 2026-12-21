@@ -27,6 +27,7 @@ Future<void> bootstrap(AppFlavor flavor) async {
   await runZonedGuarded<Future<void>>(
     () async {
       WidgetsFlutterBinding.ensureInitialized();
+      AppConfig.validateReleaseConfiguration();
       // Clean web URLs (/shared/events/EV-01) so deep links and PWA routes match the app routes.
       usePathUrlStrategy();
       AppFlavor.current = flavor;

@@ -1,0 +1,4 @@
+"CFBundleDisplayName" = "أسرتي";
+"NSCameraUsageDescription" = "يستخدم Osrety الكاميرا لمسح رموز الحضور QR.";
+"NSMicrophoneUsageDescription" = "تسجيل الصوت عند إنشاء فيديو في Osrety.";
+"NSPhotoLibraryUsageDescription" = "اختيار الصور ومقاطع الفيديو لمشاركتها في Osrety.";

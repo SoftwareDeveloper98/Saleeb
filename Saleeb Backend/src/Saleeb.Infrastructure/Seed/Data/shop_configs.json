@@ -2,7 +2,7 @@
  {
   "familyId": "FAM-001",
   "enabled": true,
-  "titleAr": "متجر أسرة صليب",
+  "titleAr": "متجر أسرتي",
   "titleEn": "Saleeb Family Shop",
   "accent": "#6D1B3A",
   "orderExpiryDays": 14,
@@ -14,7 +14,7 @@
    "icon": "stars",
    "color": "#C9A227",
    "format": "amountName",
-   "descriptionAr": "عملة أسرة صليب",
+   "descriptionAr": "عملة أسرتي",
    "descriptionEn": "Saleeb family currency",
    "active": true
   }

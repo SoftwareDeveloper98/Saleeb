@@ -286,18 +286,65 @@ class _ChatRoomPageState extends State<ChatRoomPage> {
     }
   }
 
+  Future<void> _confirmSafetyAction(PersonInfo person, {required bool currentlyBlocked}) async {
+    final actionKey = currentlyBlocked ? 'block.unblock' : 'block.action';
+    final yes = await showDialog<bool>(
+      context: context,
+      builder: (dialogContext) => AlertDialog(
+        title: Text(context.t(actionKey)),
+        content: Text(context.t(currentlyBlocked ? 'block.unblockConfirm' : 'block.confirm', {'name': person.displayName})),
+        actions: [
+          TextButton(onPressed: () => Navigator.pop(dialogContext, false), child: Text(context.t('common.cancel'))),
+          TextButton(onPressed: () => Navigator.pop(dialogContext, true), child: Text(context.t(actionKey))),
+        ],
+      ),
+    );
+    if (yes != true || !mounted) return;
+    final chat = context.read<ChatRoomCubit>();
+    final failure = currentlyBlocked
+        ? await chat.unblockUser(person.id)
+        : await chat.blockUser(person.id);
+    if (!mounted) return;
+    if (failure != null) {
+      showFailure(context, failure);
+    } else {
+      showAppSnack(context, context.t(currentlyBlocked ? 'block.removed' : 'block.done'));
+    }
+  }
+
   @override
   Widget build(BuildContext context) {
-    final title = context.select<ChatRoomCubit, String>((c) => c.state.data?.conversation.title ?? '');
+    final activeRoom = context.select<ChatRoomCubit, ChatRoom?>((c) => c.state.data);
+    final title = activeRoom?.conversation.title ?? '';
     return SaleebPage(
       title: title.isEmpty ? context.t('chat.title') : title,
       onBack: context.backOrHome,
-      trailing: IconButton(
-        onPressed: () => setState(() {
-          _searching = !_searching;
-          _filter = '';
-        }),
-        icon: Icon(Icons.search, color: AppColors.gold),
+      trailing: Row(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          IconButton(
+            onPressed: () => setState(() {
+              _searching = !_searching;
+              _filter = '';
+            }),
+            icon: Icon(Icons.search, color: AppColors.gold),
+          ),
+          if (activeRoom != null && !activeRoom.conversation.isGroup && activeRoom.conversation.other != null)
+            PopupMenuButton<String>(
+              tooltip: context.t('chat.safetyActions'),
+              onSelected: (action) => _confirmSafetyAction(
+                activeRoom.conversation.other!,
+                currentlyBlocked: action == 'unblock',
+              ),
+              itemBuilder: (context) => [
+                PopupMenuItem(
+                  value: activeRoom.otherBlockedByMe ? 'unblock' : 'block',
+                  child: Text(context.t(activeRoom.otherBlockedByMe ? 'block.unblock' : 'block.action')),
+                ),
+              ],
+              icon: Icon(Icons.more_vert, color: AppColors.gold),
+            ),
+        ],
       ),
       child: Column(
         children: [
@@ -399,6 +446,21 @@ class _Bubble extends StatelessWidget {
   final ChatMessage message;
   final bool showName;
 
+  Future<void> _reportMessage(BuildContext context) async {
+    final chat = context.read<ChatRoomCubit>();
+    final familyId = chat.viewer.familyId;
+    if (familyId == null) return;
+    final reason = await pickReportReason(context);
+    if (reason == null || !context.mounted) return;
+    final failure = await chat.reportMessage(familyId, message.id, reason);
+    if (!context.mounted) return;
+    if (failure != null) {
+      showFailure(context, failure);
+    } else {
+      showAppSnack(context, context.t('report.sent'));
+    }
+  }
+
   @override
   Widget build(BuildContext context) {
     final mine = message.mine;
@@ -410,7 +472,7 @@ class _Bubble extends StatelessWidget {
           final e = await showDialog<String>(
             context: context,
             builder: (ctx) => SimpleDialog(
-              children: [
+                children: [
                 Row(
                   mainAxisAlignment: MainAxisAlignment.center,
                   children: [
@@ -418,10 +480,25 @@ class _Bubble extends StatelessWidget {
                       IconButton(onPressed: () => Navigator.of(ctx).pop(e), icon: Text(e, style: const TextStyle(fontSize: 26))),
                   ],
                 ),
+                if (!mine && context.read<ChatRoomCubit>().viewer.familyId != null)
+                  SimpleDialogOption(
+                    onPressed: () => Navigator.of(ctx).pop('report_message'),
+                    child: Row(
+                      children: [
+                        const Icon(Icons.flag_outlined),
+                        const SizedBox(width: 10),
+                        Text(context.t('report.action')),
+                      ],
+                    ),
+                  ),
               ],
             ),
           );
-          if (e != null && context.mounted) await context.read<ChatRoomCubit>().react(message.id, e);
+          if (e == 'report_message' && context.mounted) {
+            await _reportMessage(context);
+          } else if (e != null && context.mounted) {
+            await context.read<ChatRoomCubit>().react(message.id, e);
+          }
         },
         child: ConstrainedBox(
           constraints: BoxConstraints(maxWidth: MediaQuery.sizeOf(context).width * 0.75),

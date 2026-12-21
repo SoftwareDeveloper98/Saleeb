@@ -8,17 +8,16 @@ import 'package:saleeb_app/core/config/app_flavor.dart';
 import 'package:saleeb_app/core/config/app_config.dart';
 import 'package:saleeb_app/core/constants/app_colors.dart';
 import 'package:saleeb_app/core/l10n/l10n.dart';
-import 'package:saleeb_app/core/push/push_service.dart';
 import 'package:saleeb_app/core/routing/deep_links.dart';
 import 'package:saleeb_app/core/routing/nav.dart';
 import 'package:saleeb_app/core/storage/local_storage.dart';
 import 'package:saleeb_app/core/theme/app_text_theme.dart';
 import 'package:saleeb_app/core/widgets/animations.dart';
-import 'package:saleeb_app/core/widgets/app_snack.dart';
 import 'package:saleeb_app/core/widgets/saleeb_buttons.dart';
 import 'package:saleeb_app/core/widgets/saleeb_card.dart';
 import 'package:saleeb_app/core/widgets/saleeb_header.dart';
 import 'package:saleeb_app/core/widgets/user_avatar.dart';
+import 'package:saleeb_app/core/widgets/osrety_brand.dart';
 import 'package:saleeb_app/features/auth/presentation/bloc/auth_bloc.dart';
 import 'package:saleeb_app/features/chat/domain/chat_domain.dart';
 import 'package:saleeb_app/features/family_content/presentation/content_widgets.dart' show ContentAsync;
@@ -179,15 +178,9 @@ class _SettingsPageState extends State<SettingsPage> {
                     },
                   ),
                 const SizedBox(height: 4),
-                SecondaryButton(
-                  icon: Icons.notifications_active_outlined,
-                  label: context.t('settings.enablePush'),
-                  onPressed: () async {
-                    final ok = await sl<PushService>().requestPermission();
-                    if (context.mounted) {
-                      showAppSnack(context, context.t(ok ? 'settings.pushOn' : 'settings.pushUnavailable'));
-                    }
-                  },
+                Text(
+                  context.t('settings.pushUnavailable'),
+                  style: AppText.body.copyWith(color: AppColors.textMuted),
                 ),
               ],
             ),
@@ -300,6 +293,10 @@ class _AboutPageState extends State<AboutPage> {
       child: ListView(
         padding: const EdgeInsets.all(16),
         children: [
+          const Padding(
+            padding: EdgeInsets.only(bottom: 20),
+            child: OsretyBrand(scale: 0.85, showIcon: true, showDescription: true),
+          ),
           for (final r in rows)
             SaleebCard(
               margin: const EdgeInsets.only(bottom: 10),
@@ -313,7 +310,7 @@ class _AboutPageState extends State<AboutPage> {
               ),
             ),
           TextButton(
-            onPressed: () => showLicensePage(context: context, applicationName: 'أسرة صليب'),
+            onPressed: () => showLicensePage(context: context, applicationName: context.t('app.name')),
             child: Text(context.t('about.licenses')),
           ),
         ],

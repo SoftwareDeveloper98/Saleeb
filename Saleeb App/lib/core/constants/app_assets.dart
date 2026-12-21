@@ -4,8 +4,6 @@ abstract final class AppAssets {
 
   // Official branding (cropped from the supplied logo references; never redrawn)
   static const icon = '$_s/saleeb_icon.png';
-  static const logoFull = '$_s/saleeb_logo_full.png';
-  static const splashLogo = '$_s/saleeb_splash_logo.png';
 
   // Illustrations
   static const heroHome = '$_s/hero_home.jpg';

@@ -65,8 +65,8 @@ Real seed record from `assets/mock/internal_onboarding/internal_onboarding_confi
       "slides": [
         {
           "id": "s1",
-          "titleAr": "أهلاً بك في أسرة صليب",
-          "titleEn": "Welcome to Osret Saleeb",
+          "titleAr": "أهلاً بك في أسرتي",
+          "titleEn": "Welcome to Osrety",
           "bodyAr": "هنا تجد اجتماعاتك وفعالياتك ونقاطك ومجتمع أسرتك في مكان واحد.",
           "bodyEn": "Your meetings, events, points and family community in one place.",
           "icon": "church",

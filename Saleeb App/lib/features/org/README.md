@@ -53,7 +53,7 @@ features/org/presentation/     OrgManagementPage, MyGroupsPage
 
 `families.json`
 ```json
-{ "id": "FAM-001", "churchId": "CH-001", "name": "أسرة صليب", "secretaryUserId": "SRV-0003", "enabled": true }
+{ "id": "FAM-001", "churchId": "CH-001", "name": "أسرتي", "secretaryUserId": "SRV-0003", "enabled": true }
 ```
 `org_stages.json`
 ```json
@@ -80,7 +80,7 @@ features/org/presentation/     OrgManagementPage, MyGroupsPage
 { "id": "AUD-1", "at": "2026-12-12T10:00:00", "actorId": "SRV-0005", "action": "student.transfer", "familyId": "FAM-001", "targetId": "STU-0001", "detail": "CLS-PREP1-A>CLS-PREP1-B @ SRV-0014" }
 ```
 
-The seed reproduces the reference example: family صليب, secretary أحمد سمير, three stages (PREP1/2/3), groups with several assistants (SRV-0013 and SRV-0015 assist two groups each), servants, 11 students, plus a second family (FAM-002) with its own secretary and a third without one.
+The seed reproduces the reference example: family Osrety, secretary أحمد سمير, three stages (PREP1/2/3), groups with several assistants (SRV-0013 and SRV-0015 assist two groups each), servants, 11 students, plus a second family (FAM-002) with its own secretary and a third without one.
 
 ## 6. Rules (all in `org_rules.dart`)
 

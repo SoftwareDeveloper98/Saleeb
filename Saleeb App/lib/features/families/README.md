@@ -37,7 +37,7 @@ Real seed record from `assets/mock/church/families.json`:
   {
     "id": "FAM-001",
     "churchId": "CH-001",
-    "name": "أسرة صليب",
+    "name": "أسرتي",
     "tagline": "خليها على الله"
   }
 ]

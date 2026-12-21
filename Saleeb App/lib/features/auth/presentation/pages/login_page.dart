@@ -2,12 +2,11 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:go_router/go_router.dart';
 import 'package:flutter/material.dart';
 import 'package:saleeb_app/app/app_routes.dart';
-import 'package:saleeb_app/core/constants/app_assets.dart';
 import 'package:saleeb_app/core/constants/app_colors.dart';
 import 'package:saleeb_app/core/theme/app_text_theme.dart';
 import 'package:saleeb_app/core/utils/arabic.dart';
 import 'package:saleeb_app/core/widgets/app_background.dart';
-import 'package:saleeb_app/core/widgets/app_image.dart';
+import 'package:saleeb_app/core/widgets/osrety_brand.dart';
 import 'package:saleeb_app/core/dialogs/app_dialogs.dart';
 import 'package:saleeb_app/core/l10n/l10n.dart';
 import 'package:saleeb_app/core/widgets/saleeb_buttons.dart';
@@ -73,11 +72,10 @@ class _LoginPageState extends State<LoginPage> {
                 child: Column(
                   children: [
                     const SizedBox(height: 12),
-                    const AppImage(
-                      AppAssets.splashLogo,
-                      width: 190,
-                      height: 200,
-                      fit: BoxFit.contain,
+                    const OsretyBrand(
+                      scale: 0.68,
+                      showIcon: true,
+                      showDescription: false,
                     ),
                     const SizedBox(height: 8),
                     Text(context.t('auth.welcomeBack'), style: AppText.h1),

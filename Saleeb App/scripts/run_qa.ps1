@@ -144,6 +144,7 @@ if ($Live) {
         'Database__ApplyMigrationsOnStartup'   = 'true'
         'ConnectionStrings__Default'           = "Data Source=$dbPath"
         'Seed__AdminPhone'                     = '01000000000'
+        'Seed__AdminNationalId'                = '30000000000001'
         'Seed__AdminPassword'                  = 'ChangeMe123'
         'Seed__DemoData'                       = 'true'
         'Seed__DemoPassword'                   = 'Demo12345'

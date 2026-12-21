@@ -1,5 +1,8 @@
 using System.Net;
 using System.Net.Http.Json;
+using Microsoft.Extensions.DependencyInjection;
+using Saleeb.Domain;
+using Saleeb.Infrastructure.Persistence;
 
 namespace Saleeb.IntegrationTests;
 
@@ -57,6 +60,65 @@ public class ChatTests
         Assert.Equal(HttpStatusCode.NotFound, (await outsider.PutAsJsonAsync($"/api/v1/chat/messages/{msgId}/reaction", new { emoji = "👍" })).StatusCode);
         Assert.Empty((await (await outsider.GetAsync("/api/v1/chat/search?q=hello")).J()).EnumerateArray());
         Assert.Single((await (await s.GetAsync("/api/v1/chat/search?q=hello")).J()).EnumerateArray());
+    }
+
+    [Fact] public async Task Chat_messages_can_be_reported_and_duplicate_reports_are_rejected()
+    {
+        var student = await _t.ClientAsync(_t.StuA1);
+        var id = (await (await student.PostAsJsonAsync("/api/v1/chat/conversations/private", new { otherId = _t.SecA })).J()).GetProperty("id").GetGuid();
+        var sent = await student.PostAsJsonAsync($"/api/v1/chat/conversations/{id}/messages", new { text = "Please review this message" });
+        var messageId = (await sent.J()).GetProperty("id").GetGuid();
+
+        var reportUrl = $"/api/v1/chat/families/{_t.FamA}/messages/{messageId}/report";
+        Assert.Equal(HttpStatusCode.Created, (await student.PostAsJsonAsync(reportUrl, new { reason = "bullying" })).StatusCode);
+        Assert.Equal(HttpStatusCode.Conflict, (await student.PostAsJsonAsync(reportUrl, new { reason = "bullying" })).StatusCode);
+
+        var unrelated = await _t.ClientAsync(_t.StuB1);
+        Assert.Equal(HttpStatusCode.NotFound, (await unrelated.PostAsJsonAsync(
+            $"/api/v1/chat/families/{_t.FamB}/messages/{messageId}/report", new { reason = "spam" })).StatusCode);
+    }
+
+    [Fact] public async Task Blocking_a_chat_contact_prevents_new_private_chats_and_messages()
+    {
+        var student = await _t.ClientAsync(_t.StuA1);
+        var id = (await (await student.PostAsJsonAsync("/api/v1/chat/conversations/private", new { otherId = _t.SecA })).J()).GetProperty("id").GetGuid();
+        Assert.Equal(HttpStatusCode.OK, (await student.PutAsync($"/api/v1/community/blocks/{_t.SecA}", null)).StatusCode);
+        Assert.Equal(HttpStatusCode.NotFound, (await student.PostAsJsonAsync($"/api/v1/chat/conversations/{id}/messages", new { text = "Are you there?" })).StatusCode);
+        var blockedRoom = await (await student.GetAsync($"/api/v1/chat/conversations/{id}")).J();
+        Assert.True(blockedRoom.GetProperty("otherBlockedByMe").GetBoolean());
+        Assert.Equal(HttpStatusCode.BadRequest, (await student.PostAsJsonAsync("/api/v1/chat/conversations/private", new { otherId = _t.SecA })).StatusCode);
+        Assert.Equal(HttpStatusCode.OK, (await student.DeleteAsync($"/api/v1/community/blocks/{_t.SecA}")).StatusCode);
+        var unblockedRoom = await (await student.GetAsync($"/api/v1/chat/conversations/{id}")).J();
+        Assert.False(unblockedRoom.GetProperty("otherBlockedByMe").GetBoolean());
+        Assert.Equal(HttpStatusCode.Created, (await student.PostAsJsonAsync($"/api/v1/chat/conversations/{id}/messages", new { text = "We can talk again" })).StatusCode);
+    }
+
+    [Fact] public async Task Room_returns_the_latest_500_messages_in_chronological_order()
+    {
+        var student = await _t.ClientAsync(_t.StuA1);
+        var created = await student.PostAsJsonAsync("/api/v1/chat/conversations/private", new { otherId = _t.SecA });
+        Assert.Equal(HttpStatusCode.OK, created.StatusCode);
+        var id = (await created.J()).GetProperty("id").GetGuid();
+        var start = DateTime.UtcNow.AddMinutes(-20);
+        using (var scope = _t.Factory.Services.CreateScope())
+        {
+            var db = scope.ServiceProvider.GetRequiredService<AppDbContext>();
+            db.ChatMessages.AddRange(Enumerable.Range(0, 501).Select(i => new ChatMessage
+            {
+                ConversationId = id,
+                SenderId = _t.SecA,
+                Text = $"message-{i:D3}",
+                CreatedAt = start.AddSeconds(i),
+                CreatedBy = _t.SecA
+            }));
+            await db.SaveChangesAsync();
+        }
+
+        var room = await (await student.GetAsync($"/api/v1/chat/conversations/{id}")).J();
+        var messages = room.GetProperty("messages").EnumerateArray().ToArray();
+        Assert.Equal(500, messages.Length);
+        Assert.Equal("message-001", messages[0].GetProperty("text").GetString());
+        Assert.Equal("message-500", messages[^1].GetProperty("text").GetString());
     }
 
     [Fact] public async Task Groups_need_staff_and_three_members_and_students_cannot_create_them()

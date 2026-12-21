@@ -2,13 +2,12 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:go_router/go_router.dart';
 import 'package:flutter/material.dart';
 import 'package:saleeb_app/app/app_routes.dart';
-import 'package:saleeb_app/core/constants/app_assets.dart';
 import 'package:saleeb_app/core/constants/app_colors.dart';
-import 'package:saleeb_app/core/widgets/app_image.dart';
+import 'package:saleeb_app/core/widgets/osrety_brand.dart';
 import 'package:saleeb_app/features/splash/presentation/cubit/splash_cubit.dart';
 
-/// Cream splash with the official logo, a gentle entrance animation and the
-/// three dots of the reference loading screen.
+/// Cream splash with the Osrety bilingual brand, a gentle entrance animation,
+/// and the three dots of the loading screen.
 class SplashPage extends StatefulWidget {
   const SplashPage({super.key});
 
@@ -80,11 +79,13 @@ class _SplashPageState extends State<SplashPage>
                 opacity: _fade,
                 child: ScaleTransition(
                   scale: _scale,
-                  child: const AppImage(
-                    AppAssets.splashLogo,
-                    width: 260,
-                    height: 280,
-                    fit: BoxFit.contain,
+                  child: const Padding(
+                    padding: EdgeInsets.symmetric(horizontal: 28),
+                    child: OsretyBrand(
+                      scale: 0.82,
+                      showIcon: true,
+                      showDescription: true,
+                    ),
                   ),
                 ),
               ),

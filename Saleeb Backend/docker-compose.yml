@@ -60,9 +60,10 @@ services:
       Jwt__SigningKey: ${JWT_SIGNING_KEY:?set JWT_SIGNING_KEY in .env (>= 32 random chars)}
       Jwt__Issuer: ${JWT_ISSUER:-Saleeb}
       Jwt__Audience: ${JWT_AUDIENCE:-Saleeb.App}
-      Cors__AllowedOrigins__0: ${CORS_ORIGIN_0:-https://app.example.com}
-      Cors__AllowedOrigins__1: ${CORS_ORIGIN_1:-}
-      Storage__PublicBaseUrl: ${PUBLIC_BASE_URL:-https://api.example.com}
+      Cors__AllowedOrigins__0: ${CORS_ORIGIN_0:?set CORS_ORIGIN_0 to the public HTTPS app origin in .env}
+      Storage__PublicBaseUrl: ${PUBLIC_BASE_URL:?set PUBLIC_BASE_URL to the public HTTPS media base URL in .env}
+      Deployment__AllowLocalPreview: "false"
+      Deployment__ReplicaCount: ${REPLICA_COUNT:-1}
       Seed__AdminName: ${ADMIN_NAME:-Administrator}
       Seed__AdminPhone: ${ADMIN_PHONE:?set ADMIN_PHONE in .env}
       Seed__AdminNationalId: ${ADMIN_NATIONAL_ID:?set ADMIN_NATIONAL_ID in .env (14 digits)}

@@ -15,7 +15,7 @@ class OnboardingState extends Equatable {
 }
 
 /// Shown if the stored configuration cannot be read.
-const onboardingFallback = OnboardingConfig(pages: [OnboardingPageConfig(id: 'fallback', titleAr: 'أهلاً بيك في أسرة صليب', titleEn: 'Welcome to Osret Saleeb', layout: 'textOnly', icon: 'church')]);
+const onboardingFallback = OnboardingConfig(pages: [OnboardingPageConfig(id: 'fallback', titleAr: 'أهلاً بيك في أسرتي', titleEn: 'Welcome to Osrety', layout: 'textOnly', icon: 'church')]);
 
 /// Loads the published onboarding and remembers that this device completed it.
 class OnboardingCubit extends Cubit<OnboardingState> {

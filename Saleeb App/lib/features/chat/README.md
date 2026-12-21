@@ -1,133 +1,51 @@
 # Chat
 
-> **Status legend** — ✅ implemented in this repository · 🟡 mock only (works, but data lives on the device) · 🧭 PROPOSED (not implemented anywhere; a contract suggestion for the future backend). No backend exists yet; every endpoint below is **PROPOSED**.
+## Status
 
-## 1. Overview
+Chat is backed by the Saleeb API through `RemoteChatRepository`. Conversations, messages, reactions, contacts, private/group creation, search, message reporting, and private-chat blocking are implemented. Child-safety and membership rules are enforced by the server. Push delivery is a separate integration and is not active yet; see [`docs/PRODUCTION_READINESS.md`](../../../../docs/PRODUCTION_READINESS.md).
 
-Private and group conversations with read state, reactions and search, restricted by child-safety rules (students talk only to in-scope staff; groups containing students need staff).
+Not implemented: realtime transport (WebSocket/SignalR), attachment upload pipeline, and typing indicators. Message history currently returns the newest 500 messages.
 
-**Implemented:** conversations, room, send, react, contacts, start private, create group, search.  
-**Planned / not implemented:** realtime transport (WebSocket/SignalR), attachments upload, typing indicators (🧭).
+## Architecture
 
-## 2. User flow
-
-Chat list → room → send; New chat → pick contact or create group (staff-only for groups with students).
-
-## 3. Architecture
-
-Clean-architecture slice: `domain/` (entities + repository interface) → `data/` (mock implementation) → `presentation/` (cubits/pages). Dependencies are wired in `lib/app/injection_container.dart`.
-
-```
+```text
 lib/features/chat/
-  data/remote_chat_repository.dart
-  domain/chat_domain.dart
-  presentation/cubit/chat_cubits.dart
-  presentation/pages/chat_pages.dart
+  domain/chat_domain.dart                 models and ChatRepository contract
+  data/remote_chat_repository.dart        authenticated Dio/API integration
+  presentation/cubit/chat_cubits.dart     async state and mutations
+  presentation/pages/chat_pages.dart      conversation list, room, safety actions
 ```
 
-## 4. Data models
+`ChatRepository` is registered from `lib/app/injection_container.dart`; the API contract lives in `Saleeb Backend/src/Saleeb.Api/Features/ChatController.cs` and service rules in `Saleeb Backend/src/Saleeb.Application/Features/ChatService.cs`.
 
-`ChatMessage`, `ChatConversation`, `ChatRoom` (`chat_domain.dart`).
+## API contract
 
-## 5. JSON examples
+Base path `/api/v1`; all routes require a bearer token. Standard Saleeb problem responses and error codes are used.
 
-Real seed record from `assets/mock/chat/conversations.json`:
+| Method | Path | Purpose |
+|---|---|---|
+| GET | `/chat/conversations` | List the caller's conversations and unread counts. |
+| GET | `/chat/conversations/{id}` | Open a member-only room, mark it read, and return the newest 500 messages chronologically. Includes whether the caller blocked the other private-chat participant. |
+| POST | `/chat/conversations/{id}/messages` | Send a text/media reference; private messaging is rejected if either user blocked the other. |
+| PUT | `/chat/messages/{id}/reaction` | Add/remove the caller's reaction. |
+| POST | `/chat/families/{familyId}/messages/{id}/report` | Report a message from a conversation the caller belongs to into that family's moderation queue. |
+| GET | `/chat/contacts` | List permitted contacts. |
+| POST | `/chat/conversations/private` | Start/reuse a private conversation, subject to safety and block rules. |
+| POST | `/chat/conversations/group` | Create a supervised group (staff only, at least three members). |
+| GET | `/chat/search?q=` | Search messages in the caller's conversations. |
+| PUT / DELETE | `/community/blocks/{userId}` | Block/unblock a user. A block prevents private chat creation and sending in either direction. |
 
-```json
-[
-  {
-    "id": "CV-01",
-    "type": "group",
-    "title": "أسرة تانية إعدادي (أ)",
-    "memberIds": [
-      "STU-0001",
-      "STU-0002",
-      "STU-0003",
-      "STU-0004",
-      "SRV-0001",
-      "SRV-0003"
-    ],
-    "createdBy": "SRV-0001"
-  }
-]
-```
+Message reports are family-scoped, require the reporter to be a member of the conversation, reject self-reports and duplicate open reports, and retain a message excerpt for moderation. Moderators use the existing community reports queue and its audit actions. Group chat delivery itself is not altered by a one-to-one block.
 
-Real seed record from `assets/mock/chat/messages.json`:
+## Safety rules
 
-```json
-[
-  {
-    "id": "MS-01",
-    "conversationId": "CV-01",
-    "senderId": "SRV-0001",
-    "text": "أهلاً بيكم يا شباب في جروب الأسرة",
-    "minutesAgo": 300,
-    "media": null,
-    "readBy": [
-      "SRV-0001",
-      "STU-0001",
-      "STU-0002"
-    ],
-    "reactions": {
-      "STU-0001": "👍"
-    }
-  }
-]
-```
+- Students cannot start private conversations with other students.
+- Staff/student direct messages require an allowed shared family relationship; administrators retain the existing role rules.
+- Groups with students require staff supervision and are staff-created.
+- Private messages are hidden behind member-only 404 behavior; a block prevents sending/starting private conversations from either side.
+- A user can report another participant's message; report handling and removals use the existing family-scoped moderation permissions and audit log.
+- UI checks are convenience only. The API remains authoritative.
 
-## 6. Backend API contract (all PROPOSED)
+## Verification
 
-Base path `/api/v1`, JSON bodies, `Authorization: Bearer <jwt>`, errors as `{ "error": { "code": "…", "messageKey": "…" } }` (the `messageKey` maps to an existing translation key).
-
-| Method | Path | Purpose | Auth / permission |
-|---|---|---|---|
-| GET | `/chat/conversations` | list | signed-in |
-| GET | `/chat/conversations/{id}` | room + messages | member |
-| POST | `/chat/conversations/{id}/messages` | send | member |
-| PUT | `/chat/messages/{id}/reaction` | react | member |
-| GET | `/chat/contacts` | allowed contacts | signed-in |
-| POST | `/chat/private`  ·  `/chat/groups` | start | child-safety rules |
-| GET | `/chat/search?q=` | search | signed-in |
-
-## 7. Backend implementation guide
-
-Enforce who-can-message-whom on the server; use a realtime hub for delivery and keep REST for history. Persist read receipts per (message, user).
-
-## 8. Current implementation
-
-Repository contract (from source):
-
-```dart
-abstract interface class ChatRepository {
-  Future<Result<List<ChatConversation>>> conversations(AppUser viewer);
-  Future<Result<ChatRoom>> room(AppUser viewer, String conversationId);
-  Future<Result<void>> send(
-    AppUser viewer,
-    String conversationId,
-    String text, {
-    String? media,
-  });
-  Future<Result<void>> react(AppUser viewer, String messageId, String? emoji);
-  Future<Result<List<PersonInfo>>> contacts(AppUser viewer);
-  Future<Result<String>> startPrivate(AppUser viewer, String otherId);
-  Future<Result<String>> createGroup(
-    AppUser viewer,
-    String title,
-    List<String> memberIds,
-  );
-  Future<Result<List<ChatMessage>>> search(AppUser viewer, String query);
-}
-```
-
-`RemoteChatRepository` (Dio calls to the backend chat API).
-
-## 9. Production integration guide
-
-1. Add `data/remote_<name>_repository.dart` implementing the same interface (`Result<T>` in, `Result<T>` out; map HTTP 401→`UnauthorizedFailure`, 404→`NotFoundFailure`, 422→`ValidationFailure(messageKey)`, others→`UnexpectedFailure`).
-2. In `injection_container.dart` register the remote class instead of the mock one (keep the mock behind `AppFlavor.testing` if demo data is still wanted).
-3. Keep the checks that exist in the mock as UI hints only; the server must enforce them (see `lib/core/permissions/README.md`).
-4. Add a realtime subscription in the cubit; keep `send` idempotent with a client message id.
-
-## 10. Testing
-
-Child-safety rules are covered in `test/core/rbac_test.dart` only partially; chat has no dedicated test.
+`Saleeb Backend/tests/Saleeb.IntegrationTests/ChatTests.cs` covers membership isolation, child-safety rules, report scope and duplicate handling, block/unblock enforcement, and the latest-500 chronological history window. Run the backend integration suite with `dotnet test Saleeb.sln -c Release`. Flutter behavior should also be checked with `flutter test` and on physical devices before a public release.

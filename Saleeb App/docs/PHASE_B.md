@@ -1,4 +1,4 @@
-# Phase B – Osret Saleeb transformation
+# Phase B – Osrety transformation
 
 ## Delivered (all on mock data)
 * **Foundation:** flavors (`lib/main_testing.dart`, `lib/main_production.dart`), `bootstrap()`, centralized RBAC (`core/auth/rbac.dart`), child-safety rules (`core/auth/child_safety.dart`), generic async states (loading, empty, error, offline, unauthorized, not-found, retry) in `core/async`.

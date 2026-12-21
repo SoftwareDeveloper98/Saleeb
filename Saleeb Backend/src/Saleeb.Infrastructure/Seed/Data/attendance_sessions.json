@@ -2,7 +2,7 @@
  {
   "id": "SES-1101",
   "classId": "CLS-PREP1-A",
-  "title": "اجتماع أسرة صليب",
+  "title": "اجتماع أسرتي",
   "scheduledAt": "2026-11-27T18:00:00",
   "status": "closed",
   "openedAt": "2026-11-27T18:03:00",
@@ -11,7 +11,7 @@
  {
   "id": "SES-1102",
   "classId": "CLS-PREP1-A",
-  "title": "اجتماع أسرة صليب",
+  "title": "اجتماع أسرتي",
   "scheduledAt": "2026-12-04T18:00:00",
   "status": "closed",
   "openedAt": "2026-12-04T18:02:00",
@@ -20,7 +20,7 @@
  {
   "id": "SES-1103",
   "classId": "CLS-PREP1-A",
-  "title": "اجتماع أسرة صليب",
+  "title": "اجتماع أسرتي",
   "scheduledAt": "2026-12-11T18:00:00",
   "status": "scheduled",
   "openedAt": null,
@@ -29,7 +29,7 @@
  {
   "id": "SES-1201",
   "classId": "CLS-PREP1-B",
-  "title": "اجتماع أسرة صليب",
+  "title": "اجتماع أسرتي",
   "scheduledAt": "2026-11-27T18:00:00",
   "status": "closed",
   "openedAt": "2026-11-27T18:03:00",
@@ -38,7 +38,7 @@
  {
   "id": "SES-1202",
   "classId": "CLS-PREP1-B",
-  "title": "اجتماع أسرة صليب",
+  "title": "اجتماع أسرتي",
   "scheduledAt": "2026-12-04T18:00:00",
   "status": "closed",
   "openedAt": "2026-12-04T18:02:00",
@@ -47,7 +47,7 @@
  {
   "id": "SES-1203",
   "classId": "CLS-PREP1-B",
-  "title": "اجتماع أسرة صليب",
+  "title": "اجتماع أسرتي",
   "scheduledAt": "2026-12-11T18:00:00",
   "status": "scheduled",
   "openedAt": null,
@@ -56,7 +56,7 @@
  {
   "id": "SES-0001",
   "classId": "CLS-PREP2-A",
-  "title": "اجتماع أسرة صليب",
+  "title": "اجتماع أسرتي",
   "scheduledAt": "2026-11-27T18:00:00",
   "status": "closed",
   "openedAt": "2026-11-27T18:03:00",
@@ -65,7 +65,7 @@
  {
   "id": "SES-0002",
   "classId": "CLS-PREP2-A",
-  "title": "اجتماع أسرة صليب",
+  "title": "اجتماع أسرتي",
   "scheduledAt": "2026-12-04T18:00:00",
   "status": "closed",
   "openedAt": "2026-12-04T18:02:00",
@@ -74,7 +74,7 @@
  {
   "id": "SES-0003",
   "classId": "CLS-PREP2-A",
-  "title": "اجتماع أسرة صليب",
+  "title": "اجتماع أسرتي",
   "scheduledAt": "2026-12-11T18:00:00",
   "status": "scheduled",
   "openedAt": null,
@@ -83,7 +83,7 @@
  {
   "id": "SES-1401",
   "classId": "CLS-PREP2-B",
-  "title": "اجتماع أسرة صليب",
+  "title": "اجتماع أسرتي",
   "scheduledAt": "2026-11-27T18:00:00",
   "status": "closed",
   "openedAt": "2026-11-27T18:03:00",
@@ -92,7 +92,7 @@
  {
   "id": "SES-1402",
   "classId": "CLS-PREP2-B",
-  "title": "اجتماع أسرة صليب",
+  "title": "اجتماع أسرتي",
   "scheduledAt": "2026-12-04T18:00:00",
   "status": "closed",
   "openedAt": "2026-12-04T18:02:00",
@@ -101,7 +101,7 @@
  {
   "id": "SES-1403",
   "classId": "CLS-PREP2-B",
-  "title": "اجتماع أسرة صليب",
+  "title": "اجتماع أسرتي",
   "scheduledAt": "2026-12-11T18:00:00",
   "status": "scheduled",
   "openedAt": null,
@@ -110,7 +110,7 @@
  {
   "id": "SES-1501",
   "classId": "CLS-PREP2-C",
-  "title": "اجتماع أسرة صليب",
+  "title": "اجتماع أسرتي",
   "scheduledAt": "2026-11-27T18:00:00",
   "status": "closed",
   "openedAt": "2026-11-27T18:03:00",
@@ -119,7 +119,7 @@
  {
   "id": "SES-1502",
   "classId": "CLS-PREP2-C",
-  "title": "اجتماع أسرة صليب",
+  "title": "اجتماع أسرتي",
   "scheduledAt": "2026-12-04T18:00:00",
   "status": "closed",
   "openedAt": "2026-12-04T18:02:00",
@@ -128,7 +128,7 @@
  {
   "id": "SES-1503",
   "classId": "CLS-PREP2-C",
-  "title": "اجتماع أسرة صليب",
+  "title": "اجتماع أسرتي",
   "scheduledAt": "2026-12-11T18:00:00",
   "status": "scheduled",
   "openedAt": null,
@@ -137,7 +137,7 @@
  {
   "id": "SES-1601",
   "classId": "CLS-PREP3-A",
-  "title": "اجتماع أسرة صليب",
+  "title": "اجتماع أسرتي",
   "scheduledAt": "2026-11-27T18:00:00",
   "status": "closed",
   "openedAt": "2026-11-27T18:03:00",
@@ -146,7 +146,7 @@
  {
   "id": "SES-1602",
   "classId": "CLS-PREP3-A",
-  "title": "اجتماع أسرة صليب",
+  "title": "اجتماع أسرتي",
   "scheduledAt": "2026-12-04T18:00:00",
   "status": "closed",
   "openedAt": "2026-12-04T18:02:00",
@@ -155,7 +155,7 @@
  {
   "id": "SES-1603",
   "classId": "CLS-PREP3-A",
-  "title": "اجتماع أسرة صليب",
+  "title": "اجتماع أسرتي",
   "scheduledAt": "2026-12-11T18:00:00",
   "status": "scheduled",
   "openedAt": null,

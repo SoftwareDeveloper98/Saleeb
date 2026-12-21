@@ -59,13 +59,14 @@ class ChatConversation extends Equatable {
 }
 
 class ChatRoom extends Equatable {
-  const ChatRoom({required this.conversation, required this.messages});
+  const ChatRoom({required this.conversation, required this.messages, this.otherBlockedByMe = false});
 
   final ChatConversation conversation;
   final List<ChatMessage> messages;
+  final bool otherBlockedByMe;
 
   @override
-  List<Object?> get props => [conversation, messages];
+  List<Object?> get props => [conversation, messages, otherBlockedByMe];
 }
 
 abstract interface class ChatRepository {
@@ -81,6 +82,12 @@ abstract interface class ChatRepository {
   });
 
   Future<Result<void>> react(AppUser viewer, String messageId, String? emoji);
+
+  Future<Result<void>> reportMessage(AppUser viewer, String familyId, String messageId, String reason);
+
+  Future<Result<void>> blockUser(AppUser viewer, String userId);
+
+  Future<Result<void>> unblockUser(AppUser viewer, String userId);
 
   /// People this user may start a private chat with (child-safety filtered).
   Future<Result<List<PersonInfo>>> contacts(AppUser viewer);

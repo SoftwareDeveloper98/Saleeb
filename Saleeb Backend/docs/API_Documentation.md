@@ -1,6 +1,6 @@
-# Saleeb (أسرة صليب) — API Reference
+# Osrety — API Reference
 
-> Generated from the live OpenAPI document (`docs/swagger.json`, 428 operations) by `tools/generate-api-docs.mjs`. Live docs: `/swagger` (enabled in Development/Testing, disabled in Production by default; set `Swagger__Enabled=true` to expose it).
+> Generated from the live OpenAPI document (`docs/swagger.json`, 429 operations) by `tools/generate-api-docs.mjs`. Live docs: `/swagger` (enabled in Development/Testing, disabled in Production by default; set `Swagger__Enabled=true` to expose it).
 
 ## Conventions
 
@@ -55,7 +55,7 @@
 | Auth | 9 |
 | Bible | 11 |
 | Branding | 4 |
-| Chat | 8 |
+| Chat | 9 |
 | ChurchManagement | 35 |
 | Community | 20 |
 | CommunityBlocks | 2 |
@@ -84,7 +84,7 @@
 | Students | 2 |
 | Tour | 20 |
 | Wheel | 21 |
-| **Total** | **428** |
+| **Total** | **429** |
 
 
 ---
@@ -245,7 +245,7 @@ Creates an account. The caller's role must outrank the new role (admin may creat
 | accountId | string |  |  |
 | fullName | string |  |  |
 | role | string |  |  |
-| nationalId | string | yes | The sole login identifier; share securely with the user. |
+| nationalId | string |  |  |
 | generatedPassword | string \\| null |  |  |
 
 </details>
@@ -905,7 +905,7 @@ Locks the account for 10 minutes after 5 consecutive failures. Rate limited per 
 
 | Field | Type | Required | Notes |
 |---|---|---|---|
-| nationalId | string | yes | Exactly 14 digits. |
+| nationalId | string |  |  |
 | password | string |  |  |
 | deviceId | string \\| null |  |  |
 
@@ -1152,8 +1152,7 @@ Changes the caller's password, clears `mustChangePassword`, and revokes all othe
 
 ### `POST /api/v1/auth/password-reset/request`
 
-Starts a self-service password recovery: issues a 6-digit code valid for 10 minutes (5 attempts).
-The answer is the same for unknown accounts; `code` is only returned in demo/testing builds (always "123456"), null in production where it is delivered out of band.
+Starts a self-service password recovery: issues a 6-digit code valid for 10 minutes (5 attempts). The answer is the same for unknown accounts; `code` is only returned in demo/testing builds (always "123456"), null in production where it is delivered out of band.
 
 - **Auth:** Public
 - **Request body** (`application/json`): `RecoveryRequestDto`
@@ -1478,7 +1477,7 @@ The current branding. Public; cacheable for a minute.
 
 | Field | Type | Required | Notes |
 |---|---|---|---|
-| name | string |  | Application name (default "أسرة صليب"). |
+| name | string |  | Application name (default "أسرتي"). |
 | subtitle | string |  | Line under the name (default "على الله"). |
 | logoUrl | string \\| null |  | Absolute URL of the uploaded logo, or null = use the logo shipped with the app. |
 | version | string |  | Changes whenever anything changes: clients use it to refresh their cache. |
@@ -1506,7 +1505,7 @@ Saves name and subtitle (admin).
 
 | Field | Type | Required | Notes |
 |---|---|---|---|
-| name | string |  | Application name (default "أسرة صليب"). |
+| name | string |  | Application name (default "أسرتي"). |
 | subtitle | string |  | Line under the name (default "على الله"). |
 | logoUrl | string \\| null |  | Absolute URL of the uploaded logo, or null = use the logo shipped with the app. |
 | version | string |  | Changes whenever anything changes: clients use it to refresh their cache. |
@@ -1526,7 +1525,7 @@ Restores the defaults: name, subtitle and the logo shipped with the app (admin).
 
 | Field | Type | Required | Notes |
 |---|---|---|---|
-| name | string |  | Application name (default "أسرة صليب"). |
+| name | string |  | Application name (default "أسرتي"). |
 | subtitle | string |  | Line under the name (default "على الله"). |
 | logoUrl | string \\| null |  | Absolute URL of the uploaded logo, or null = use the logo shipped with the app. |
 | version | string |  | Changes whenever anything changes: clients use it to refresh their cache. |
@@ -1547,7 +1546,7 @@ Uploads or replaces the logo (admin). PNG, JPEG or WebP, up to 2 MB, 64–4096 p
 
 | Field | Type | Required | Notes |
 |---|---|---|---|
-| name | string |  | Application name (default "أسرة صليب"). |
+| name | string |  | Application name (default "أسرتي"). |
 | subtitle | string |  | Line under the name (default "على الله"). |
 | logoUrl | string \\| null |  | Absolute URL of the uploaded logo, or null = use the logo shipped with the app. |
 | version | string |  | Changes whenever anything changes: clients use it to refresh their cache. |
@@ -1605,6 +1604,7 @@ Opens a conversation (marks it read for me).
 |---|---|---|---|
 | conversation | ConversationDto |  |  |
 | messages | ChatMessageDto[] |  |  |
+| otherBlockedByMe | boolean |  | Whether the caller has blocked the other private-chat participant. |
 
 **`ConversationDto`**
 
@@ -1778,6 +1778,31 @@ Sets my reaction on a message; null/empty emoji or the same emoji again removes 
 | name | string |  |  |
 | avatar | string \\| null |  |  |
 | role | string |  |  |
+
+</details>
+
+### `POST /api/v1/chat/families/{familyId}/messages/{id}/report`
+
+Reports a message from a conversation the caller belongs to; the report is scoped to a family the caller may access.
+
+- **Auth:** Bearer token
+- **Parameters:** `familyId` (path, guid, required), `id` (path, guid, required)
+- **Request body** (`application/json`): `ReportWrite`
+- **Responses:** `201` → `MessageDto`, `400`, `401`, `404`, `409`
+
+<details><summary>Models</summary>
+
+**`ReportWrite`**
+
+| Field | Type | Required | Notes |
+|---|---|---|---|
+| reason | string |  |  |
+
+**`MessageDto`**
+
+| Field | Type | Required | Notes |
+|---|---|---|---|
+| message | string |  |  |
 
 </details>
 
@@ -4549,9 +4574,9 @@ A student submits evidence for an active challenge of their family/group (self.s
 
 | Field | Type | Required | Notes |
 |---|---|---|---|
-| text | string \\| null |  | Arabic text (optional when English text or media is supplied). |
+| text | string \\| null |  |  |
 | mediaUrl | string \\| null |  |  |
-| textEn | string \\| null |  | English translation (optional). |
+| textEn | string \\| null |  |  |
 
 **`SubmissionDto`**
 
@@ -4569,8 +4594,8 @@ A student submits evidence for an active challenge of their family/group (self.s
 | createdAt | ISO-8601 UTC |  |  |
 | reviewedAt | ISO-8601 UTC \\| null |  |  |
 | points | integer (int32) |  |  |
-| challengeTitleEn | string \\| null |  | English challenge title when available. |
-| textEn | string \\| null |  | English translation of the submission. |
+| challengeTitleEn | string \\| null |  |  |
+| textEn | string \\| null |  |  |
 
 </details>
 
@@ -4612,6 +4637,8 @@ Submissions to review: staff see those of students in their scope (secretary: wh
 | createdAt | ISO-8601 UTC |  |  |
 | reviewedAt | ISO-8601 UTC \\| null |  |  |
 | points | integer (int32) |  |  |
+| challengeTitleEn | string \\| null |  |  |
+| textEn | string \\| null |  |  |
 
 </details>
 
@@ -4649,6 +4676,8 @@ Approves or rejects a pending submission. Approval awards the challenge points e
 | createdAt | ISO-8601 UTC |  |  |
 | reviewedAt | ISO-8601 UTC \\| null |  |  |
 | points | integer (int32) |  |  |
+| challengeTitleEn | string \\| null |  |  |
+| textEn | string \\| null |  |  |
 
 </details>
 
@@ -7741,8 +7770,7 @@ Grants/denies currently set for a user (permissions.view; the target must be bel
 
 ### `PUT /api/v1/permissions/users/{userId}`
 
-Replaces the grants of a user for a family. Effect: allow | deny | inherit (removes the grant).
-Rules: a manager can only delegate permissions that are `delegatable`, that they hold themselves, that apply to the target's role, to people below their own role; `requiresApproval` keys are Admin-only; students never receive staff permissions.
+Replaces the grants of a user for a family. Effect: allow | deny | inherit (removes the grant). Rules: a manager can only delegate permissions that are `delegatable`, that they hold themselves, that apply to the target's role, to people below their own role; `requiresApproval` keys are Admin-only; students never receive staff permissions.
 
 - **Auth:** Bearer token
 - **Parameters:** `userId` (path, guid, required)
@@ -8979,9 +9007,7 @@ Distributes currency to a student in the caller's scope (shop.currency_distribut
 
 ### `POST /api/v1/families/{familyId}/shop/me/orders`
 
-Buys a product with the wallet. REQUIRES header `Idempotency-Key` (≤64 chars): repeating the call with the same key and body returns the original receipt and never charges twice.
-Atomic: stock is decremented with a conditional update, the balance is checked and the order + ledger rows are written in one serializable transaction.
-Errors: 409 out_of_stock | insufficient_balance | idempotency_mismatch, 404 product, 400 validation.
+Buys a product with the wallet. REQUIRES header `Idempotency-Key` (≤64 chars): repeating the call with the same key and body returns the original receipt and never charges twice. Atomic: stock is decremented with a conditional update, the balance is checked and the order + ledger rows are written in one serializable transaction. Errors: 409 out_of_stock | insufficient_balance | idempotency_mismatch, 404 product, 400 validation.
 
 - **Auth:** Bearer token
 - **Parameters:** `familyId` (path, guid, required), `Idempotency-Key` (header, string)

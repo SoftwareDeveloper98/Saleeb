@@ -8,7 +8,7 @@
    "campaigns": [
     {
      "id": "welcome_tour",
-     "nameAr": "جولة ترحيب أسرة صليب",
+     "nameAr": "جولة ترحيب أسرتي",
      "nameEn": "Saleeb welcome",
      "enabled": true,
      "priority": 10,
@@ -24,7 +24,7 @@
      "slides": [
       {
        "id": "s1",
-       "titleAr": "أهلاً بك في أسرة صليب",
+       "titleAr": "أهلاً بك في أسرتي",
        "titleEn": "Welcome to Saleeb",
        "bodyAr": "اجتماعاتنا وأنشطتنا وأخبارنا هنا.",
        "bodyEn": "Our meetings, activities and news are here.",
@@ -60,7 +60,7 @@
     },
     {
      "id": "servants_guide",
-     "nameAr": "دليل خدام صليب",
+     "nameAr": "دليل خدام أسرتي",
      "nameEn": "Servants guide",
      "enabled": true,
      "priority": 5,
@@ -196,7 +196,7 @@
      "slides": [
       {
        "id": "s1",
-       "titleAr": "أهلاً بك في أسرة صليب",
+       "titleAr": "أهلاً بك في أسرتي",
        "titleEn": "Welcome to Saleeb",
        "bodyAr": "هنا تجد اجتماعاتك وفعالياتك ونقاطك ومجتمع أسرتك في مكان واحد.",
        "bodyEn": "Your meetings, events, points and family community in one place.",

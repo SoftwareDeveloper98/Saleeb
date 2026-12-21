@@ -16,7 +16,7 @@ public interface IModerationService
 /// <summary>Reports on posts, comments, profiles and photos; the moderators' review (remove, warn, notes, history); blocking users; comment likes.</summary>
 public sealed class ModerationService : ServiceBase, IModerationService
 {
-    private static readonly string[] Types = { "post", "comment", "profile", "media" };
+    private static readonly string[] Types = { "post", "comment", "profile", "media", "chat_message" };
     private readonly IAppDbContext _db; private readonly IAccessService _a; private readonly INotifier _notify; private readonly IClock _clock;
     public ModerationService(IAppDbContext db, IAccessService a, INotifier n, IClock c) { _db = db; _a = a; _notify = n; _clock = c; }
 
@@ -25,7 +25,7 @@ public sealed class ModerationService : ServiceBase, IModerationService
     public async Task<ApiResult> Report(Guid familyId, string targetType, Guid targetId, string reason, string? mediaUrl, CancellationToken ct)
     {
         await _a.EnsureFamilyAsync(familyId, ct); var me = _a.UserId;
-        if (!Types.Contains(targetType)) throw ApiException.Validation("targetType", "Target must be post, comment, profile or media.");
+        if (!Types.Contains(targetType)) throw ApiException.Validation("targetType", "Target must be post, comment, profile, media or chat_message.");
         Guid? owner;
         switch (targetType)
         {
@@ -38,6 +38,14 @@ public sealed class ModerationService : ServiceBase, IModerationService
             case "comment":
                 var c = await (from cm in _db.PostComments join po in _db.Posts on cm.PostId equals po.Id where cm.Id == targetId && po.FamilyId == familyId select new { cm.AuthorId }).FirstOrDefaultAsync(ct) ?? throw ApiException.NotFound("Comment");
                 owner = c.AuthorId; break;
+            case "chat_message":
+                var chatMessage = await _db.ChatMessages
+                    .Where(m => m.Id == targetId && _db.ConversationMembers.Any(member =>
+                        member.ConversationId == m.ConversationId && member.UserId == me))
+                    .Select(m => new { m.SenderId })
+                    .FirstOrDefaultAsync(ct) ?? throw ApiException.NotFound("Message");
+                owner = chatMessage.SenderId;
+                break;
             default:
                 if (!await _db.FamilyMembers.AnyAsync(m => m.FamilyId == familyId && m.UserId == targetId, ct)) throw ApiException.NotFound("Profile");
                 owner = targetId; break;
@@ -60,10 +68,14 @@ public sealed class ModerationService : ServiceBase, IModerationService
         var posts = await _db.Posts.IgnoreQueryFilters().Where(p => postIds.Contains(p.Id)).ToDictionaryAsync(p => p.Id, p => p.Text ?? "", ct);
         var commentIds = rows.Where(r => r.TargetType == "comment").Select(r => r.TargetId).ToList();
         var comments = await _db.PostComments.IgnoreQueryFilters().Where(c => commentIds.Contains(c.Id)).ToDictionaryAsync(c => c.Id, c => c.Text, ct);
+        var chatMessageIds = rows.Where(r => r.TargetType == "chat_message").Select(r => r.TargetId).ToList();
+        var chatMessages = await _db.ChatMessages.IgnoreQueryFilters()
+            .Where(m => chatMessageIds.Contains(m.Id))
+            .ToDictionaryAsync(m => m.Id, m => m.Text, ct);
         string N(Guid? id) => id != null && names.TryGetValue(id.Value, out var n) ? n : "";
         return rows.Select(r =>
         {
-            var excerpt = r.TargetType switch { "post" or "media" => posts.GetValueOrDefault(r.TargetId, ""), "comment" => comments.GetValueOrDefault(r.TargetId, ""), "profile" => N(r.TargetId), _ => "" };
+            var excerpt = r.TargetType switch { "post" or "media" => posts.GetValueOrDefault(r.TargetId, ""), "comment" => comments.GetValueOrDefault(r.TargetId, ""), "chat_message" => chatMessages.GetValueOrDefault(r.TargetId, ""), "profile" => N(r.TargetId), _ => "" };
             var mine = logs.Where(l => l.ContentId == r.Id.ToString()).ToList();
             return new ReportDto(r.Id, r.TargetType, r.TargetId, r.Reason, r.Status, r.ReporterId, N(r.ReporterId), r.CreatedAt, r.Resolution, excerpt, r.OwnerId, r.OwnerId == null ? null : N(r.OwnerId), r.MediaUrl,
                 r.HandledBy == null ? null : N(r.HandledBy), r.ReviewedAt, r.Warned, mine.Any(l => l.Action == "removed"),
@@ -97,6 +109,7 @@ public sealed class ModerationService : ServiceBase, IModerationService
                 case "post": { var post = await _db.Posts.FirstOrDefaultAsync(x => x.Id == r.TargetId && x.FamilyId == familyId, ct); if (post != null) { if (w.Action == "hide") post.Status = "hidden"; else post.IsDeleted = true; } break; }
                 case "media": { var post = await _db.Posts.FirstOrDefaultAsync(x => x.Id == r.TargetId && x.FamilyId == familyId, ct); if (post != null) post.MediaUrl = null; break; }
                 case "comment": { var c = await _db.PostComments.FirstOrDefaultAsync(x => x.Id == r.TargetId, ct); if (c != null) c.IsDeleted = true; break; }
+                case "chat_message": { var message = await _db.ChatMessages.FirstOrDefaultAsync(x => x.Id == r.TargetId, ct); if (message != null) message.IsDeleted = true; break; }
                 default: throw ApiException.Validation("action", "A profile cannot be removed; warn the user instead.");
             }
             Log(familyId, r.Id, "removed", r.TargetType);

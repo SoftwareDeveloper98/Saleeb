@@ -7,9 +7,21 @@ plugins {
 }
 
 // One flavor (production) without Gradle productFlavors, so a plain
-// `flutter run` keeps working. Pass --dart-define=WEB_HOST=your.domain for the
-// App Links host.
+// `flutter run` keeps working. Release builds require a dedicated upload key
+// supplied by protected CI/local environment variables; the debug key is never
+// used to sign a release variant.
 val dartDefines = mutableMapOf<String, String>()
+val releaseStorePath = providers.environmentVariable("ANDROID_UPLOAD_KEYSTORE").orNull
+val releaseStorePassword = providers.environmentVariable("ANDROID_UPLOAD_STORE_PASSWORD").orNull
+val releaseKeyAlias = providers.environmentVariable("ANDROID_UPLOAD_KEY_ALIAS").orNull
+val releaseKeyPassword = providers.environmentVariable("ANDROID_UPLOAD_KEY_PASSWORD").orNull
+val releaseTaskRequested = gradle.startParameter.taskNames.any { it.contains("release", ignoreCase = true) }
+val hasReleaseSigning = !releaseStorePath.isNullOrBlank() &&
+    !releaseStorePassword.isNullOrBlank() && !releaseKeyAlias.isNullOrBlank() &&
+    !releaseKeyPassword.isNullOrBlank() && file(releaseStorePath ?: "").isFile
+if (releaseTaskRequested && !hasReleaseSigning) {
+    throw GradleException("Release signing is required. Set ANDROID_UPLOAD_KEYSTORE, ANDROID_UPLOAD_STORE_PASSWORD, ANDROID_UPLOAD_KEY_ALIAS and ANDROID_UPLOAD_KEY_PASSWORD from protected secret storage.")
+}
 
 (project.findProperty("dart-defines") as String?)?.split(",")?.forEach { encoded ->
     try {
@@ -23,7 +35,7 @@ val dartDefines = mutableMapOf<String, String>()
 
 android {
     namespace = "com.saleeb.app"
-    compileSdk = flutter.compileSdkVersion
+    compileSdk = maxOf(flutter.compileSdkVersion, 36)
     ndkVersion = flutter.ndkVersion
 
     compileOptions {
@@ -37,22 +49,30 @@ android {
         // You can update the following values to match your application needs.
         // For more information, see: https://flutter.dev/to/review-gradle-config.
         minSdk = flutter.minSdkVersion
-        targetSdk = flutter.targetSdkVersion
+        targetSdk = maxOf(flutter.targetSdkVersion, 36)
         // Uses the version code from pubspec.yaml. When using split APKs, 1000 * ABI_VERSION
         // is added automatically by Flutter. (https://developer.android.com/studio/build/configure-apk-splits#configure-APK-versions)
         // You can force using the value of versionCode by specifying the `-P force-version-code-ignoring-abi=true`
         // flag during build.
         versionCode = flutter.versionCode
         versionName = flutter.versionName
-        manifestPlaceholders["appName"] = "صليب"
         manifestPlaceholders["deepLinkHost"] = dartDefines["WEB_HOST"] ?: "saleeb.app"
+    }
+
+    signingConfigs {
+        create("releaseUpload") {
+            // A deliberately nonexistent fallback allows local debug tasks to
+            // configure the release variant but can never create a signed release.
+            storeFile = file(releaseStorePath ?: "missing-release-upload-key.jks")
+            storePassword = releaseStorePassword ?: ""
+            keyAlias = releaseKeyAlias ?: ""
+            keyPassword = releaseKeyPassword ?: ""
+        }
     }
 
     buildTypes {
         release {
-            // TODO: Add your own signing config for the release build.
-            // Signing with the debug keys for now, so `flutter run --release` works.
-            signingConfig = signingConfigs.getByName("debug")
+            signingConfig = signingConfigs.getByName("releaseUpload")
         }
     }
 }
