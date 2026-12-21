@@ -6,7 +6,7 @@ using Saleeb.Application.Branding;
 
 namespace Saleeb.Api.Features;
 
-/// <param name="Name">Application name (default "أسرة صليب").</param>
+/// <param name="Name">Application name (default "أسرتي").</param>
 /// <param name="Subtitle">Line under the name (default "على الله").</param>
 /// <param name="LogoUrl">Absolute URL of the uploaded logo, or null = use the logo shipped with the app.</param>
 /// <param name="Version">Changes whenever anything changes: clients use it to refresh their cache.</param>

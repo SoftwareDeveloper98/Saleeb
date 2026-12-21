@@ -1,7 +1,7 @@
 {
-  "name": "أسرة صليب",
-  "short_name": "صليب",
-  "description": "منصة أسرة صليب للمخدومين والخدام: الحضور بـ QR، المجتمع، الكتاب المقدس، النقاط والمتجر.",
+  "name": "Osrety · أسرتي",
+  "short_name": "Osrety",
+  "description": "Osrety (أسرتي) — A personal take on Osrety that gives students and servants a shared sense of belonging.",
   "id": "/",
   "start_url": "/",
   "scope": "/",

@@ -16,7 +16,7 @@ void main() {
 
     test('contains only an opaque id, timestamp and nonce', () {
       final text = payload.encode();
-      expect(text, startsWith('saleeb://attendance?'));
+      expect(text, startsWith('osrety://attendance?'));
       expect(text, contains('sid=STU-0001'));
       expect(text, isNot(contains('مينا')));
     });

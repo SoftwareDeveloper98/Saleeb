@@ -59,7 +59,7 @@ Real seed record from `assets/mock/attendance/attendance_sessions.json`:
   {
     "id": "SES-0003",
     "classId": "CLS-PREP2-A",
-    "title": "اجتماع أسرة صليب",
+    "title": "اجتماع أسرتي",
     "scheduledAt": "2026-12-11T18:00:00",
     "status": "scheduled",
     "openedAt": null

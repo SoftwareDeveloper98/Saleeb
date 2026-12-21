@@ -1,10 +1,9 @@
 name: saleeb_app
 description: >-
-  Saleeb (صليب) - a church student platform: attendance by QR, notifications,
-  competition, rewards and spiritual content. Flutter, BLoC and Clean Architecture.
+  Osrety (أسرتي) — a family-inspired community for students and servants, with QR attendance, community, rewards and spiritual content. Built with Flutter, BLoC and Clean Architecture.
 publish_to: 'none'
 
-version: 2.0.0+2
+version: 2.0.1+3
 
 environment:
   sdk: ^3.14.0

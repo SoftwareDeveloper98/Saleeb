@@ -31,9 +31,7 @@ abstract final class BundledMedia {
     _a('avatar_mariam.jpg', 'Avatar Mariam', MediaCategory.characters),
     _a('avatar_peter.jpg', 'Avatar Peter', MediaCategory.characters),
     _a('avatar_youssef.jpg', 'Avatar Youssef', MediaCategory.characters),
-    _a('saleeb_logo_full.png', 'Saleeb logo', MediaCategory.general),
-    _a('saleeb_icon.png', 'Saleeb icon', MediaCategory.general),
-    _a('saleeb_splash_logo.png', 'Splash logo', MediaCategory.general),
+    _a('saleeb_icon.png', 'Osrety family emblem', MediaCategory.general),
   ]);
 
   static MediaAsset? byRef(String ref) {

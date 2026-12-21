@@ -1,4 +1,4 @@
-﻿{
+{
   "$schema": "http://json.schemastore.org/launchsettings.json",
   "iisSettings": {
     "windowsAuthentication": false,
@@ -37,6 +37,8 @@
         "ConnectionStrings__Default": "Server=.;Database=OsretSaleeb;Trusted_Connection=True;TrustServerCertificate=True;MultipleActiveResultSets=True",
         "Database__Provider": "SqlServer",
         "Database__ApplyMigrationsOnStartup": "true",
+        "Deployment__AllowLocalPreview": "true",
+        "Deployment__ReplicaCount": "1",
         "Seed__DemoData": "true",
         "Seed__DemoDataMode": "Sync",
         "Https__Redirect": "false",

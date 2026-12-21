@@ -140,10 +140,14 @@ else {
 $appliedEnv = @(
     'ASPNETCORE_ENVIRONMENT', 'ASPNETCORE_URLS', 'Https__Redirect', 'Jwt__SigningKey',
     'ConnectionStrings__Default', 'Database__Provider', 'Database__ApplyMigrationsOnStartup',
+    'Deployment__AllowLocalPreview', 'Deployment__ReplicaCount',
     'Cors__AllowedOrigins__0', 'Storage__Path', 'Storage__PublicBaseUrl',
     'Seed__AdminPhone', 'Seed__AdminNationalId', 'Seed__AdminPassword', 'Seed__AdminName', 'Seed__DemoData', 'Seed__DemoDataMode', 'Seed__DemoPassword', 'Seed__DemoAdminPassword', 'Seed__ResetPasswords', 'Swagger__Enabled'
 )
 $env:ASPNETCORE_ENVIRONMENT = 'Production'
+# Explicit local-only exception; the API production validator blocks localhost endpoints otherwise.
+$env:Deployment__AllowLocalPreview = 'true'
+$env:Deployment__ReplicaCount = '1'
 $env:ASPNETCORE_URLS = "http://127.0.0.1:$Port"
 $env:Https__Redirect = 'false'
 $env:Jwt__SigningKey = $jwtKey

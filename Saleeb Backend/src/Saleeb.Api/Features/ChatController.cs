@@ -9,7 +9,8 @@ namespace Saleeb.Api.Features;
 public sealed class ChatController : ControllerBase
 {
     private readonly IChatService _svc;
-    public ChatController(IChatService svc) => _svc = svc;
+    private readonly IModerationService _moderation;
+    public ChatController(IChatService svc, IModerationService moderation) { _svc = svc; _moderation = moderation; }
 
     [HttpGet("conversations"), ProducesResponseType(typeof(List<ConversationDto>), 200)]
     public async Task<List<ConversationDto>> Conversations(CancellationToken ct) => await _svc.Conversations(ct);
@@ -20,6 +21,11 @@ public sealed class ChatController : ControllerBase
 
     [HttpPost("conversations/{id:guid}/messages"), ProducesResponseType(typeof(IdDto), 201)]
     public async Task<IActionResult> Send(Guid id, SendMessageRequest r, CancellationToken ct) => (await _svc.Send(id, r, ct)).ToActionResult();
+
+    /// <summary>Reports a message to the moderation queue for a family the caller may access.</summary>
+    [HttpPost("families/{familyId:guid}/messages/{id:guid}/report")]
+    public async Task<IActionResult> ReportMessage(Guid familyId, Guid id, ReportWrite r, CancellationToken ct) =>
+        (await _moderation.Report(familyId, "chat_message", id, r.Reason, null, ct)).ToActionResult();
 
     /// <summary>Sets my reaction on a message; null/empty emoji or the same emoji again removes it.</summary>
     [HttpPut("messages/{id:guid}/reaction")]

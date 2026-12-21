@@ -61,7 +61,7 @@ class CommunityPage extends StatelessWidget {
                                 ),
                                 Center(
                                   child: Text(
-                                    'أهلاً بيكم في كوميونيتي أسرة صليب',
+                                    'أهلاً بيكم في مجتمع أسرتي',
                                     style: AppText.h2.copyWith(
                                       color: AppColors.white,
                                     ),

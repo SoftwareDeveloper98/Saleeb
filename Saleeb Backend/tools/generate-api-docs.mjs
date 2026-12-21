@@ -30,7 +30,7 @@ function refName(ref) {
 }
 
 function escapeCell(text) {
-  return String(text ?? '').replace(/\|/g, '\\|').replace(/\r?\n/g, ' ');
+  return String(text ?? '').replace(/\|/g, '\\|').replace(/[\r\n]+/g, ' ');
 }
 
 function schemaType(schema, inline = 0) {
@@ -129,7 +129,7 @@ const total = [...tags.values()].reduce((sum, list) => sum + list.length, 0);
 const tagNames = [...tags.keys()].sort((a, b) => a.localeCompare(b));
 
 const lines = [];
-lines.push(`# Saleeb (أسرة صليب) — API Reference`);
+lines.push(`# Osrety — API Reference`);
 lines.push('');
 lines.push(`> Generated from the live OpenAPI document (\`docs/swagger.json\`, ${total} operations) by \`tools/generate-api-docs.mjs\`. Live docs: \`/swagger\` (enabled in Development/Testing, disabled in Production by default; set \`Swagger__Enabled=true\` to expose it).`);
 lines.push('');
@@ -192,10 +192,10 @@ for (const tag of tagNames) {
   for (const { path, verb, op } of tags.get(tag)) {
     lines.push(`### \`${verb} ${path}\``);
     lines.push('');
-    if (op.summary) lines.push(op.summary);
+    if (op.summary) lines.push(String(op.summary).replace(/[\r\n]+/g, ' '));
     if (op.description && op.description !== op.summary) {
       if (op.summary) lines.push('');
-      lines.push(op.description);
+      lines.push(String(op.description).replace(/[\r\n]+/g, ' '));
     }
     if (op.summary || op.description) lines.push('');
 

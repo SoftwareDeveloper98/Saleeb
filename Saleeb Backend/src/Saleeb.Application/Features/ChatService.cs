@@ -42,9 +42,14 @@ public sealed class ChatService : ServiceBase, IChatService
     private async Task<bool> ShareFamily(Guid a, Guid b, CancellationToken ct) =>
         await _db.FamilyMembers.AnyAsync(x => x.UserId == a && _db.FamilyMembers.Any(y => y.UserId == b && y.FamilyId == x.FamilyId), ct);
 
+    private Task<bool> IsBlocked(Guid first, Guid second, CancellationToken ct) =>
+        _db.UserBlocks.AnyAsync(b =>
+            (b.BlockerId == first && b.BlockedId == second) ||
+            (b.BlockerId == second && b.BlockedId == first), ct);
+
     private async Task<bool> CanChat(User from, User to, CancellationToken ct)
     {
-        if (from.Id == to.Id) return false;
+        if (from.Id == to.Id || await IsBlocked(from.Id, to.Id, ct)) return false;
         if (from.Role == Roles.Student && to.Role == Roles.Student) return false;
         if (from.Role == Roles.Admin || to.Role == Roles.Admin) return true;
         return await ShareFamily(from.Id, to.Id, ct);
@@ -58,20 +63,27 @@ public sealed class ChatService : ServiceBase, IChatService
         var members = await _db.ConversationMembers.Where(m => convIds.Contains(m.ConversationId)).Select(m => new { m.ConversationId, m.UserId, m.LastReadAt }).ToListAsync(ct);
         var userIds = members.Select(m => m.UserId).Distinct().ToList();
         var users = await _db.Users.Where(u => userIds.Contains(u.Id)).ToDictionaryAsync(u => u.Id, ct);
-        var myRead = members.Where(m => m.UserId == me).ToDictionary(m => m.ConversationId, m => m.LastReadAt);
         var last = await _db.ChatMessages.Where(m => convIds.Contains(m.ConversationId)).GroupBy(m => m.ConversationId)
             .Select(g => g.OrderByDescending(m => m.CreatedAt).Select(m => new { m.ConversationId, m.Text, m.CreatedAt }).First()).ToListAsync(ct);
-        var unread = await _db.ChatMessages.Where(m => convIds.Contains(m.ConversationId) && m.SenderId != me)
-            .Select(m => new { m.ConversationId, m.CreatedAt }).ToListAsync(ct);
+        // Count unread rows in the database instead of materializing every message
+        // timestamp and counting on the API process (large histories can be millions).
+        var unread = await (
+            from message in _db.ChatMessages
+            join member in _db.ConversationMembers.Where(m => m.UserId == me)
+                on message.ConversationId equals member.ConversationId
+            where convIds.Contains(message.ConversationId) && message.SenderId != me &&
+                message.CreatedAt > member.LastReadAt
+            group message by message.ConversationId into messages
+            select new { ConversationId = messages.Key, Count = messages.Count() }
+        ).ToDictionaryAsync(x => x.ConversationId, x => x.Count, ct);
         return convs.Select(c =>
         {
             var ms = members.Where(m => m.ConversationId == c.Id).Select(m => users.GetValueOrDefault(m.UserId)).Where(u => u != null).Select(u => P(u!)).ToList();
             var l = last.FirstOrDefault(x => x.ConversationId == c.Id);
             var isGroup = c.Type == "group";
             var other = isGroup ? null : ms.FirstOrDefault(p => p.Id != me);
-            var rd = myRead.GetValueOrDefault(c.Id);
             return new ConversationDto(c.Id, isGroup, isGroup ? c.Title ?? "" : other?.Name ?? "", ms, l == null ? null : (l.Text.Length == 0 ? "📷" : l.Text), l?.CreatedAt,
-                unread.Count(x => x.ConversationId == c.Id && x.CreatedAt > rd), other, isGroup ? c.TitleEn : null);
+                unread.GetValueOrDefault(c.Id), other, isGroup ? c.TitleEn : null);
         }).OrderByDescending(c => c.LastAt ?? DateTime.MinValue).ToList();
     }
 
@@ -105,8 +117,20 @@ public sealed class ChatService : ServiceBase, IChatService
         mem.LastReadAt = _clock.UtcNow; // opening the room marks everything read
         await _db.SaveChangesAsync(ct);
         var conv = (await Build(new[] { c.Id }, ct)).First();
-        var msgs = await Messages(_db.ChatMessages.Where(m => m.ConversationId == c.Id).OrderBy(m => m.CreatedAt).Take(500), ct);
-        return new ChatRoomDto(conv, msgs);
+        var otherBlockedByMe = false;
+        if (c.Type == "private")
+        {
+            var otherId = await _db.ConversationMembers
+                .Where(m => m.ConversationId == c.Id && m.UserId != me)
+                .Select(m => m.UserId).FirstOrDefaultAsync(ct);
+            otherBlockedByMe = otherId != Guid.Empty && await _db.UserBlocks.AnyAsync(
+                b => b.BlockerId == me && b.BlockedId == otherId, ct);
+        }
+        // Return the newest window, but preserve chronological order for the client.
+        // Taking the first 500 ascending silently hid every recent message in busy rooms.
+        var msgs = await Messages(_db.ChatMessages.Where(m => m.ConversationId == c.Id)
+            .OrderByDescending(m => m.CreatedAt).Take(500).OrderBy(m => m.CreatedAt), ct);
+        return new ChatRoomDto(conv, msgs, otherBlockedByMe);
     }
 
     // ------------------------------------------------------------------ writing
@@ -117,6 +141,14 @@ public sealed class ChatService : ServiceBase, IChatService
         if (Blocked.Any(b => text.Contains(b, StringComparison.OrdinalIgnoreCase))) throw ApiException.Validation("text", "safety.blockedText");
         var c = await MyConversation(conversationId, ct);
         var now = _clock.UtcNow; var me = _a.UserId;
+        if (c.Type == "private")
+        {
+            var otherId = await _db.ConversationMembers
+                .Where(m => m.ConversationId == c.Id && m.UserId != me)
+                .Select(m => m.UserId).FirstOrDefaultAsync(ct);
+            if (otherId != Guid.Empty && await IsBlocked(me, otherId, ct))
+                throw ApiException.NotFound("Conversation");
+        }
         var msg = new ChatMessage { ConversationId = c.Id, SenderId = me, Text = text, TextEn = string.IsNullOrWhiteSpace(r.TextEn) ? null : r.TextEn.Trim(), MediaUrl = string.IsNullOrWhiteSpace(r.Media) ? null : r.Media, CreatedAt = now, CreatedBy = me };
         _db.ChatMessages.Add(msg);
         c.LastMessageAt = now;

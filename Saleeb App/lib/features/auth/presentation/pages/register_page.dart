@@ -8,6 +8,7 @@ import 'package:saleeb_app/core/theme/app_text_theme.dart';
 import 'package:saleeb_app/core/utils/validators.dart';
 import 'package:saleeb_app/core/widgets/app_background.dart';
 import 'package:saleeb_app/core/widgets/app_image.dart';
+import 'package:saleeb_app/core/widgets/osrety_brand.dart';
 import 'package:saleeb_app/core/dialogs/app_dialogs.dart';
 import 'package:saleeb_app/core/l10n/l10n.dart';
 import 'package:saleeb_app/core/widgets/password_strength_indicator.dart';
@@ -129,23 +130,15 @@ class _RegisterPageState extends State<RegisterPage> {
                         child: Column(
                           children: [
                             const SizedBox(height: 8),
-                            const AppImage(
-                              AppAssets.icon,
-                              width: 56,
-                              height: 56,
-                              fit: BoxFit.contain,
-                            ),
-                            Text(
-                              context.t('app.name'),
-                              style: AppText.h1.copyWith(
-                                color: AppColors.white,
-                              ),
+                            const OsretyBrand(
+                              scale: 0.47,
+                              showIcon: true,
+                              inverse: true,
+                              showDescription: false,
                             ),
                             Text(
                               context.t('common.tagline'),
-                              style: AppText.bodyMuted.copyWith(
-                                color: AppColors.goldLight,
-                              ),
+                              style: AppText.bodyMuted.copyWith(color: AppColors.goldLight),
                             ),
                           ],
                         ),

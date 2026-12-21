@@ -102,7 +102,7 @@ Enforced in repositories (every read and write checks the family), state (pages 
 
 `assets/mock/wheel/wheels.json`, `family_wheel_configs.json`, `wheel_redemptions.json`, `spins.json`; `assets/mock/hot_campaigns/hot_campaigns.json`.
 
-| | أسرة صليب (FAM-001) | أسرة العذراء (FAM-002) |
+| | أسرتي (FAM-001) | أسرة العذراء (FAM-002) |
 |---|---|---|
 | Regular free spins | 1/day, calendar-day reset | 2/day, rolling 24 h |
 | Hot free spins | 1 | 2 |

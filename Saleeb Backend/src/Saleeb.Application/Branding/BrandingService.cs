@@ -23,7 +23,7 @@ public interface IBrandingService
 /// </summary>
 public sealed class BrandingService : IBrandingService
 {
-    public const string DefaultName = "أسرة صليب", DefaultSubtitle = "على الله";
+    public const string DefaultName = "أسرتي", DefaultSubtitle = "على الله";
     public const long MaxLogoBytes = 2 * 1024 * 1024;
     public const int MinSide = 64, MaxSide = 4096;
     private const string KName = "branding.name", KSub = "branding.subtitle", KLogo = "branding.logo", CacheKey = "branding.state";

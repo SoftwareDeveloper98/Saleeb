@@ -70,6 +70,7 @@ class RemoteChatRepository implements ChatRepository {
         return ChatRoom(
           conversation: _conversation(d['conversation'] as Map<String, dynamic>),
           messages: [for (final m in (d['messages'] as List? ?? const [])) _message(m as Map<String, dynamic>)],
+          otherBlockedByMe: d['otherBlockedByMe'] == true,
         );
       });
 
@@ -81,6 +82,22 @@ class RemoteChatRepository implements ChatRepository {
   @override
   Future<Result<void>> react(AppUser viewer, String messageId, String? emoji) => _run<void>(() async {
         await _dio.put<void>('chat/messages/$messageId/reaction', data: {'emoji': emoji});
+      });
+
+  @override
+  Future<Result<void>> reportMessage(AppUser viewer, String familyId, String messageId, String reason) =>
+      _run<void>(() async {
+        await _dio.post<void>('chat/families/$familyId/messages/$messageId/report', data: {'reason': reason});
+      });
+
+  @override
+  Future<Result<void>> blockUser(AppUser viewer, String userId) => _run<void>(() async {
+        await _dio.put<void>('community/blocks/$userId');
+      });
+
+  @override
+  Future<Result<void>> unblockUser(AppUser viewer, String userId) => _run<void>(() async {
+        await _dio.delete<void>('community/blocks/$userId');
       });
 
   @override

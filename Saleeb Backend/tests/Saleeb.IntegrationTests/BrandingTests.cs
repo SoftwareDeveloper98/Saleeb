@@ -26,7 +26,7 @@ public class BrandingTests
         var g = await anon.GetAsync("/api/v1/branding");
         Assert.Equal(HttpStatusCode.OK, g.StatusCode);
         var j = await g.J();
-        Assert.Equal("أسرة صليب", j.GetProperty("name").GetString());
+        Assert.Equal("أسرتي", j.GetProperty("name").GetString());
         Assert.Equal("على الله", j.GetProperty("subtitle").GetString());
         Assert.Equal(System.Text.Json.JsonValueKind.Null, j.GetProperty("logoUrl").ValueKind);
 
@@ -64,7 +64,7 @@ public class BrandingTests
         Assert.NotEqual(v0, now.GetProperty("version").GetString());
 
         var r = await (await admin.DeleteAsync("/api/v1/branding")).J();
-        Assert.Equal("أسرة صليب", r.GetProperty("name").GetString());
+        Assert.Equal("أسرتي", r.GetProperty("name").GetString());
         Assert.Equal("على الله", r.GetProperty("subtitle").GetString());
         Assert.Equal(System.Text.Json.JsonValueKind.Null, r.GetProperty("logoUrl").ValueKind);
     }

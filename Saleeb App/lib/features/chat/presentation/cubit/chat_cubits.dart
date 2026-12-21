@@ -30,6 +30,15 @@ class ChatRoomCubit extends AsyncCubit<ChatRoom> {
 
   Future<Failure?> react(String messageId, String? emoji) =>
       mutate(() => repo.react(viewer, messageId, emoji));
+
+  Future<Failure?> reportMessage(String familyId, String messageId, String reason) =>
+      mutate(() => repo.reportMessage(viewer, familyId, messageId, reason));
+
+  Future<Failure?> blockUser(String userId) =>
+      mutate(() => repo.blockUser(viewer, userId));
+
+  Future<Failure?> unblockUser(String userId) =>
+      mutate(() => repo.unblockUser(viewer, userId));
 }
 
 class ContactsCubit extends AsyncCubit<List<PersonInfo>> {

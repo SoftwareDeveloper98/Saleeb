@@ -1,4 +1,6 @@
-# أسرة صليب · Osret Saleeb
+# Osrety · أسرتي
+
+> “My family” — A personal take on Osrety that gives students and servants a shared sense of belonging.
 
 One Flutter codebase (Android, iOS, Web/PWA) for the church-student platform: QR attendance, community feed, chat, reels, Bible, Agpeya, points (Stafro), challenges, lucky wheel, shop with QR coupons, events, notifications, liturgical seasons, two onboarding systems and a role-based web admin dashboard. Arabic (RTL) and English (LTR).
 
@@ -75,7 +77,7 @@ Current local run: backend 227/227 tests; Flutter offline 1223 passed, 25 live t
 
 ## 4. Flavor
 
-The app has **one flavor: production** (entry `lib/main_production.dart`, or `lib/main.dart`; Android id `com.saleeb.app`, name "صليب"). The former testing flavor (TEST banner, `com.saleeb.app.test`) was removed. Whether demo accounts and rows exist is decided only by the backend seed (`Seed__DemoData`), so the same build works against the seeded local `OsretSaleeb` database and an empty production database. Which API it talks to comes from `--dart-define-from-file=env/<file>` (`env/README.md`). `AppFlavor` lives in `lib/core/config/app_flavor.dart`.
+The app has **one flavor: production** (entry `lib/main_production.dart`, or `lib/main.dart`; Android id `com.saleeb.app`, display name `Osrety` (Arabic: `أسرتي`). The former testing flavor (TEST banner, `com.saleeb.app.test`) was removed. Whether demo accounts and rows exist is decided only by the backend seed (`Seed__DemoData`), so the same build works against the seeded local `OsretSaleeb` database and an empty production database. Which API it talks to comes from `--dart-define-from-file=env/<file>` (`env/README.md`). `AppFlavor` lives in `lib/core/config/app_flavor.dart`.
 
 ## 5. Localization
 
@@ -162,7 +164,7 @@ Demo seed also includes accounts for all five roles, the RBAC workspace, per-fam
 * `docs/TEMPLATE_REVIEW.md` - review of the `Bloc Flutter/grifols_donorhub` template: what was adopted, adapted or rejected, the analyzer cleanup, and the current QA baseline.
 * `docs/PHASE_B.md` – what was built, what is mock, exact limitations.
 * `docs/ARCHITECTURE.md`, `docs/DESIGN_SYSTEM.md`, `docs/SPRINT1.md`.
-* `docs/DEEP_LINKS.md` – App Links, Universal Links, web URLs, `saleeb://` scheme.
+* `docs/DEEP_LINKS.md` – App Links, Universal Links, web URLs, `osrety://` scheme (legacy `saleeb://` links remain supported).
 
 
 - [User management, personal data & copy-to-clipboard](lib/features/accounts/USER_MANAGEMENT.md)

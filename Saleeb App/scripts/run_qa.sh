@@ -156,6 +156,7 @@ if (( LIVE == 1 )); then
     export Database__ApplyMigrationsOnStartup=true
     export ConnectionStrings__Default="Data Source=$DB_PATH_API"
     export Seed__AdminPhone=01000000000
+    export Seed__AdminNationalId=30000000000001
     export Seed__AdminPassword=ChangeMe123
     export Seed__DemoData=true
     export Seed__DemoPassword=Demo12345

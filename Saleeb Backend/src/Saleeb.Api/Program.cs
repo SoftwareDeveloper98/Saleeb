@@ -33,6 +33,7 @@ if (!builder.Environment.IsDevelopment() && builder.Configuration.GetValue("UseU
 builder.AddObservability();
 
 var cfg = builder.Configuration;
+Saleeb.Api.ProductionDeploymentValidator.Validate(cfg, builder.Environment);
 
 // ---------------------------------------------------------------- database + infrastructure (SQL Server; SQLite only in automated tests) and application services
 var provider = cfg["Database:Provider"] ?? "SqlServer";
@@ -44,8 +45,10 @@ builder.Services.AddSingleton(new Saleeb.Application.Features.RecoveryOptions(
 
 // ---------------------------------------------------------------- auth
 var jwt = cfg.GetSection("Jwt").Get<JwtOptions>() ?? new JwtOptions();
-if (string.IsNullOrWhiteSpace(jwt.SigningKey) || jwt.SigningKey.Length < 32)
-    throw new InvalidOperationException("Jwt:SigningKey must be set (environment variable Jwt__SigningKey) and be at least 32 characters.");
+if (string.IsNullOrWhiteSpace(jwt.SigningKey) || jwt.SigningKey.Length < 32 ||
+    jwt.SigningKey.Contains("CHANGE_ME", StringComparison.OrdinalIgnoreCase) ||
+    jwt.SigningKey.Contains("example", StringComparison.OrdinalIgnoreCase))
+    throw new InvalidOperationException("Jwt:SigningKey must be a non-placeholder secret of at least 32 characters (set environment variable Jwt__SigningKey or use a secret store).");
 builder.Services.AddAuthentication(JwtBearerDefaults.AuthenticationScheme).AddJwtBearer(o =>
 {
     o.MapInboundClaims = false;
@@ -124,7 +127,7 @@ builder.Services.AddRateLimiter(o =>
 builder.Services.AddEndpointsApiExplorer();
 builder.Services.AddSwaggerGen(o =>
 {
-    o.SwaggerDoc("v1", new OpenApiInfo { Title = "Saleeb API", Version = "v1", Description = "Backend for the Saleeb (أسرة صليب) Flutter application. All lists are paginated server-side. Errors use RFC 7807 with `code`, `errors` and `traceId`." });
+    o.SwaggerDoc("v1", new OpenApiInfo { Title = "Osrety API", Version = "v1", Description = "Backend for the Osrety (أسرتي) Flutter application. All lists are paginated server-side. Errors use RFC 7807 with `code`, `errors` and `traceId`." });
     o.AddSecurityDefinition("Bearer", new OpenApiSecurityScheme { Type = SecuritySchemeType.Http, Scheme = "bearer", BearerFormat = "JWT", Description = "Paste the access token (no 'Bearer ' prefix)." });
     o.OperationFilter<Saleeb.Api.Common.BearerOperationFilter>();
     var xml = Path.Combine(AppContext.BaseDirectory, "Saleeb.Api.xml");
@@ -179,7 +182,7 @@ app.UseAuthorization();
 if (cfg.GetValue("Swagger:Enabled", true))
 {
     app.UseSwagger();
-    app.UseSwaggerUI(o => { o.SwaggerEndpoint("/swagger/v1/swagger.json", "Saleeb API v1"); o.DocumentTitle = "Saleeb API"; });
+    app.UseSwaggerUI(o => { o.SwaggerEndpoint("/swagger/v1/swagger.json", "Osrety API v1"); o.DocumentTitle = "Osrety API"; });
 }
 
 app.MapControllers();
