@@ -77,7 +77,7 @@ void main() {
     repo = RemoteAuthRepository(dio, tokens, deviceId: 'test');
   });
 
-  test('login: maps the user, stores both tokens, sends the identifier', () async {
+  test('login: maps the user, stores both tokens, sends the national ID', () async {
     fake.on('POST auth/login', (_) => _Fake.json(_auth()));
     final r = await repo.logIn(identifier: ' 01012345678 ', password: 'secret1');
     final user = r.valueOrNull!;

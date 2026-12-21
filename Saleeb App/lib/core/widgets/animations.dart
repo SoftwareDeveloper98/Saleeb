@@ -16,6 +16,7 @@ class FadeSlideIn extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    if (MediaQuery.disableAnimationsOf(context)) return child;
     final delay = (index.clamp(0, 8)) * 45;
     return TweenAnimationBuilder<double>(
       tween: Tween(begin: 0, end: 1),
@@ -39,6 +40,7 @@ class PopIn extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    if (MediaQuery.disableAnimationsOf(context)) return child;
     return TweenAnimationBuilder<double>(
       tween: Tween(begin: 0.4, end: 1),
       duration: Duration(milliseconds: duration),
@@ -70,7 +72,10 @@ class _BounceOnChangeState extends State<BounceOnChange>
   @override
   void didUpdateWidget(BounceOnChange old) {
     super.didUpdateWidget(old);
-    if (old.trigger != widget.trigger) _c.forward(from: 0);
+    if (old.trigger != widget.trigger &&
+        !MediaQuery.disableAnimationsOf(context)) {
+      _c.forward(from: 0);
+    }
   }
 
   @override
@@ -81,6 +86,7 @@ class _BounceOnChangeState extends State<BounceOnChange>
 
   @override
   Widget build(BuildContext context) {
+    if (MediaQuery.disableAnimationsOf(context)) return widget.child;
     return AnimatedBuilder(
       animation: _c,
       builder: (context, child) {
@@ -101,6 +107,7 @@ Page<void> fadeSlidePage(Widget child, {required LocalKey key, String? name}) {
     child: child,
     transitionDuration: const Duration(milliseconds: 280),
     transitionsBuilder: (context, animation, secondary, c) {
+      if (MediaQuery.disableAnimationsOf(context)) return c;
       final curved = CurvedAnimation(parent: animation, curve: Curves.easeOutCubic);
       return FadeTransition(
         opacity: curved,

@@ -24,6 +24,8 @@ class CommunityPage extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final textScale = MediaQuery.textScalerOf(context).scale(1);
+    final heroHeight = 110.0 * (textScale > 1 ? textScale : 1);
     return SaleebPage(
       title: 'الكوميونيتي',
       subtitle: 'إفيهات وضحك مع صحابك.',
@@ -49,7 +51,7 @@ class CommunityPage extends StatelessWidget {
                         ClipRRect(
                           borderRadius: BorderRadius.circular(22),
                           child: SizedBox(
-                            height: 110,
+                            height: heroHeight,
                             child: Stack(
                               fit: StackFit.expand,
                               children: [
@@ -66,6 +68,8 @@ class CommunityPage extends StatelessWidget {
                                       color: AppColors.white,
                                     ),
                                     textAlign: TextAlign.center,
+                                    maxLines: 2,
+                                    overflow: TextOverflow.ellipsis,
                                   ),
                                 ),
                               ],

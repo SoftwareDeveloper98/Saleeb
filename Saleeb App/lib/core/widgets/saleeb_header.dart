@@ -3,6 +3,7 @@ import 'package:saleeb_app/core/constants/app_assets.dart';
 import 'package:saleeb_app/core/constants/app_colors.dart';
 import 'package:saleeb_app/core/constants/app_strings.dart';
 import 'package:saleeb_app/core/theme/app_text_theme.dart';
+import 'package:saleeb_app/core/widgets/animations.dart';
 import 'package:saleeb_app/core/widgets/app_background.dart';
 import 'package:saleeb_app/core/widgets/app_image.dart';
 import 'package:saleeb_app/core/widgets/gold_pill.dart';
@@ -47,13 +48,16 @@ class SaleebHeader extends StatelessWidget {
                 right: 0,
                 child: Column(
                   children: [
-                    ClipRRect(
-                      borderRadius: BorderRadius.circular(11),
-                      child: const AppImage(
-                        AppAssets.icon,
-                        width: 44,
-                        height: 44,
-                        fit: BoxFit.contain,
+                    PopIn(
+                      duration: 520,
+                      child: ClipRRect(
+                        borderRadius: BorderRadius.circular(11),
+                        child: const AppImage(
+                          AppAssets.icon,
+                          width: 44,
+                          height: 44,
+                          fit: BoxFit.contain,
+                        ),
                       ),
                     ),
                     const SizedBox(height: 2),

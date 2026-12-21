@@ -136,6 +136,12 @@ class _CategoryBannerSectionState extends State<CategoryBannerSection> {
           LayoutBuilder(
             builder: (context, box) {
               final wide = box.maxWidth >= 600;
+              // These cards contain several text rows. Scale their height with
+              // accessibility text so Arabic/large-text layouts get real room
+              // instead of overflowing inside the fixed-height PageView.
+              final textScale = MediaQuery.textScalerOf(context).scale(1);
+              final cardHeight = (wide ? 190.0 : 168.0) *
+                  (textScale > 1 ? textScale : 1);
               return Stack(
                 alignment: Alignment.center,
                 children: [
@@ -147,7 +153,7 @@ class _CategoryBannerSectionState extends State<CategoryBannerSection> {
                       onEnter: (_) => _hold(),
                       onExit: (_) => _release(),
                       child: SizedBox(
-                        height: wide ? 190 : 168,
+                        height: cardHeight,
                         child: PageView.builder(
                           key: PageStorageKey('banner-${_b.id}'),
                           controller: _pc,
@@ -271,7 +277,8 @@ class _Slide extends StatelessWidget {
                     mainAxisAlignment: MainAxisAlignment.center,
                     children: [
                       Text(p.name(ar), maxLines: 2, overflow: TextOverflow.ellipsis, style: AppText.h3),
-                      if (p.desc(ar).isNotEmpty) Text(p.desc(ar), maxLines: 2, overflow: TextOverflow.ellipsis, style: AppText.caption),
+                      if (p.desc(ar).isNotEmpty && MediaQuery.textScalerOf(context).scale(1) <= 1.2)
+                        Text(p.desc(ar), maxLines: 2, overflow: TextOverflow.ellipsis, style: AppText.caption),
                       const SizedBox(height: 6),
                       PriceLine(currency: currency, quote: q),
                       if (end != null)

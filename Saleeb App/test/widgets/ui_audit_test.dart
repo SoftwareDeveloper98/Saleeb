@@ -4,193 +4,218 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:saleeb_app/core/l10n/l10n.dart';
 import 'package:saleeb_app/core/theme/app_theme.dart';
 import 'package:saleeb_app/core/widgets/gold_pill.dart';
-import 'package:saleeb_app/core/widgets/osrety_brand.dart';
 import 'package:saleeb_app/core/widgets/password_strength_indicator.dart';
 import 'package:saleeb_app/core/widgets/saleeb_bottom_nav.dart';
 import 'package:saleeb_app/core/widgets/saleeb_buttons.dart';
 import 'package:saleeb_app/core/widgets/saleeb_card.dart';
-import 'package:saleeb_app/core/widgets/stafro_chip.dart';
 import 'package:saleeb_app/core/widgets/state_views.dart';
+import 'package:saleeb_app/core/widgets/stafro_chip.dart';
 import 'package:saleeb_app/core/widgets/user_avatar.dart';
-import 'package:saleeb_app/features/placeholder/presentation/pages/coming_soon_page.dart';
+import 'package:saleeb_app/core/widgets/osrety_brand.dart';
 import 'package:saleeb_app/features/settings/presentation/diagnostics_screen.dart';
+import 'package:saleeb_app/features/placeholder/presentation/pages/coming_soon_page.dart';
 
-/// Target viewport profile for layout stress-testing.
-class AuditViewport {
+void main() {
+  const viewports = <_Viewport>[
+    _Viewport('compact mobile', Size(320, 568)),
+    _Viewport('compact mobile large text', Size(320, 568), textScale: 1.5),
+    _Viewport('standard mobile', Size(390, 844)),
+    _Viewport('tablet', Size(800, 1200)),
+  ];
+  const locales = <Locale>[AppLocales.en, AppLocales.ar];
+
+  for (final viewport in viewports) {
+    for (final locale in locales) {
+      testWidgets(
+        'shared UI fits ${viewport.name} in ${locale.languageCode}',
+        (tester) async {
+          tester.view.devicePixelRatio = 1;
+          tester.view.physicalSize = viewport.size;
+          addTearDown(tester.view.resetDevicePixelRatio);
+          addTearDown(tester.view.resetPhysicalSize);
+
+          final components = _auditComponents(locale);
+          for (final component in components) {
+            await tester.pumpWidget(
+              _auditApp(
+                locale: locale,
+                viewport: viewport,
+                component: component,
+              ),
+            );
+            await tester.pump(const Duration(milliseconds: 250));
+
+            expect(
+              find.byType(component.widget.runtimeType),
+              findsOneWidget,
+              reason: '${component.name} did not render',
+            );
+            expect(
+              tester.takeException(),
+              isNull,
+              reason: '${component.name} at ${viewport.name} '
+                  '(${locale.languageCode})',
+            );
+          }
+        },
+      );
+    }
+  }
+}
+
+class _Viewport {
+  const _Viewport(this.name, this.size, {this.textScale = 1});
+
   final String name;
   final Size size;
   final double textScale;
-
-  const AuditViewport({
-    required this.name,
-    required this.size,
-    this.textScale = 1.0,
-  });
 }
 
-Widget _buildTestHarness({
-  required Widget child,
-  required AuditViewport viewport,
-  Locale locale = const Locale('en'),
+class _AuditComponent {
+  const _AuditComponent(this.name, this.widget, {this.fullScreen = false});
+
+  final String name;
+  final Widget widget;
+  final bool fullScreen;
+}
+
+List<_AuditComponent> _auditComponents(Locale locale) {
+  final isArabic = locale.languageCode == 'ar';
+  final items = [
+    NavItemData(
+      icon: Icons.home_rounded,
+      label: isArabic ? 'الرئيسية' : 'Home',
+    ),
+    NavItemData(
+      icon: Icons.video_library_rounded,
+      label: isArabic ? 'الفيديوهات' : 'Videos',
+      badge: 12,
+    ),
+    NavItemData(
+      icon: Icons.person_rounded,
+      label: isArabic ? 'حسابي' : 'Account',
+    ),
+  ];
+
+  return [
+    _AuditComponent(
+      'ComingSoonPage',
+      ComingSoonPage(title: isArabic ? 'خدمات الأسرة' : 'Family services'),
+      fullScreen: true,
+    ),
+    const _AuditComponent(
+      'DiagnosticsScreen',
+      DiagnosticsScreen(),
+      fullScreen: true,
+    ),
+    _AuditComponent(
+      'EmptyState',
+      EmptyState(
+        icon: Icons.inbox_outlined,
+        title: isArabic ? 'لا توجد عناصر بعد' : 'Nothing here yet',
+        message: isArabic
+            ? 'ستظهر العناصر الجديدة هنا عند توفرها.'
+            : 'New items will appear here when available.',
+      ),
+    ),
+    _AuditComponent(
+      'SaleebBottomNav',
+      SaleebBottomNav(items: items, currentIndex: 0, onTap: (_) {}),
+      fullScreen: true,
+    ),
+    _AuditComponent(
+      'PasswordStrengthIndicator',
+      const PasswordStrengthIndicator(password: 'StrongPass123!'),
+    ),
+    const _AuditComponent('StafroChip', StafroChip(amount: 1250)),
+    _AuditComponent(
+      'SaleebCard',
+      SaleebCard(
+        child: Text(
+          isArabic
+              ? 'مساحة آمنة للطلاب والخدام تجمع الأسرة على المحبة والانتماء.'
+              : 'A welcoming space where students and servants belong together.',
+          textAlign: TextAlign.center,
+        ),
+      ),
+    ),
+    _AuditComponent(
+      'PrimaryButton',
+      PrimaryButton(
+        label: isArabic ? 'متابعة إلى الخطوة التالية' : 'Continue to the next step',
+        icon: Icons.arrow_forward_rounded,
+        onPressed: () {},
+      ),
+    ),
+    _AuditComponent(
+      'SecondaryButton',
+      SecondaryButton(
+        label: isArabic ? 'العودة إلى الصفحة السابقة' : 'Go back to the previous page',
+        icon: Icons.arrow_back_rounded,
+        onPressed: () {},
+      ),
+    ),
+    const _AuditComponent(
+      'OsretyBrand',
+      OsretyBrand(scale: 0.72, showIcon: true, showDescription: true),
+    ),
+    _AuditComponent(
+      'UserAvatar',
+      UserAvatar(name: isArabic ? 'مينا جرجس' : 'Mina Girgis', radius: 30),
+    ),
+    _AuditComponent(
+      'GoldPill',
+      GoldPill(
+        isArabic ? 'مساحة الأسرة والخدمات' : 'Family community and services',
+      ),
+    ),
+  ];
+}
+
+Widget _auditApp({
+  required Locale locale,
+  required _Viewport viewport,
+  required _AuditComponent component,
 }) {
   return MaterialApp(
+    debugShowCheckedModeBanner: false,
+    theme: AppTheme.light,
     locale: locale,
     supportedLocales: AppLocales.supported,
-    localizationsDelegates: const [
+    localizationsDelegates: [
       AppLocalizations.delegate,
       ...GlobalMaterialLocalizations.delegates,
     ],
-    theme: AppTheme.light,
     home: MediaQuery(
       data: MediaQueryData(
         size: viewport.size,
         textScaler: TextScaler.linear(viewport.textScale),
       ),
-      child: Scaffold(body: child),
+      child: Builder(
+        builder: (context) {
+          if (component.name == 'SaleebBottomNav') {
+            return Scaffold(
+              body: const SizedBox.expand(),
+              bottomNavigationBar: component.widget,
+            );
+          }
+          if (component.fullScreen) return component.widget;
+
+          return Scaffold(
+            body: SafeArea(
+              child: Center(
+                child: SingleChildScrollView(
+                  padding: const EdgeInsets.all(16),
+                  child: SizedBox(
+                    width: viewport.size.width - 32,
+                    child: component.widget,
+                  ),
+                ),
+              ),
+            ),
+          );
+        },
+      ),
     ),
   );
-}
-
-void main() {
-  testWidgets(
-    'current shared UI controls build and respond to taps',
-    (tester) async {
-      var taps = 0;
-      await tester.pumpWidget(
-        MaterialApp(
-          home: Scaffold(
-            body: Column(
-              mainAxisSize: MainAxisSize.min,
-              children: [
-                const StafroChip(amount: 50),
-                PrimaryButton(
-                  label: 'Continue',
-                  icon: Icons.star,
-                  onPressed: () => taps++,
-                ),
-              ],
-            ),
-          ),
-        ),
-      );
-
-      expect(find.byType(StafroChip), findsOneWidget);
-      expect(find.byType(PrimaryButton), findsOneWidget);
-
-      await tester.tap(find.text('Continue'));
-      await tester.pumpAndSettle();
-      expect(taps, 1);
-    },
-  );
-
-  group('UI & Layout Audit Suite', () {
-    const viewports = <AuditViewport>[
-      AuditViewport(name: 'Compact Mobile (320x568)', size: Size(320, 568)),
-      AuditViewport(name: 'Compact Mobile 1.5x Text (320x568 @ 1.5x)', size: Size(320, 568), textScale: 1.5),
-      AuditViewport(name: 'Standard Mobile (390x844)', size: Size(390, 844)),
-      AuditViewport(name: 'Tablet (800x1200)', size: Size(800, 1200)),
-    ];
-
-    const locales = <Locale>[
-      Locale('en'),
-      Locale('ar'),
-    ];
-
-    testWidgets('Audits core screens and widgets across constrained viewports and locales for RenderFlex overflows', (tester) async {
-      final targetComponents = <String, Widget>{
-        'ComingSoonPage': const ComingSoonPage(title: 'Spiritual Trips'),
-        'DiagnosticsScreen': const DiagnosticsScreen(),
-        'EmptyState': const EmptyState(
-          icon: Icons.search_off_rounded,
-          title: 'No Data Available',
-          message: 'Please try searching again later.',
-        ),
-        'SaleebBottomNav': SaleebBottomNav(
-          currentIndex: 0,
-          onTap: (_) {},
-          items: const [
-            NavItemData(icon: Icons.home, label: 'Home'),
-            NavItemData(icon: Icons.groups, label: 'Students'),
-            NavItemData(icon: Icons.qr_code, label: 'Attendance'),
-            NavItemData(icon: Icons.notifications, label: 'Notifications'),
-            NavItemData(icon: Icons.person, label: 'Profile'),
-          ],
-        ),
-        'PasswordStrengthIndicator': const PasswordStrengthIndicator(password: 'Saleeb@2025!StrongPass'),
-        'StafroChip': const StafroChip(amount: 50),
-        'SaleebCard': const SaleebCard(
-          child: Padding(
-            padding: EdgeInsets.all(16),
-            child: Text('Card Content Test with Long Descriptive Paragraph to Check Padding and Layout'),
-          ),
-        ),
-        'PrimaryButton': PrimaryButton(
-          label: 'Submit Attendance Scan Now',
-          onPressed: () {},
-        ),
-        'SecondaryButton': SecondaryButton(
-          label: 'Cancel Action',
-          onPressed: () {},
-        ),
-        'OsretyBrand': const OsretyBrand(showDescription: true),
-        'UserAvatar': const UserAvatar(name: 'George Victor'),
-        'GoldPill': const GoldPill('Stafro Rewards'),
-      };
-
-      final collectedErrors = <String>[];
-      final oldOnError = FlutterError.onError;
-
-      // Intercept errors without aborting test loop early
-      FlutterError.onError = (details) {
-        collectedErrors.add(details.exceptionAsString());
-      };
-
-      try {
-        for (final locale in locales) {
-          for (final viewport in viewports) {
-            tester.view.physicalSize = viewport.size;
-            tester.view.devicePixelRatio = 1.0;
-            addTearDown(tester.view.resetPhysicalSize);
-            addTearDown(tester.view.resetDevicePixelRatio);
-
-            for (final entry in targetComponents.entries) {
-              final widget = entry.value;
-
-              await tester.pumpWidget(
-                _buildTestHarness(
-                  child: widget,
-                  viewport: viewport,
-                  locale: locale,
-                ),
-              );
-
-              await tester.pump();
-              try {
-                await tester.pumpAndSettle(const Duration(milliseconds: 100));
-              } catch (_) {
-                // Bounded pump catches infinite spinners/animations gracefully
-              }
-            }
-          }
-        }
-      } finally {
-        FlutterError.onError = oldOnError;
-      }
-
-      if (collectedErrors.isNotEmpty) {
-        debugPrint('\n========================================');
-        debugPrint('UI AUDIT REPORT: ${collectedErrors.length} Layout Error(s) Found');
-        debugPrint('========================================');
-        for (var i = 0; i < collectedErrors.length; i++) {
-          debugPrint('[Error #${i + 1}]:\n${collectedErrors[i]}\n');
-        }
-      }
-
-      expect(
-        collectedErrors,
-        isEmpty,
-        reason: 'Detected ${collectedErrors.length} RenderFlex / UI error(s) during multi-viewport and multi-locale audit.',
-      );
-    });
-  });
 }

@@ -68,8 +68,26 @@ class AppImage extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    if (width != null || height != null) return _build(context, width, height);
-    return LayoutBuilder(builder: (context, c) => _build(context, c.hasBoundedWidth ? c.maxWidth : null, c.hasBoundedHeight ? c.maxHeight : null));
+    final image = width != null || height != null
+        ? _build(context, width, height)
+        : LayoutBuilder(
+            builder: (context, c) => _build(
+              context,
+              c.hasBoundedWidth ? c.maxWidth : null,
+              c.hasBoundedHeight ? c.maxHeight : null,
+            ),
+          );
+    if (MediaQuery.disableAnimationsOf(context)) return image;
+    return TweenAnimationBuilder<double>(
+      tween: Tween(begin: 0.965, end: 1),
+      duration: const Duration(milliseconds: 380),
+      curve: Curves.easeOutCubic,
+      builder: (context, progress, child) => Opacity(
+        opacity: progress,
+        child: Transform.scale(scale: progress, child: child),
+      ),
+      child: image,
+    );
   }
 
   Widget _build(BuildContext context, double? w, double? h) {
@@ -87,9 +105,20 @@ class AppImage extends StatelessWidget {
           alignment: Alignment.center,
           child: Icon(Icons.image_not_supported_outlined, color: AppColors.textMuted),
         );
-    Widget fade(BuildContext _, Widget child, int? frame, bool sync) {
-      if (sync) return child;
-      return AnimatedOpacity(opacity: frame == null ? 0 : 1, duration: const Duration(milliseconds: 180), child: frame == null ? placeholder() : child);
+    Widget fade(BuildContext context, Widget child, int? frame, bool sync) {
+      if (sync || MediaQuery.disableAnimationsOf(context)) return child;
+      final loaded = frame != null;
+      return AnimatedOpacity(
+        opacity: loaded ? 1 : 0,
+        duration: const Duration(milliseconds: 220),
+        curve: Curves.easeOutCubic,
+        child: AnimatedScale(
+          scale: loaded ? 1 : 0.97,
+          duration: const Duration(milliseconds: 260),
+          curve: Curves.easeOutCubic,
+          child: loaded ? child : placeholder(),
+        ),
+      );
     }
 
     if (MediaRef.isNetwork(path)) {

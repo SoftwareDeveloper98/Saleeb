@@ -27,73 +27,91 @@ class PrimaryButton extends StatefulWidget {
 
 class _PrimaryButtonState extends State<PrimaryButton> {
   bool _down = false;
+  bool _hovered = false;
 
   bool get _enabled => widget.onPressed != null && !widget.loading;
+
+  void _setHovered(bool value) {
+    if (!_enabled || _hovered == value) return;
+    setState(() => _hovered = value);
+  }
 
   @override
   Widget build(BuildContext context) {
     final fg = widget.gold ? AppColors.textDark : AppColors.white;
+    final reduceMotion = MediaQuery.disableAnimationsOf(context);
     return AnimatedScale(
-      scale: _down && _enabled ? 0.96 : 1,
-      duration: const Duration(milliseconds: 90),
+      scale: !reduceMotion && _down && _enabled ? 0.975 : 1,
+      duration: reduceMotion
+          ? Duration.zero
+          : const Duration(milliseconds: 130),
+      curve: Curves.easeOutCubic,
       child: Opacity(
         opacity: widget.onPressed == null ? 0.5 : 1,
-        child: GestureDetector(
-          behavior: HitTestBehavior.opaque,
-          onTapDown: (_) => setState(() => _down = true),
-          onTapUp: (_) => setState(() => _down = false),
-          onTapCancel: () => setState(() => _down = false),
-          onTap: _enabled ? widget.onPressed : null,
-          child: Container(
-            constraints: BoxConstraints(minHeight: widget.dense ? 42 : 54),
-            padding: const EdgeInsets.symmetric(horizontal: 22, vertical: 8),
-            decoration: BoxDecoration(
-              gradient: widget.gold
-                  ? AppColors.goldGradient
-                  : AppColors.wineGradient,
-              borderRadius: BorderRadius.circular(30),
-              border: Border.all(color: AppColors.gold, width: 1.5),
-              boxShadow: [
-                BoxShadow(
-                  color: (widget.gold ? AppColors.gold : AppColors.wine)
-                      .withValues(alpha: 0.35),
-                  blurRadius: 12,
-                  offset: const Offset(0, 5),
-                ),
-              ],
-            ),
-            alignment: Alignment.center,
-            child: widget.loading
-                ? SizedBox(
-                    width: 22,
-                    height: 22,
-                    child: CircularProgressIndicator(
-                      strokeWidth: 2.5,
-                      color: fg,
-                    ),
-                  )
-                : Row(
-                    mainAxisSize: MainAxisSize.min,
-                    mainAxisAlignment: MainAxisAlignment.center,
-                    children: [
-                      if (widget.icon != null) ...[
-                        Icon(widget.icon, color: fg, size: 22),
-                        const SizedBox(width: 8),
-                      ],
-                      Flexible(
-                        child: Text(
-                          widget.label,
-                          maxLines: 2,
-                          textAlign: TextAlign.center,
-                          overflow: TextOverflow.ellipsis,
-                          style: AppText.button.copyWith(
-                            color: fg,
-                            fontSize: widget.dense ? 14 : 16,
+        child: MouseRegion(
+          onEnter: (_) => _setHovered(true),
+          onExit: (_) => _setHovered(false),
+          child: GestureDetector(
+            behavior: HitTestBehavior.opaque,
+            onTapDown: (_) => setState(() => _down = true),
+            onTapUp: (_) => setState(() => _down = false),
+            onTapCancel: () => setState(() => _down = false),
+            onTap: _enabled ? widget.onPressed : null,
+            child: AnimatedContainer(
+              duration: reduceMotion
+                  ? Duration.zero
+                  : const Duration(milliseconds: 180),
+              curve: Curves.easeOutCubic,
+              constraints: BoxConstraints(minHeight: widget.dense ? 42 : 54),
+              padding: const EdgeInsets.symmetric(horizontal: 22, vertical: 8),
+              decoration: BoxDecoration(
+                gradient: widget.gold
+                    ? AppColors.goldGradient
+                    : AppColors.wineGradient,
+                borderRadius: BorderRadius.circular(30),
+                border: Border.all(color: AppColors.gold, width: 1.5),
+                boxShadow: [
+                  BoxShadow(
+                    color: (widget.gold ? AppColors.gold : AppColors.wine)
+                        .withValues(alpha: _hovered ? 0.46 : 0.32),
+                    blurRadius: _hovered ? 18 : 12,
+                    offset: Offset(0, _hovered ? 7 : 5),
+                  ),
+                ],
+              ),
+              alignment: Alignment.center,
+              child: widget.loading
+                  ? SizedBox(
+                      width: 22,
+                      height: 22,
+                      child: CircularProgressIndicator(
+                        strokeWidth: 2.5,
+                        color: fg,
+                      ),
+                    )
+                  : Row(
+                      mainAxisSize: MainAxisSize.min,
+                      mainAxisAlignment: MainAxisAlignment.center,
+                      children: [
+                        if (widget.icon != null) ...[
+                          Icon(widget.icon, color: fg, size: 22),
+                          const SizedBox(width: 8),
+                        ],
+                        Flexible(
+                          child: Text(
+                            widget.label,
+                            maxLines: 2,
+                            textAlign: TextAlign.center,
+                            overflow: TextOverflow.ellipsis,
+                            style: AppText.button.copyWith(
+                              color: fg,
+                              fontSize: widget.dense ? 14 : 16,
+                            ),
                           ),
                         ),
-                      ),
-                    ],
-                  ),
+                      ],
+                    ),
+            ),
           ),
         ),
       ),

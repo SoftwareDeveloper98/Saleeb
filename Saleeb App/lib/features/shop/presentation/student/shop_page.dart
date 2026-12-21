@@ -97,6 +97,8 @@ class _Home extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final ar = context.isArabic;
+    final textScale = MediaQuery.textScalerOf(context).scale(1);
+    final categoryChipHeight = 42.0 * (textScale > 1 ? textScale : 1);
     final cur = home.config.currency;
     final needle = q.trim().toLowerCase();
     final list = [
@@ -148,7 +150,7 @@ class _Home extends StatelessWidget {
           ),
           const SizedBox(height: 10),
           SizedBox(
-            height: 42,
+            height: categoryChipHeight,
             child: ListView(
               scrollDirection: Axis.horizontal,
               children: [
@@ -396,6 +398,8 @@ class _OffersRow extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final ar = context.isArabic;
+    final textScale = MediaQuery.textScalerOf(context).scale(1);
+    final offerCardHeight = 96.0 * (textScale > 1 ? textScale : 1);
     final byId = {for (final p in home.products) p.id: p};
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
@@ -403,7 +407,7 @@ class _OffersRow extends StatelessWidget {
         Text(context.t('shop.activeOffers'), style: AppText.h3),
         const SizedBox(height: 6),
         SizedBox(
-          height: 96,
+          height: offerCardHeight,
           child: ListView(
             scrollDirection: Axis.horizontal,
             children: [
@@ -454,11 +458,13 @@ class _Featured extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final ar = context.isArabic;
+    final textScale = MediaQuery.textScalerOf(context).scale(1);
+    final cardHeight = 110.0 * (textScale > 1 ? textScale : 1);
     return InkWell(
       borderRadius: BorderRadius.circular(20),
       onTap: () => context.push(ShopRoutes.product(product.id)),
       child: Container(
-        height: 110,
+        height: cardHeight,
         padding: const EdgeInsets.all(12),
         decoration: BoxDecoration(gradient: AppColors.cardGradient, borderRadius: BorderRadius.circular(20)),
         child: Row(

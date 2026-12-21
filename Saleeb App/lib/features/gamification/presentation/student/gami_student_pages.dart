@@ -129,7 +129,25 @@ class _HomeTab extends StatelessWidget {
             ? const SizedBox.shrink()
             : Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
                 SectionTitle(context.t('gami.recentAchievements'), action: TextButton(onPressed: () => onGo(4), child: Text(context.t('gami.viewAll')))),
-                SizedBox(height: 172, child: ListView(scrollDirection: Axis.horizontal, children: [for (final (e, a) in o.recentAchievements) SizedBox(width: 130, child: Padding(padding: const EdgeInsetsDirectional.only(end: 8), child: AchievementTile(achievement: a, earnedAt: e.at)))])),
+                SizedBox(
+                  height: 172 *
+                      (MediaQuery.textScalerOf(context).scale(1) > 1
+                          ? MediaQuery.textScalerOf(context).scale(1)
+                          : 1),
+                  child: ListView(
+                    scrollDirection: Axis.horizontal,
+                    children: [
+                      for (final (e, a) in o.recentAchievements)
+                        SizedBox(
+                          width: 130,
+                          child: Padding(
+                            padding: const EdgeInsetsDirectional.only(end: 8),
+                            child: AchievementTile(achievement: a, earnedAt: e.at),
+                          ),
+                        ),
+                    ],
+                  ),
+                ),
               ]);
         return RefreshIndicator(
           onRefresh: () async {},

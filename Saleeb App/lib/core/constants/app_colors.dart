@@ -16,8 +16,8 @@ abstract final class AppColors {
   /// Called by the season engine only. The app rebuilds afterwards.
   static void applyPalette(SeasonPalette palette) => _p = palette;
 
-  // Brand (the logo purple is permanent)
-  static const purple = Color(0xFF531858); // logo / app-icon purple
+  // Brand accent, coordinated with the electric-violet everyday palette.
+  static const purple = Color(0xFF633DD4);
   static Color get wine => _p.primary; // buttons, headers, active nav
   static Color get wineDark => _p.primaryDark;
   static Color get gold => _p.accent;
