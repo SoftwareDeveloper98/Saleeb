@@ -184,6 +184,48 @@
   "textEn": "How to stand firm under pressure?\nA quick recap of Friday's lesson."
  },
  {
+  "id": "FP-REEL-04",
+  "authorId": "SRV-0003",
+  "kind": "video",
+  "text": "دقيقة تشجيع\nافتكر إن خطوة صغيرة كل يوم بتفرق.",
+  "minutesAgo": 480,
+  "media": [
+   "https://flutter.github.io/assets-for-api-docs/assets/videos/butterfly.mp4"
+  ],
+  "durationSeconds": 20,
+  "thumbnailUrl": "assets/images/saleeb/reel_thumb.jpg",
+  "reactions": {
+   "like": 18,
+   "love": 3,
+   "pray": 1,
+   "clap": 6
+  },
+  "pinned": false,
+  "classId": null,
+  "textEn": "A minute of encouragement\nRemember, one small step each day makes a difference."
+ },
+ {
+  "id": "FP-REEL-05",
+  "authorId": "SRV-0001",
+  "kind": "video",
+  "text": "سؤال الأسبوع\nإيه أكتر حاجة ممتن ليها النهارده؟",
+  "minutesAgo": 540,
+  "media": [
+   "https://flutter.github.io/assets-for-api-docs/assets/videos/bee.mp4"
+  ],
+  "durationSeconds": 25,
+  "thumbnailUrl": "assets/images/saleeb/thumb_lesson.jpg",
+  "reactions": {
+   "like": 24,
+   "love": 5,
+   "pray": 2,
+   "clap": 4
+  },
+  "pinned": false,
+  "classId": null,
+  "textEn": "Question of the week\nWhat is one thing you are grateful for today?"
+ },
+ {
   "id": "FP-REEL-V1",
   "authorId": "SRV-0030",
   "kind": "video",

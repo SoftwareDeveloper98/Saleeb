@@ -13,6 +13,7 @@ import 'package:saleeb_app/core/layout/responsive.dart';
 import 'package:saleeb_app/core/logging/logger_service.dart';
 import 'package:saleeb_app/core/theme/app_theme.dart';
 import 'package:saleeb_app/core/widgets/app_error_boundary.dart';
+import 'package:saleeb_app/core/widgets/student_keyboard_guard.dart';
 import 'package:saleeb_app/core/widgets/app_image.dart';
 import 'package:saleeb_app/features/auth/presentation/bloc/auth_bloc.dart';
 import 'package:saleeb_app/features/hot_campaigns/presentation/hot_campaign_scheduler.dart';
@@ -127,9 +128,16 @@ class _SaleebAppState extends State<SaleebApp> with WidgetsBindingObserver {
               color: AppColors.cream,
               child: ResponsiveViewport(maxWidth: 1440, child: content),
             );
-            return Directionality(
-              textDirection: locale.languageCode == 'ar' ? TextDirection.rtl : TextDirection.ltr,
-              child: AppErrorBoundary(child: content),
+            return BlocBuilder<AuthBloc, AuthState>(
+              builder: (context, authState) => StudentKeyboardGuard(
+                isStudent: authState.user?.isStudent ?? false,
+                child: Directionality(
+                  textDirection: locale.languageCode == 'ar'
+                      ? TextDirection.rtl
+                      : TextDirection.ltr,
+                  child: AppErrorBoundary(child: content),
+                ),
+              ),
             );
           },
         ),

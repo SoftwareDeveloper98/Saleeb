@@ -140,7 +140,7 @@ class _PredefinedCommentSheetState extends State<PredefinedCommentSheet> {
     final sel = _selected;
     return SafeArea(
       child: SizedBox(
-        height: MediaQuery.sizeOf(context).height * 0.72,
+        height: MediaQuery.sizeOf(context).height * 0.9,
         child: Padding(
           padding: const EdgeInsets.fromLTRB(16, 14, 16, 12),
           child: Column(

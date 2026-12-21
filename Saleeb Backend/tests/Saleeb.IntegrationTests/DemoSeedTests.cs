@@ -178,7 +178,23 @@ public class DemoSeedTests
             // ---- Reel metadata on a seeded video post
             var feed = await (await admin.GetAsync($"/api/v1/families/{fam1}/community/posts?pageSize=100")).J();
             var videos = feed.GetProperty("items").EnumerateArray().Where(p => p.GetProperty("kind").GetString() == "video").ToList();
-            Assert.Equal(4, videos.Count);   // FP-RL-01 + the three family-1 reels from the former Flutter mock (FP-REEL-01..03)
+            Assert.Equal(6, videos.Count);   // FP-RL-01 + five family-1 demo reels
+            Assert.All(videos, video =>
+            {
+                Assert.False(string.IsNullOrWhiteSpace(video.GetProperty("mediaUrl").GetString()));
+                Assert.False(string.IsNullOrWhiteSpace(video.GetProperty("text").GetString()));
+            });
+            var studentFeed = await (await student.GetAsync($"/api/v1/families/{fam1}/community/posts?kind=video&pageSize=100")).J();
+            var studentVideos = studentFeed.GetProperty("items").EnumerateArray()
+                .Where(post => post.GetProperty("kind").GetString() == "video").ToList();
+            Assert.Equal(6, studentVideos.Count);
+
+            // Students get a broad, family-scoped, preset-only comment picker.
+            var reelId = studentVideos.First().GetProperty("id").GetGuid();
+            var choices = await (await student.GetAsync(
+                $"/api/v1/families/{fam1}/community/interaction/reel/{reelId}/comment-choices")).J();
+            Assert.True(choices.EnumerateArray()
+                .Sum(category => category.GetProperty("comments").GetArrayLength()) >= 50);
             var reel = videos.Single(p => p.GetProperty("text").GetString()!.StartsWith("تلاوة"));
             Assert.Equal(48, reel.GetProperty("durationSeconds").GetInt32());
             Assert.Equal("assets/images/saleeb/reel_thumb.jpg", reel.GetProperty("thumbnailUrl").GetString());

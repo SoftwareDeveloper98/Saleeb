@@ -56,6 +56,7 @@ class _ReelsPageState extends State<ReelsPage> {
   int _index = 0;
   String? _currentReelId;
   bool _suspended = false;
+  final ValueNotifier<bool> _muted = ValueNotifier(false);
 
   Future<void> _pushAndPause(String route) async {
     setState(() => _suspended = true);
@@ -66,6 +67,7 @@ class _ReelsPageState extends State<ReelsPage> {
   @override
   void dispose() {
     _pages?.dispose();
+    _muted.dispose();
     super.dispose();
   }
 
@@ -97,6 +99,7 @@ class _ReelsPageState extends State<ReelsPage> {
               }
               return PageView.builder(
                 scrollDirection: Axis.vertical,
+                allowImplicitScrolling: true,
                 controller: _pages,
                 itemCount: reels.length,
                 onPageChanged: (i) {
@@ -107,7 +110,16 @@ class _ReelsPageState extends State<ReelsPage> {
                   // Fetch the next batch while the viewer is still 3 reels away.
                   if (i >= reels.length - 3) context.read<ReelsCubit>().loadMore();
                 },
-                itemBuilder: (context, i) => _ReelItem(reel: reels[i], active: tabVisible && !_suspended && i == _index),
+                itemBuilder: (context, i) => _ReelItem(
+                  key: ValueKey(reels[i].id),
+                  reel: reels[i],
+                  active: tabVisible && !_suspended && i == _index,
+                  shouldPrepare:
+                      tabVisible && !_suspended && (i == _index || i == _index + 1),
+                  retain: i == _index ||
+                      (tabVisible && !_suspended && i == _index + 1),
+                  muted: _muted,
+                ),
               );
             },
           ),
@@ -149,10 +161,20 @@ class _ReelsPageState extends State<ReelsPage> {
 }
 
 class _ReelItem extends StatefulWidget {
-  const _ReelItem({required this.reel, required this.active});
+  const _ReelItem({
+    required this.reel,
+    required this.active,
+    required this.shouldPrepare,
+    required this.retain,
+    required this.muted,
+    super.key,
+  });
 
   final Reel reel;
   final bool active;
+  final bool shouldPrepare;
+  final bool retain;
+  final ValueNotifier<bool> muted;
 
   @override
   State<_ReelItem> createState() => _ReelItemState();
@@ -161,13 +183,13 @@ class _ReelItem extends StatefulWidget {
 class _ReelItemState extends State<_ReelItem> with WidgetsBindingObserver {
   VideoPlayerController? _video;
   bool _failed = false;
-  bool _muted = false;
 
   @override
   void initState() {
     super.initState();
     WidgetsBinding.instance.addObserver(this);
-    if (widget.active && widget.reel.isVideo) _init();
+    widget.muted.addListener(_applyMute);
+    if (widget.shouldPrepare && widget.reel.isVideo) _init();
   }
 
   @override
@@ -186,6 +208,19 @@ class _ReelItemState extends State<_ReelItem> with WidgetsBindingObserver {
     if (widget.active && (lifecycle == null || lifecycle == AppLifecycleState.resumed)) _video?.play();
   }
 
+  void _applyMute() {
+    final controller = _video;
+    if (controller != null && controller.value.isInitialized) {
+      controller.setVolume(widget.muted.value ? 0 : 1);
+    }
+  }
+
+  void _releaseVideo() {
+    final controller = _video;
+    _video = null;
+    if (controller != null) controller.dispose();
+  }
+
   VideoPlayerController _controllerFor(String ref) {
     final src = MediaRef.source(ref);
     if (MediaRef.isNetwork(ref)) return VideoPlayerController.networkUrl(Uri.parse(src));
@@ -197,44 +232,64 @@ class _ReelItemState extends State<_ReelItem> with WidgetsBindingObserver {
     if (_video != null) return;
     final c = _controllerFor(widget.reel.videoUrl);
     _video = c;
-    setState(() => _failed = false);
+    _failed = false;
     try {
       await c.initialize();
+      if (!mounted || !identical(_video, c)) return;
       await c.setLooping(true);
-      await c.setVolume(_muted ? 0 : 1);
-      if (!mounted) return;
+      await c.setVolume(widget.muted.value ? 0 : 1);
+      if (!mounted || !identical(_video, c)) return;
       setState(() {});
       _playIfVisible();
     } on Object {
-      if (mounted) setState(() => _failed = true);
+      if (mounted && identical(_video, c)) setState(() => _failed = true);
     }
   }
 
   @override
   void didUpdateWidget(_ReelItem old) {
     super.didUpdateWidget(old);
-    if (!widget.reel.isVideo) return;
-    if (widget.active && !old.active) {
+    if (!identical(old.muted, widget.muted)) {
+      old.muted.removeListener(_applyMute);
+      widget.muted.addListener(_applyMute);
+    }
+
+    final sourceChanged =
+        old.reel.id != widget.reel.id || old.reel.videoUrl != widget.reel.videoUrl;
+    if (sourceChanged) {
+      _releaseVideo();
+      _failed = false;
+    } else if (old.active && !widget.active && widget.retain) {
+      _video?.pause();
+    }
+
+    if (_video == null &&
+        widget.reel.isVideo &&
+        widget.shouldPrepare &&
+        (sourceChanged || !old.shouldPrepare)) {
+      _init();
+    } else if (!widget.retain && old.retain) {
+      _releaseVideo();
+    } else if (widget.active && !old.active) {
       if (_video == null) {
         _init();
       } else {
         _playIfVisible();
       }
-    } else if (!widget.active && old.active) {
-      _video?.pause();
     }
   }
 
   @override
   void dispose() {
     WidgetsBinding.instance.removeObserver(this);
-    _video?.dispose();
+    widget.muted.removeListener(_applyMute);
+    _releaseVideo();
     super.dispose();
   }
 
   void _retry() {
-    _video?.dispose();
-    _video = null;
+    _releaseVideo();
+    setState(() => _failed = false);
     _init();
   }
 
@@ -257,6 +312,14 @@ class _ReelItemState extends State<_ReelItem> with WidgetsBindingObserver {
     final cubit = context.read<ReelsCubit>();
     return GestureDetector(
       onTap: _togglePlay,
+      onDoubleTap: isVideo
+          ? () async {
+              final failure = await cubit.react(r.id, 'love');
+              if (failure != null && context.mounted) {
+                showFailure(context, failure);
+              }
+            }
+          : null,
       child: Stack(
         fit: StackFit.expand,
         children: [
@@ -306,7 +369,7 @@ class _ReelItemState extends State<_ReelItem> with WidgetsBindingObserver {
           PositionedDirectional(
             start: 16,
             end: 90,
-            bottom: 28,
+            bottom: 28 + MediaQuery.paddingOf(context).bottom,
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               mainAxisSize: MainAxisSize.min,
@@ -318,8 +381,19 @@ class _ReelItemState extends State<_ReelItem> with WidgetsBindingObserver {
                     child: Text(r.badge, style: AppText.caption.copyWith(color: AppColors.textDark)),
                   ),
                 const SizedBox(height: 6),
-                Text(r.title, style: AppText.h2.copyWith(color: Colors.white)),
-                if (r.subtitle.isNotEmpty) Text(r.subtitle, style: AppText.body.copyWith(color: Colors.white70)),
+                Text(
+                  r.title,
+                  maxLines: 2,
+                  overflow: TextOverflow.ellipsis,
+                  style: AppText.h2.copyWith(color: Colors.white),
+                ),
+                if (r.subtitle.isNotEmpty)
+                  Text(
+                    r.subtitle,
+                    maxLines: 3,
+                    overflow: TextOverflow.ellipsis,
+                    style: AppText.body.copyWith(color: Colors.white70),
+                  ),
                 if (r.author != null)
                   GestureDetector(
                     onTap: () => context.push(AppRoutes.profile(r.author!.id)),
@@ -334,7 +408,7 @@ class _ReelItemState extends State<_ReelItem> with WidgetsBindingObserver {
           ),
           PositionedDirectional(
             end: 10,
-            bottom: 40,
+            bottom: 40 + MediaQuery.paddingOf(context).bottom,
             child: Column(
               children: [
                 _Action(
@@ -387,14 +461,22 @@ class _ReelItemState extends State<_ReelItem> with WidgetsBindingObserver {
                   },
                 ),
                 if (isVideo)
-                  _Action(
-                  icon: _muted ? Icons.volume_off : Icons.volume_up,
-                  label: '',
-                  onTap: () {
-                    setState(() => _muted = !_muted);
-                    _video?.setVolume(_muted ? 0 : 1);
-                  },
-                ),
+                  ValueListenableBuilder<bool>(
+                    valueListenable: widget.muted,
+                    builder: (context, muted, _) {
+                      final label = context.t(
+                        muted ? 'reels.unmute' : 'reels.mute',
+                      );
+                      return Tooltip(
+                        message: label,
+                        child: _Action(
+                          icon: muted ? Icons.volume_off : Icons.volume_up,
+                          label: '',
+                          onTap: () => widget.muted.value = !muted,
+                        ),
+                      );
+                    },
+                  ),
               ],
             ),
           ),
@@ -413,16 +495,56 @@ class VideoProgressBar extends StatelessWidget {
   Widget build(BuildContext context) {
     return ValueListenableBuilder<VideoPlayerValue>(
       valueListenable: controller,
-      builder: (context, v, _) {
-        final total = v.duration.inMilliseconds;
-        final frac = total == 0 ? 0.0 : (v.position.inMilliseconds / total).clamp(0.0, 1.0);
-        return ClipRRect(
-          borderRadius: BorderRadius.circular(4),
-          child: LinearProgressIndicator(
-            value: frac,
-            minHeight: 3,
-            backgroundColor: Colors.white24,
-            valueColor: AlwaysStoppedAnimation(AppColors.gold),
+      builder: (context, value, _) {
+        final total = value.duration.inMilliseconds;
+        final fraction = total == 0
+            ? 0.0
+            : (value.position.inMilliseconds / total)
+                .clamp(0.0, 1.0)
+                .toDouble();
+        void seek(double dx, double width) {
+          if (total <= 0 || width <= 0) return;
+          final target = (dx / width).clamp(0.0, 1.0).toDouble();
+          controller.seekTo(
+            Duration(milliseconds: (total * target).round()),
+          );
+        }
+
+        return LayoutBuilder(
+          builder: (context, constraints) => Semantics(
+            slider: true,
+            label: context.t('reels.progress'),
+            value: '${(fraction * 100).round()}%',
+            onIncrease: () => seek(
+              (fraction + 0.05) * constraints.maxWidth,
+              constraints.maxWidth,
+            ),
+            onDecrease: () => seek(
+              (fraction - 0.05) * constraints.maxWidth,
+              constraints.maxWidth,
+            ),
+            child: GestureDetector(
+              behavior: HitTestBehavior.opaque,
+              onTapDown: (details) =>
+                  seek(details.localPosition.dx, constraints.maxWidth),
+              onTap: () {},
+              onHorizontalDragUpdate: (details) =>
+                  seek(details.localPosition.dx, constraints.maxWidth),
+              child: SizedBox(
+                height: 28,
+                child: Center(
+                  child: ClipRRect(
+                    borderRadius: BorderRadius.circular(4),
+                    child: LinearProgressIndicator(
+                      value: fraction,
+                      minHeight: 3,
+                      backgroundColor: Colors.white24,
+                      valueColor: AlwaysStoppedAnimation(AppColors.gold),
+                    ),
+                  ),
+                ),
+              ),
+            ),
           ),
         );
       },

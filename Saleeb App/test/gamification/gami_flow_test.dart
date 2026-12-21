@@ -151,8 +151,6 @@ void main() {
         _compJson('comp-1', status: 'active'),
         _compJson('comp-draft', status: 'draft'),
         _compJson('comp-arch', status: 'archived'),
-      ]));
-      fake.json('GET', 'gamification/cross-family-competitions', _page([
         _compJson('comp-x', familyId: 'fam-2', scope: 'crossFamily', familyIds: ['fam-1', 'fam-2'], status: 'scheduled'),
       ]));
       fake.json('GET', 'families/fam-1/gamification/leaderboard', _boardJson(meId: studentUser.id));
@@ -184,6 +182,7 @@ void main() {
       final boards = fake.sent('GET', 'families/fam-1/gamification/leaderboard');
       expect(boards.first.queryParameters, {'period': 'month', 'limit': 5});
       expect(boards.last.queryParameters, {'period': 'month', 'limit': 5, 'groupId': 'class-1'});
+      expect(fake.sent('GET', 'gamification/cross-family-competitions'), isEmpty);
     });
 
     test('overview skips group board and tolerates missing optional counters', () async {
@@ -196,7 +195,6 @@ void main() {
       fake.json('GET', 'families/fam-1/gamification/categories', []);
       fake.json('GET', 'families/fam-1/gamification/challenges', _page([]));
       fake.json('GET', 'families/fam-1/gamification/competitions', _page([]));
-      fake.json('GET', 'gamification/cross-family-competitions', _page([]));
       fake.json('GET', 'families/fam-1/gamification/leaderboard', {'rows': [], 'me': null});
       fake.json('GET', 'families/fam-1/gamification/leaderboard', {'rows': []});
 
@@ -346,7 +344,7 @@ void main() {
     });
 
 
-    test('myCompetitions merges family and cross-family rows without duplicates', () async {
+    test('myCompetitions maps family-scoped cross-family rows', () async {
       fake.json('GET', 'families/fam-1/gamification/competitions', _page([
         _compJson('comp-1', scope: 'groups', groupIds: ['g1', 'g2'], stageIds: ['st-1'], extra: {
           'titleEn': 'Cup EN',
@@ -373,9 +371,6 @@ void main() {
           'autoEnroll': true,
           'showLeaderboard': true,
         }),
-      ]));
-      fake.json('GET', 'gamification/cross-family-competitions', _page([
-        _compJson('comp-1'),
         _compJson('comp-x', familyId: 'fam-2', scope: 'crossFamily', familyIds: ['fam-1', 'fam-2'], extra: {
           'titleEn': 'Cross EN',
           'scoring': 'all',
@@ -443,7 +438,6 @@ void main() {
       fake.json('GET', 'families/fam-1/gamification/competitions', _page([
         _compJson('comp-force-cross', familyId: 'fam-1', scope: 'family', familyIds: ['fam-1', 'fam-2']),
       ]));
-      fake.json('GET', 'gamification/cross-family-competitions', _page([]));
 
       final comps = (await repo.myCompetitions(studentUser)).valueOrNull!;
 
@@ -452,13 +446,17 @@ void main() {
       expect(comps.single.familyIds, ['fam-1', 'fam-2']);
     });
 
-    test('myCompetitions tolerates a forbidden cross-family listing', () async {
-      fake.json('GET', 'families/fam-1/gamification/competitions', _page([_compJson('comp-1')]));
-      fake.problem('GET', 'gamification/cross-family-competitions', 403, 'forbidden');
+    test('myCompetitions uses the family-scoped list, including cross-family entries', () async {
+      fake.json('GET', 'families/fam-1/gamification/competitions', _page([
+        _compJson('comp-1'),
+        _compJson('comp-x', familyId: 'fam-2', scope: 'crossFamily', familyIds: ['fam-1', 'fam-2']),
+      ]));
 
       final comps = (await repo.myCompetitions(studentUser)).valueOrNull!;
 
-      expect(comps.map((c) => c.id), ['comp-1']);
+      expect(comps.map((c) => c.id), ['comp-1', 'comp-x']);
+      expect(comps.last.scope, CompScope.crossFamily);
+      expect(fake.sent('GET', 'gamification/cross-family-competitions'), isEmpty);
     });
 
     test('joinedCompetitionIds includes joined and auto-enrolled competitions only', () async {
@@ -475,8 +473,6 @@ void main() {
           'joined': true,
           'extra': {..._compJson('x')['extra'] as Map<String, Object?>, 'autoEnroll': false},
         },
-      ]));
-      fake.json('GET', 'gamification/cross-family-competitions', _page([
         {
           ..._compJson('c-cross', familyId: 'fam-2', scope: 'crossFamily', familyIds: ['fam-1', 'fam-2']),
           'joined': false,
@@ -487,6 +483,7 @@ void main() {
       final ids = (await repo.joinedCompetitionIds(studentUser)).valueOrNull!;
 
       expect(ids, {'c-joined', 'c-auto', 'c-joined-manual'});
+      expect(fake.sent('GET', 'gamification/cross-family-competitions'), isEmpty);
     });
 
     test('joinCompetition routes to the family or global endpoint and refreshes', () async {
@@ -513,27 +510,22 @@ void main() {
       expect(fake.sent('POST', 'families/fam-1/gamification/competitions/comp-x/join'), isEmpty);
     });
 
-    test('joinCompetition falls back to the global list for a competition the family does not list', () async {
+    test('joinCompetition does not read the admin-only global list when family has no matching row', () async {
       fake.json('GET', 'families/fam-1/gamification/competitions', _page([]));
       fake.noContent('POST', 'gamification/cross-family-competitions/comp-x/join');
       fake.json('GET', 'families/fam-1/gamification/competitions', _page([]));
-      fake.json('GET', 'gamification/cross-family-competitions', _page([
-        _compJson('comp-x', familyId: 'fam-2', scope: 'crossFamily', familyIds: ['fam-1', 'fam-2']),
-      ]));
 
-      final joined = (await repo.joinCompetition(studentUser, 'comp-x')).valueOrNull!;
+      final result = await repo.joinCompetition(studentUser, 'comp-x');
 
-      expect(joined.id, 'comp-x');
-      expect(joined.scope, CompScope.crossFamily);
+      expect(result.failureOrNull, const NotFoundFailure('competition'));
       expect(fake.sent('GET', 'families/fam-1/gamification/competitions'), hasLength(2));
-      expect(fake.sent('GET', 'gamification/cross-family-competitions'), hasLength(1));
+      expect(fake.sent('GET', 'gamification/cross-family-competitions'), isEmpty);
     });
 
     test('joinCompetition reports NotFound when no list carries the competition, and maps failures', () async {
       fake.json('GET', 'families/fam-1/gamification/competitions', _page([]));
       fake.noContent('POST', 'gamification/cross-family-competitions/gone/join');
       fake.json('GET', 'families/fam-1/gamification/competitions', _page([]));
-      fake.json('GET', 'gamification/cross-family-competitions', _page([]));
 
       expect((await repo.joinCompetition(studentUser, 'gone')).failureOrNull, const NotFoundFailure('competition'));
 
@@ -747,9 +739,9 @@ void main() {
   });
 
   group('manager competitions', () {
-    test('competitions merges family and cross-family rows', () async {
-      fake.json('GET', 'families/fam-1/gamification/competitions', _page([_compJson('comp-1')]));
-      fake.json('GET', 'gamification/cross-family-competitions', _page([
+    test('competitions uses the family-scoped list, including relevant cross-family rows', () async {
+      fake.json('GET', 'families/fam-1/gamification/competitions', _page([
+        _compJson('comp-1'),
         _compJson('comp-x', familyId: 'fam-2', scope: 'crossFamily', familyIds: ['fam-1', 'fam-2']),
       ]));
 
@@ -757,6 +749,7 @@ void main() {
 
       expect(comps.map((c) => c.id), ['comp-1', 'comp-x']);
       expect(comps.last.scope, CompScope.crossFamily);
+      expect(fake.sent('GET', 'gamification/cross-family-competitions'), isEmpty);
     });
 
     test('saveCompetition creates a family competition with fallbacks and extra payload', () async {

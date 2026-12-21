@@ -69,25 +69,6 @@ class RemoteGamiRepository implements GamiRepository {
     return out;
   }
 
-  /// Cross-family competitions of every family (requires
-  /// `gamification.cross_family_manage`; callers without it get an empty list).
-  Future<List<Map<String, dynamic>>> _crossAll() async {
-    try {
-      return await _all('$_global/cross-family-competitions');
-    } on Object {
-      return const [];
-    }
-  }
-
-  static List<Map<String, dynamic>> _mergeRows(List<Map<String, dynamic>> a, List<Map<String, dynamic>> b) {
-    final seen = <String>{};
-    final out = <Map<String, dynamic>>[];
-    for (final r in [...a, ...b]) {
-      if (seen.add('${r['id']}')) out.add(r);
-    }
-    return out;
-  }
-
   /// Parses a competition DTO and remembers cross-family ids.
   Competition _comp(Map<String, dynamic> j) {
     final c = competitionFrom(j);
@@ -257,7 +238,7 @@ class RemoteGamiRepository implements GamiRepository {
     final cats = await _categoryNames(fam);
     final challenges = [for (final c in await _all('${_g(fam)}/challenges')) viewFrom(c, categories: cats)];
     final active = challenges.where((c) => c.status.isOpen).toList();
-    final comps = [for (final c in _mergeRows(await _all('${_g(fam)}/competitions'), await _crossAll())) _comp(c)];
+    final comps = [for (final c in await _all('${_g(fam)}/competitions')) _comp(c)];
     final family = await _board(fam, Period.month, myId: student.id, limit: 5);
     final group = student.classId == null ? null : await _board(fam, Period.month, groupId: student.classId, myId: student.id, limit: 5);
     final recent = <(StudentAchievement, Achievement)>[
@@ -326,7 +307,9 @@ class RemoteGamiRepository implements GamiRepository {
   @override
   Future<Result<List<Competition>>> myCompetitions(AppUser student) => _run(() async {
         final fam = _fam(student);
-        return [for (final c in _mergeRows(await _all('${_g(fam)}/competitions'), await _crossAll())) _comp(c)];
+        // The family route already includes cross-family competitions that
+        // involve this family; the global listing is admin-only.
+        return [for (final c in await _all('${_g(fam)}/competitions')) _comp(c)];
       });
 
   @override
@@ -349,15 +332,13 @@ class RemoteGamiRepository implements GamiRepository {
         _touch();
         final fresh = await findInFamily();
         if (fresh != null) return _comp(fresh);
-        final g = (await _crossAll()).where((c) => '${c['id']}' == competitionId).firstOrNull;
-        if (g != null) return _comp(g);
         throw const _Fail(NotFoundFailure('competition'));
       });
 
   /// Auto-enrolling competitions count every visible one; the others only those the student joined.
   @override
   Future<Result<Set<String>>> joinedCompetitionIds(AppUser student) => _run(() async {
-        final rows = _mergeRows(await _all('${_g(_fam(student))}/competitions'), await _crossAll());
+        final rows = await _all('${_g(_fam(student))}/competitions');
         final out = <String>{};
         for (final c in rows) {
           final comp = _comp(c);
@@ -426,7 +407,9 @@ class RemoteGamiRepository implements GamiRepository {
 
   @override
   Future<Result<List<Competition>>> competitions(AppUser actor, String familyId) => _run(() async {
-        final rows = _mergeRows(await _all('${_g(familyId)}/competitions'), await _crossAll());
+        // Family-scoped results include cross-family competitions involving
+        // this family and avoid the admin-only global listing route.
+        final rows = await _all('${_g(familyId)}/competitions');
         return [for (final c in rows) _comp(c)];
       });
 

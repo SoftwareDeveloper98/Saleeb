@@ -1,6 +1,6 @@
 # Reels
 
-**Status:** connected to the authenticated API. Reels are family-scoped photo/video community posts. The backend enforces visibility, role permissions, student publishing switches, moderation and per-family interaction settings. Flutter provides a vertical full-screen player with API paging, video autoplay, likes/reactions, comments, saves, shares and real upload progress.
+**Status:** connected to the authenticated API. Reels are family-scoped photo/video community posts. The backend enforces visibility, role permissions, student publishing switches, moderation and per-family interaction settings. Flutter provides a vertical full-screen player with API paging, active-video autoplay/looping, next-video preparation, background/off-screen pause, feed-wide mute, tap-to-pause, double-tap reaction, seekable progress, likes/reactions, comments, saves, shares and real upload progress. Demo seed data provides six family-one video posts for feed and swipe testing, using the sample video URLs already present in the seed set.
 
 ## Flutter architecture
 
