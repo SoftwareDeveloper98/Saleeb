@@ -338,9 +338,11 @@ void main() {
     late RemoteInteractionRepository repo;
     setUp(() => repo = RemoteInteractionRepository(testDio(fake), () => 'fam-1'));
 
-    test('canPublish lets staff and family-bound students try; familyless students cannot', () async {
+    test('canPublish reads each student's effective server grant and keeps staff eligible', () async {
+      fake.json('GET', 'families/fam-1/community/publish-self', {'community': true, 'reels': false});
       expect(await repo.canPublish(staffUser, ContentKind.community), isTrue);
       expect(await repo.canPublish(studentUser, ContentKind.community), isTrue);
+      expect(await repo.canPublish(studentUser, ContentKind.reel), isFalse);
       expect(await repo.canPublish(adminUser, ContentKind.reel), isTrue);
       const familyless = AppUser(id: 'x', role: UserRole.student, fullName: 'S', displayName: 'S');
       expect(await repo.canPublish(familyless, ContentKind.community), isFalse);
@@ -454,6 +456,13 @@ void main() {
 
       final none = RemoteInteractionRepository(testDio(fake), () => null);
       expect((await none.settings(familyless)).failureOrNull, isA<NotFoundFailure>());
+    });
+
+    test('registerShare uses the family-scoped endpoint and reports authorization failures', () async {
+      fake.noContent('POST', 'families/fam-1/community/interaction/community/post-1/share');
+      expect((await repo.registerShare(studentUser, ContentKind.community, 'post-1')).isOk, isTrue);
+      fake.problem('POST', 'families/fam-1/community/interaction/community/post-2/share', 403, 'interaction_disabled');
+      expect((await repo.registerShare(studentUser, ContentKind.community, 'post-2')).failureOrNull, isA<InteractionDisabledFailure>());
     });
 
     test('reactionCatalog returns only active reactions in order', () async {

@@ -42,8 +42,11 @@ class _SavedPageState extends State<SavedPage> {
       if (mounted) setState(() => _failed = true);
       return;
     }
-    final feed = await sl<FeedRepository>().getFeed(me);
-    final reels = await sl<ReelsRepository>().feed(me);
+    final feedFuture = sl<FeedRepository>().getFeed(me);
+    final reelsFuture = sl<ReelsRepository>().feed(me);
+    await Future.wait([feedFuture, reelsFuture]);
+    final feed = await feedFuture;
+    final reels = await reelsFuture;
     if (!mounted) return;
     final postIds = [for (final r in refs) if (r.kind == ContentKind.community) r.contentId];
     final reelIds = [for (final r in refs) if (r.kind == ContentKind.reel) r.contentId];

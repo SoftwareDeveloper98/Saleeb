@@ -19,6 +19,7 @@ import 'package:saleeb_app/core/widgets/app_snack.dart';
 import 'package:saleeb_app/core/widgets/saleeb_buttons.dart';
 import 'package:saleeb_app/core/widgets/saleeb_card.dart';
 import 'package:saleeb_app/core/widgets/saleeb_header.dart';
+import 'package:saleeb_app/core/widgets/student_text_entry.dart';
 import 'package:saleeb_app/core/widgets/skeleton.dart';
 import 'package:saleeb_app/core/widgets/state_views.dart';
 import 'package:saleeb_app/core/widgets/user_avatar.dart';
@@ -480,8 +481,11 @@ class _EditProfileSheetState extends State<_EditProfileSheet> {
               maxLength: 150,
               maxLines: 3,
               minLines: 2,
+              enableInteractiveSelection: studentTextSelectionEnabled(context),
+              contextMenuBuilder: studentPasteRestrictedContextMenu(context),
               decoration: InputDecoration(
                 labelText: context.t('social.bio'),
+                helperText: context.me.isStudent ? context.t('input.typeYourself') : null,
                 filled: true,
                 fillColor: AppColors.white,
                 border: OutlineInputBorder(borderRadius: BorderRadius.circular(16), borderSide: BorderSide.none),

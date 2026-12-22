@@ -1096,8 +1096,8 @@ class _ShopCurrencyAdminPageState extends State<ShopCurrencyAdminPage> {
                 ],
               ),
             ),
-            const _Gap(),
-            Panel(
+            if (canCur) const _Gap(),
+            if (canCur) Panel(
               title: context.t('shop.c.names'),
               child: Wrap(
                 spacing: 10,
@@ -1112,8 +1112,8 @@ class _ShopCurrencyAdminPageState extends State<ShopCurrencyAdminPage> {
                 ],
               ),
             ),
-            const _Gap(),
-            Panel(
+            if (canCur) const _Gap(),
+            if (canCur) Panel(
               title: context.t('shop.c.look'),
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
@@ -1159,8 +1159,8 @@ class _ShopCurrencyAdminPageState extends State<ShopCurrencyAdminPage> {
                 ],
               ),
             ),
-            const _Gap(),
-            Panel(
+            if (canCfg) const _Gap(),
+            if (canCfg) Panel(
               title: context.t('shop.c.shop'),
               child: Wrap(
                 spacing: 10,
@@ -1663,7 +1663,7 @@ class ShopBannersAdminPage extends StatelessWidget {
                     children: [
                       if (canReorder) IconButton(tooltip: context.t('shop.bn.up'), icon: const Icon(Icons.arrow_upward), onPressed: i == 0 ? null : () => move(i, -1)),
                       if (canReorder) IconButton(tooltip: context.t('shop.bn.down'), icon: const Icon(Icons.arrow_downward), onPressed: i == banners.length - 1 ? null : () => move(i, 1)),
-                      if (_can(context, ShopPerm.bannersEdit, familyId) || _can(context, ShopPerm.bannersView, familyId))
+                      if (_can(context, ShopPerm.bannersEdit, familyId))
                         IconButton(
                           icon: const Icon(Icons.edit_outlined),
                           onPressed: () async {
@@ -1814,12 +1814,12 @@ class _BannerEditorState extends State<_BannerEditor> {
     Navigator.pop(context, true);
   }
 
-  Widget _switch(String key, bool v, ValueChanged<bool> on, {bool enabled = true}) => SizedBox(
+  Widget _switch(String key, bool v, ValueChanged<bool> on) => SizedBox(
     width: 290,
-    child: SwitchListTile(dense: true, contentPadding: EdgeInsets.zero, title: Text(context.t(key)), value: v, onChanged: enabled ? (x) {
+    child: SwitchListTile(dense: true, contentPadding: EdgeInsets.zero, title: Text(context.t(key)), value: v, onChanged: (x) {
       setState(() => on(x));
       _refreshPreview();
-    } : null),
+    }),
   );
 
   @override
@@ -1847,70 +1847,79 @@ class _BannerEditorState extends State<_BannerEditor> {
               const _Gap(),
               MediaImageField(label: context.t('shop.bn.artwork'), value: image, onChanged: (v) => setState(() => image = v), spec: MediaFieldSpec(feature: 'shop.banner', category: MediaCategory.banners, aspect: 2.2, familyId: _f)),
               const _Gap(),
-              DropdownButtonFormField<String>(
-                key: ValueKey('cat$categoryId'),
-                initialValue: categoryId,
-                isExpanded: true,
-                decoration: InputDecoration(labelText: context.t('shop.bn.category'), isDense: true, border: const OutlineInputBorder()),
-                items: [for (final c in widget.cats) DropdownMenuItem(value: c.id, child: Text(c.name(ar)))],
-                onChanged: !canCats ? null : (v) {
-                  setState(() {
-                    categoryId = v ?? categoryId;
-                    picked = []; // a pick from the old category must never carry over
-                  });
-                  _refreshPreview();
-                },
-              ),
+              if (canCats)
+                DropdownButtonFormField<String>(
+                  key: ValueKey('cat$categoryId'),
+                  initialValue: categoryId,
+                  isExpanded: true,
+                  decoration: InputDecoration(labelText: context.t('shop.bn.category'), isDense: true, border: const OutlineInputBorder()),
+                  items: [for (final c in widget.cats) DropdownMenuItem(value: c.id, child: Text(c.name(ar)))],
+                  onChanged: (v) {
+                    setState(() {
+                      categoryId = v ?? categoryId;
+                      picked = []; // a pick from the old category must never carry over
+                    });
+                    _refreshPreview();
+                  },
+                )
+              else
+                Text('${context.t('shop.bn.category')}: ${widget.cats.where((c) => c.id == categoryId).firstOrNull?.name(ar) ?? '—'}', style: AppText.bodyMuted),
               const _Gap(),
               Text(context.t('shop.bn.products'), style: AppText.h3),
               Wrap(
                 spacing: 6,
                 children: [
                   for (final p in inCat)
-                    FilterChip(
-                      label: Text(p.name(ar)),
-                      selected: picked.contains(p.id),
-                      onSelected: !canProducts ? null : (on) {
-                        setState(() => on ? picked.add(p.id) : picked.remove(p.id));
-                        _refreshPreview();
-                      },
-                    ),
+                    if (canProducts)
+                      FilterChip(
+                        label: Text(p.name(ar)),
+                        selected: picked.contains(p.id),
+                        onSelected: (on) {
+                          setState(() => on ? picked.add(p.id) : picked.remove(p.id));
+                          _refreshPreview();
+                        },
+                      )
+                    else if (picked.contains(p.id))
+                      Chip(label: Text(p.name(ar))),
                 ],
               ),
               Text(context.t(picked.isEmpty ? 'shop.bn.productsAll' : 'shop.bn.productsManual'), style: AppText.caption),
               const _Gap(),
-              Wrap(spacing: 10, runSpacing: 0, children: [
-                _switch('shop.bn.featuredOnly', featuredOnly, (v) => featuredOnly = v, enabled: canProducts),
-                _switch('shop.bn.discountedOnly', discountedOnly, (v) => discountedOnly = v, enabled: canProducts),
-                _switch('shop.bn.availableOnly', availableOnly, (v) => availableOnly = v, enabled: canProducts),
+              if (canProducts) Wrap(spacing: 10, runSpacing: 0, children: [
+                _switch('shop.bn.featuredOnly', featuredOnly, (v) => featuredOnly = v),
+                _switch('shop.bn.discountedOnly', discountedOnly, (v) => discountedOnly = v),
+                _switch('shop.bn.availableOnly', availableOnly, (v) => availableOnly = v),
               ]),
               Wrap(
                 spacing: 10,
                 runSpacing: 10,
                 children: [
-                  SizedBox(
-                    width: 220,
-                    child: DropdownButtonFormField<BannerSort>(
-                      key: ValueKey('sort$sort'),
-                      initialValue: sort,
-                      isExpanded: true,
-                      decoration: InputDecoration(labelText: context.t('shop.bn.sortBy'), isDense: true, border: const OutlineInputBorder()),
-                      items: [for (final s in BannerSort.values) DropdownMenuItem(value: s, child: Text(context.t('shop.bn.sort.${s.name}')))],
-                      onChanged: !canProducts ? null : (v) {
-                        setState(() => sort = v ?? sort);
-                        _refreshPreview();
-                      },
+                  if (canProducts) ...[
+                    SizedBox(
+                      width: 220,
+                      child: DropdownButtonFormField<BannerSort>(
+                        key: ValueKey('sort$sort'),
+                        initialValue: sort,
+                        isExpanded: true,
+                        decoration: InputDecoration(labelText: context.t('shop.bn.sortBy'), isDense: true, border: const OutlineInputBorder()),
+                        items: [for (final s in BannerSort.values) DropdownMenuItem(value: s, child: Text(context.t('shop.bn.sort.${s.name}')))],
+                        onChanged: (v) {
+                          setState(() => sort = v ?? sort);
+                          _refreshPreview();
+                        },
+                      ),
                     ),
-                  ),
-                  _tf(maxItems, context.t('shop.bn.maxItems'), number: true, width: 150, enabled: canProducts),
+                    _tf(maxItems, context.t('shop.bn.maxItems'), number: true, width: 150),
+                  ],
                 ],
               ),
+              if (canCarousel) ...[
               const Divider(height: 24),
               Text(context.t('shop.bn.carousel'), style: AppText.h3),
               Wrap(spacing: 10, children: [
-                _switch('shop.bn.autoPlay', autoPlay, (v) => autoPlay = v, enabled: canCarousel),
-                _switch('shop.bn.swipe', swipe, (v) => swipe = v, enabled: canCarousel),
-                _switch('shop.bn.countdown', countdown, (v) => countdown = v, enabled: canCarousel),
+                _switch('shop.bn.autoPlay', autoPlay, (v) => autoPlay = v),
+                _switch('shop.bn.swipe', swipe, (v) => swipe = v),
+                _switch('shop.bn.countdown', countdown, (v) => countdown = v),
               ]),
               Wrap(
                 spacing: 10,
@@ -1921,10 +1930,11 @@ class _BannerEditorState extends State<_BannerEditor> {
                   SegmentedButton<BannerAnimation>(
                     segments: [for (final a in BannerAnimation.values) ButtonSegment(value: a, label: Text(context.t('shop.bn.anim.${a.name}')))],
                     selected: {animation},
-                    onSelectionChanged: !canCarousel ? null : (s) => setState(() => animation = s.first),
+                    onSelectionChanged: (s) => setState(() => animation = s.first),
                   ),
                 ],
               ),
+              ],
               const _Gap(),
               Wrap(
                 spacing: 10,
@@ -1945,6 +1955,7 @@ class _BannerEditorState extends State<_BannerEditor> {
                   _tf(ctaEn, context.t('shop.bn.ctaEn'), width: 190, enabled: canEdit && cta != BannerCta.none),
                 ],
               ),
+              if (canSchedule) ...[
               const Divider(height: 24),
               Wrap(
                 spacing: 10,
@@ -1954,7 +1965,7 @@ class _BannerEditorState extends State<_BannerEditor> {
                   OutlinedButton.icon(
                     icon: const Icon(Icons.event_available_outlined),
                     label: Text('${context.t('shop.bn.from')}: ${_stamp(context, start)}'),
-                    onPressed: !canSchedule ? null : () async {
+                    onPressed: () async {
                       final v = await _pickCairo(context, start);
                       if (v != null) setState(() => start = v);
                     },
@@ -1962,23 +1973,28 @@ class _BannerEditorState extends State<_BannerEditor> {
                   OutlinedButton.icon(
                     icon: const Icon(Icons.event_busy_outlined),
                     label: Text('${context.t('shop.bn.to')}: ${_stamp(context, end)}'),
-                    onPressed: !canSchedule ? null : () async {
+                    onPressed: () async {
                       final v = await _pickCairo(context, end);
                       if (v != null) setState(() => end = v);
                     },
                   ),
-                  if (start != null || end != null) TextButton(onPressed: !canSchedule ? null : () => setState(() {
+                  if (start != null || end != null) TextButton(onPressed: () => setState(() {
                     start = null;
                     end = null;
                   }), child: Text(context.t('shop.bn.clearSchedule'))),
                 ],
               ),
+              ] else if (start != null || end != null)
+                Text('${context.t('shop.bn.from')}: ${_stamp(context, start)} · ${context.t('shop.bn.to')}: ${_stamp(context, end)}', style: AppText.bodyMuted),
               const _Gap(),
-              SegmentedButton<BannerStatus>(
-                segments: [for (final s in BannerStatus.values) ButtonSegment(value: s, label: Text(context.t('shop.bn.${s.name}')), enabled: s == BannerStatus.published ? canPublish || b?.stored == BannerStatus.published : true)],
-                selected: {stored},
-                onSelectionChanged: (s) => setState(() => stored = s.first),
-              ),
+              if (canPublish)
+                SegmentedButton<BannerStatus>(
+                  segments: [for (final s in BannerStatus.values) ButtonSegment(value: s, label: Text(context.t('shop.bn.${s.name}')))],
+                  selected: {stored},
+                  onSelectionChanged: (s) => setState(() => stored = s.first),
+                )
+              else
+                Pill(context.t('shop.bn.${stored.name}')),
               const Divider(height: 24),
               Text(context.t('shop.bn.preview'), style: AppText.h3),
               if (_preview == null)
@@ -1994,7 +2010,7 @@ class _BannerEditorState extends State<_BannerEditor> {
       ),
       actions: [
         TextButton(onPressed: _busy ? null : () => Navigator.pop(context, false), child: Text(context.t('common.cancel'))),
-        FilledButton(onPressed: _busy || !canEdit ? null : _save, child: Text(context.t('common.save'))),
+        if (canEdit) FilledButton(onPressed: _busy ? null : _save, child: Text(context.t('common.save'))),
       ],
     );
   }

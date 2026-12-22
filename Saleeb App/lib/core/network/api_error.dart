@@ -61,6 +61,9 @@ Failure apiFailure(Object error, {Failure? Function(ApiError api)? business}) {
       if (api.status == 400 || api.status == 422) {
         return ValidationFailure(api.fields.values.expand((e) => e).firstOrNull ?? api.message);
       }
+      if (api.status == 403 && api.code == 'interaction_disabled') {
+        return const InteractionDisabledFailure();
+      }
       if (api.status == 401 || api.status == 403) return const UnauthorizedFailure();
       if (api.status == 404) return NotFoundFailure(api.message.isEmpty ? null : api.message);
       if (api.status == 409) return ValidationFailure(api.message);

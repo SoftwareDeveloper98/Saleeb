@@ -1,5 +1,7 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:saleeb_app/core/error/failures.dart';
+import 'package:saleeb_app/core/performance/request_deduper.dart';
+import 'package:saleeb_app/core/performance/session_scope.dart';
 import 'package:saleeb_app/features/family_content/domain/content_core.dart';
 import 'package:saleeb_app/features/home/data/remote_home_repository.dart';
 import 'package:saleeb_app/features/home_config/data/remote_home_config_repository.dart';
@@ -280,6 +282,23 @@ void main() {
       expect(home.nextMeeting, DateTime.utc(2026, 12, 25, 17).toLocal());
       expect(home.announcementTitle, 'Christmas Party');
       expect(home.announcementBody, 'Bring a friend');
+    });
+
+    test('concurrent home reads share one in-flight API request', () async {
+      fake.json('GET', 'families/fam-1/home/me', {'sections': []});
+      final scope = SessionScope();
+      await scope.begin('user-1');
+      final deduper = RequestDeduper(scope);
+      final repo = RemoteHomeRepository(testDio(fake), familyId: () => 'fam-1', displayName: () => 'Mina', deduper: deduper);
+
+      final results = await Future.wait([
+        repo.getStudentHome('stu-1'),
+        repo.getStudentHome('stu-1'),
+      ]);
+
+      expect(results.every((r) => r.isOk), isTrue);
+      expect(fake.sent('GET', 'families/fam-1/home/me'), hasLength(1));
+      expect(deduper.shared, 1);
     });
 
     test('getStudentHome leaves the announcement empty when there are no events', () async {

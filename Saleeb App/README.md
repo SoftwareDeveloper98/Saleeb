@@ -50,7 +50,7 @@ Start the API first (see `env/README.md`): open `Saleeb Backend\Saleeb.sln` in V
 flutter clean
 flutter pub get
 # Android emulator + local API on :5299
-flutter run -t lib/main_production.dart --dart-define-from-file=env/production.emulator.env
+flutter run -t lib/main_production.dart --dart-define-from-file=env/production.emulator.json
 # Chrome (web port 8080 = the CORS origin the local API allows)
 flutter run -d chrome --web-port 8080 -t lib/main_production.dart --dart-define-from-file=env/production.localhost.json
 # or the scripts (API: scripts\run_backend.bat [production])
@@ -121,16 +121,21 @@ Events, Store and Moderation are implemented **once** (`features/management`) an
 ## 9. Build and release
 
 ```bash
-# Android
-flutter build apk --release -t lib/main_production.dart --dart-define=APP_FLAVOR=production --dart-define=WEB_HOST=your.domain
-flutter build appbundle --release -t lib/main_production.dart --dart-define=APP_FLAVOR=production
-# Web / PWA
-flutter build web --release -t lib/main_production.dart --dart-define=APP_FLAVOR=production
-# iOS (needs Xcode, signing and schemes)
-flutter build ipa --release -t lib/main_production.dart --dart-define=APP_FLAVOR=production
+# From Saleeb App/. Set APPLE_TEAM_ID and protected Android signing variables
+# in your CI secret store; do not put them in the JSON define file.
+python tool/check_release_config.py --config-file env/production.release.json
+python tool/check_release_config.py --config-file env/production.release.json --android-signing
+
+# Build with the exact same reviewed configuration file used by preflight.
+flutter build appbundle --release -t lib/main_production.dart --dart-define-from-file=env/production.release.json
+flutter build ipa --release -t lib/main_production.dart --dart-define-from-file=env/production.release.json
+flutter build web --release -t lib/main_production.dart --dart-define-from-file=env/production.release.json
+
+# Verify published Android App Links / iOS Universal Links after deployment.
+python tool/check_release_config.py --config-file env/production.release.json --verify-published-links
 ```
 
-Before release: replace the reference artwork in `assets/images/saleeb`, add licensed Bible/Agpeya content (see below), set the application id/signing, configure App Links host (`WEB_HOST`, `docs/DEEP_LINKS.md`), and make sure the production flavor has a backend (it has no demo data).
+Before release: replace placeholder API/web domains and association metadata, provide real signing identities, replace reference artwork with owned/licensed assets, obtain written approval for non-public-domain Bible/Agpeya content, verify recovery/push providers, and complete the deployment, privacy/child-safety, QA and operational gates in [`docs/RELEASE_READINESS.md`](docs/RELEASE_READINESS.md). The preflight is designed to fail while required domain and signing values remain placeholders; it cannot provision external accounts or certify production operations.
 
 ## 10. Demo accounts (seeded with `Seed__DemoData=true`, password = `Seed__DemoPassword`)
 

@@ -272,7 +272,7 @@ public class AppDbContext : DbContext, IAppDbContext
         b.Entity<CommentCategory>(e => { e.Property(x => x.NameAr).HasMaxLength(80); e.Property(x => x.NameEn).HasMaxLength(80); e.Property(x => x.Emoji).HasMaxLength(16); e.Property(x => x.Scope).HasMaxLength(12); e.HasIndex(x => new { x.FamilyId, x.DisplayOrder }); });
         b.Entity<CommentTemplate>(e => { e.Property(x => x.TextAr).HasMaxLength(320); e.Property(x => x.TextEn).HasMaxLength(320); e.Property(x => x.Emoji).HasMaxLength(16); e.HasOne<CommentCategory>().WithMany().HasForeignKey(x => x.CategoryId).OnDelete(DeleteBehavior.Restrict); e.HasIndex(x => new { x.FamilyId, x.CategoryId, x.DisplayOrder }); });
         b.Entity<ContentReport>(e => { e.Property(x => x.MediaUrl).HasMaxLength(500); });
-        b.Entity<ContentShare>(e => { e.Property(x => x.Kind).HasMaxLength(20); e.HasIndex(x => new { x.Kind, x.ContentId }); });
+        b.Entity<ContentShare>(e => { e.Property(x => x.Kind).HasMaxLength(20); e.HasIndex(x => new { x.Kind, x.ContentId }); e.HasIndex(x => x.ContentId); });
         b.Entity<GamiTarget>(e => { e.Property(x => x.Kind).HasMaxLength(20); e.HasIndex(x => new { x.TargetId, x.GroupId }); e.HasIndex(x => new { x.TargetId, x.StudentId }); });
         b.Entity<GamiExtra>(e => { e.Property(x => x.Kind).HasMaxLength(20); e.HasIndex(x => new { x.TargetId }).IsUnique().HasFilter("[IsDeleted] = 0"); });
         b.Entity<LegacyChallengeProgress>(e => { e.HasOne<Challenge>().WithMany().HasForeignKey(x => x.ChallengeId).OnDelete(DeleteBehavior.Restrict); e.HasOne<User>().WithMany().HasForeignKey(x => x.StudentId).OnDelete(DeleteBehavior.Restrict); e.HasIndex(x => new { x.ChallengeId, x.StudentId }).IsUnique().HasFilter("[IsDeleted] = 0"); });

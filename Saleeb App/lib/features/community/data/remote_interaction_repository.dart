@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:dio/dio.dart';
 import 'package:saleeb_app/core/error/failures.dart';
 import 'package:saleeb_app/core/network/api_error.dart';
@@ -19,6 +21,7 @@ class RemoteInteractionRepository implements InteractionRepository {
 
   final Dio _dio;
   final String? Function() _familyId;
+  final Map<String, ({Future<Result<InteractionSettings>> future, DateTime expires})> _settingsReads = {};
 
   Future<Result<T>> _run<T>(Future<T> Function() body) async {
     try {
@@ -52,10 +55,22 @@ class RemoteInteractionRepository implements InteractionRepository {
     }
   }
 
-  /// A student's own post attempt is what the server checks (403 when not
-  /// granted), so a student is allowed to try.
+  /// Reads the student's own effective server grant; a hidden UI control is
+  /// only a convenience and the create endpoint still enforces this policy.
   @override
-  Future<bool> canPublish(AppUser viewer, ContentKind kind) async => viewer.role != UserRole.student ? true : viewer.familyId != null;
+  Future<bool> canPublish(AppUser viewer, ContentKind kind) async {
+    if (viewer.role != UserRole.student) return true;
+    final familyId = viewer.familyId;
+    if (familyId == null || familyId.isEmpty) return false;
+    try {
+      final state = (await _dio.get<Map<String, dynamic>>('${_c(familyId)}/publish-self')).data;
+      return state?[kind == ContentKind.reel ? 'reels' : 'community'] == true;
+    } on Object {
+      // Fail closed so loading/authorization/network failures never expose a
+      // create affordance that the server will reject.
+      return false;
+    }
+  }
 
   // ------------------------------------------------------------------ publishing
   @override
@@ -103,15 +118,33 @@ class RemoteInteractionRepository implements InteractionRepository {
   Future<Result<InteractionSettings>> settings(AppUser viewer, {String? familyId}) {
     final fam = (familyId != null && familyId.isNotEmpty) ? familyId : _fam(viewer);
     if (fam == null) return Future.value(const Result.err(NotFoundFailure('family')));
-    return _run(() async => InteractionSettings.fromJson((await _dio.get<Map<String, dynamic>>('${_c(fam)}/interaction/settings')).data!));
+    final cached = _settingsReads[fam];
+    if (cached != null && cached.expires.isAfter(DateTime.now())) return cached.future;
+    final future = _run(() async => InteractionSettings.fromJson((await _dio.get<Map<String, dynamic>>('${_c(fam)}/interaction/settings')).data!));
+    _settingsReads[fam] = (future: future, expires: DateTime.now().add(const Duration(seconds: 5)));
+    unawaited(future.then((result) {
+      if (result.isErr && identical(_settingsReads[fam]?.future, future)) _settingsReads.remove(fam);
+    }));
+    return future;
   }
 
   @override
-  Future<Result<void>> saveSettings(AppUser actor, InteractionSettings settings) => _run<void>(() async {
-    if (settings.reactions.where((r) => r.active).isEmpty) throw const _Local(ValidationFailure('comm.v.noReaction'));
-    if (settings.reactions.any((r) => r.id.isEmpty || r.emoji.trim().isEmpty)) throw const _Local(ValidationFailure('comm.v.reaction'));
-    await _dio.put<void>('${_c(settings.familyId)}/interaction/settings', data: settings.toJson());
+  Future<Result<void>> registerShare(AppUser viewer, ContentKind kind, String contentId) => _run<void>(() async {
+    final familyId = _fam(viewer);
+    if (familyId == null) throw const _Local(NotFoundFailure('family'));
+    await _dio.post<void>('${_c(familyId)}/interaction/${kind.id}/$contentId/share');
   });
+
+  @override
+  Future<Result<void>> saveSettings(AppUser actor, InteractionSettings settings) async {
+    final result = await _run<void>(() async {
+      if (settings.reactions.where((r) => r.active).isEmpty) throw const _Local(ValidationFailure('comm.v.noReaction'));
+      if (settings.reactions.any((r) => r.id.isEmpty || r.emoji.trim().isEmpty)) throw const _Local(ValidationFailure('comm.v.reaction'));
+      await _dio.put<void>('${_c(settings.familyId)}/interaction/settings', data: settings.toJson());
+    });
+    _settingsReads.remove(settings.familyId);
+    return result;
+  }
 
   @override
   Future<Result<List<ReactionDef>>> reactionCatalog(AppUser viewer, ContentKind kind) async {

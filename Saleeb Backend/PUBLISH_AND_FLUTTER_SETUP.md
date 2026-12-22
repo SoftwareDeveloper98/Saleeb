@@ -110,23 +110,23 @@ Also enable Hostinger weekly VPS backups.
 The Flutter project is `Saleeb App` (package `saleeb_app`). **The app has no mock mode.** `lib/core/config/app_config.dart` reads one compile-time value, `API_BASE_URL` (the only other define is an optional web deep-link base); every repository registered in `lib/app/injection_container.dart` calls this API. The `USE_MOCK_DATA=false` entries still present in `env/*.env` are historical and ignored.
 
 ### Run against the deployed API
-Edit `env/production.release.env` (replace `api.yourdomain.com`) and run or build:
+Edit `env/production.release.json` (replace `api.yourdomain.com`) and run or build:
 ```cmd
-flutter run -t lib/main_production.dart --dart-define-from-file=env/production.release.env
-flutter build apk --release -t lib/main_production.dart --dart-define-from-file=env/production.release.env
-flutter build appbundle --release -t lib/main_production.dart --dart-define-from-file=env/production.release.env
+flutter run -t lib/main_production.dart --dart-define-from-file=env/production.release.json
+flutter build apk --release -t lib/main_production.dart --dart-define-from-file=env/production.release.json
+flutter build appbundle --release -t lib/main_production.dart --dart-define-from-file=env/production.release.json
 ```
 Equivalent raw define: `--dart-define=API_BASE_URL=https://api.yourdomain.com/api/v1/` (always keep the trailing slash). `main_production.dart` (or `main.dart`) is the only flavor: production.
 
 ### Local testing against the backend on this PC
 Start the API (Visual Studio F5 on `Saleeb Backend\Saleeb.sln`, or `dotnet run --launch-profile http` in `src/Saleeb.Api`; both listen on `http://localhost:5299`). The app ships ready-made env profiles:
-- Android emulator: `env/production.emulator.env` (`http://10.0.2.2:5299/api/v1/`)
+- Android emulator: `env/production.emulator.json` (`http://10.0.2.2:5299/api/v1/`)
 - Chrome: `env/production.localhost.json` (`http://localhost:5299/api/v1/`, web port 8080)
-- Real phone on the same Wi-Fi: `env/production.device.env` (`http://<PC-LAN-IP>:5299/api/v1/`)
+- Real phone on the same Wi-Fi: `env/production.device.json` (`http://<PC-LAN-IP>:5299/api/v1/`)
 - `env/production.json` is a template for `--dart-define-from-file`.
 
 ```cmd
-flutter run -t lib/main_production.dart --dart-define-from-file=env/production.emulator.env
+flutter run -t lib/main_production.dart --dart-define-from-file=env/production.emulator.json
 ```
 Plain `http` works only for debug/local runs. Production must be `https` and the origin must be listed in `Cors__AllowedOrigins` / `CORS_ORIGIN_0` for the Flutter **Web/PWA** build.
 

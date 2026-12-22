@@ -13,6 +13,7 @@ const Map<String, String> arStrings = {
   'common.linkCopied': 'تم نسخ الرابط',
   'common.edit': 'تعديل',
   'common.delete': 'حذف',
+  'input.typeYourself': 'اكتب كلامك بنفسك؛ اللصق غير متاح للطلاب.',
   'common.retry': 'إعادة المحاولة',
   'common.stafro': 'ستافرو',
   'state.empty': 'مفيش حاجة هنا لسه',
@@ -24,6 +25,9 @@ const Map<String, String> arStrings = {
   'state.offlineMsg': 'اتأكد من الإنترنت وحاول تاني.',
   'state.unauthorized': 'غير مسموح',
   'state.unauthorizedMsg': 'مش مسموح لك تفتح الصفحة دي.',
+  'community.interactionDisabled': 'عائلتك أوقفت هذا التفاعل للطلاب. اسأل مسؤول العائلة إذا كنت تعتقد أن هذا غير صحيح.',
+  'community.err.alreadyReported': 'لقد أبلغت عن هذا المحتوى من قبل.',
+  'community.err.alreadyHandled': 'تم التعامل مع هذا البلاغ من قبل.'
   'state.notFound': 'مش موجود',
   'state.notFoundMsg': 'اللي بتدور عليه مش موجود أو اتحذف.',
   'content.missing': 'المحتوى لسه متضافش',

@@ -317,7 +317,12 @@ void _registerRepositories() {
       () => RemoteProfileRepository(sl<Dio>(), () => sl<AuthBloc>().state.user?.id),
     )
     ..registerLazySingleton<HomeRepository>(
-      () => RemoteHomeRepository(sl<Dio>(), familyId: () => sl<AuthBloc>().state.user?.familyId, displayName: () => sl<AuthBloc>().state.user?.displayName ?? ''),
+      () => RemoteHomeRepository(
+        sl<Dio>(),
+        familyId: () => sl<AuthBloc>().state.user?.familyId,
+        displayName: () => sl<AuthBloc>().state.user?.displayName ?? '',
+        deduper: sl<RequestDeduper>(),
+      ),
     )
     ..registerLazySingleton<PointsRepository>(() => sl<RemoteRewardsRepository>())
     ..registerLazySingleton<RemoteRewardsRepository>(() => RemoteRewardsRepository(sl<Dio>(), () => sl<AuthBloc>().state.user?.familyId))

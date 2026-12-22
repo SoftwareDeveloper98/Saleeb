@@ -100,6 +100,7 @@ abstract final class AppDialogs {
   static String failureMessage(BuildContext context, Failure failure) => switch (failure) {
     ValidationFailure(:final message) => context.t(message),
     UnauthorizedFailure() => context.t('state.unauthorizedMsg'),
+    InteractionDisabledFailure() => context.t('community.interactionDisabled'),
     NetworkFailure() => context.t('state.offlineMsg'),
     NotFoundFailure() => context.t('state.notFoundMsg'),
     ApiUnsupportedFailure() => context.t('state.unsupportedMsg'),

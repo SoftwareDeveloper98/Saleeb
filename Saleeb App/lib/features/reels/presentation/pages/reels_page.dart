@@ -16,6 +16,7 @@ import 'package:saleeb_app/core/widgets/animations.dart';
 import 'package:saleeb_app/core/widgets/app_image.dart';
 import 'package:saleeb_app/core/widgets/saleeb_buttons.dart';
 import 'package:saleeb_app/core/widgets/saleeb_header.dart';
+import 'package:saleeb_app/core/widgets/student_text_entry.dart';
 import 'package:saleeb_app/features/community/domain/feed_domain.dart';
 import 'package:saleeb_app/features/community/presentation/widgets/post_widgets.dart';
 import 'package:saleeb_app/features/community/domain/interaction_core.dart' show ContentKind;
@@ -411,54 +412,70 @@ class _ReelItemState extends State<_ReelItem> with WidgetsBindingObserver {
             bottom: 40 + MediaQuery.paddingOf(context).bottom,
             child: Column(
               children: [
-                _Action(
-                  icon: r.liked ? Icons.favorite : Icons.favorite_border,
-                  color: r.liked ? Colors.redAccent : Colors.white,
-                  emoji: r.myReaction == null ? null : emojiOfReaction(r.myReaction!),
-                  label: context.l10n.number(r.likes),
-                  // Tap: love / remove. Long press: the family's reaction catalog.
-                  onTap: () async {
-                    final f = await cubit.react(r.id, r.myReaction == null ? 'love' : null);
-                    if (f != null && context.mounted) showFailure(context, f);
-                  },
-                  onLongPress: () async {
-                    final choice = await pickReaction(context, ContentKind.reel);
-                    if (choice == null) return;
-                    final f = await cubit.react(r.id, choice);
-                    if (f != null && context.mounted) showFailure(context, f);
-                  },
-                ),
-                _Action(
-                  icon: Icons.mode_comment_outlined,
-                  label: context.t('feed.comments'),
-                  onTap: () => showModalBottomSheet<void>(
-                    context: context,
-                    isScrollControlled: true,
-                    backgroundColor: AppColors.ivory,
-                    builder: (_) => _ReelComments(reelId: r.id),
+                StudentInteractionGate(
+                  kind: ContentKind.reel,
+                  action: 'react',
+                  child: _Action(
+                    icon: r.liked ? Icons.favorite : Icons.favorite_border,
+                    color: r.liked ? Colors.redAccent : Colors.white,
+                    emoji: r.myReaction == null ? null : emojiOfReaction(r.myReaction!),
+                    label: context.l10n.number(r.likes),
+                    // Tap: love / remove. Long press: the family's reaction catalog.
+                    onTap: () async {
+                      final f = await cubit.react(r.id, r.myReaction == null ? 'love' : null);
+                      if (f != null && context.mounted) showFailure(context, f);
+                    },
+                    onLongPress: () async {
+                      final choice = await pickReaction(context, ContentKind.reel);
+                      if (choice == null) return;
+                      final f = await cubit.react(r.id, choice);
+                      if (f != null && context.mounted) showFailure(context, f);
+                    },
                   ),
                 ),
-                _Action(
-                  icon: Icons.share_outlined,
-                  label: context.l10n.number(r.shares),
-                  onTap: () async {
-                    final f = await cubit.share(r.id);
-                    if (!context.mounted) return;
-                    if (f != null) {
-                      showFailure(context, f);
-                    } else {
-                      await copyLink(context, AppRoutes.reel(r.id));
-                    }
-                  },
+                StudentInteractionGate(
+                  kind: ContentKind.reel,
+                  action: 'comment',
+                  child: _Action(
+                    icon: Icons.mode_comment_outlined,
+                    label: context.t('feed.comments'),
+                    onTap: () => showModalBottomSheet<void>(
+                      context: context,
+                      isScrollControlled: true,
+                      backgroundColor: AppColors.ivory,
+                      builder: (_) => _ReelComments(reelId: r.id),
+                    ),
+                  ),
                 ),
-                _Action(
-                  icon: r.saved ? Icons.bookmark : Icons.bookmark_border,
-                  color: r.saved ? AppColors.gold : Colors.white,
-                  label: context.t(r.saved ? 'common.saved' : 'common.save'),
-                  onTap: () async {
-                    final f = await cubit.save(r.id);
-                    if (f != null && context.mounted) showFailure(context, f);
-                  },
+                StudentInteractionGate(
+                  kind: ContentKind.reel,
+                  action: 'share',
+                  child: _Action(
+                    icon: Icons.share_outlined,
+                    label: context.l10n.number(r.shares),
+                    onTap: () async {
+                      final f = await cubit.share(r.id);
+                      if (!context.mounted) return;
+                      if (f != null) {
+                        showFailure(context, f);
+                      } else {
+                        await copyLink(context, AppRoutes.reel(r.id));
+                      }
+                    },
+                  ),
+                ),
+                StudentInteractionGate(
+                  kind: ContentKind.reel,
+                  action: 'save',
+                  child: _Action(
+                    icon: r.saved ? Icons.bookmark : Icons.bookmark_border,
+                    color: r.saved ? AppColors.gold : Colors.white,
+                    label: context.t(r.saved ? 'common.saved' : 'common.save'),
+                    onTap: () async {
+                      final f = await cubit.save(r.id);
+                      if (f != null && context.mounted) showFailure(context, f);
+                    },
+                  ),
                 ),
                 if (isVideo)
                   ValueListenableBuilder<bool>(
@@ -752,17 +769,40 @@ class _ReelUploadPageState extends State<ReelUploadPage> {
                 label: Text(context.t('reels.changeMedia')),
               ),
             const SizedBox(height: 8),
-            TextField(controller: _title, enabled: !s.uploading, maxLength: 80, decoration: InputDecoration(labelText: context.t('reels.titleLabel'))),
-            TextField(controller: _desc, enabled: !s.uploading, maxLength: 200, decoration: InputDecoration(labelText: context.t('reels.descLabel'))),
+            TextField(
+              controller: _title,
+              enabled: !s.uploading,
+              maxLength: 80,
+              enableInteractiveSelection: studentTextSelectionEnabled(context),
+              contextMenuBuilder: studentPasteRestrictedContextMenu(context),
+              decoration: InputDecoration(
+                labelText: context.t('reels.titleLabel'),
+                helperText: context.me.isStudent ? context.t('input.typeYourself') : null,
+              ),
+            ),
+            TextField(
+              controller: _desc,
+              enabled: !s.uploading,
+              maxLength: 200,
+              enableInteractiveSelection: studentTextSelectionEnabled(context),
+              contextMenuBuilder: studentPasteRestrictedContextMenu(context),
+              decoration: InputDecoration(
+                labelText: context.t('reels.descLabel'),
+                helperText: context.me.isStudent ? context.t('input.typeYourself') : null,
+              ),
+            ),
             const SizedBox(height: 16),
             if (s.uploading) ...[
               LinearProgressIndicator(value: s.fraction, minHeight: 8, color: AppColors.wine, backgroundColor: AppColors.goldSoft),
               const SizedBox(height: 6),
               Text('${(s.fraction * 100).round()}%', style: AppText.caption),
             ] else
-              PrimaryButton(
-                label: context.t('reels.publish'),
-                onPressed: () => context.read<UploadCubit>().start(_title.text, _desc.text, _media),
+              PublishGate(
+                kind: ContentKind.reel,
+                child: PrimaryButton(
+                  label: context.t('reels.publish'),
+                  onPressed: () => context.read<UploadCubit>().start(_title.text, _desc.text, _media),
+                ),
               ),
           ],
         ),

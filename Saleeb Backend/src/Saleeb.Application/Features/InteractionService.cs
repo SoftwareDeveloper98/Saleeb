@@ -4,6 +4,7 @@ using Microsoft.EntityFrameworkCore;
 namespace Saleeb.Application.Features;
 
 public sealed record PublishStateDto(Guid StudentId, string Name, bool Community, bool Reels, bool ProfileContent, bool Explicit);
+public sealed record OwnPublishingDto(bool Community, bool Reels);
 public sealed record PublishSet(bool? Community, bool? Reels, bool? ProfileContent);
 public sealed record PublishAuditDto(Guid Id, string StudentId, Guid FamilyId, string Permission, bool Previous, bool Next, Guid ById, string Scope, DateTime At);
 public sealed record ShareState(int Shares);
@@ -34,6 +35,7 @@ public interface IInteractionService
     Task<JsonObject> Settings(Guid familyId, CancellationToken ct);
     Task<JsonObject> SaveSettings(Guid familyId, JsonObject body, CancellationToken ct);
     Task<List<PublishStateDto>> PublishState(Guid familyId, CancellationToken ct);
+    Task<OwnPublishingDto> OwnPublishing(Guid familyId, CancellationToken ct);
     Task<ApiResult> SetStudentPublishing(Guid familyId, Guid studentId, PublishSet w, CancellationToken ct);
     Task<JsonObject> FamilyDefault(Guid familyId, CancellationToken ct);
     Task<ApiResult> SetFamilyDefault(Guid familyId, PublishSet w, CancellationToken ct);
@@ -135,6 +137,16 @@ public sealed class InteractionService : ServiceBase, IInteractionService
         return users.OrderBy(u => u.Name).Select(u => new PublishStateDto(u.Id, u.Name, Eff(u.Id, "community"), Eff(u.Id, "reels"), Eff(u.Id, "profile"), grants.Any(g => g.StudentId == u.Id))).ToList();
     }
 
+    public async Task<OwnPublishingDto> OwnPublishing(Guid familyId, CancellationToken ct)
+    {
+        await _a.EnsureFamilyAsync(familyId, ct);
+        var scope = await _a.ScopeAsync(ct);
+        if (!scope.IsStudent) throw ApiException.Forbidden("This endpoint is for student accounts.");
+        var community = await PublishPolicy.StudentMayAsync(_db, familyId, scope.UserId, "community", ct);
+        var reels = await PublishPolicy.StudentMayAsync(_db, familyId, scope.UserId, "reels", ct);
+        return new OwnPublishingDto(community, reels);
+    }
+
     private async Task SetOne(Guid fam, Guid student, string kind, bool allowed, string scope, CancellationToken ct)
     {
         var before = await PublishPolicy.StudentMayAsync(_db, fam, student, kind, ct);
@@ -211,7 +223,7 @@ public sealed class InteractionService : ServiceBase, IInteractionService
     {
         var s = await _a.ScopeAsync(ct); if (!s.IsStudent) return;
         var cfg = await Load(familyId, ct); var key = (kind == "community" ? "community" : "reels") + char.ToUpper(what[0]) + what[1..];
-        if (!B(cfg[key], true)) throw ApiException.Forbidden("This is switched off for students in your family.");
+        if (!B(cfg[key], true)) throw new ApiException(403, "interaction_disabled", "This interaction is switched off for students in your family.");
     }
 
     public async Task<ReactionState> React(Guid familyId, string kind, Guid contentId, string? reaction, CancellationToken ct)
@@ -253,9 +265,9 @@ public sealed class InteractionService : ServiceBase, IInteractionService
     {
         await _a.EnsureFamilyAsync(familyId, ct); var me = _a.UserId;
         if (kind != null) KindOk(kind);
-        var rows = await _db.ContentSaves.Where(x => x.UserId == me && x.FamilyId == familyId && (kind == null || x.Kind == kind)).OrderByDescending(x => x.CreatedAt).ToListAsync(ct);
+        var rows = await _db.ContentSaves.AsNoTracking().Where(x => x.UserId == me && x.FamilyId == familyId && (kind == null || x.Kind == kind)).OrderByDescending(x => x.CreatedAt).ToListAsync(ct);
         var postIds = rows.Select(r => r.ContentId).ToList();
-        var live = await _db.Posts.Where(p => postIds.Contains(p.Id) && p.Status == "published").Select(p => p.Id).ToListAsync(ct);
+        var live = await _db.Posts.AsNoTracking().Where(p => postIds.Contains(p.Id) && p.Status == "published").Select(p => p.Id).ToListAsync(ct);
         return rows.Where(r => live.Contains(r.ContentId)).Select(r => new SavedDto(r.Kind, r.ContentId, r.CreatedAt)).ToList();
     }
 

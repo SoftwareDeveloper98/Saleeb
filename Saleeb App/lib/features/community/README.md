@@ -170,7 +170,7 @@ Community and Reels share one engine (`domain/interaction_core.dart`, `domain/in
 | Servant | yes | yes | own content; cannot enable students unless granted |
 | **Student** | **no** | **no** | off for both, independent switches |
 
-Rules live in the repositories, not in widgets: `MockFeedRepository.createPost` and `MockReelsRepository.upload` both call `PublishGuard.may(viewer, kind)`. A hidden button is never the guard. The coarse `Permission.createPost` was removed from the student row of the RBAC matrix, so a student has no publishing right except an explicit grant.
+The UI reads effective publishing access to hide unavailable create controls: students use the self-only `GET /families/{familyId}/community/publish-self` result, while staff controls use their effective `community.create` / `community.reels_create` permission. This is presentation only; the server still checks every create request and a hidden button is never the security guard. The coarse `Permission.createPost` was removed from the student row of the RBAC matrix, so a student has no publishing right except an explicit grant.
 
 `PublishGuard.may` for staff = the coarse right **and** `community.create` / `community.reels_create` in their own family (`AccessEngine`). For students = `PublishRules.studentMay`: a per-student record wins over the family default (`studentId = '*'`); with neither, the answer is **false**. Revoking applies on the next call (nothing is cached).
 

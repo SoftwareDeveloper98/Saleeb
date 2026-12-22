@@ -55,7 +55,7 @@
 | Auth | 9 |
 | Bible | 11 |
 | Branding | 4 |
-| Chat | 9 |
+| Chat | 8 |
 | ChurchManagement | 35 |
 | Community | 20 |
 | CommunityBlocks | 2 |
@@ -70,7 +70,7 @@
 | Home | 15 |
 | HomeResolve | 2 |
 | HotCampaign | 10 |
-| Interaction | 25 |
+| Interaction | 26 |
 | Media | 3 |
 | Notifications | 7 |
 | Onboarding | 6 |
@@ -245,7 +245,7 @@ Creates an account. The caller's role must outrank the new role (admin may creat
 | accountId | string |  |  |
 | fullName | string |  |  |
 | role | string |  |  |
-| nationalId | string |  |  |
+| loginIdentifiers | string[] |  |  |
 | generatedPassword | string \\| null |  |  |
 
 </details>
@@ -891,7 +891,7 @@ Counts by status and the attendance rate for the caller's groups in a date range
 
 ### `POST /api/v1/auth/login`
 
-Signs in using a 14-digit National ID and password only. Phone numbers, emails, usernames, and legacy account codes are not accepted.
+Signs in with phone, email or account id + password.
 
 Locks the account for 10 minutes after 5 consecutive failures. Rate limited per IP. Errors: 400 validation, 401 invalid credentials, 423 locked.
 
@@ -905,7 +905,7 @@ Locks the account for 10 minutes after 5 consecutive failures. Rate limited per 
 
 | Field | Type | Required | Notes |
 |---|---|---|---|
-| nationalId | string |  |  |
+| identifier | string |  |  |
 | password | string |  |  |
 | deviceId | string \\| null |  |  |
 
@@ -1477,7 +1477,7 @@ The current branding. Public; cacheable for a minute.
 
 | Field | Type | Required | Notes |
 |---|---|---|---|
-| name | string |  | Application name (default "أسرتي"). |
+| name | string |  | Application name (default "أسرة صليب"). |
 | subtitle | string |  | Line under the name (default "على الله"). |
 | logoUrl | string \\| null |  | Absolute URL of the uploaded logo, or null = use the logo shipped with the app. |
 | version | string |  | Changes whenever anything changes: clients use it to refresh their cache. |
@@ -1505,7 +1505,7 @@ Saves name and subtitle (admin).
 
 | Field | Type | Required | Notes |
 |---|---|---|---|
-| name | string |  | Application name (default "أسرتي"). |
+| name | string |  | Application name (default "أسرة صليب"). |
 | subtitle | string |  | Line under the name (default "على الله"). |
 | logoUrl | string \\| null |  | Absolute URL of the uploaded logo, or null = use the logo shipped with the app. |
 | version | string |  | Changes whenever anything changes: clients use it to refresh their cache. |
@@ -1525,7 +1525,7 @@ Restores the defaults: name, subtitle and the logo shipped with the app (admin).
 
 | Field | Type | Required | Notes |
 |---|---|---|---|
-| name | string |  | Application name (default "أسرتي"). |
+| name | string |  | Application name (default "أسرة صليب"). |
 | subtitle | string |  | Line under the name (default "على الله"). |
 | logoUrl | string \\| null |  | Absolute URL of the uploaded logo, or null = use the logo shipped with the app. |
 | version | string |  | Changes whenever anything changes: clients use it to refresh their cache. |
@@ -1546,7 +1546,7 @@ Uploads or replaces the logo (admin). PNG, JPEG or WebP, up to 2 MB, 64–4096 p
 
 | Field | Type | Required | Notes |
 |---|---|---|---|
-| name | string |  | Application name (default "أسرتي"). |
+| name | string |  | Application name (default "أسرة صليب"). |
 | subtitle | string |  | Line under the name (default "على الله"). |
 | logoUrl | string \\| null |  | Absolute URL of the uploaded logo, or null = use the logo shipped with the app. |
 | version | string |  | Changes whenever anything changes: clients use it to refresh their cache. |
@@ -1604,7 +1604,6 @@ Opens a conversation (marks it read for me).
 |---|---|---|---|
 | conversation | ConversationDto |  |  |
 | messages | ChatMessageDto[] |  |  |
-| otherBlockedByMe | boolean |  | Whether the caller has blocked the other private-chat participant. |
 
 **`ConversationDto`**
 
@@ -1778,31 +1777,6 @@ Sets my reaction on a message; null/empty emoji or the same emoji again removes 
 | name | string |  |  |
 | avatar | string \\| null |  |  |
 | role | string |  |  |
-
-</details>
-
-### `POST /api/v1/chat/families/{familyId}/messages/{id}/report`
-
-Reports a message from a conversation the caller belongs to; the report is scoped to a family the caller may access.
-
-- **Auth:** Bearer token
-- **Parameters:** `familyId` (path, guid, required), `id` (path, guid, required)
-- **Request body** (`application/json`): `ReportWrite`
-- **Responses:** `201` → `MessageDto`, `400`, `401`, `404`, `409`
-
-<details><summary>Models</summary>
-
-**`ReportWrite`**
-
-| Field | Type | Required | Notes |
-|---|---|---|---|
-| reason | string |  |  |
-
-**`MessageDto`**
-
-| Field | Type | Required | Notes |
-|---|---|---|---|
-| message | string |  |  |
 
 </details>
 
@@ -4576,7 +4550,6 @@ A student submits evidence for an active challenge of their family/group (self.s
 |---|---|---|---|
 | text | string \\| null |  |  |
 | mediaUrl | string \\| null |  |  |
-| textEn | string \\| null |  |  |
 
 **`SubmissionDto`**
 
@@ -4594,8 +4567,6 @@ A student submits evidence for an active challenge of their family/group (self.s
 | createdAt | ISO-8601 UTC |  |  |
 | reviewedAt | ISO-8601 UTC \\| null |  |  |
 | points | integer (int32) |  |  |
-| challengeTitleEn | string \\| null |  |  |
-| textEn | string \\| null |  |  |
 
 </details>
 
@@ -4637,8 +4608,6 @@ Submissions to review: staff see those of students in their scope (secretary: wh
 | createdAt | ISO-8601 UTC |  |  |
 | reviewedAt | ISO-8601 UTC \\| null |  |  |
 | points | integer (int32) |  |  |
-| challengeTitleEn | string \\| null |  |  |
-| textEn | string \\| null |  |  |
 
 </details>
 
@@ -4676,8 +4645,6 @@ Approves or rejects a pending submission. Approval awards the challenge points e
 | createdAt | ISO-8601 UTC |  |  |
 | reviewedAt | ISO-8601 UTC \\| null |  |  |
 | points | integer (int32) |  |  |
-| challengeTitleEn | string \\| null |  |  |
-| textEn | string \\| null |  |  |
 
 </details>
 
@@ -6126,6 +6093,25 @@ Sets any of community / reels / profileContent for one student.
 | community | boolean \\| null |  |  |
 | reels | boolean \\| null |  |  |
 | profileContent | boolean \\| null |  |  |
+
+</details>
+
+### `GET /api/v1/families/{familyId}/community/publish-self`
+
+The signed-in student's effective Community and Reels publishing switches.
+
+- **Auth:** Bearer token
+- **Parameters:** `familyId` (path, guid, required)
+- **Responses:** `200` → `OwnPublishingDto`, `401`, `403`
+
+<details><summary>Models</summary>
+
+**`OwnPublishingDto`**
+
+| Field | Type | Required | Notes |
+|---|---|---|---|
+| community | boolean |  |  |
+| reels | boolean |  |  |
 
 </details>
 

@@ -84,7 +84,7 @@ git pull && docker compose up -d --build
 * Hardening: the API already connects with the least-privilege login `saleeb_app` (compose's `db-init` creates it; `sa` is used only by the one-shot setup containers) — keep it that way if you switch to an external SQL Server; keep port 1433/8080 closed; `sudo apt upgrade` monthly.
 
 ## 9. Connect the Flutter app
-Build with `--dart-define=API_BASE_URL=https://api.yourdomain.com/api/v1/` (keep the trailing slash), or edit the placeholder host in `Saleeb App/env/production.release.env` and pass `--dart-define-from-file=env/production.release.env`. The app has **no mock mode**: every repository registered in `lib/app/injection_container.dart` calls this API (legacy `USE_MOCK_DATA=false` entries in the env files are ignored). See `docs/Flutter_Integration_Guide.md`.
+Build with `--dart-define=API_BASE_URL=https://api.yourdomain.com/api/v1/` (keep the trailing slash), or edit the placeholder host in `Saleeb App/env/production.release.json` and pass `--dart-define-from-file=env/production.release.json`. The app has **no mock mode**: every repository registered in `lib/app/injection_container.dart` calls this API (legacy `USE_MOCK_DATA=false` entries in the env files are ignored). See `docs/Flutter_Integration_Guide.md`.
 
 ## Without Docker (alternative)
 Template **Ubuntu 22.04 with ASP.NET** (or plain Ubuntu + `sudo apt install dotnet-sdk-10.0`/runtime): `dotnet publish src/Saleeb.Api -c Release -o /opt/saleeb/api`, put variables in `/etc/saleeb/api.env`, install `deploy/saleeb-api.service`, then nginx + certbot as in step 6. You must still provide a SQL Server (Docker `mcr.microsoft.com/mssql/server:2022-latest` or external).

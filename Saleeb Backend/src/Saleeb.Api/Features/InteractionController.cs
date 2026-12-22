@@ -20,8 +20,11 @@ public sealed class InteractionController : ControllerBase
     [HttpPut("interaction/settings")] public async Task<JsonObject> SaveSettings(Guid familyId, JsonObject body, CancellationToken ct) => await _s.SaveSettings(familyId, body, ct);
 
     // ------------------------------------------------------------------ publishing
-    /// <summary>Per student: effective community / reels / profile publishing and whether they have their own record.</summary>
+    /// <summary>Per student: effective community / reels / profile publishing and whether they have their own record (staff management view).</summary>
     [HttpGet("publish-state")] public async Task<List<PublishStateDto>> PublishState(Guid familyId, CancellationToken ct) => await _s.PublishState(familyId, ct);
+
+    /// <summary>The signed-in student's own effective Community/Reels publishing switches, for hiding unavailable create controls.</summary>
+    [HttpGet("publish-self")] public async Task<OwnPublishingDto> OwnPublishing(Guid familyId, CancellationToken ct) => await _s.OwnPublishing(familyId, ct);
 
     /// <summary>Sets any of community / reels / profileContent for one student.</summary>
     [HttpPut("publish-state/{studentId:guid}")] public async Task<IActionResult> SetPublishing(Guid familyId, Guid studentId, PublishSet w, CancellationToken ct) => (await _s.SetStudentPublishing(familyId, studentId, w, ct)).ToActionResult();

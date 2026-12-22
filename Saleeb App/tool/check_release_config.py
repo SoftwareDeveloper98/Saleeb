@@ -28,8 +28,14 @@ def public_https_url(name: str) -> tuple[str, str]:
     raw = os.environ.get(name, "").strip()
     parsed = urlsplit(raw)
     host = (parsed.hostname or "").lower()
+    try:
+        port = parsed.port
+    except ValueError:
+        fail(f"{name} contains an invalid port")
     if parsed.scheme != "https" or not host or parsed.username or parsed.password or parsed.query or parsed.fragment:
         fail(f"{name} must be an absolute HTTPS URL without user-info")
+    if port not in (None, 443):
+        fail(f"{name} must use the standard HTTPS port")
     if any(marker in host for marker in ("yourdomain", "replace-with", "example.com")):
         fail(f"{name} still contains a placeholder host ({host})")
     if host in {"localhost", "example.com", "test", "invalid", "example"} or host.endswith((".localhost", ".local", ".test", ".invalid", ".example")):
@@ -54,15 +60,33 @@ def fetch_json(url: str) -> object:
 
 
 def main() -> None:
-    parser = argparse.ArgumentParser()
+    parser = argparse.ArgumentParser(description="Fail-closed checks before producing a public release build.")
+    parser.add_argument("--config-file", type=Path, help="JSON file passed to Flutter with --dart-define-from-file")
     parser.add_argument("--verify-published-links", action="store_true")
     parser.add_argument("--android-signing", action="store_true")
     args = parser.parse_args()
 
+    if args.config_file:
+        try:
+            config = json.loads(args.config_file.read_text(encoding="utf-8"))
+        except (OSError, json.JSONDecodeError) as exc:
+            fail(f"cannot read JSON config {args.config_file}: {exc}")
+        if not isinstance(config, dict) or any(not isinstance(k, str) or not isinstance(v, str) for k, v in config.items()):
+            fail("config file must be a JSON object containing only string keys and values")
+        # The checked file is the build input: never let an unrelated exported
+        # URL silently make preflight validate different settings than Flutter.
+        for key, value in config.items():
+            os.environ[key] = value
+
+    if os.environ.get("APP_FLAVOR", "").strip() != "production":
+        fail("APP_FLAVOR must be production")
     api_url, _ = public_https_url("API_BASE_URL")
     if not api_url.endswith("/api/v1/"):
         fail("API_BASE_URL must end in /api/v1/")
     web_url, web_host = public_https_url("WEB_BASE_URL")
+    from urllib.parse import urlsplit
+    if urlsplit(web_url).path not in ("", "/"):
+        fail("WEB_BASE_URL must be the website origin without a path")
     configured_host = os.environ.get("WEB_HOST", "").strip().lower()
     if not configured_host or configured_host != web_host:
         fail("WEB_HOST must equal WEB_BASE_URL's hostname")
@@ -72,12 +96,20 @@ def main() -> None:
         fail("iOS Associated Domains does not match WEB_HOST")
 
     android_links = json.loads((APP_ROOT / "web/.well-known/assetlinks.json").read_text(encoding="utf-8"))
-    if not isinstance(android_links, list) or not all(isinstance(entry, dict) for entry in android_links):
-        fail("assetlinks.json must be a JSON array of association objects")
+    if not isinstance(android_links, list) or not android_links or not all(isinstance(entry, dict) for entry in android_links):
+        fail("assetlinks.json must be a non-empty JSON array of association objects")
+    if any(not isinstance(entry.get("target"), dict) or not isinstance(entry.get("relation"), list) for entry in android_links):
+        fail("each assetlinks.json association needs an object target and a relation array")
+    if any(
+        not isinstance(entry["target"].get("sha256_cert_fingerprints"), list)
+        or any(not isinstance(relation, str) for relation in entry["relation"])
+        for entry in android_links
+    ):
+        fail("Android association fingerprints and relations must be arrays of strings")
     fingerprints = [
         fp
         for entry in android_links
-        for fp in entry.get("target", {}).get("sha256_cert_fingerprints", [])
+        for fp in entry["target"].get("sha256_cert_fingerprints", [])
     ]
     if not fingerprints or any(
         not isinstance(fp, str)
@@ -86,17 +118,20 @@ def main() -> None:
     ):
         fail("assetlinks.json must contain a valid 32-byte Play App Signing SHA-256 fingerprint")
     if any(
-        entry.get("target", {}).get("package_name") != BUNDLE_ID
-        or "delegate_permission/common.handle_all_urls" not in entry.get("relation", [])
+        entry["target"].get("package_name") != BUNDLE_ID
+        or "delegate_permission/common.handle_all_urls" not in entry["relation"]
         for entry in android_links
     ):
         fail(f"assetlinks.json must grant URL handling to {BUNDLE_ID}")
 
     apple_links = json.loads((APP_ROOT / "web/.well-known/apple-app-site-association").read_text(encoding="utf-8"))
-    app_ids = [
-        detail.get("appID", "")
-        for detail in apple_links.get("applinks", {}).get("details", [])
-    ]
+    applinks = apple_links.get("applinks") if isinstance(apple_links, dict) else None
+    details = applinks.get("details") if isinstance(applinks, dict) else None
+    if not isinstance(details, list) or not details or not all(isinstance(detail, dict) for detail in details):
+        fail("apple-app-site-association must contain a non-empty applinks.details array")
+    app_ids = [detail.get("appID", "") for detail in details]
+    if any(not isinstance(app_id, str) for app_id in app_ids):
+        fail("apple-app-site-association appID values must be strings")
     team = os.environ.get("APPLE_TEAM_ID", "").strip().upper()
     if not team or len(team) != 10 or not re.fullmatch(r"[A-Z0-9]{10}", team):
         fail("APPLE_TEAM_ID must be the 10-character App Store Connect team identifier")

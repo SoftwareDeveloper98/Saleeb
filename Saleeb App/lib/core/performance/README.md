@@ -1,8 +1,11 @@
 # PERFORMANCE — online-first, session-isolated, paginated
 
-Honest status. **Flutter side = implemented. Backend = not in this repo.**
-There are no real endpoints yet (every repository is a `Mock*Repository`), so
-nothing below claims a measured speed-up or real server pagination.
+Honest status: this repository contains a Flutter client and ASP.NET Core backend.
+Some Flutter features still use mock/client-side paging, as described below; that
+is not server-side pagination. No representative workload or profile has been
+run, so no measured speed-up is claimed. The backend now negotiates Brotli/Gzip
+compression for eligible responses, and concurrent student-home reads are
+coalesced per user session by `RequestDeduper`.
 
 ## What exists (Flutter side)
 
@@ -60,8 +63,13 @@ GET /<resource>?limit=20&cursor=<opaque>|page=1&q=&sort=&<filters>&from=&to=
 * Pagination is **not** applied yet to: shop products, community feed, notifications,
   competitions/challenges/submissions, events, audit, media. `PagedController` +
   `PagedListView` are ready for them.
-* No real network layer behaviour (ETag, retry/backoff for safe GETs, cancellation
-  tokens); Dio has no endpoints.
+* ETag/conditional GET and request cancellation are not implemented. Dio has a
+  safe-request retry policy; the server also negotiates Brotli/Gzip for eligible
+  API responses (`Accept-Encoding`). Compression reduces response bytes at the
+  cost of CPU and has not been benchmarked with production payloads.
+* `RemoteHomeRepository` coalesces identical concurrent reads within one
+  `SessionScope`; the server still authorizes every actual request and remains
+  the source of truth. No response cache or stale data is introduced by this.
 * Images: no disk cache (no `cached_network_image` dependency was added); no CDN.
 * No measurements. Nothing here is claimed to be faster until profiled.
 * Reels/video lifecycle, isolates for heavy JSON, and widget-rebuild audit of each
