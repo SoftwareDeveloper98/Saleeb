@@ -373,7 +373,7 @@ class _UserDialogState extends State<_UserDialog> {
                 ),
               ),
               _drop(context.t('wheel.a.family'), _family, l.families, (v) => setState(() => _family = v)),
-              if (role != UserRole.admin) ...[
+              if (_roleKey != UserRole.admin.id) ...[
                 _field(context.t('prof.f.nationalId'), _nationalId, type: TextInputType.number),
                 SizedBox(width: 260, child: ListTile(contentPadding: EdgeInsets.zero, title: Text(context.t('prof.f.birthDate')), subtitle: Text(_birthDate == null ? context.t('acct.err.required') : context.l10n.date(_birthDate!)), onTap: () async { final d = await showDatePicker(context: context, initialDate: _birthDate ?? DateTime(2000), firstDate: DateTime(1900), lastDate: DateTime.now()); if (d != null) setState(() => _birthDate = d); })),
                 _field(context.t('acct.whatsApp'), _whatsApp, type: TextInputType.phone),
