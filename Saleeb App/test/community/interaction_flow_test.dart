@@ -338,7 +338,7 @@ void main() {
     late RemoteInteractionRepository repo;
     setUp(() => repo = RemoteInteractionRepository(testDio(fake), () => 'fam-1'));
 
-    test('canPublish reads each student's effective server grant and keeps staff eligible', () async {
+    test("canPublish reads each student's effective server grant and keeps staff eligible", () async {
       fake.json('GET', 'families/fam-1/community/publish-self', {'community': true, 'reels': false});
       expect(await repo.canPublish(staffUser, ContentKind.community), isTrue);
       expect(await repo.canPublish(studentUser, ContentKind.community), isTrue);

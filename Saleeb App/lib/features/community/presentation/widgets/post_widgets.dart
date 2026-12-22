@@ -7,6 +7,7 @@ import 'package:saleeb_app/core/error/failures.dart';
 import 'package:saleeb_app/core/l10n/l10n.dart';
 import 'package:saleeb_app/core/people/person_info.dart';
 import 'package:saleeb_app/core/routing/deep_links.dart';
+import 'package:saleeb_app/core/routing/nav.dart';
 import 'package:saleeb_app/core/theme/app_text_theme.dart';
 import 'package:saleeb_app/core/widgets/animations.dart';
 import 'package:saleeb_app/core/widgets/app_snack.dart';

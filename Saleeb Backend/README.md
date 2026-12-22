@@ -40,19 +40,21 @@ Open `Saleeb.sln` in Visual Studio 2022 / Rider / VS Code.
 
 ## 3. Run locally (SQL Server `.` → database `OsretSaleeb`)
 
-**Visual Studio:** open `Saleeb.sln` and pick a launch profile, then press F5. Both profiles listen on `http://localhost:5299`, use the local default SQL Server instance (`Server=.`, Windows authentication) and the database **`OsretSaleeb`** (created and migrated on the first start), and synchronise the demo data on every start.
+**Visual Studio:** open `Saleeb.sln` and pick a launch profile, then press F5. The `http` and `production-local` profiles use the local default SQL Server instance (`Server=.`, Windows authentication) and database **`OsretSaleeb`**. If SQL Server is not installed/running, use `sqlite-local` for a development-only SQLite database instead.
 
-| Profile | Environment | Use it for |
-|---|---|---|
-| `http` | Development | everyday work: Swagger at `/swagger`, debug logging |
-| `production-local` | Production | the app's production flavor end-to-end: Swagger off, production JWT issuer, plain HTTP on localhost (`Https__Redirect=false`), CORS `http://localhost:8080` |
+| Profile | Environment | Database | Use it for |
+|---|---|---|---|
+| `http` | Development | SQL Server `.` | everyday work: Swagger at `/swagger`, debug logging |
+| `sqlite-local` | Development | `saleeb-development.db` (SQLite) | local development when SQL Server is unavailable; ignored by Git |
+| `production-local` | Production | SQL Server `.` | the app's production flavor end-to-end: Swagger off, production JWT issuer, plain HTTP on localhost (`Https__Redirect=false`), CORS `http://localhost:8080` |
 
-Both profiles set the passwords as environment variables (they win over user secrets): demo accounts `Demo12345`, admins (`01000000000`, `ADM-1001`) `Admin@123`, re-applied on every start (`Seed__ResetPasswords=true`; set it to `false` to keep passwords changed in the app). The JWT key comes from the `saleeb-api` user-secrets store in both profiles (`production-local` sets `UseUserSecrets=true`); nothing is stored in the repository. It is already set up on this PC — see `../Saleeb App/env/README.md` section 1 for the one-time values on another PC.
+The launch profiles set development/demo passwords as environment variables (they win over user secrets): demo accounts `Demo12345`, admins (`01000000000`, `ADM-1001`) `Admin@123`, re-applied on every start (`Seed__ResetPasswords=true`; set it to `false` to keep passwords changed in the app). The JWT key comes from the `saleeb-api` user-secrets store (`production-local` sets `UseUserSecrets=true`); nothing is stored in the repository. It is already set up on this PC — see `../Saleeb App/env/README.md` section 1 for the one-time values on another PC.
 
 **Terminal:**
 ```bash
 cd src/Saleeb.Api
-dotnet run --launch-profile http               # Development
+dotnet run --launch-profile http               # Development + SQL Server
+dotnet run --launch-profile sqlite-local       # Development + local SQLite (no SQL Server needed)
 dotnet run --launch-profile production-local   # Production environment on this PC
 ```
 Without user secrets, set the values as environment variables instead: `Jwt__SigningKey` (32+ chars), `Seed__AdminPhone`, `Seed__AdminNationalId` (14 digits), `Seed__AdminPassword`, `Seed__DemoPassword`. Swagger UI (Development): **`http://localhost:5299/swagger`**. Health: `http://localhost:5299/health/live`, `/health/ready`. For a real phone start the API on all interfaces (`--urls http://0.0.0.0:5299`) and allow port 5299 in Windows Firewall.
