@@ -264,7 +264,7 @@ const Map<String, String> enStrings = {
   'settings.notif.rewards': 'Points and rewards',
   'settings.enablePush': 'Enable device notifications',
   'settings.pushOn': 'Enabled',
-  'settings.pushUnavailable': 'Notifications could not be enabled. Check your permission and Firebase setup.'
+  'settings.pushUnavailable': 'Notifications could not be enabled. Check your permission and Firebase setup.',
   'settings.permissions': 'Permissions',
   'settings.permissionsBody': 'Camera: only to scan attendance QR codes. Notifications: to alert you about events and points. Each permission is requested only when needed; if you decline, the app keeps working without it.',
   'settings.about': 'About',

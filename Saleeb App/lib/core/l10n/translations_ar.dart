@@ -264,7 +264,7 @@ const Map<String, String> arStrings = {
   'settings.notif.rewards': 'النقاط والمكافآت',
   'settings.enablePush': 'تفعيل إشعارات الجهاز',
   'settings.pushOn': 'تم التفعيل',
-  'settings.pushUnavailable': 'تعذّر تفعيل الإشعارات. راجع إذن الإشعارات وإعداد Firebase.'
+  'settings.pushUnavailable': 'تعذّر تفعيل الإشعارات. راجع إذن الإشعارات وإعداد Firebase.',
   'settings.permissions': 'الأذونات',
   'settings.permissionsBody': 'الكاميرا: لمسح QR الحضور فقط. الإشعارات: لتنبيهك بالأحداث والنقاط. بنطلب كل إذن وقت الاستخدام فقط، ولو رفضته التطبيق بيكمل شغل بدونه.',
   'settings.about': 'عن التطبيق',

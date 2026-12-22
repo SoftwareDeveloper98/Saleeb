@@ -766,7 +766,7 @@ class _PrayerFontControls extends StatelessWidget {
                 onPressed: size > AgpeyaReadingCubit.minFontSize
                     ? cubit.decrease
                     : null,
-                icon: const Icon(
+                icon: Icon(
                   Icons.text_decrease,
                   color: AppColors.gold,
                   size: 21,
@@ -782,7 +782,7 @@ class _PrayerFontControls extends StatelessWidget {
                 onPressed: size < AgpeyaReadingCubit.maxFontSize
                     ? cubit.increase
                     : null,
-                icon: const Icon(
+                icon: Icon(
                   Icons.text_increase,
                   color: AppColors.gold,
                   size: 21,
@@ -870,7 +870,6 @@ class _PrayerArrows extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final ar = context.isArabic;
     Widget btn(String label, IconData icon, bool leading, VoidCallback? tap) =>
         Expanded(
           child: TextButton.icon(
