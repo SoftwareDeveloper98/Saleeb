@@ -206,6 +206,7 @@ void main() {
     testWidgets('reader: services switch, text shown as written, end-of-hour footer and missing hour never invents text', (tester) async {
       await tester.pumpWidget(const MaterialApp(home: AgpeyaHourPage(hourId: 'midnight')));
       await tester.pumpAndSettle();
+      expect(tester.takeException(), isNull, reason: 'the reader navigation buttons must build without competing FlexParentData');
       expect(find.text('common'), findsOneWidget);
       expect(find.text('one'), findsNothing, reason: 'prayers are pages: only the open prayer is shown');
       expect(find.text('two'), findsNothing);

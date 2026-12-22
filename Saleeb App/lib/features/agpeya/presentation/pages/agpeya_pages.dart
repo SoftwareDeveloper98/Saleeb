@@ -872,16 +872,8 @@ class _PrayerArrows extends StatelessWidget {
   Widget build(BuildContext context) {
     Widget btn(String label, IconData icon, bool leading, VoidCallback? tap) =>
         Expanded(
-          child: TextButton.icon(
+          child: TextButton(
             onPressed: tap,
-            icon: leading ? DirectionalIcon(icon) : const SizedBox.shrink(),
-            label: Row(
-              mainAxisSize: MainAxisSize.min,
-              children: [
-                Flexible(child: Text(label, overflow: TextOverflow.ellipsis)),
-                if (!leading) DirectionalIcon(icon),
-              ],
-            ),
             style: TextButton.styleFrom(
               foregroundColor: AppColors.wine,
               disabledForegroundColor: AppColors.textMuted.withValues(
@@ -889,6 +881,14 @@ class _PrayerArrows extends StatelessWidget {
               ),
               minimumSize: const Size.fromHeight(48),
               textStyle: AppText.body.copyWith(fontWeight: FontWeight.bold),
+            ),
+            child: Row(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                if (leading) DirectionalIcon(icon),
+                Flexible(child: Text(label, overflow: TextOverflow.ellipsis)),
+                if (!leading) DirectionalIcon(icon),
+              ],
             ),
           ),
         );
