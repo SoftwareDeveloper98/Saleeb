@@ -4,47 +4,58 @@ import 'package:saleeb_app/core/error/failures.dart';
 import 'package:saleeb_app/core/usecase/usecase.dart';
 import 'package:saleeb_app/core/utils/form_status.dart';
 import 'package:saleeb_app/features/auth/domain/entities/app_user.dart';
+import 'package:saleeb_app/features/auth/domain/entities/football_team_option.dart';
 import 'package:saleeb_app/features/auth/domain/usecases/auth_usecases.dart';
 
 class RegisterState extends Equatable {
   const RegisterState({
     this.status = FormStatus.initial,
     this.grades = const [],
+    this.egyptianTeams = const [],
+    this.internationalTeams = const [],
     this.failure,
     this.user,
   });
 
   final FormStatus status;
   final List<GradeOption> grades;
+  final List<FootballTeamOption> egyptianTeams;
+  final List<FootballTeamOption> internationalTeams;
   final Failure? failure;
   final AppUser? user;
 
   RegisterState copyWith({
     FormStatus? status,
     List<GradeOption>? grades,
+    List<FootballTeamOption>? egyptianTeams,
+    List<FootballTeamOption>? internationalTeams,
     Failure? failure,
     AppUser? user,
   }) {
     return RegisterState(
       status: status ?? this.status,
       grades: grades ?? this.grades,
+      egyptianTeams: egyptianTeams ?? this.egyptianTeams,
+      internationalTeams: internationalTeams ?? this.internationalTeams,
       failure: failure,
       user: user ?? this.user,
     );
   }
 
   @override
-  List<Object?> get props => [status, grades, failure, user];
+  List<Object?> get props => [status, grades, egyptianTeams, internationalTeams, failure, user];
 }
 
 class RegisterCubit extends Cubit<RegisterState> {
   RegisterCubit({
     required this._register,
     required this._getGrades,
+    required this._getFootballTeams,
   }) : super(const RegisterState());
 
   final RegisterStudent _register;
   final GetGrades _getGrades;
+  final GetFootballTeams _getFootballTeams;
 
   Future<void> loadGrades() async {
     final result = await _getGrades(const NoParams());
@@ -52,11 +63,27 @@ class RegisterCubit extends Cubit<RegisterState> {
     if (grades != null) emit(state.copyWith(grades: grades));
   }
 
+  Future<void> loadRegistrationOptions() async {
+    final gradesFuture = _getGrades(const NoParams());
+    final egyptianFuture = _getFootballTeams('egyptian');
+    final internationalFuture = _getFootballTeams('international');
+    final gradesResult = await gradesFuture;
+    final egyptianResult = await egyptianFuture;
+    final internationalResult = await internationalFuture;
+    emit(state.copyWith(
+      grades: gradesResult.valueOrNull ?? state.grades,
+      egyptianTeams: egyptianResult.valueOrNull ?? state.egyptianTeams,
+      internationalTeams: internationalResult.valueOrNull ?? state.internationalTeams,
+    ));
+  }
+
   Future<void> submit({
     required String fullName,
     required String phone,
     required String password,
     required String gradeId,
+    String egyptianFootballTeamId = '',
+    String internationalFootballTeamId = '',
   }) async {
     if (state.status.isSubmitting) return;
     emit(state.copyWith(status: FormStatus.submitting));
@@ -66,6 +93,8 @@ class RegisterCubit extends Cubit<RegisterState> {
         phone: phone,
         password: password,
         gradeId: gradeId,
+        egyptianFootballTeamId: egyptianFootballTeamId,
+        internationalFootballTeamId: internationalFootballTeamId,
       ),
     );
     result.fold(

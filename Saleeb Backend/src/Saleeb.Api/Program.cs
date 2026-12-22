@@ -88,6 +88,8 @@ builder.Services.AddAuthentication(JwtBearerDefaults.AuthenticationScheme).AddJw
 builder.Services.AddAuthorization();
 builder.Services.AddHttpContextAccessor();
 builder.Services.AddHostedService<Saleeb.Api.Features.HotNotificationWorker>();
+builder.Services.AddHostedService<Saleeb.Api.Features.BirthdayNotificationsWorker>();
+builder.Services.AddHostedService<Saleeb.Api.Features.FootballResultsWorker>();
 builder.Services.AddScoped<ICurrentUser, HttpCurrentUser>();
 
 // ---------------------------------------------------------------- MVC / JSON (camelCase, enums as camelCase strings, ISO-8601 UTC dates)

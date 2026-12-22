@@ -6,6 +6,7 @@ import 'package:saleeb_app/core/constants/app_colors.dart';
 import 'package:saleeb_app/core/l10n/l10n.dart';
 import 'package:saleeb_app/core/theme/app_text_theme.dart';
 import 'package:saleeb_app/core/widgets/app_image.dart';
+import 'package:saleeb_app/core/widgets/directional_icon.dart';
 import 'package:saleeb_app/features/home_config/domain/carousel_math.dart';
 import 'package:saleeb_app/features/home_config/domain/home_config.dart';
 import 'package:saleeb_app/features/seasons/domain/season_repository.dart';
@@ -103,7 +104,6 @@ class _PromoCarouselState extends State<PromoCarousel> {
         }
         final h = (w * frac) / bannerRatio(widget.aspect);
         final wide = w >= 700 && !single && widget.arrows;
-        final rtl = Directionality.of(context) == TextDirection.rtl;
         return Column(
           children: [
             SizedBox(
@@ -128,8 +128,8 @@ class _PromoCarouselState extends State<PromoCarousel> {
                     ),
                   ),
                   if (wide) ...[
-                    PositionedDirectional(start: 4, top: 0, bottom: 0, child: Center(child: _Arrow(icon: rtl ? Icons.chevron_right : Icons.chevron_left, label: context.t('home.prev'), onTap: _i > 0 ? () => _go(_i - 1) : null))),
-                    PositionedDirectional(end: 4, top: 0, bottom: 0, child: Center(child: _Arrow(icon: rtl ? Icons.chevron_left : Icons.chevron_right, label: context.t('home.next'), onTap: _i < items.length - 1 ? () => _go(_i + 1) : null))),
+                    PositionedDirectional(start: 4, top: 0, bottom: 0, child: Center(child: _Arrow(icon: Icons.chevron_left, label: context.t('home.prev'), onTap: _i > 0 ? () => _go(_i - 1) : null))),
+                    PositionedDirectional(end: 4, top: 0, bottom: 0, child: Center(child: _Arrow(icon: Icons.chevron_right, label: context.t('home.next'), onTap: _i < items.length - 1 ? () => _go(_i + 1) : null))),
                   ],
                 ],
               ),
@@ -166,7 +166,7 @@ class _Arrow extends StatelessWidget {
   Widget build(BuildContext context) => AnimatedOpacity(
     opacity: onTap == null ? 0.25 : 1,
     duration: const Duration(milliseconds: 200),
-    child: Material(color: Colors.black45, shape: const CircleBorder(), child: IconButton(tooltip: label, icon: Icon(icon, color: Colors.white), onPressed: onTap)),
+    child: Material(color: Colors.black45, shape: const CircleBorder(), child: IconButton(tooltip: label, icon: DirectionalIcon(icon, color: Colors.white), onPressed: onTap)),
   );
 }
 

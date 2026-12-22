@@ -11,6 +11,7 @@ String authFailureMessage(BuildContext context, Failure failure) {
     WeakPasswordFailure() => 'auth.err.weak',
     InvalidNameFailure() => 'auth.err.name',
     MissingGradeFailure() => 'auth.err.grade',
+    MissingFootballTeamFailure() => 'auth.err.footballTeam',
     InvalidCredentialsFailure() => 'auth.err.credentials',
     PhoneAlreadyRegisteredFailure() => 'auth.err.exists',
     PasswordMismatchFailure() => 'auth.err.mismatch',

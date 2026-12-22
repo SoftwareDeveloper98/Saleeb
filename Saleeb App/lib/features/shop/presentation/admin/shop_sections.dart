@@ -601,9 +601,9 @@ class ShopOffersAdminPage extends StatelessWidget {
                         crossAxisAlignment: WrapCrossAlignment.center,
                         children: [
                           Text(target(o), style: AppText.caption),
-                          Text(o.discountedPrice != null ? '→ ${o.discountedPrice}' : '-${o.discountPercent ?? 0}%', style: AppText.caption.copyWith(fontWeight: FontWeight.w800)),
-                          Text('${_stamp(context, o.start)} → ${_stamp(context, o.end)}', style: AppText.caption),
-                          if (o.limit != null) Text('${o.sold}/${o.limit}', style: AppText.caption),
+                          Text(o.discountedPrice != null ? '${context.l10n.inlineArrow} ${context.l10n.number(o.discountedPrice!)}' : '-${context.l10n.number(o.discountPercent ?? 0)}%', style: AppText.caption.copyWith(fontWeight: FontWeight.w800)),
+                          Text('${_stamp(context, o.start)} ${context.l10n.inlineArrow} ${_stamp(context, o.end)}', style: AppText.caption),
+                          if (o.limit != null) Text('${context.l10n.number(o.sold)}/${context.l10n.number(o.limit!)}', style: AppText.caption),
                           _Status(context.t('shop.os2.${st.name}'), _offerColor(st)),
                         ],
                       ),
@@ -1413,7 +1413,7 @@ class _ShopTransactionsPageState extends State<ShopTransactionsPage> {
                 DropdownButton<TxType?>(value: _type, hint: Text(context.t('shop.t.type')), items: [DropdownMenuItem(value: null, child: Text(context.t('shop.all'))), for (final t in TxType.values) DropdownMenuItem(value: t, child: Text(context.t('shop.tx.${t.name}')))], onChanged: (v) => setState(() => _type = v)),
                 OutlinedButton.icon(
                   icon: const Icon(Icons.date_range),
-                  label: Text(_from == null ? context.t('shop.t.range') : '${_stamp(context, _from)} → ${_stamp(context, _to)}'),
+                  label: Text(_from == null ? context.t('shop.t.range') : '${_stamp(context, _from)} ${context.l10n.inlineArrow} ${_stamp(context, _to)}'),
                   onPressed: () async {
                     final r = await showDateRangePicker(context: context, firstDate: DateTime(2024), lastDate: DateTime(2100));
                     if (r != null) {
@@ -1655,7 +1655,7 @@ class ShopBannersAdminPage extends StatelessWidget {
                     children: [
                       Text(cats.where((c) => c.id == banners[i].categoryId).firstOrNull?.name(ar) ?? '—', style: AppText.caption.copyWith(fontWeight: FontWeight.w800)),
                       Text('${context.t('shop.bn.sort.${banners[i].sort.name}')} · ${banners[i].autoPlay ? '${banners[i].intervalSeconds}s' : context.t('shop.bn.manual')}', style: AppText.caption),
-                      if (banners[i].start != null || banners[i].end != null) Text('${_stamp(context, banners[i].start)} → ${_stamp(context, banners[i].end)}', style: AppText.caption),
+                      if (banners[i].start != null || banners[i].end != null) Text('${_stamp(context, banners[i].start)} ${context.l10n.inlineArrow} ${_stamp(context, banners[i].end)}', style: AppText.caption),
                       _Status(_bannerState(context, banners[i], now), _bannerColor(banners[i], now)),
                     ],
                   ),

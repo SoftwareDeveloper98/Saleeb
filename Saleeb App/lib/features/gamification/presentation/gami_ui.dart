@@ -521,7 +521,7 @@ class CompetitionCard extends StatelessWidget {
                     if (c.achievementId != null) Pill(context.t('gami.hasAchievement'), color: AppColors.success),
                   ]),
                   const SizedBox(height: 6),
-                  Row(children: [Icon(Icons.schedule_rounded, size: 14, color: AppColors.textMuted), const SizedBox(width: 4), Expanded(child: Text(st == GStatus.scheduled ? '${context.t('gami.startsAt')} ${stamp(context, c.start)}' : (st == GStatus.active ? endsIn(context, c.end, now) : '${stamp(context, c.start)} → ${stamp(context, c.end)}'), style: AppText.caption))]),
+                  Row(children: [Icon(Icons.schedule_rounded, size: 14, color: AppColors.textMuted), const SizedBox(width: 4), Expanded(child: Text(st == GStatus.scheduled ? '${context.t('gami.startsAt')} ${stamp(context, c.start)}' : (st == GStatus.active ? endsIn(context, c.end, now) : '${stamp(context, c.start)} ${context.l10n.inlineArrow} ${stamp(context, c.end)}'), style: AppText.caption))]),
                 ],
               ),
             ),

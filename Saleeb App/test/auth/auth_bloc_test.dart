@@ -267,6 +267,7 @@ void main() {
     RegisterCubit build() => RegisterCubit(
       register: RegisterStudent(auth),
       getGrades: GetGrades(auth),
+      getFootballTeams: GetFootballTeams(auth),
     );
 
     const grades = [
@@ -279,6 +280,8 @@ void main() {
       phone: ' 01012345678 ',
       password: _password,
       gradeId: 'grade-1',
+      egyptianFootballTeamId: 'egypt-team-1',
+      internationalFootballTeamId: 'international-team-1',
     );
 
     blocTest<RegisterCubit, RegisterState>(
@@ -379,6 +382,22 @@ void main() {
     );
 
     blocTest<RegisterCubit, RegisterState>(
+      'requires both football choices before calling the API',
+      build: build,
+      act: (c) => c.submit(
+        fullName: valid.fullName,
+        phone: valid.phone,
+        password: valid.password,
+        gradeId: valid.gradeId,
+      ),
+      expect: () => [
+        const RegisterState(status: FormStatus.submitting),
+        const RegisterState(status: FormStatus.failure, failure: MissingFootballTeamFailure()),
+      ],
+      verify: (_) => expect(auth.calls, isEmpty),
+    );
+
+    blocTest<RegisterCubit, RegisterState>(
       'normalizes the phone and name before registering',
       build: () {
         auth.registerHandler = (name, phone, password, gradeId) async {
@@ -395,6 +414,8 @@ void main() {
         phone: ' $_phone ',
         password: valid.password,
         gradeId: valid.gradeId,
+        egyptianFootballTeamId: valid.egyptianFootballTeamId,
+        internationalFootballTeamId: valid.internationalFootballTeamId,
       ),
       expect: () => [
         const RegisterState(status: FormStatus.submitting),
@@ -415,6 +436,8 @@ void main() {
         phone: valid.phone,
         password: valid.password,
         gradeId: valid.gradeId,
+        egyptianFootballTeamId: valid.egyptianFootballTeamId,
+        internationalFootballTeamId: valid.internationalFootballTeamId,
       ),
       expect: () => [
         const RegisterState(status: FormStatus.submitting),
@@ -439,12 +462,16 @@ void main() {
         phone: valid.phone,
         password: valid.password,
         gradeId: valid.gradeId,
+        egyptianFootballTeamId: valid.egyptianFootballTeamId,
+        internationalFootballTeamId: valid.internationalFootballTeamId,
       );
       final second = cubit.submit(
         fullName: valid.fullName,
         phone: valid.phone,
         password: valid.password,
         gradeId: valid.gradeId,
+        egyptianFootballTeamId: valid.egyptianFootballTeamId,
+        internationalFootballTeamId: valid.internationalFootballTeamId,
       );
       gate.complete(const Ok(studentUser));
       await Future.wait([first, second]);

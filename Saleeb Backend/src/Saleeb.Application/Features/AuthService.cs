@@ -10,6 +10,7 @@ public interface IAuthService
     Task<ApiResult> Logout(RefreshRequest r, CancellationToken ct);
     Task<AuthResponse> Register(RegisterRequest r, CancellationToken ct);
     Task<List<IdName>> Grades(CancellationToken ct);
+    Task<List<FootballTeamOption>> FootballTeams(string category, string? search, CancellationToken ct);
     Task<AppUserDto> Me(CancellationToken ct);
     Task<UserQrDto> MeQr(CancellationToken ct);
     Task<AuthResponse> ChangePassword(ChangePasswordRequest r, CancellationToken ct);
@@ -81,10 +82,16 @@ public sealed class AuthService : ServiceBase, IAuthService
         _pw.Validate(r.Password);
         var stage = await _db.Stages.Where(s => s.Id == r.GradeId).Select(s => new { s.Id, s.FamilyId }).FirstOrDefaultAsync(ct) ?? throw ApiException.Validation("gradeId", "Unknown stage.");
         if (!await _db.Families.AnyAsync(f => f.Id == stage.FamilyId && f.Enabled, ct)) throw ApiException.Validation("gradeId", "This family is not accepting registrations.");
+        if (r.EgyptianFootballTeamId is not Guid egyptianTeamId || r.InternationalFootballTeamId is not Guid internationalTeamId)
+            throw ApiException.Validation("footballTeamId", "Choose a team in both football lists.");
+        if (!await _db.FootballTeams.AnyAsync(t => t.Id == egyptianTeamId && t.Category == "egyptian" && t.Kind == "club", ct))
+            throw ApiException.Validation("egyptianFootballTeamId", "Choose a valid Egyptian football club.");
+        if (!await _db.FootballTeams.AnyAsync(t => t.Id == internationalTeamId && t.Category == "international", ct))
+            throw ApiException.Validation("internationalFootballTeamId", "Choose a valid international club or national team.");
         var phone = r.Phone.Trim();
         if (await _db.Users.AnyAsync(u => u.Phone == phone, ct)) throw ApiException.Conflict("This phone number is already registered.", "duplicate_phone");
         var nationalId = await ResolveNationalIdAsync(r.NationalId, ct);
-        var u = new User { Role = Roles.Student, FullName = r.FullName.Trim(), DisplayName = r.FullName.Trim(), Phone = phone, NationalId = nationalId, PasswordHash = _pw.Hash(r.Password), Status = "active" };
+        var u = new User { Role = Roles.Student, FullName = r.FullName.Trim(), DisplayName = r.FullName.Trim(), Phone = phone, NationalId = nationalId, EgyptianFootballTeamId = r.EgyptianFootballTeamId, InternationalFootballTeamId = r.InternationalFootballTeamId, PasswordHash = _pw.Hash(r.Password), Status = "active" };
         _db.Users.Add(u);
         _db.FamilyMembers.Add(new FamilyMember { FamilyId = stage.FamilyId, UserId = u.Id, RoleInFamily = Roles.Student });
         var group = await _db.Groups.Where(g => g.StageId == stage.Id).OrderBy(g => g.Order).Select(g => g.Id).FirstOrDefaultAsync(ct);
@@ -97,6 +104,24 @@ public sealed class AuthService : ServiceBase, IAuthService
     {
         var rows = await (from s in _db.Stages join f in _db.Families on s.FamilyId equals f.Id where f.Enabled orderby f.Name, s.Order select new IdName(s.Id, f.Name + " · " + s.Name)).Take(500).ToListAsync(ct);
         return rows;
+    }
+
+    public async Task<List<FootballTeamOption>> FootballTeams(string category, string? search, CancellationToken ct)
+    {
+        category = (category ?? "").Trim().ToLowerInvariant();
+        if (category is not ("egyptian" or "international"))
+            throw ApiException.Validation("category", "Category must be egyptian or international.");
+        var query = _db.FootballTeams.Where(t => t.Category == category);
+        var term = (search ?? "").Trim();
+        if (term.Length > 100) term = term[..100];
+        if (term.Length > 0)
+        {
+            var normalized = term.ToLower();
+            query = query.Where(t => t.Name.ToLower().Contains(normalized) || t.Country.ToLower().Contains(normalized));
+        }
+        return await query.OrderBy(t => t.Country).ThenBy(t => t.Name)
+            .Select(t => new FootballTeamOption(t.Id, t.Name, t.Country, t.Kind))
+            .Take(5000).ToListAsync(ct);
     }
 
     public async Task<AppUserDto> Me(CancellationToken ct)

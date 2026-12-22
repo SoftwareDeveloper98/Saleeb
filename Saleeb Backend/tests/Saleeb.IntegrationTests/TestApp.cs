@@ -36,6 +36,7 @@ public sealed class TestApp : IDisposable
         Env("RateLimit__AuthPerMinute", "100000"); Env("RateLimit__WritePerMinute", "100000");
         Env("Seed__AdminPhone", "01000000000"); Env("Seed__AdminNationalId", "30000000000001"); Env("Seed__AdminPassword", Pw); Env("Seed__DemoData", "false");
         Env("Storage__Path", Path.Combine(Path.GetTempPath(), "saleeb-test-storage"));
+        Env("SportsResults__ApiFootball__ApiKey", ""); // integration tests never call the external sports provider
         // Merged Scripture module (Backend 2): deterministic edition metadata and one configured Agpeya hour.
         Env("Scripture__DefaultEdition", "TEST");
         Env("Scripture__Books__JHN__NameAr", "يوحنا");

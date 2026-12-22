@@ -1,6 +1,7 @@
 import 'dart:async';
 
 import 'package:flutter/material.dart';
+import 'package:saleeb_app/core/widgets/directional_icon.dart';
 import 'package:saleeb_app/features/gamification/presentation/student/gami_student_pages.dart' show GamiHomeCard;
 import 'package:saleeb_app/app/injection_container.dart';
 import 'package:saleeb_app/core/constants/app_assets.dart';
@@ -190,7 +191,7 @@ class _ModuleCard extends StatelessWidget {
         leading: CircleAvatar(backgroundColor: AppColors.lavender, child: Icon(homeIcon(section.icon, Icons.widgets_outlined), color: AppColors.wine)),
         title: Text(title, maxLines: 1, overflow: TextOverflow.ellipsis, style: AppText.h3),
         subtitle: desc.isEmpty ? null : Text(desc, maxLines: 2, overflow: TextOverflow.ellipsis),
-        trailing: const Icon(Icons.chevron_right_rounded),
+        trailing: const DirectionalIcon(Icons.chevron_right_rounded),
         onTap: () => nav(route),
       ),
     );
@@ -535,7 +536,7 @@ class _Custom extends StatelessWidget {
                 shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
                 title: Text(i.title(ar), maxLines: 2, overflow: TextOverflow.ellipsis),
                 subtitle: i.subtitle(ar).isEmpty ? null : Text(i.subtitle(ar), maxLines: 3, overflow: TextOverflow.ellipsis),
-                trailing: i.route == null ? null : const Icon(Icons.chevron_right_rounded),
+                trailing: i.route == null ? null : const DirectionalIcon(Icons.chevron_right_rounded),
                 onTap: i.route == null ? null : () => nav(i.route),
               ),
             ),

@@ -1,5 +1,6 @@
 import 'package:saleeb_app/core/widgets/windowed_list_view.dart';
 import 'package:flutter/material.dart';
+import 'package:saleeb_app/core/widgets/directional_icon.dart';
 import 'package:saleeb_app/app/injection_container.dart';
 import 'package:saleeb_app/core/constants/app_colors.dart';
 import 'package:saleeb_app/core/dialogs/app_dialogs.dart';
@@ -17,8 +18,8 @@ import 'package:saleeb_app/features/org/domain/org_models.dart';
 import 'package:saleeb_app/features/org/domain/org_repository.dart';
 import 'package:saleeb_app/features/org/presentation/org_widgets.dart';
 
-/// Organisation management: Family → Secretary → Stages → Groups →
-/// Assistants / Servants → Students. One page for web (`embedded`) and mobile.
+/// Organisation management: Family ${context.l10n.inlineArrow} Secretary ${context.l10n.inlineArrow} Stages ${context.l10n.inlineArrow} Groups →
+/// Assistants / Servants ${context.l10n.inlineArrow} Students. One page for web (`embedded`) and mobile.
 /// Every button is hidden unless the actor holds the matching `org.*` action,
 /// and the repository re-validates each call (UI is never the guard).
 class OrgManagementPage extends StatefulWidget {
@@ -147,7 +148,7 @@ class _OrgManagementPageState extends State<OrgManagementPage> {
       if (multi || fam == null)
         TextButton(onPressed: fam == null ? null : () => setState(() => _familyId = null), child: Text(context.t('org.families'))),
       if (fam != null) ...[
-        if (multi) const Icon(Icons.chevron_right, size: 16),
+        if (multi) const DirectionalIcon(Icons.chevron_right, size: 16),
         Text(fam.displayName, style: AppText.h3),
       ],
     ],
@@ -576,7 +577,7 @@ class _OrgManagementPageState extends State<OrgManagementPage> {
               ListTile(
                 leading: const Icon(Icons.history),
                 title: Text('${e.action} · ${e.detail}'),
-                subtitle: Text('${formatWhen(context, e.at)} · ${e.actorId}${e.targetId == null ? '' : ' → ${e.targetId}'}', style: AppText.caption),
+                subtitle: Text('${formatWhen(context, e.at)} · ${e.actorId}${e.targetId == null ? '' : ' ${context.l10n.inlineArrow} ${e.targetId}'}', style: AppText.caption),
               ),
         );
 }

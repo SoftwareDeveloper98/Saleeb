@@ -292,7 +292,7 @@ class _CampaignCard extends StatelessWidget {
             if (w != null)
               Padding(
                 padding: const EdgeInsets.only(top: 4),
-                child: Text('${context.t(active ? 'hot.currentWindow' : 'hot.nextWindow')}: ${formatWhen(context, w.start.toLocal())} → ${formatWhen(context, w.end.toLocal())}', style: AppText.caption),
+                child: Text('${context.t(active ? 'hot.currentWindow' : 'hot.nextWindow')}: ${formatWhen(context, w.start.toLocal())} ${context.l10n.inlineArrow} ${formatWhen(context, w.end.toLocal())}', style: AppText.caption),
               ),
             if (active)
               Padding(
@@ -578,8 +578,8 @@ class _HotEditorDialogState extends State<_HotEditorDialog> with SingleTickerPro
   String _wall(DateTime? utc) {
     if (utc == null) return context.t('hot.notSet');
     final w = _zone.toWall(utc);
-    String p(int n) => n.toString().padLeft(2, '0');
-    return '${w.year}-${p(w.month)}-${p(w.day)}  ${p(w.hour)}:${p(w.minute)}';
+    String p(int n) => localizeDigits(n.toString().padLeft(2, '0'));
+    return '${localizeDigits(w.year.toString())}-${p(w.month)}-${p(w.day)}  ${p(w.hour)}:${p(w.minute)}';
   }
 
   String _ymd(DateTime d) => '${d.year.toString().padLeft(4, '0')}-${d.month.toString().padLeft(2, '0')}-${d.day.toString().padLeft(2, '0')}';
@@ -653,7 +653,7 @@ class _HotEditorDialogState extends State<_HotEditorDialog> with SingleTickerPro
             Wrap(
               spacing: 6,
               children: [
-                for (final t in r.times) InputChip(label: Text(t), onDeleted: () => setR(r.copyWith(times: [...r.times]..remove(t)))),
+                for (final t in r.times) InputChip(label: Text(localizeDigits(t)), onDeleted: () => setR(r.copyWith(times: [...r.times]..remove(t)))),
                 ActionChip(
                   avatar: const Icon(Icons.add, size: 16),
                   label: Text(context.t('hot.addTime')),

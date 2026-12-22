@@ -34,6 +34,24 @@ void main() {
     expect(normalizeArabic('أحب'), normalizeArabic('احب'));
   });
 
+  test('adjacent chapter navigation crosses book boundaries in canon order', () {
+    const books = [
+      BibleBook(code: 'GEN', nameAr: 'التكوين', nameEn: 'Genesis', chapters: 2, isOldTestament: true, order: 1),
+      BibleBook(code: 'EXO', nameAr: 'الخروج', nameEn: 'Exodus', chapters: 3, isOldTestament: true, order: 2),
+    ];
+    expect(
+      adjacentBibleChapter(books: books, bookCode: 'GEN', chapter: 2, delta: 1),
+      const VerseRef('EXO', 1, 1),
+    );
+    expect(
+      adjacentBibleChapter(books: books, bookCode: 'EXO', chapter: 1, delta: -1),
+      const VerseRef('GEN', 2, 1),
+    );
+    expect(adjacentBibleChapter(books: books, bookCode: 'GEN', chapter: 1, delta: -1), isNull);
+    expect(adjacentBibleChapter(books: books, bookCode: 'EXO', chapter: 3, delta: 1), isNull);
+    expect(adjacentBibleChapter(books: books, bookCode: 'GEN', chapter: 1, delta: 2), isNull);
+  });
+
   test('missing book text reports ContentMissingFailure, never invents text', () async {
     TestWidgetsFlutterBinding.ensureInitialized();
     SharedPreferences.setMockInitialValues({});

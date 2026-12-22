@@ -42,7 +42,7 @@ class _Body extends StatelessWidget {
 
 // ═════════════════════════════════════════════════ hub (the Competition tab)
 
-/// Student → Competition tab: home, challenges, competitions, boards and
+/// Student ${context.l10n.inlineArrow} Competition tab: home, challenges, competitions, boards and
 /// achievements of the student's OWN family, in one place.
 class GamiHubPage extends StatefulWidget {
   const GamiHubPage({super.key});
@@ -214,7 +214,7 @@ class _ChallengesTabState extends State<_ChallengesTab> {
   }
 }
 
-/// More → Achievements: the family Achievements gallery of the Competitions &
+/// More ${context.l10n.inlineArrow} Achievements: the family Achievements gallery of the Competitions &
 /// Achievements feature, as a page of its own. Staff manage the same feature in
 /// its workspace, so they are sent there.
 class GamiAchievementsPage extends StatelessWidget {
@@ -228,7 +228,7 @@ class GamiAchievementsPage extends StatelessWidget {
   }
 }
 
-/// More → Challenges: the same challenges list as the Competition tab.
+/// More ${context.l10n.inlineArrow} Challenges: the same challenges list as the Competition tab.
 class GamiChallengesPage extends StatelessWidget {
   const GamiChallengesPage({super.key});
 
@@ -379,7 +379,7 @@ class _ChallengeBodyState extends State<_ChallengeBody> {
   );
 }
 
-/// Joined → Submitted → Reviewed → Done.
+/// Joined ${context.l10n.inlineArrow} Submitted ${context.l10n.inlineArrow} Reviewed ${context.l10n.inlineArrow} Done.
 class _Steps extends StatelessWidget {
   const _Steps({required this.state});
 
@@ -544,7 +544,7 @@ class _GamiCompetitionPageState extends State<GamiCompetitionPage> {
               Text(c.title(ar), style: AppText.h1),
               Text(c.desc(ar), style: AppText.body),
               const SizedBox(height: 10),
-              Text('${stamp(context, c.start)} → ${stamp(context, c.end)}${st == GStatus.active ? ' · ${endsIn(context, c.end, now)}' : ''}', style: AppText.caption),
+              Text('${stamp(context, c.start)} ${context.l10n.inlineArrow} ${stamp(context, c.end)}${st == GStatus.active ? ' · ${endsIn(context, c.end, now)}' : ''}', style: AppText.caption),
               if (c.prizePoints.isNotEmpty) Padding(padding: const EdgeInsets.only(top: 6), child: Text('${context.t('gami.prizes')}: ${[for (var i = 0; i < c.prizePoints.length; i++) '#${context.l10n.number(i + 1)} +${context.l10n.number(c.prizePoints[i])}'].join('  ')}', style: AppText.caption.copyWith(color: AppColors.gold, fontWeight: FontWeight.w800))),
               if (c.resultsPublishedAt != null) Padding(padding: const EdgeInsets.only(top: 6), child: Pill(context.t('gami.resultsOut'), color: AppColors.success)),
               if (!joined && !c.autoEnroll && !st.isFinal) Padding(padding: const EdgeInsets.only(top: 10), child: PrimaryButton(label: context.t('gami.joinCompetition'), icon: Icons.add_rounded, onPressed: () async {

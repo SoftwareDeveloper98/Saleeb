@@ -11,6 +11,7 @@ enum NotificationCategory {
   competition,
   points,
   achievement,
+  footballResult,
   announcement;
 
   static NotificationCategory parse(String? value) => NotificationCategory
@@ -21,7 +22,7 @@ enum NotificationCategory {
   NotificationFilter get filter => switch (this) {
     meeting || missed || announcement => NotificationFilter.meetings,
     trip || mass => NotificationFilter.trips,
-    competition || points || achievement => NotificationFilter.competitions,
+    competition || points || achievement || footballResult => NotificationFilter.competitions,
     verse || birthday => NotificationFilter.all,
   };
 }
@@ -56,8 +57,8 @@ class AppNotification extends Equatable {
   /// In-app deep link (path or full URL) opened when the notification is tapped.
   final String? link;
 
-  String get displayTitle => localizedText(title, titleEn);
-  String get displayBody => localizedText(body, bodyEn);
+  String get displayTitle => localizeDigits(localizedText(title, titleEn));
+  String get displayBody => localizeDigits(localizedText(body, bodyEn));
 
   AppNotification copyWith({bool? isRead}) => AppNotification(
     id: id,

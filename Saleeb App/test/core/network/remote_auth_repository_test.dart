@@ -120,21 +120,21 @@ void main() {
 
   test('register: duplicate phone and validation', () async {
     fake.on('POST auth/register', (_) => _Fake.problem(409, 'duplicate_phone'));
-    var r = await repo.register(fullName: 'مينا جرجس', phone: '01012345678', password: 'secret1', gradeId: 'g-1');
+    var r = await repo.register(fullName: 'مينا جرجس', phone: '01012345678', password: 'secret1', gradeId: 'g-1', egyptianFootballTeamId: 'eg-1', internationalFootballTeamId: 'intl-1');
     expect(r.failureOrNull, isA<PhoneAlreadyRegisteredFailure>());
 
     fake.routes.clear();
     fake.on('POST auth/register', (_) => _Fake.problem(400, 'validation_failed', {'phone': ['Phone must be 8-15 digits.']}));
-    r = await repo.register(fullName: 'مينا جرجس', phone: '12', password: 'secret1', gradeId: 'g-1');
+    r = await repo.register(fullName: 'مينا جرجس', phone: '12', password: 'secret1', gradeId: 'g-1', egyptianFootballTeamId: 'eg-1', internationalFootballTeamId: 'intl-1');
     expect(r.failureOrNull, isA<InvalidPhoneFailure>());
 
-    r = await repo.register(fullName: 'مينا جرجس', phone: '01012345678', password: 'secret1', gradeId: '');
+    r = await repo.register(fullName: 'مينا جرجس', phone: '01012345678', password: 'secret1', gradeId: '', egyptianFootballTeamId: 'eg-1', internationalFootballTeamId: 'intl-1');
     expect(r.failureOrNull, isA<MissingGradeFailure>());
   });
 
   test('register: success signs in', () async {
     fake.on('POST auth/register', (_) => _Fake.json(_auth(), 201));
-    final r = await repo.register(fullName: 'مينا جرجس', phone: '01012345678', password: 'secret1', gradeId: 'g-1');
+    final r = await repo.register(fullName: 'مينا جرجس', phone: '01012345678', password: 'secret1', gradeId: 'g-1', egyptianFootballTeamId: 'eg-1', internationalFootballTeamId: 'intl-1');
     expect(r.isOk, isTrue);
     expect(tokens.refreshToken, 'r1');
   });
@@ -143,6 +143,15 @@ void main() {
     fake.on('GET auth/grades', (_) => _Fake.json([{'id': 'g-1', 'name': 'ابتدائي'}, {'id': 'g-2', 'name': 'إعدادي'}]));
     final r = await repo.getGrades();
     expect(r.valueOrNull!.map((g) => g.name), ['ابتدائي', 'إعدادي']);
+  });
+
+  test('getFootballTeams loads typed searchable catalog entries', () async {
+    fake.on('GET auth/teams', (_) => _Fake.json([
+      {'id': 'team-egypt', 'name': 'Al Ahly', 'country': 'Egypt', 'kind': 'club'},
+    ]));
+    final result = await repo.getFootballTeams('egyptian');
+    expect(result.valueOrNull!.single.label, 'Al Ahly · Egypt');
+    expect(fake.seen.single.queryParameters['category'], 'egyptian');
   });
 
   test('restoreSession: no tokens -> signed out without a request', () async {

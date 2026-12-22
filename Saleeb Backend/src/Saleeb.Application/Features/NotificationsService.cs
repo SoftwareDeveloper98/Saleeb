@@ -49,9 +49,11 @@ public sealed class NotificationsService : ServiceBase, INotificationsService
     {
         if (w.Platform is not ("android" or "ios" or "web")) throw ApiException.Validation("platform", "Platform must be android, ios or web.");
         var me = _a.UserId;
-        var t = await _db.DeviceTokens.FirstOrDefaultAsync(x => x.Token == w.Token, ct);
+        // Include soft-deleted rows so a returning installation reactivates its
+        // existing record instead of accumulating one row per login cycle.
+        var t = await _db.DeviceTokens.IgnoreQueryFilters().FirstOrDefaultAsync(x => x.Token == w.Token, ct);
         if (t == null) _db.DeviceTokens.Add(new DeviceToken { UserId = me, Token = w.Token, Platform = w.Platform, CreatedBy = me });
-        else { t.UserId = me; t.Platform = w.Platform; t.Enabled = true; t.LastSeenAt = DateTime.UtcNow; }
+        else { t.UserId = me; t.Platform = w.Platform; t.Enabled = true; t.IsDeleted = false; t.LastSeenAt = DateTime.UtcNow; }
         try { await _db.SaveChangesAsync(ct); } catch (DbUpdateException) { /* concurrent insert of the same token: already registered */ }
         return NoContent();
     }

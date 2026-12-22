@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:saleeb_app/core/widgets/directional_icon.dart';
 import 'package:go_router/go_router.dart';
 import 'package:saleeb_app/app/injection_container.dart';
 import 'package:saleeb_app/core/l10n/l10n.dart';
@@ -105,7 +106,7 @@ class _ContentHubPageState extends State<ContentHubPage> {
               spacing: 4,
               children: [
                 InkWell(onTap: () => context.go(DashRoutes.home), child: Text(context.t('fam.crumbRoot'), style: AppText.caption.copyWith(fontWeight: FontWeight.w700))),
-                const Icon(Icons.chevron_right, size: 14),
+                const DirectionalIcon(Icons.chevron_right, size: 14),
                 Text(context.t('content.title'), style: AppText.caption),
               ],
             ),

@@ -10,7 +10,7 @@ Time-aware home (bilingual "time for the X prayer" header + a card per hour), an
 
 **Language:** follows the app language only (no switch inside the Agpeya): Arabic app = Arabic text and labels, English app = the source's English text and labels. Fragments the source has no English for (a few untitled Arabic doxology lines in Midnight) are hidden in the English app; passages the source publishes only in English stay English in the Arabic app.
 
-**Reader navigation:** ONE dropdown under a pinned bar listing every prayer of the hour in its own order (`buildAgpeyaMenu`); runs of neighbouring prayers of one kind (the psalms...) get a heading and are indented. Picking one scrolls smoothly to it; scrolling by hand moves the selection. Layout: 2 columns on phones, 3 on tablets/web, content width capped (760 reader / 880 home).
+**Reader navigation:** ONE dropdown under a pinned bar listing every prayer of the hour in its own order (`buildAgpeyaMenu`); runs of neighbouring prayers of one kind (the psalms...) get a heading and are indented. Picking one scrolls smoothly to it; scrolling by hand moves the selection. Prayer text size is adjustable and saved locally, independently of Bible reading settings. Layout: 2 columns on phones, 3 on tablets/web, content width capped (760 reader / 880 home). No commentary/tafsir content is included.
 
 **Implemented:** home, smart header, configurable day plan (`assets/mock/agpeya/agpeya_schedule.json`), Africa/Cairo clock (summer time included), reader, services selector, hour switching.  
 **Not implemented:** "Other Prayers" (English only at the source), Arabic for the English-only Midnight passages, notifications for prayer times (🧭).

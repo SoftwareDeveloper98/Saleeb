@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:saleeb_app/core/widgets/directional_icon.dart';
 import 'package:go_router/go_router.dart';
 import 'package:saleeb_app/app/injection_container.dart';
 import 'package:saleeb_app/core/constants/app_colors.dart';
@@ -172,7 +173,7 @@ class _FrameState extends State<_Frame> {
     final me = context.me;
     final f = widget.family;
     Widget link(String label, VoidCallback? on) => InkWell(onTap: on, child: Text(label, style: AppText.caption.copyWith(color: on == null ? null : AppColors.wine, fontWeight: FontWeight.w700)));
-    const sep = Icon(Icons.chevron_right, size: 14);
+    const sep = DirectionalIcon(Icons.chevron_right, size: 14);
     return Wrap(
       crossAxisAlignment: WrapCrossAlignment.center,
       spacing: 4,

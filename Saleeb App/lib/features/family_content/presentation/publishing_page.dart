@@ -271,7 +271,7 @@ class _PolicyPanel extends StatelessWidget {
   }
 }
 
-/// The family's recent content changes: who, what, when, from → to. Ids only.
+/// The family's recent content changes: who, what, when, from ${context.l10n.inlineArrow} to. Ids only.
 class AuditPanel extends StatelessWidget {
   const AuditPanel({required this.familyId, this.kind, super.key});
 
@@ -298,7 +298,7 @@ class AuditPanel extends StatelessWidget {
                       dense: true,
                       contentPadding: EdgeInsets.zero,
                       leading: const Icon(Icons.history, size: 18),
-                      title: Text('${a.action}${a.from != null || a.to != null ? '  ${a.from ?? ''} → ${a.to ?? ''}' : ''}'),
+                      title: Text('${a.action}${a.from != null || a.to != null ? '  ${a.from ?? ''} ${context.l10n.inlineArrow} ${a.to ?? ''}' : ''}'),
                       subtitle: Text('${a.actorId} · ${a.contentId} · ${cairo(a.at)}${a.detail.isEmpty ? '' : ' · ${a.detail}'}'),
                     ),
                 ],

@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:saleeb_app/core/widgets/directional_icon.dart';
 import 'package:saleeb_app/app/app_routes.dart';
 import 'package:saleeb_app/app/injection_container.dart';
 import 'package:saleeb_app/core/constants/app_colors.dart';
@@ -193,7 +194,7 @@ class _AttendanceCardState extends State<_AttendanceCard> {
         ],
       );
     }
-    return AccountCard(section: ProfileSection.attendance, onTap: () => context.pushGuarded(AppRoutes.attendanceHistory), trailing: const Icon(Icons.chevron_right), child: body);
+    return AccountCard(section: ProfileSection.attendance, onTap: () => context.pushGuarded(AppRoutes.attendanceHistory), trailing: const DirectionalIcon(Icons.chevron_right), child: body);
   }
 }
 
@@ -307,7 +308,7 @@ class _FriendsCardState extends State<_FriendsCard> {
     final n = context.l10n.number;
     return AccountCard(
       section: ProfileSection.friends,
-      trailing: const Icon(Icons.chevron_right),
+      trailing: const DirectionalIcon(Icons.chevron_right),
       onTap: () async {
         await context.pushGuarded(AppRoutes.friends);
         if (!mounted) return;
@@ -363,7 +364,7 @@ class _OffersCardState extends State<_OffersCard> {
     final ar = context.isArabic;
     return AccountCard(
       section: ProfileSection.offers,
-      trailing: const Icon(Icons.chevron_right),
+      trailing: const DirectionalIcon(Icons.chevron_right),
       onTap: () => context.pushGuarded(AppRoutes.offers),
       child: o == null
           ? const Padding(padding: EdgeInsets.all(8), child: Center(child: CircularProgressIndicator()))

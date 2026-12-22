@@ -137,7 +137,7 @@ class _VerseManagementPageState extends State<VerseManagementPage> {
 
   Widget _tile(DailyVerse v, VerseState st, {Key? key}) {
     final ar = context.isArabic;
-    final period = '${cairo(v.startsAt)}  →  ${cairo(v.effectiveEnd)}';
+    final period = '${cairo(v.startsAt)}  ${context.l10n.inlineArrow}  ${cairo(v.effectiveEnd)}';
     return Card(
       key: key,
       child: Padding(

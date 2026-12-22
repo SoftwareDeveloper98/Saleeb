@@ -1,6 +1,7 @@
 import 'dart:io' show File;
 
 import 'package:flutter/material.dart';
+import 'package:saleeb_app/core/widgets/directional_icon.dart';
 import 'package:flutter/services.dart';
 import 'package:saleeb_app/core/l10n/l10n.dart';
 import 'package:saleeb_app/core/media/media_ref.dart';
@@ -125,7 +126,7 @@ class _MediaViewerPageState extends State<MediaViewerPage> {
                     color: Colors.white,
                     iconSize: 40,
                     onPressed: () => _pages.previousPage(duration: const Duration(milliseconds: 200), curve: Curves.easeOut),
-                    icon: const Icon(Icons.chevron_left),
+                    icon: const DirectionalIcon(Icons.chevron_left),
                   ),
                 ),
               if (_index < widget.items.length - 1)
@@ -135,7 +136,7 @@ class _MediaViewerPageState extends State<MediaViewerPage> {
                     color: Colors.white,
                     iconSize: 40,
                     onPressed: () => _pages.nextPage(duration: const Duration(milliseconds: 200), curve: Curves.easeOut),
-                    icon: const Icon(Icons.chevron_right),
+                    icon: const DirectionalIcon(Icons.chevron_right),
                   ),
                 ),
             ],

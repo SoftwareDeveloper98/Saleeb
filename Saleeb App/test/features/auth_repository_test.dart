@@ -117,7 +117,7 @@ void main() {
     });
 
     test('register rejects a missing grade before reaching the network', () async {
-      final result = await repo.register(fullName: 'A', phone: '01000000001', password: 'Passw0rd!', gradeId: '');
+      final result = await repo.register(fullName: 'A', phone: '01000000001', password: 'Passw0rd!', gradeId: '', egyptianFootballTeamId: 'eg-1', internationalFootballTeamId: 'intl-1');
       expect(result.failureOrNull, const MissingGradeFailure());
       expect(fake.requests, isEmpty);
     });

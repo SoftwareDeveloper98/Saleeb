@@ -34,7 +34,12 @@ public static class DependencyInjection
         s.AddSingleton<IQrTokenService, QrTokenService>();
         s.AddSingleton<IClock, SystemClock>();
         s.AddSingleton<IFileStorage, LocalFileStorage>();
-        s.AddSingleton<IPushSender, LoggingPushSender>();
+        s.AddScoped<IPushSender, FirebasePushSender>();
+        s.AddHttpClient<IFootballResultsProvider, ApiFootballResultsProvider>(client =>
+        {
+            client.BaseAddress = new Uri("https://v3.football.api-sports.io/");
+            client.Timeout = TimeSpan.FromSeconds(20);
+        });
         return s;
     }
 
@@ -48,6 +53,7 @@ public static class DependencyInjection
             if ((cfg["Database:Provider"] ?? "SqlServer").Equals("Sqlite", StringComparison.OrdinalIgnoreCase)) await db.Database.EnsureCreatedAsync();
             else await db.Database.MigrateAsync();
         }
+        await FootballTeamCatalogSeed.EnsureSeededAsync(db, log);
         await Seeder.RunAsync(db, scope.ServiceProvider.GetRequiredService<IPasswordService>(), cfg, log);
     }
 }

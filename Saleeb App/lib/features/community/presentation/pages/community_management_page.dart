@@ -156,7 +156,7 @@ class _PublishingTabState extends State<_PublishingTab> {
                     for (final e in list.take(60))
                       ListTile(
                         dense: true,
-                        title: Text('${who(e.studentId)} · ${ctx.t('comm.mgmt.perm.${e.permission}')}: ${e.previous ? '✔' : '✘'} → ${e.next ? '✔' : '✘'}'),
+                        title: Text('${who(e.studentId)} · ${ctx.t('comm.mgmt.perm.${e.permission}')}: ${e.previous ? '✔' : '✘'} ${ctx.l10n.inlineArrow} ${e.next ? '✔' : '✘'}'),
                         subtitle: Text('${ctx.t('comm.mgmt.by')} ${who(e.byId)} · ${ctx.t('comm.mgmt.scope.${e.scope}')} · ${e.familyId} · ${MaterialLocalizations.of(ctx).formatShortDate(e.at.toLocal())} ${MaterialLocalizations.of(ctx).formatTimeOfDay(TimeOfDay.fromDateTime(e.at.toLocal()))}', style: AppText.caption),
                       ),
                   ],

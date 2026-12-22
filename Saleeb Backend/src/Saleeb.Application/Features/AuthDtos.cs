@@ -6,7 +6,9 @@ namespace Saleeb.Application.Features;
 
 public sealed record LoginRequest([Required, RegularExpression(@"^\d{14}$", ErrorMessage = "National ID must be 14 digits.")] string NationalId, [Required, StringLength(128)] string Password, [StringLength(100)] string? DeviceId);
 
-public sealed record RegisterRequest([Required, StringLength(200, MinimumLength = 3)] string FullName, [Required, RegularExpression(@"^\+?[0-9]{8,15}$", ErrorMessage = "Phone must be 8-15 digits.")] string Phone, [Required, StringLength(128)] string Password, [Required] Guid GradeId, [StringLength(32)] string? NationalId = null);
+public sealed record RegisterRequest([Required, StringLength(200, MinimumLength = 3)] string FullName, [Required, RegularExpression(@"^\+?[0-9]{8,15}$", ErrorMessage = "Phone must be 8-15 digits.")] string Phone, [Required, StringLength(128)] string Password, [Required] Guid GradeId, [Required] Guid? EgyptianFootballTeamId, [Required] Guid? InternationalFootballTeamId, [StringLength(32)] string? NationalId = null);
+
+public sealed record FootballTeamOption(Guid Id, string Name, string Country, string Kind);
 
 public sealed record RefreshRequest([Required] string RefreshToken, [StringLength(100)] string? DeviceId);
 

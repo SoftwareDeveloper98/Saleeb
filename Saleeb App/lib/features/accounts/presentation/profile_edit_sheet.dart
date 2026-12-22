@@ -102,7 +102,7 @@ class _ProfileEditSheetState extends State<ProfileEditSheet> {
 
   @override
   Widget build(BuildContext context) {
-    final dobText = _dob == null ? context.t('prof.pickDate') : '${_dob!.day.toString().padLeft(2, '0')}/${_dob!.month.toString().padLeft(2, '0')}/${_dob!.year}';
+    final dobText = _dob == null ? context.t('prof.pickDate') : context.l10n.date(_dob!);
     return Padding(
       padding: EdgeInsets.fromLTRB(16, 16, 16, 16 + MediaQuery.viewInsetsOf(context).bottom),
       child: Form(

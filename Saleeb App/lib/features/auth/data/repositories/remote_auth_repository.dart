@@ -5,6 +5,7 @@ import 'package:saleeb_app/core/network/dio_client.dart';
 import 'package:saleeb_app/core/network/token_store.dart';
 import 'package:saleeb_app/core/result/result.dart';
 import 'package:saleeb_app/features/auth/domain/entities/app_user.dart';
+import 'package:saleeb_app/features/auth/domain/entities/football_team_option.dart';
 import 'package:saleeb_app/features/auth/domain/failures/auth_failures.dart';
 import 'package:saleeb_app/features/auth/domain/repositories/auth_repository.dart';
 
@@ -73,6 +74,7 @@ class RemoteAuthRepository implements AuthRepository {
       if (api.hasField('phone')) return const InvalidPhoneFailure();
       if (api.hasField('fullName')) return const InvalidNameFailure();
       if (api.hasField('gradeId')) return const MissingGradeFailure();
+      if (api.hasField('egyptianFootballTeamId') || api.hasField('internationalFootballTeamId') || api.hasField('footballTeamId')) return const MissingFootballTeamFailure();
       if (api.hasField('password') || api.hasField('newPassword') || api.hasField('next')) {
         return api.hasField('next') && api.message.contains('differ')
             ? const SamePasswordFailure()
@@ -164,6 +166,8 @@ class RemoteAuthRepository implements AuthRepository {
     required String phone,
     required String password,
     required String gradeId,
+    required String egyptianFootballTeamId,
+    required String internationalFootballTeamId,
   }) async {
     if (gradeId.isEmpty) return const Result.err(MissingGradeFailure());
     try {
@@ -174,6 +178,8 @@ class RemoteAuthRepository implements AuthRepository {
           'phone': phone.trim(),
           'password': password,
           'gradeId': gradeId,
+          'egyptianFootballTeamId': egyptianFootballTeamId,
+          'internationalFootballTeamId': internationalFootballTeamId,
         },
       );
       return Result.ok(await _storeSession(res.data!));
@@ -206,6 +212,26 @@ class RemoteAuthRepository implements AuthRepository {
       return Result.ok([
         for (final g in res.data ?? const [])
           GradeOption(id: '${(g as Map)['id']}', name: '${g['name']}'),
+      ]);
+    } on DioException catch (e) {
+      return Result.err(mapError(e));
+    } on Object catch (e) {
+      return Result.err(UnexpectedFailure(e));
+    }
+  }
+
+  @override
+  Future<Result<List<FootballTeamOption>>> getFootballTeams(String category) async {
+    try {
+      final res = await _dio.get<List<dynamic>>('auth/teams', queryParameters: {'category': category});
+      return Result.ok([
+        for (final raw in res.data ?? const [])
+          FootballTeamOption(
+            id: '${(raw as Map)['id']}',
+            name: '${raw['name']}',
+            country: '${raw['country']}',
+            kind: '${raw['kind']}',
+          ),
       ]);
     } on DioException catch (e) {
       return Result.err(mapError(e));

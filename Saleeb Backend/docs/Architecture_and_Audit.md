@@ -108,7 +108,7 @@ Already in place and kept: JWT + refresh rotation/reuse detection, credential-ve
 1. Services still call EF directly through `IAppDbContext` (no repository layer) and some entity rules remain inside use cases (only attendance, order and schedule rules live in Domain). Next candidates: points/leaderboard rules.
 2. `Dockerfile` itself was not built inside this environment; verify `docker compose up -d --build` on the VPS.
 3. `Role`/`Status` are strings (CHECK constraint only on Role).
-4. Push delivery (FCM/APNs), SMS/email are stubs; local-disk media storage (back it up or move to object storage).
+4. FCM sender/client integration exists, but delivery is not live until Firebase client apps, APNs credentials, and backend service credentials are configured and verified; SMS/email remain unconfigured. Push delivery is best-effort without a durable retry outbox. Media uses local disk (back it up or move to object storage).
 5. The JWT state cache is per-instance (30 s TTL); with several API instances a deactivation can take up to 30 s to reach the others.
 6. The merged Church Management endpoints follow Backend 2's slightly different response conventions (e.g. `200 { "id": … }` when creating an assignment, `204` on updates) while the rest of the API mostly returns `201` with a `Location` header; this is intentional contract preservation.
 7. Scripture and Agpeya content must be imported/configured by the operator; empty by design.

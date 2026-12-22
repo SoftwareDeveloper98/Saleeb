@@ -46,6 +46,36 @@ class VerseRef extends Equatable {
   List<Object?> get props => [bookCode, chapter, verse];
 }
 
+/// The adjacent chapter in canonical book order, including across book
+/// boundaries. Returns `null` outside the supplied canon or for an invalid
+/// current reference. The destination starts at verse 1; a reader may scroll
+/// there after loading the chapter.
+VerseRef? adjacentBibleChapter({
+  required List<BibleBook> books,
+  required String bookCode,
+  required int chapter,
+  required int delta,
+}) {
+  if (delta != -1 && delta != 1) return null;
+  final ordered = [...books]..sort((a, b) => a.order.compareTo(b.order));
+  var index = ordered.indexWhere((book) => book.code == bookCode);
+  if (index < 0 || chapter < 1 || chapter > ordered[index].chapters) {
+    return null;
+  }
+
+  var targetChapter = chapter + delta;
+  if (targetChapter < 1) {
+    index--;
+    if (index < 0) return null;
+    targetChapter = ordered[index].chapters;
+  } else if (targetChapter > ordered[index].chapters) {
+    index++;
+    if (index >= ordered.length) return null;
+    targetChapter = 1;
+  }
+  return VerseRef(ordered[index].code, targetChapter, 1);
+}
+
 class Bookmark extends Equatable {
   const Bookmark({required this.ref, required this.text, required this.createdAt});
 
