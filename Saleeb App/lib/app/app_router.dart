@@ -17,6 +17,7 @@ import 'package:saleeb_app/features/lucky_wheel/presentation/admin/lucky_wheel_w
 import 'package:saleeb_app/features/gamification/presentation/admin/gami_workspace_page.dart';
 import 'package:saleeb_app/features/gamification/presentation/student/gami_student_pages.dart';
 import 'package:saleeb_app/features/community/presentation/pages/saved_page.dart';
+import 'package:saleeb_app/features/community/presentation/widgets/feed_video_tile.dart';
 import 'package:saleeb_app/features/my_account/domain/my_account_repository.dart' show MyAccountView;
 import 'package:saleeb_app/features/my_account/presentation/edit_account_page.dart';
 import 'package:saleeb_app/features/my_account/presentation/my_account_page.dart';
@@ -153,6 +154,7 @@ abstract final class AppRouter {
     return GoRouter(
       initialLocation: AppRoutes.splash,
       refreshListenable: Listenable.merge([StreamRefreshListenable(auth.stream), sl<AuthorizationService>()]),
+      observers: [feedVideoRouteObserver],
       redirect: (context, state) => redirect(
         auth.state,
         state.uri.path,

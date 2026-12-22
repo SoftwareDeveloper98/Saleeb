@@ -11,7 +11,6 @@ import 'package:saleeb_app/core/auth/rbac.dart';
 import 'package:saleeb_app/core/constants/app_colors.dart';
 import 'package:saleeb_app/core/l10n/l10n.dart';
 import 'package:saleeb_app/core/routing/nav.dart';
-import 'package:saleeb_app/core/widgets/animations.dart';
 import 'package:saleeb_app/core/widgets/app_snack.dart';
 import 'package:saleeb_app/core/widgets/saleeb_header.dart';
 import 'package:saleeb_app/features/community/domain/feed_domain.dart';
@@ -118,17 +117,16 @@ class FeedPage extends StatelessWidget {
                   }
                   if (i == posts.length + 1) return const PagedFooter<FeedCubit, FeedPost>();
                   final post = posts[i - 1];
-                  return FadeSlideIn(
-                    index: i,
-                    child: PostCard(
-                      post: post,
-                      onReact: (r) async {
-                        final f = await context.read<FeedCubit>().react(post.id, r);
-                        if (f != null && context.mounted) showFailure(context, f);
-                      },
-                      onOpen: () => context.push(AppRoutes.post(post.id)),
-                      onMenu: (a) => _menu(context, post, a),
-                    ),
+                  return PostCard(
+                    key: ValueKey(post.id),
+                    post: post,
+                    autoPlayVideo: true,
+                    onReact: (r) async {
+                      final f = await context.read<FeedCubit>().react(post.id, r);
+                      if (f != null && context.mounted) showFailure(context, f);
+                    },
+                    onOpen: () => context.push(AppRoutes.post(post.id)),
+                    onMenu: (a) => _menu(context, post, a),
                   );
                 },
               )),

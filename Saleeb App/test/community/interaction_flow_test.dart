@@ -110,6 +110,14 @@ void main() {
       expect(reqs[1].queryParameters, {'page': 2, 'pageSize': 100});
     });
 
+    test('video kind normalizes extensionless media URLs for inline playback', () {
+      final post = RemoteFeedRepository.postFrom({
+        ..._post('video-post', mediaUrl: 'https://cdn.example/watch?id=7'),
+        'kind': 'video',
+      });
+      expect(post.media, ['video:https://cdn.example/watch?id=7']);
+    });
+
     test('getFeedPage maps server pagination and forwards query/size', () async {
       fake.json('GET', 'families/fam-1/community/posts', _page([_post('p1')], hasNext: true, total: 9));
 
