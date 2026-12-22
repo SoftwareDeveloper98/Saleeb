@@ -54,6 +54,7 @@ class UserProfile {
     this.whatsAppPhone = '',
     this.serviceClass = '',
     this.serviceClassYear = '',
+    this.talents = const [],
   });
 
   final String userId;
@@ -77,6 +78,7 @@ class UserProfile {
   final String whatsAppPhone;
   final String serviceClass;
   final String serviceClassYear;
+  final List<String> talents;
 
   /// Fields stored in `profiles.json` / overrides (the name is stored with the
   /// person record, so it is not duplicated here).
@@ -97,6 +99,7 @@ class UserProfile {
     'whatsAppPhone': whatsAppPhone,
     'serviceClass': serviceClass,
     'serviceClassYear': serviceClassYear,
+    'talents': talents,
   };
 
   factory UserProfile.fromJson(Map<String, dynamic> j, {String fullName = ''}) => UserProfile(
@@ -117,6 +120,7 @@ class UserProfile {
     whatsAppPhone: '${j['whatsAppPhone'] ?? ''}',
     serviceClass: '${j['serviceClass'] ?? ''}',
     serviceClassYear: '${j['serviceClassYear'] ?? ''}',
+    talents: [for (final t in (j['talents'] as List? ?? const [])) '$t'],
   );
 
   UserProfile copyWith({
@@ -136,6 +140,7 @@ class UserProfile {
     String? whatsAppPhone,
     String? serviceClass,
     String? serviceClassYear,
+    List<String>? talents,
   }) => UserProfile(
     userId: userId,
     fullName: fullName ?? this.fullName,
@@ -154,6 +159,7 @@ class UserProfile {
     whatsAppPhone: whatsAppPhone ?? this.whatsAppPhone,
     serviceClass: serviceClass ?? this.serviceClass,
     serviceClassYear: serviceClassYear ?? this.serviceClassYear,
+    talents: talents ?? this.talents,
   );
 }
 
@@ -174,14 +180,14 @@ enum ProfileField {
   motherPhone,
   whatsAppPhone,
   serviceClass,
-  serviceClassYear;
+  serviceClassYear,
+  talents;
 
   /// Needs an explicit permission to view or change (exporting needs another).
   bool get sensitive => this == nationalId;
 
-  /// What a person may change in **their own** profile. Identity, national ID,
-  /// service area and manager notes stay with the managers.
-  static const selfEditable = {phone, confessionFather, confessionChurch, isDeacon, attendsRegularly, address};
+  /// Students cannot edit account data themselves; changes go through their assigned servant.
+  static const Set<ProfileField> selfEditable = {};
 }
 
 /// Field-level validation shared by the repository and the forms.

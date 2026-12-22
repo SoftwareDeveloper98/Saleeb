@@ -8,8 +8,9 @@ public interface IAuthService
     Task<AuthResponse> Login(LoginRequest r, CancellationToken ct);
     Task<AuthResponse> Refresh(RefreshRequest r, CancellationToken ct);
     Task<ApiResult> Logout(RefreshRequest r, CancellationToken ct);
-    Task<AuthResponse> Register(RegisterRequest r, CancellationToken ct);
+    Task<RegistrationSubmittedDto> Register(RegisterRequest r, CancellationToken ct);
     Task<List<IdName>> Grades(CancellationToken ct);
+    Task<List<GroupOption>> GroupsForGrade(Guid gradeId, CancellationToken ct);
     Task<List<FootballTeamOption>> FootballTeams(string category, string? search, CancellationToken ct);
     Task<AppUserDto> Me(CancellationToken ct);
     Task<UserQrDto> MeQr(CancellationToken ct);
@@ -46,6 +47,8 @@ public sealed class AuthService : ServiceBase, IAuthService
             await _db.SaveChangesAsync(ct);
             throw invalid;
         }
+        if (u.Status == "pending") throw new ApiException(403, "pending_approval", "Your registration is waiting for approval.");
+        if (u.Status == "rejected") throw new ApiException(403, "registration_rejected", u.RegistrationRejectionReason ?? "Your registration was not approved.");
         if (u.Status != "active") throw new ApiException(403, "account_inactive", "This account is not active.");
         u.FailedLogins = 0; u.LockedUntil = null;
         return await IssueAsync(u, r.DeviceId, ct);
@@ -77,12 +80,12 @@ public sealed class AuthService : ServiceBase, IAuthService
         return NoContent();
     }
 
-    public async Task<AuthResponse> Register(RegisterRequest r, CancellationToken ct)
+    public async Task<RegistrationSubmittedDto> Register(RegisterRequest r, CancellationToken ct)
     {
         if (r.FullName.Trim().Split((char[]?)null, StringSplitOptions.RemoveEmptyEntries).Length != 4)
             throw ApiException.Validation("fullName", "Enter the student's full four-part name.");
         _pw.Validate(r.Password);
-        var stage = await _db.Stages.Where(s => s.Id == r.GradeId).Select(s => new { s.Id, s.FamilyId }).FirstOrDefaultAsync(ct) ?? throw ApiException.Validation("gradeId", "Unknown stage.");
+        var stage = await _db.Stages.Where(s => s.Id == r.GradeId && s.Status == "active").Select(s => new { s.Id, s.FamilyId }).FirstOrDefaultAsync(ct) ?? throw ApiException.Validation("gradeId", "Unknown or inactive stage.");
         if (!await _db.Families.AnyAsync(f => f.Id == stage.FamilyId && f.Enabled, ct)) throw ApiException.Validation("gradeId", "This family is not accepting registrations.");
         if (r.EgyptianFootballTeamId is not Guid egyptianTeamId || r.InternationalFootballTeamId is not Guid internationalTeamId)
             throw ApiException.Validation("footballTeamId", "Choose a team in both football lists.");
@@ -115,18 +118,33 @@ public sealed class AuthService : ServiceBase, IAuthService
             PasswordHash = _pw.Hash(r.Password),
             Status = "active"
         };
+        if (r.GroupId is not Guid groupId || !await _db.Groups.AnyAsync(g => g.Id == groupId && g.StageId == stage.Id && g.FamilyId == stage.FamilyId && g.Status == "active", ct))
+            throw ApiException.Validation("groupId", "Choose a valid class in the selected academic year.");
+        u.Status = "pending";
         _db.Users.Add(u);
         _db.FamilyMembers.Add(new FamilyMember { FamilyId = stage.FamilyId, UserId = u.Id, RoleInFamily = Roles.Student });
-        var group = await _db.Groups.Where(g => g.StageId == stage.Id).OrderBy(g => g.Order).Select(g => g.Id).FirstOrDefaultAsync(ct);
-        if (group != Guid.Empty) _db.GroupAssignments.Add(new GroupAssignment { GroupId = group, UserId = u.Id, AssignmentRole = "student" });
+        _db.GroupAssignments.Add(new GroupAssignment { GroupId = groupId, UserId = u.Id, AssignmentRole = "student", CreatedBy = null });
+        _db.AuditLogs.Add(new AuditLog { ActorId = null, Action = "student.registration.submit", Entity = "User", EntityId = u.Id.ToString(), Detail = $"family:{stage.FamilyId};group:{groupId}" });
         await _db.SaveChangesAsync(ct);
-        return await IssueAsync(u, null, ct);
+        return new RegistrationSubmittedDto(u.Id, u.FullName, nationalId, u.Status);
     }
 
     public async Task<List<IdName>> Grades(CancellationToken ct)
     {
-        var rows = await (from s in _db.Stages join f in _db.Families on s.FamilyId equals f.Id where f.Enabled orderby f.Name, s.Order select new IdName(s.Id, f.Name + " · " + s.Name)).Take(500).ToListAsync(ct);
+        var rows = await (from s in _db.Stages join f in _db.Families on s.FamilyId equals f.Id where f.Enabled && s.Status == "active" orderby f.Name, s.Order select new IdName(s.Id, f.Name + " · " + s.Name)).Take(500).ToListAsync(ct);
         return rows;
+    }
+
+    public async Task<List<GroupOption>> GroupsForGrade(Guid gradeId, CancellationToken ct)
+    {
+        var stage = await _db.Stages.AsNoTracking().Where(s => s.Id == gradeId && s.Status == "active")
+            .Select(s => new { s.Id, s.FamilyId }).FirstOrDefaultAsync(ct)
+            ?? throw ApiException.NotFound("Academic year");
+        if (!await _db.Families.AnyAsync(f => f.Id == stage.FamilyId && f.Enabled, ct))
+            throw ApiException.NotFound("Academic year");
+        return await _db.Groups.AsNoTracking().Where(g => g.StageId == stage.Id && g.FamilyId == stage.FamilyId && g.Status == "active")
+            .OrderBy(g => g.Order).ThenBy(g => g.Name)
+            .Select(g => new GroupOption(g.Id, g.Name, g.NameEn)).Take(200).ToListAsync(ct);
     }
 
     public async Task<List<FootballTeamOption>> FootballTeams(string category, string? search, CancellationToken ct)

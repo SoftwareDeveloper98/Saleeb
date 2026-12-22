@@ -102,6 +102,7 @@ abstract final class AppRoutes {
   static const moderation = '/staff/moderation';
   static const staffCommunity = '/staff/community';
   static const staffProfileLayout = '/staff/profile-layout';
+  static const staffAvatarReviews = '/staff/profile-photo-reviews';
   static const saved = '/shared/saved';
   static const userQr = '/shared/qr';
 

@@ -46,10 +46,17 @@ class ServantHomePage extends StatelessWidget {
                 padding: const EdgeInsets.fromLTRB(16, 0, 16, 12),
                 child: Row(
                   children: [
-                    UserAvatar(
-                      name: user?.displayName ?? '',
-                      imagePath: user?.avatar,
-                      radius: 24,
+                    Tooltip(
+                      message: context.t('profile.title'),
+                      child: InkWell(
+                        borderRadius: BorderRadius.circular(28),
+                        onTap: user == null ? null : () => context.push(AppRoutes.profile(user.id)),
+                        child: UserAvatar(
+                          name: user?.displayName ?? '',
+                          imagePath: user?.avatar,
+                          radius: 24,
+                        ),
+                      ),
                     ),
                     const SizedBox(width: 10),
                     Expanded(
@@ -57,6 +64,11 @@ class ServantHomePage extends StatelessWidget {
                         context.t('home.greeting', {'name': user?.displayName ?? ''}),
                         style: AppText.h2,
                       ),
+                    ),
+                    IconButton(
+                      tooltip: context.t('social.avatarApprovalTitle'),
+                      onPressed: () => context.push(AppRoutes.staffAvatarReviews),
+                      icon: const Icon(Icons.photo_camera_back_outlined, color: AppColors.wine),
                     ),
                     IconButton(
                       onPressed: () =>

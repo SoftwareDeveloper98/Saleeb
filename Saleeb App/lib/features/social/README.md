@@ -80,3 +80,13 @@ Local-storage keys used: `social_graph_v1`.
 No dedicated test.
 
 > Friends are `Friendship` records (see `features/my_account/domain/my_account_core.dart`): states, same-family eligibility, mutual friends and search.
+
+## Student bio builder
+
+The app-wide student keyboard guard remains enabled. On their own social profile, students can build a short bio by selecting up to three approved sentence chips; no text field or keyboard is shown. The dedicated `PUT /me/profile/bio` endpoint accepts only approved phrase IDs, generates the localized bio on the server, and changes no other field.
+
+## Student profile-picture approval
+
+Students may choose/upload a picture from their own social profile. The image is stored as a pending request and does not replace the visible profile picture until an assigned servant (or higher-scope staff member) approves it. Servants review the current and requested images from Profile picture approvals; rejection clears the request without changing the existing picture. Replacing an outstanding request updates the pending image.
+
+Backend routes: `POST /me/profile/avatar-request`, `GET /profile/avatar-requests`, and `POST /profile/avatar-requests/{studentId}/review`. Server-side student-scope checks apply to the review queue and decisions.

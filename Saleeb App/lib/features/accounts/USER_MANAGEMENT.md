@@ -23,10 +23,9 @@ Every role signs in with the 14-digit National ID and password only. Phone, emai
 ## 4. Personal profile
 Every user has a `UserProfile`: four-part name, date of birth, personal phone, national ID, confession father and church, deacon, regular attendance, inside/outside service area, notes, and an address split into building, street, branches from, landmark, floor, apartment. Students also have father and mother phones.
 
-Edit rights (`MockAccountsRepository.updateProfile`, `_editable`):
-- Admin: everything. Secretary: their family. Assistant: authorised servants and students in assigned groups. Servant: assigned students. Student: only `ProfileField.selfEditable` (phone, confession father/church, deacon, attendance, address).
-- The national ID needs `edit_sensitive`. Name changes need account `edit`.
-- Profile editing is separate from credentials, reset, role, assignments and permissions.
+Edit rights are enforced by the server and mirrored by the UI:
+- Admin: all accounts. Secretary: their family. Assistant: authorised staff and students in assigned groups. Servant: students in assigned groups. Students cannot edit their own account data after approval; they must request changes from their assigned servant.
+- National ID changes require `edit_sensitive`. Profile editing is separate from credentials, reset, role, assignments and permissions.
 
 ## 5. Generated initial password
 Leave the password empty (the "generate" switch) and `PasswordHasher.generateTemporary` creates one (`AppConfig.generatedPasswordLength`). Only the hash is stored. The plain value lives in `CreatedAccount` and is shown once in `account_created_dialog.dart` (selectable text, show/hide, Copy password with a confirmation after the clipboard call returns). `discardPassword()` runs when the dialog closes. It is never stored, logged, audited or notified. The user must change it at first login.

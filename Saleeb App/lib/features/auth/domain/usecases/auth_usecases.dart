@@ -43,13 +43,13 @@ class LogInParams extends Equatable {
   List<Object?> get props => [identifier, password];
 }
 
-class RegisterStudent implements UseCase<AppUser, RegisterParams> {
+class RegisterStudent implements UseCase<RegistrationReceipt, RegisterParams> {
   const RegisterStudent(this._repository);
 
   final AuthRepository _repository;
 
   @override
-  Future<Result<AppUser>> call(RegisterParams params) async {
+  Future<Result<RegistrationReceipt>> call(RegisterParams params) async {
     if (!Validators.isValidFourPartName(params.fullName)) {
       return const Result.err(InvalidNameFailure());
     }
@@ -70,6 +70,9 @@ class RegisterStudent implements UseCase<AppUser, RegisterParams> {
     if (params.gradeId.isEmpty) {
       return const Result.err(MissingGradeFailure());
     }
+    if (params.groupId.isEmpty) {
+      return const Result.err(MissingGroupFailure());
+    }
     if (params.egyptianFootballTeamId.isEmpty || params.internationalFootballTeamId.isEmpty) {
       return const Result.err(MissingFootballTeamFailure());
     }
@@ -78,6 +81,7 @@ class RegisterStudent implements UseCase<AppUser, RegisterParams> {
       phone: phone,
       password: params.password,
       gradeId: params.gradeId,
+      groupId: params.groupId,
       egyptianFootballTeamId: params.egyptianFootballTeamId,
       internationalFootballTeamId: params.internationalFootballTeamId,
       nationalId: Validators.normalizeDigits(params.nationalId.trim()),
@@ -101,6 +105,7 @@ class RegisterParams extends Equatable {
     required this.phone,
     required this.password,
     required this.gradeId,
+    required this.groupId,
     required this.egyptianFootballTeamId,
     required this.internationalFootballTeamId,
     required this.nationalId,
@@ -118,6 +123,7 @@ class RegisterParams extends Equatable {
   final String phone;
   final String password;
   final String gradeId;
+  final String groupId;
   final String egyptianFootballTeamId;
   final String internationalFootballTeamId;
   final String nationalId;
@@ -131,7 +137,7 @@ class RegisterParams extends Equatable {
   final String? registrationNotes;
 
   @override
-  List<Object?> get props => [fullName, phone, password, gradeId, egyptianFootballTeamId, internationalFootballTeamId, nationalId, fatherPhone, motherPhone, confessionFather, confessionChurch, isDeacon, outsideArea, whatsAppPhone, registrationNotes];
+  List<Object?> get props => [fullName, phone, password, gradeId, groupId, egyptianFootballTeamId, internationalFootballTeamId, nationalId, fatherPhone, motherPhone, confessionFather, confessionChurch, isDeacon, outsideArea, whatsAppPhone, registrationNotes];
 }
 
 class LogOut implements UseCase<void, NoParams> {
@@ -151,6 +157,15 @@ class GetGrades implements UseCase<List<GradeOption>, NoParams> {
   @override
   Future<Result<List<GradeOption>>> call(NoParams params) =>
       _repository.getGrades();
+}
+
+class GetRegistrationGroups implements UseCase<List<RegistrationGroup>, String> {
+  const GetRegistrationGroups(this._repository);
+
+  final AuthRepository _repository;
+
+  @override
+  Future<Result<List<RegistrationGroup>>> call(String gradeId) => _repository.getGroups(gradeId);
 }
 
 class GetFootballTeams implements UseCase<List<FootballTeamOption>, String> {

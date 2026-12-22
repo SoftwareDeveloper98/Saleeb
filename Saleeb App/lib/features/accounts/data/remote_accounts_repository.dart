@@ -189,6 +189,7 @@ class RemoteAccountsRepository implements AccountsRepository {
             whatsAppPhone: '${d['whatsAppPhone'] ?? ''}',
             serviceClass: '${d['serviceClass'] ?? ''}',
             serviceClassYear: '${d['serviceClassYear'] ?? ''}',
+            talents: [for (final t in (d['talents'] as List? ?? const [])) '$t'],
           ),
           isSelf: row.id == actor.id,
           familyName: row.familyName,
@@ -197,7 +198,7 @@ class RemoteAccountsRepository implements AccountsRepository {
           secretaryName: '',
           assistantNames: const [],
           servantNames: const [],
-          canEditProfile: true,
+          canEditProfile: !(row.id == actor.id && actor.isStudent),
           canEditSensitive: actor.role.index >= UserRole.secretary.index,
           canViewNationalId: nid != null,
           canViewNotes: false,
@@ -210,7 +211,7 @@ class RemoteAccountsRepository implements AccountsRepository {
                   ProfileField.fullName, ProfileField.birthDate, ProfileField.phone, ProfileField.nationalId,
                   ProfileField.confessionFather, ProfileField.confessionChurch, ProfileField.isDeacon,
                   ProfileField.attendsRegularly, ProfileField.inServiceArea, ProfileField.notes, ProfileField.address,
-                  ProfileField.fatherPhone, ProfileField.motherPhone, ProfileField.whatsAppPhone, ProfileField.serviceClass, ProfileField.serviceClassYear,
+                  ProfileField.fatherPhone, ProfileField.motherPhone, ProfileField.whatsAppPhone, ProfileField.serviceClass, ProfileField.serviceClassYear, ProfileField.talents,
                 },
         );
       });
@@ -240,6 +241,7 @@ class RemoteAccountsRepository implements AccountsRepository {
         'serviceClassYear': p.serviceClassYear,
         'fatherPhone': p.fatherPhone,
         'motherPhone': p.motherPhone,
+        'talents': p.talents,
       });
       _changes.value++;
     });

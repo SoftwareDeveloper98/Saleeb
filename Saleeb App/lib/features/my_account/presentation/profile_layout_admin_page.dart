@@ -252,14 +252,7 @@ class _ProfileLayoutAdminPageState extends State<ProfileLayoutAdminPage> {
             ],
           ),
           const SizedBox(height: 8),
-          Text(context.t('acct.adm.editableFields'), style: AppText.caption),
-          Wrap(
-            spacing: 8,
-            children: [
-              for (final f in AccountField.all)
-                FilterChip(label: Text(context.t('acct.f.$f')), selected: w.editable.contains(f), onSelected: can ? (on) => _edit(w.copyWith(editable: (on ? ({...w.editable, f}) : ({...w.editable}..remove(f))))) : null),
-            ],
-          ),
+          Text(context.t('acct.adm.staffEditOnly'), style: AppText.caption),
           const SizedBox(height: 4),
           Text(context.t('acct.adm.protectedNote'), style: AppText.caption),
         ],
@@ -284,9 +277,9 @@ class _ProfileLayoutAdminPageState extends State<ProfileLayoutAdminPage> {
             SwitchListTile(
               contentPadding: EdgeInsets.zero,
               dense: true,
-              title: Text(t.name(ar)),
+              title: Text(t.label(ar)),
               value: t.active,
-              onChanged: can ? (v) => _edit(w.copyWith(talents: [for (final x in w.talents) x.id == t.id ? Talent(id: x.id, nameAr: x.nameAr, nameEn: x.nameEn, active: v) : x])) : null,
+              onChanged: can ? (v) => _edit(w.copyWith(talents: [for (final x in w.talents) x.id == t.id ? Talent(id: x.id, nameAr: x.nameAr, nameEn: x.nameEn, emoji: x.emoji, active: v) : x])) : null,
             ),
         ],
       ),
@@ -296,6 +289,7 @@ class _ProfileLayoutAdminPageState extends State<ProfileLayoutAdminPage> {
   Future<void> _addTalent(ProfileLayout w) async {
     final arC = TextEditingController();
     final enC = TextEditingController();
+    final emojiC = TextEditingController();
     final ok = await showDialog<bool>(
       context: context,
       builder: (ctx) => AlertDialog(
@@ -305,6 +299,7 @@ class _ProfileLayoutAdminPageState extends State<ProfileLayoutAdminPage> {
           children: [
             TextField(controller: arC, decoration: InputDecoration(labelText: ctx.t('comm.mgmt.nameAr')), maxLength: 30),
             TextField(controller: enC, decoration: InputDecoration(labelText: ctx.t('comm.mgmt.nameEn')), maxLength: 30),
+            TextField(controller: emojiC, decoration: InputDecoration(labelText: ctx.t('acct.adm.emoji')), maxLength: 8),
           ],
         ),
         actions: [TextButton(onPressed: () => Navigator.pop(ctx, false), child: Text(ctx.t('common.cancel'))), TextButton(onPressed: () => Navigator.pop(ctx, true), child: Text(ctx.t('common.save')))],
@@ -312,7 +307,7 @@ class _ProfileLayoutAdminPageState extends State<ProfileLayoutAdminPage> {
     );
     if (ok != true || (arC.text.trim().isEmpty && enC.text.trim().isEmpty)) return;
     final id = 'custom_${DateTime.now().millisecondsSinceEpoch}';
-    _edit(w.copyWith(talents: [...w.talents, Talent(id: id, nameAr: arC.text.trim(), nameEn: enC.text.trim())]));
+    _edit(w.copyWith(talents: [...w.talents, Talent(id: id, nameAr: arC.text.trim(), nameEn: enC.text.trim(), emoji: emojiC.text.trim())]));
   }
 
   void _preview(ProfileLayout w) => showDialog<void>(context: context, builder: (_) => _PreviewDialog(layout: w, familyName: _families?.where((f) => f.id == w.familyId).firstOrNull?.name ?? ''));

@@ -111,6 +111,22 @@ class UserDraft {
   );
 }
 
+class PendingStudentRegistration {
+  const PendingStudentRegistration({
+    required this.id, required this.fullName, required this.phone, required this.familyName,
+    required this.stageName, required this.groupName, required this.submittedAt,
+    this.nationalId, this.guardianName, this.guardianPhone, this.fatherPhone, this.motherPhone,
+    this.confessionFather, this.confessionChurch, this.isDeacon = false, this.outsideArea = false,
+    this.whatsAppPhone, this.registrationNotes,
+  });
+
+  final String id, fullName, phone, familyName, stageName, groupName;
+  final DateTime submittedAt;
+  final String? nationalId, guardianName, guardianPhone, fatherPhone, motherPhone;
+  final String? confessionFather, confessionChurch, whatsAppPhone, registrationNotes;
+  final bool isDeacon, outsideArea;
+}
+
 class Option {
   const Option(this.id, this.name);
 
@@ -138,6 +154,10 @@ abstract interface class UserAdminRepository {
   /// Accounts the actor may see (students scoped by `viewStudents`; staff only
   /// for actors who manage users or see at least a family).
   Future<Result<List<ManagedUser>>> list(AppUser actor);
+
+  Future<Result<List<PendingStudentRegistration>>> pendingRegistrations(AppUser actor);
+
+  Future<Result<void>> reviewRegistration(AppUser actor, String id, {required bool approve, String? rejectionReason});
 
   Future<Result<UserLookups>> lookups();
 

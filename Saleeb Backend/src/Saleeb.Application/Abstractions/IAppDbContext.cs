@@ -13,6 +13,7 @@ public interface IAppDbContext
     DbSet<Family> Families { get; }
     DbSet<FamilyMember> FamilyMembers { get; }
     DbSet<Stage> Stages { get; }
+    DbSet<StageAssignment> StageAssignments { get; }
     DbSet<Group> Groups { get; }
     DbSet<GroupAssignment> GroupAssignments { get; }
     DbSet<RefreshToken> RefreshTokens { get; }

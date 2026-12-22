@@ -6,6 +6,7 @@ import 'package:saleeb_app/core/widgets/saleeb_buttons.dart';
 import 'package:saleeb_app/features/accounts/domain/account_models.dart';
 import 'package:saleeb_app/features/accounts/domain/accounts_repository.dart';
 import 'package:saleeb_app/features/accounts/domain/user_profile.dart';
+import 'package:saleeb_app/features/my_account/domain/my_account_core.dart' show Talent, defaultTalents;
 import 'package:saleeb_app/features/auth/domain/entities/app_user.dart';
 
 /// Edits personal information only. Credentials, role, assignments and
@@ -48,7 +49,20 @@ class _ProfileEditSheetState extends State<ProfileEditSheet> {
   late bool _deacon = _p.isDeacon;
   late bool _attends = _p.attendsRegularly;
   late bool _inside = _p.inServiceArea;
+  late final Set<String> _talents = {..._p.talents};
   bool _busy = false;
+
+  bool _hasTalent(Talent t) => _talents.contains(t.id) || _talents.contains(t.nameAr) || _talents.contains(t.nameEn);
+
+  void _toggleTalent(Talent t, bool selected) => setState(() {
+    _talents.removeAll({t.id, t.nameAr, t.nameEn});
+    if (selected) _talents.add(t.id);
+  });
+
+  List<String> get _savedTalents => [
+    for (final t in defaultTalents) if (_hasTalent(t)) t.id,
+    for (final value in _talents) if (!defaultTalents.any((t) => value == t.id || value == t.nameAr || value == t.nameEn)) value,
+  ];
 
   Set<ProfileField> get _e => widget.details.editableFields;
   bool get _student => widget.details.row.role == UserRole.student;
@@ -89,6 +103,7 @@ class _ProfileEditSheetState extends State<ProfileEditSheet> {
       whatsAppPhone: _c['whatsApp']!.text,
       serviceClass: _c['serviceClass']!.text,
       serviceClassYear: _c['serviceClassYear']!.text,
+      talents: _e.contains(ProfileField.talents) ? _savedTalents : _p.talents,
       isDeacon: _deacon,
       attendsRegularly: _attends,
       inServiceArea: _inside,
@@ -125,6 +140,23 @@ class _ProfileEditSheetState extends State<ProfileEditSheet> {
             if (widget.details.canViewNationalId) _text('nid', 'prof.f.nationalId', ProfileField.nationalId, type: TextInputType.number, ltr: true, validator: (v) => (v ?? '').trim().isEmpty || ProfileValidator.isNationalId(ProfileValidator.digits(v!)) ? null : context.t('prof.err.nationalId')),
             _text('cf', 'prof.f.confessionFather', ProfileField.confessionFather),
             _text('cc', 'prof.f.confessionChurch', ProfileField.confessionChurch),
+            if (_e.contains(ProfileField.talents)) ...[
+              const SizedBox(height: 8),
+              Text(context.t('acct.s.talents'), style: AppText.h3),
+              const SizedBox(height: 6),
+              Wrap(
+                spacing: 8,
+                runSpacing: 8,
+                children: [
+                  for (final talent in defaultTalents)
+                    FilterChip(
+                      label: Text(talent.label(context.isArabic)),
+                      selected: _hasTalent(talent),
+                      onSelected: (selected) => _toggleTalent(talent, selected),
+                    ),
+                ],
+              ),
+            ],
             if (!_student) ...[
               _text('whatsApp', 'acct.whatsApp', ProfileField.whatsAppPhone, type: TextInputType.phone, ltr: true),
               _text('serviceClass', 'acct.serviceClass', ProfileField.serviceClass),

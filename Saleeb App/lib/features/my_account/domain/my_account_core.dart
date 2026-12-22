@@ -81,28 +81,59 @@ enum LayoutStatus {
 }
 
 class Talent {
-  const Talent({required this.id, this.nameAr = '', this.nameEn = '', this.active = true});
+  const Talent({required this.id, this.nameAr = '', this.nameEn = '', this.emoji = '', this.active = true});
 
   final String id;
   final String nameAr;
   final String nameEn;
+  final String emoji;
   final bool active;
 
   String name(bool ar) => (ar ? nameAr : nameEn).isNotEmpty ? (ar ? nameAr : nameEn) : (ar ? nameEn : nameAr);
+  String label(bool ar) => '${name(ar)}${emoji.isEmpty ? '' : ' $emoji'}';
 
-  factory Talent.fromJson(Map<String, dynamic> j) => Talent(id: _s(j['id']), nameAr: _s(j['nameAr']), nameEn: _s(j['nameEn']), active: _b(j['active'], true));
+  factory Talent.fromJson(Map<String, dynamic> j) => Talent(id: _s(j['id']), nameAr: _s(j['nameAr']), nameEn: _s(j['nameEn']), emoji: _s(j['emoji']), active: _b(j['active'], true));
 
-  Map<String, dynamic> toJson() => {'id': id, 'nameAr': nameAr, 'nameEn': nameEn, 'active': active};
+  Map<String, dynamic> toJson() => {'id': id, 'nameAr': nameAr, 'nameEn': nameEn, 'emoji': emoji, 'active': active};
 }
 
-/// The default, extensible talent list (a family can edit it).
+/// Broad default hobby/talent catalog; family-specific options are merged in.
 const defaultTalents = [
-  Talent(id: 'singing', nameAr: 'غناء', nameEn: 'Singing'),
-  Talent(id: 'drawing', nameAr: 'رسم', nameEn: 'Drawing'),
-  Talent(id: 'music', nameAr: 'موسيقى', nameEn: 'Music'),
-  Talent(id: 'sports', nameAr: 'رياضة', nameEn: 'Sports'),
-  Talent(id: 'acting', nameAr: 'تمثيل', nameEn: 'Acting'),
-  Talent(id: 'technology', nameAr: 'تكنولوجيا', nameEn: 'Technology'),
+  Talent(id: 'singing', nameAr: 'غناء', nameEn: 'Singing', emoji: '🎤'),
+  Talent(id: 'drawing', nameAr: 'رسم', nameEn: 'Drawing', emoji: '🎨'),
+  Talent(id: 'music', nameAr: 'موسيقى', nameEn: 'Music', emoji: '🎵'),
+  Talent(id: 'sports', nameAr: 'رياضة', nameEn: 'Sports', emoji: '🏅'),
+  Talent(id: 'acting', nameAr: 'تمثيل', nameEn: 'Acting', emoji: '🎭'),
+  Talent(id: 'technology', nameAr: 'تكنولوجيا', nameEn: 'Technology', emoji: '💻'),
+  Talent(id: 'reading', nameAr: 'قراءة', nameEn: 'Reading', emoji: '📚'),
+  Talent(id: 'writing', nameAr: 'كتابة', nameEn: 'Writing', emoji: '✍️'),
+  Talent(id: 'photography', nameAr: 'تصوير', nameEn: 'Photography', emoji: '📸'),
+  Talent(id: 'programming', nameAr: 'برمجة', nameEn: 'Programming', emoji: '🧑‍💻'),
+  Talent(id: 'recitation', nameAr: 'ترتيل', nameEn: 'Recitation', emoji: '🎶'),
+  Talent(id: 'crafts', nameAr: 'أشغال يدوية', nameEn: 'Crafts', emoji: '🧶'),
+  Talent(id: 'dancing', nameAr: 'رقص', nameEn: 'Dancing', emoji: '💃'),
+  Talent(id: 'cooking', nameAr: 'طبخ', nameEn: 'Cooking', emoji: '🍳'),
+  Talent(id: 'chess', nameAr: 'شطرنج', nameEn: 'Chess', emoji: '♟️'),
+  Talent(id: 'languages', nameAr: 'تعلم اللغات', nameEn: 'Languages', emoji: '🌍'),
+  Talent(id: 'science', nameAr: 'علوم', nameEn: 'Science', emoji: '🔬'),
+  Talent(id: 'design', nameAr: 'تصميم', nameEn: 'Design', emoji: '🖌️'),
+  Talent(id: 'volunteering', nameAr: 'خدمة وتطوع', nameEn: 'Volunteering', emoji: '🤝'),
+  Talent(id: 'public_speaking', nameAr: 'إلقاء', nameEn: 'Public speaking', emoji: '🎙️'),
+  Talent(id: 'football', nameAr: 'كرة القدم', nameEn: 'Football', emoji: '⚽'),
+  Talent(id: 'basketball', nameAr: 'كرة السلة', nameEn: 'Basketball', emoji: '🏀'),
+  Talent(id: 'swimming', nameAr: 'سباحة', nameEn: 'Swimming', emoji: '🏊'),
+  Talent(id: 'cycling', nameAr: 'ركوب الدراجات', nameEn: 'Cycling', emoji: '🚴'),
+  Talent(id: 'running', nameAr: 'جري', nameEn: 'Running', emoji: '🏃'),
+  Talent(id: 'gardening', nameAr: 'زراعة', nameEn: 'Gardening', emoji: '🌱'),
+  Talent(id: 'storytelling', nameAr: 'حكي القصص', nameEn: 'Storytelling', emoji: '📖'),
+  Talent(id: 'instruments', nameAr: 'عزف الآلات', nameEn: 'Playing instruments', emoji: '🎸'),
+  Talent(id: 'gaming', nameAr: 'ألعاب إلكترونية', nameEn: 'Gaming', emoji: '🎮'),
+  Talent(id: 'robotics', nameAr: 'روبوتات', nameEn: 'Robotics', emoji: '🤖'),
+  Talent(id: 'fashion', nameAr: 'أزياء', nameEn: 'Fashion', emoji: '👗'),
+  Talent(id: 'makeup', nameAr: 'تجميل', nameEn: 'Makeup', emoji: '💄'),
+  Talent(id: 'first_aid', nameAr: 'إسعافات أولية', nameEn: 'First aid', emoji: '🩹'),
+  Talent(id: 'baking', nameAr: 'خبز وحلويات', nameEn: 'Baking', emoji: '🧁'),
+  Talent(id: 'hiking', nameAr: 'رحلات ومشي', nameEn: 'Hiking', emoji: '🥾'),
 ];
 
 /// One family's My Account configuration (one draft and one published copy).
@@ -198,6 +229,7 @@ class ProfileLayout {
       }
     }
     final talents = [for (final t in (j['talents'] as List? ?? const [])) if (t is Map) Talent.fromJson(Map<String, dynamic>.from(t))];
+    final talentCatalog = <String, Talent>{for (final t in defaultTalents) t.id: t, for (final t in talents) t.id: t};
     return ProfileLayout(
       familyId: _s(j['familyId']),
       sections: secs,
@@ -206,7 +238,7 @@ class ProfileLayout {
       walletTransactions: _b(j['walletTransactions'], false),
       visibleBasicFields: {for (final e in (j['basicFields'] as List? ?? basicFieldIds)) '$e'},
       editable: {for (final e in (j['editable'] as List? ?? AccountField.defaults.toList())) '$e'}.intersection(AccountField.all),
-      talents: talents.isEmpty ? defaultTalents : talents,
+      talents: talentCatalog.values.toList(),
       publishedAt: _d(j['publishedAt']),
       updatedBy: _s(j['updatedBy']),
       version: _i(j['version']),

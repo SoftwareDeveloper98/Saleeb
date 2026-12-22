@@ -59,7 +59,7 @@ public class PermissionWorkspaceTests
                 {
                     ["familyId"] = _t.FamA.ToString(),
                     ["studentPermissionsEnabled"] = true,
-                    ["delegation"] = new JsonObject { ["secretary>student"] = new JsonArray("self.edit_profile") },
+                    ["delegation"] = new JsonObject { ["secretary>student"] = new JsonArray("self.view_achievements") },
                     ["lockedDeny"] = new JsonArray("permissions.delegate"),
                 },
             };

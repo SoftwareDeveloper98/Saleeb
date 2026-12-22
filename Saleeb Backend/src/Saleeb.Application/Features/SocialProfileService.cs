@@ -7,6 +7,10 @@ public interface ISocialProfileService
 {
     Task<MyProfileDto> Me(CancellationToken ct);
     Task<MyProfileDto> UpdateMe(MyProfileWrite w, CancellationToken ct);
+    Task<ApiResult> UpdateStudentBio(StudentBioWrite w, CancellationToken ct);
+    Task<ApiResult> RequestAvatar(AvatarRequestWrite w, CancellationToken ct);
+    Task<List<PendingAvatarReviewDto>> PendingAvatars(CancellationToken ct);
+    Task<ApiResult> ReviewAvatar(Guid studentId, bool approve, CancellationToken ct);
     Task<PublicProfileDto> Profile(Guid userId, CancellationToken ct);
     Task<FriendsOverviewDto> Overview(CancellationToken ct);
     Task<List<PersonDto>> Search(string? q, CancellationToken ct);
@@ -26,7 +30,59 @@ public interface ISocialProfileService
 public sealed class SocialProfileService : ServiceBase, ISocialProfileService
 {
     private const int MaxJsonBytes = 128 * 1024;
-    private static readonly string[] DefaultEditable = { "picture", "bio", "fullName", "birthDate", "confessionFather", "confessionChurch" };
+    private static readonly IReadOnlyDictionary<string, (string English, string Arabic)> StudentBioPhrases = new Dictionary<string, (string, string)>
+    {
+        ["learning"] = ("I love learning new things.", "أحب تعلم أشياء جديدة."),
+        ["helping"] = ("I enjoy helping people around me.", "أحب مساعدة من حولي."),
+        ["reading"] = ("I enjoy reading and discovering stories.", "أحب القراءة واكتشاف القصص."),
+        ["art"] = ("I enjoy drawing and making art.", "أحب الرسم وصنع الأعمال الفنية."),
+        ["music"] = ("Music and singing make me happy.", "الموسيقى والغناء يسعدانني."),
+        ["sports"] = ("I love sports and trying new activities.", "أحب الرياضة وتجربة أنشطة جديدة."),
+        ["creating"] = ("I enjoy technology and creating things.", "أحب التكنولوجيا وصنع أشياء جديدة."),
+        ["friends"] = ("I am cheerful and enjoy making new friends.", "أنا بشوش وأحب تكوين صداقات جديدة."),
+        ["difference"] = ("I hope to make a positive difference.", "أتمنى أن أترك أثرًا إيجابيًا."),
+        ["nature"] = ("I love exploring nature.", "أحب استكشاف الطبيعة."),
+        ["animals"] = ("I like animals and caring for them.", "أحب الحيوانات والاهتمام بها."),
+        ["puzzles"] = ("I enjoy solving puzzles.", "أستمتع بحل الألغاز."),
+        ["science"] = ("I love learning about science.", "أحب تعلم العلوم."),
+        ["building"] = ("I enjoy building and fixing things.", "أحب تركيب الأشياء وإصلاحها."),
+        ["stories"] = ("I like writing stories and poems.", "أحب كتابة القصص والشعر."),
+        ["photography"] = ("I enjoy taking photos of special moments.", "أحب تصوير اللحظات الجميلة."),
+        ["dancing"] = ("I love dancing to music.", "أحب الرقص على الموسيقى."),
+        ["football"] = ("I enjoy playing football with my friends.", "أستمتع بلعب كرة القدم مع أصدقائي."),
+        ["swimming"] = ("I love swimming and being in the water.", "أحب السباحة والمرح في الماء."),
+        ["cooking"] = ("I like trying new foods and recipes.", "أحب تجربة أطعمة ووصفات جديدة."),
+        ["crafts"] = ("I enjoy making things with my hands.", "أحب صنع الأشياء بيدي."),
+        ["languages"] = ("I love learning new languages.", "أحب تعلم لغات جديدة."),
+        ["plants"] = ("I enjoy caring for plants.", "أستمتع بالعناية بالنباتات."),
+        ["home"] = ("I like helping at home.", "أحب المساعدة في المنزل."),
+        ["teamwork"] = ("I enjoy teamwork and working together.", "أحب العمل بروح الفريق."),
+        ["kind"] = ("I try to be kind to everyone.", "أحاول أن أكون لطيفًا مع الجميع."),
+        ["best"] = ("I always try my best.", "أبذل قصارى جهدي دائمًا."),
+        ["meeting"] = ("I enjoy meeting new people.", "أستمتع بالتعرف على أشخاص جدد."),
+        ["smiles"] = ("I like making people smile.", "أحب أن أرسم الابتسامة على وجوه الآخرين."),
+        ["family"] = ("I enjoy spending time with my family.", "أحب قضاء الوقت مع عائلتي."),
+        ["history"] = ("I like learning about history.", "أحب تعلم التاريخ."),
+        ["brainGames"] = ("I enjoy puzzles and brain games.", "أستمتع بالألغاز وألعاب الذكاء."),
+        ["basketball"] = ("I love playing basketball.", "أحب لعب كرة السلة."),
+        ["running"] = ("I enjoy running and staying active.", "أحب الجري والحفاظ على نشاطي."),
+        ["exploring"] = ("I like exploring new places.", "أحب اكتشاف أماكن جديدة."),
+        ["technology"] = ("I enjoy creating things with technology.", "أستمتع بابتكار أشياء بالتكنولوجيا."),
+        ["design"] = ("I like designing and decorating.", "أحب التصميم والتزيين."),
+        ["singingTogether"] = ("I enjoy singing with others.", "أحب الغناء مع الآخرين."),
+        ["instruments"] = ("I love playing musical instruments.", "أحب عزف الآلات الموسيقية."),
+        ["performance"] = ("I enjoy acting and performing.", "أستمتع بالتمثيل وتقديم العروض."),
+        ["sharing"] = ("I like sharing what I learn.", "أحب مشاركة ما أتعلمه."),
+        ["community"] = ("I enjoy being part of my community.", "أحب أن أكون جزءًا من مجتمعي."),
+        ["care"] = ("I care about the people around me.", "أهتم بالأشخاص من حولي."),
+        ["reflection"] = ("I enjoy quiet moments and reflection.", "أحب لحظات الهدوء والتأمل."),
+        ["goals"] = ("I like setting goals and reaching them.", "أحب وضع الأهداف وتحقيقها."),
+        ["resilience"] = ("I learn from mistakes and keep trying.", "أتعلم من أخطائي وأواصل المحاولة."),
+        ["celebration"] = ("I love celebrating special moments.", "أحب الاحتفال باللحظات المميزة."),
+        ["bible"] = ("I enjoy reading the Bible.", "أحب قراءة الكتاب المقدس."),
+        ["curious"] = ("I am curious about how things work.", "لدي فضول لمعرفة كيفية عمل الأشياء."),
+        ["everyday"] = ("I hope to grow and learn every day.", "أتمنى أن أتطور وأتعلم كل يوم."),
+    };
 
     private readonly IAppDbContext _db;
     private readonly IAccessService _a;
@@ -58,30 +114,14 @@ public sealed class SocialProfileService : ServiceBase, ISocialProfileService
         var famName = famInfo?.Name ?? "";
         var place = await (from ga in _db.GroupAssignments where ga.UserId == me && ga.To == null join g in _db.Groups on ga.GroupId equals g.Id join st in _db.Stages on g.StageId equals st.Id select new { Group = g.Name, GroupEn = g.NameEn, Stage = st.Name, StageEn = st.NameEn }).FirstOrDefaultAsync(ct);
         return new MyProfileDto(u.Id, u.Role, u.FullName, NameOf(u), u.Phone, u.Avatar, u.Bio ?? "", u.BirthDate, u.ConfessionFather ?? "", u.ConfessionChurch ?? "", Talents(u.TalentsJson), fam, famName, place?.Stage ?? "", place?.Group ?? "", (await FriendIds(me, ct)).Count,
-            u.BioEn, u.ConfessionFatherEn, u.ConfessionChurchEn, famInfo?.NameEn, place?.StageEn, place?.GroupEn);
+            u.BioEn, u.ConfessionFatherEn, u.ConfessionChurchEn, famInfo?.NameEn, place?.StageEn, place?.GroupEn, u.PendingAvatar);
     }
 
     public async Task<MyProfileDto> UpdateMe(MyProfileWrite w, CancellationToken ct)
     {
-        var s = await _a.ScopeAsync(ct); var u = await _db.Users.FirstAsync(x => x.Id == s.UserId, ct);
-        if (s.IsStudent)
-        {
-            // The family's published layout decides which fields a student may change (default: the shipped set).
-            var fam = await FamilyOf(u.Id, ct); var editable = DefaultEditable.ToHashSet(); var bioMax = 150;
-            var json = fam == null ? null : await _db.ProfileLayouts.Where(l => l.FamilyId == fam && l.Status == "published").Select(l => l.Json).FirstOrDefaultAsync(ct);
-            if (json != null)
-            {
-                using var doc = JsonDocument.Parse(json);
-                if (doc.RootElement.TryGetProperty("editable", out var ed) && ed.ValueKind == JsonValueKind.Array) editable = ed.EnumerateArray().Select(e => e.GetString() ?? "").ToHashSet();
-                if (doc.RootElement.TryGetProperty("bioMaxLength", out var bm) && bm.TryGetInt32(out var n)) bioMax = n;
-            }
-            void Need(bool present, string field) { if (present && !editable.Contains(field)) throw ApiException.Forbidden($"The field '{field}' is not editable in your family."); }
-            Need(w.FullName != null, "fullName"); Need(w.Bio != null, "bio"); Need(w.BioEn != null, "bio"); Need(w.BirthDate != null, "birthDate"); Need(w.ConfessionFather != null, "confessionFather"); Need(w.ConfessionFatherEn != null, "confessionFather"); Need(w.ConfessionChurch != null, "confessionChurch"); Need(w.ConfessionChurchEn != null, "confessionChurch"); Need(w.Talents != null, "talents"); Need(w.Avatar != null, "picture");
-            if (w.DisplayName != null) throw ApiException.Forbidden("Students cannot change the display name.");
-            if (w.Bio != null && w.Bio.Trim().Length > bioMax) throw ApiException.Validation("bio", $"Bio is longer than {bioMax} characters.");
-            if (w.BioEn != null && w.BioEn.Trim().Length > bioMax) throw ApiException.Validation("bioEn", $"Bio is longer than {bioMax} characters.");
-            if (w.FullName != null && w.FullName.Trim().Split(' ', StringSplitOptions.RemoveEmptyEntries).Length < 2) throw ApiException.Validation("fullName", "Enter at least two names.");
-        }
+        var s = await _a.ScopeAsync(ct);
+        if (s.IsStudent) throw ApiException.Forbidden("Students cannot edit their own account data. Please contact their assigned servant.");
+        var u = await _db.Users.FirstAsync(x => x.Id == s.UserId, ct);
         if (w.BirthDate is { } b && (b > _clock.UtcNow || b < _clock.UtcNow.AddYears(-100))) throw ApiException.Validation("birthDate", "Birth date is not valid.");
         if (w.FullName != null) u.FullName = w.FullName.Trim();
         if (w.DisplayName != null) u.DisplayName = string.IsNullOrWhiteSpace(w.DisplayName) ? null : w.DisplayName.Trim();
@@ -92,10 +132,66 @@ public sealed class SocialProfileService : ServiceBase, ISocialProfileService
         if (w.ConfessionFatherEn != null) u.ConfessionFatherEn = string.IsNullOrWhiteSpace(w.ConfessionFatherEn) ? null : w.ConfessionFatherEn.Trim();
         if (w.ConfessionChurch != null) u.ConfessionChurch = w.ConfessionChurch.Trim();
         if (w.ConfessionChurchEn != null) u.ConfessionChurchEn = string.IsNullOrWhiteSpace(w.ConfessionChurchEn) ? null : w.ConfessionChurchEn.Trim();
-        if (w.Talents != null) u.TalentsJson = JsonSerializer.Serialize(w.Talents.Where(t => !string.IsNullOrWhiteSpace(t)).Distinct().Take(20));
+        if (w.Talents != null) u.TalentsJson = JsonSerializer.Serialize(w.Talents.Where(t => !string.IsNullOrWhiteSpace(t)).Distinct().Take(50));
         if (w.Avatar != null) u.Avatar = string.IsNullOrWhiteSpace(w.Avatar) ? null : w.Avatar;
         u.UpdatedBy = u.Id; await _db.SaveChangesAsync(ct);
         return await Me(ct);
+    }
+
+    public async Task<ApiResult> UpdateStudentBio(StudentBioWrite w, CancellationToken ct)
+    {
+        var scope = await _a.ScopeAsync(ct);
+        if (!scope.IsStudent) throw ApiException.Forbidden("This endpoint is reserved for student bios.");
+        if (w.PhraseIds.Count > 3 || w.PhraseIds.Distinct(StringComparer.Ordinal).Count() != w.PhraseIds.Count)
+            throw ApiException.Validation("phraseIds", "Choose up to three different bio statements.");
+        var phrases = new List<string>(w.PhraseIds.Count);
+        foreach (var id in w.PhraseIds)
+        {
+            if (!StudentBioPhrases.TryGetValue(id, out var phrase)) throw ApiException.Validation("phraseIds", "A selected bio statement is not available.");
+            phrases.Add(w.IsArabic ? phrase.Arabic : phrase.English);
+        }
+        var bio = string.Join("\n", phrases);
+        if (bio.Length > 150) throw ApiException.Validation("bio", "Bio is too long.");
+        var user = await _db.Users.FirstAsync(x => x.Id == scope.UserId, ct);
+        user.Bio = bio;
+        user.UpdatedBy = user.Id;
+        await _db.SaveChangesAsync(ct);
+        return ApiResult.Ok();
+    }
+
+    public async Task<ApiResult> RequestAvatar(AvatarRequestWrite w, CancellationToken ct)
+    {
+        var scope = await _a.ScopeAsync(ct);
+        if (!scope.IsStudent) throw ApiException.Forbidden("Only students may submit a profile picture for approval.");
+        var user = await _db.Users.FirstAsync(x => x.Id == scope.UserId, ct);
+        var avatar = w.Avatar.Trim();
+        if (string.IsNullOrWhiteSpace(avatar)) throw ApiException.Validation("avatar", "Choose a profile picture.");
+        user.PendingAvatar = avatar;
+        user.UpdatedBy = user.Id;
+        await _db.SaveChangesAsync(ct);
+        return ApiResult.Ok();
+    }
+
+    public async Task<List<PendingAvatarReviewDto>> PendingAvatars(CancellationToken ct)
+    {
+        if ((await _a.ScopeAsync(ct)).IsStudent) throw ApiException.Forbidden();
+        var studentIds = await _a.StudentIdsInScopeAsync(null, ct);
+        var rows = await _db.Users.Where(u => u.Role == Roles.Student && u.Status == "active" && u.PendingAvatar != null && studentIds.Contains(u.Id))
+            .OrderBy(u => u.FullName).Take(300).Select(u => new PendingAvatarReviewDto(u.Id, u.DisplayName ?? u.FullName, u.Avatar, u.PendingAvatar!)).ToListAsync(ct);
+        return rows;
+    }
+
+    public async Task<ApiResult> ReviewAvatar(Guid studentId, bool approve, CancellationToken ct)
+    {
+        if ((await _a.ScopeAsync(ct)).IsStudent) throw ApiException.Forbidden();
+        await _a.EnsureStudentAsync(studentId, null, ct);
+        var user = await _db.Users.FirstOrDefaultAsync(u => u.Id == studentId && u.Role == Roles.Student && u.PendingAvatar != null, ct)
+            ?? throw ApiException.NotFound("Pending profile picture");
+        if (approve) user.Avatar = user.PendingAvatar;
+        user.PendingAvatar = null;
+        user.UpdatedBy = _a.UserId;
+        await _db.SaveChangesAsync(ct);
+        return ApiResult.Ok();
     }
 
     // ------------------------------------------------------------------ public profile + friends
@@ -126,7 +222,7 @@ public sealed class SocialProfileService : ServiceBase, ISocialProfileService
         var fam = await FamilyOf(userId, ct); var friends = await FriendIds(userId, ct);
         var mine = me == userId ? friends : await FriendIds(me, ct);
         var posts = await _db.Posts.CountAsync(p => p.AuthorId == userId && p.Status == "published", ct);
-        return new PublicProfileDto(u.Id, u.Role, NameOf(u), u.Avatar, u.Bio ?? "", fam, friends.Count, posts, await RelationAsync(me, userId, ct), me == userId ? 0 : friends.Intersect(mine).Count(), await CanChatAsync(me, userId, ct), u.BioEn);
+        return new PublicProfileDto(u.Id, u.Role, NameOf(u), u.Avatar, u.Bio ?? "", fam, friends.Count, posts, await RelationAsync(me, userId, ct), me == userId ? 0 : friends.Intersect(mine).Count(), await CanChatAsync(me, userId, ct), u.BioEn, me == userId ? u.PendingAvatar : null);
     }
 
     public async Task<FriendsOverviewDto> Overview(CancellationToken ct)

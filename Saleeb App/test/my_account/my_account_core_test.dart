@@ -35,6 +35,15 @@ void main() {
       expect(back.walletTransactions, false);
       expect(back.sections.map((s) => s.section).toList(), l.sections.map((s) => s.section).toList());
     });
+    test('catalog keeps multiselect defaults, emojis and family-specific hobbies', () {
+      final parsed = ProfileLayout.fromJson({
+        'familyId': 'FAM-001',
+        'talents': [Talent(id: 'custom_hobby', nameAr: 'خط عربي', nameEn: 'Calligraphy', emoji: '🖋️').toJson()],
+      });
+      expect(parsed.talents.where((t) => t.id == 'singing').single.label(true), 'غناء 🎤');
+      expect(parsed.talents.where((t) => t.id == 'custom_hobby').single.label(false), 'Calligraphy 🖋️');
+      expect(parsed.talents.length, greaterThan(30));
+    });
     test('hidden sections are not visible', () {
       final l = layout.copyWith(sections: [for (final s in layout.completeSections) s.section == ProfileSection.friends ? s.copyWith(visible: false) : s]);
       expect(l.visibleSections.contains(ProfileSection.friends), false);

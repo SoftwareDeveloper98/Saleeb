@@ -33,6 +33,7 @@ class SocialProfile extends Equatable {
     required this.canChat,
     this.mutualCount = 0,
     this.relation = FriendRelation.notFriends,
+    this.pendingAvatar,
   });
 
   /// Number of friends the viewer and the owner have in common (students only).
@@ -40,6 +41,7 @@ class SocialProfile extends Equatable {
 
   /// Finer than [status]: also tells a rejected or cancelled request.
   final FriendRelation relation;
+  final String? pendingAvatar;
 
   final PersonInfo person;
   final String bio;
@@ -56,7 +58,7 @@ class SocialProfile extends Equatable {
   final bool canChat;
 
   @override
-  List<Object?> get props => [person, bio, status, friendCount, postCount, canViewMedia, photos, videos, posts, mutualCount, relation];
+  List<Object?> get props => [person, bio, status, friendCount, postCount, canViewMedia, photos, videos, posts, mutualCount, relation, pendingAvatar];
 }
 
 class FriendRequest extends Equatable {
@@ -80,7 +82,19 @@ class FriendsOverview extends Equatable {
   List<Object?> get props => [friends, incoming, sent];
 }
 
+class AvatarReviewItem {
+  const AvatarReviewItem({required this.studentId, required this.studentName, this.currentAvatar, required this.pendingAvatar});
+  final String studentId;
+  final String studentName;
+  final String? currentAvatar;
+  final String pendingAvatar;
+}
+
 abstract interface class SocialRepository {
+  Future<Result<void>> updateStudentBio(AppUser viewer, List<String> phraseIds, {required bool isArabic});
+  Future<Result<void>> requestAvatar(AppUser viewer, String avatar);
+  Future<Result<List<AvatarReviewItem>>> pendingAvatars(AppUser viewer);
+  Future<Result<void>> reviewAvatar(AppUser viewer, String studentId, {required bool approve});
   Future<Result<SocialProfile>> profile(AppUser viewer, String userId);
 
   /// Everyone the viewer is friends with / has pending requests with.

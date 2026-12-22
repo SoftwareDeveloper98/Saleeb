@@ -268,10 +268,10 @@ abstract final class PermissionCatalog {
         moduleId: selfModule,
         action: a,
         category: PermCategory.others,
-        applicableRoles: const {UserRole.student},
+        applicableRoles: a == 'edit_profile' ? const {} : const {UserRole.student},
         scopes: const {AccessScopeType.own},
-        delegatable: true,
-        studentDefault: true,
+        delegatable: a != 'edit_profile',
+        studentDefault: a != 'edit_profile',
       ));
     }
     return List.unmodifiable(out);

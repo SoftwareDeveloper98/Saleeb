@@ -81,6 +81,7 @@ class RemoteSocialRepository implements SocialRepository {
           canChat: d['canChat'] == true,
           mutualCount: (d['mutualCount'] as num).toInt(),
           relation: _relation(rel),
+          pendingAvatar: rel == 'self' ? d['pendingAvatar'] as String? : null,
         );
       });
 
@@ -101,6 +102,28 @@ class RemoteSocialRepository implements SocialRepository {
   Future<Result<void>> _call(Future<Response<dynamic>> Function() f) => _run(() async {
         await f();
       });
+
+  @override
+  Future<Result<void>> updateStudentBio(AppUser viewer, List<String> phraseIds, {required bool isArabic}) =>
+      _call(() => _dio.put<void>('me/profile/bio', data: {'phraseIds': phraseIds, 'isArabic': isArabic}));
+
+  @override
+  Future<Result<void>> requestAvatar(AppUser viewer, String avatar) => _call(() => _dio.post<void>('me/profile/avatar-request', data: {'avatar': avatar}));
+
+  @override
+  Future<Result<List<AvatarReviewItem>>> pendingAvatars(AppUser viewer) => _run(() async {
+        final rows = (await _dio.get<List<dynamic>>('profile/avatar-requests')).data!;
+        return [for (final r in rows) AvatarReviewItem(
+          studentId: '${(r as Map)['studentId']}',
+          studentName: '${r['studentName']}',
+          currentAvatar: r['currentAvatar'] as String?,
+          pendingAvatar: '${r['pendingAvatar']}',
+        )];
+      });
+
+  @override
+  Future<Result<void>> reviewAvatar(AppUser viewer, String studentId, {required bool approve}) =>
+      _call(() => _dio.post<void>('profile/avatar-requests/$studentId/review', data: {'approve': approve}));
 
   @override
   Future<Result<void>> sendRequest(AppUser viewer, String userId) => _call(() => _dio.post<void>('social/requests/$userId'));

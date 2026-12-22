@@ -157,7 +157,7 @@ class _EditAccountPageState extends State<EditAccountPage> {
                   children: [
                     for (final t in _l.talents.where((t) => t.active))
                       FilterChip(
-                        label: Text(t.name(ar), style: AppText.chip.copyWith(color: _talents.contains(t.id) ? AppColors.white : AppColors.textDark)),
+                        label: Text(t.label(ar), style: AppText.chip.copyWith(color: _talents.contains(t.id) ? AppColors.white : AppColors.textDark)),
                         selected: _talents.contains(t.id),
                         selectedColor: AppColors.wine,
                         checkmarkColor: AppColors.white,

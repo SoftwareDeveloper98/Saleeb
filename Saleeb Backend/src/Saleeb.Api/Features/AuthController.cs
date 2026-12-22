@@ -36,14 +36,13 @@ public sealed class AuthController : ControllerBase
     public async Task<IActionResult> Logout(RefreshRequest r, CancellationToken ct) => (await _svc.Logout(r, ct)).ToActionResult();
 
 
-    /// <summary>Registers a new student (self-registration) and signs them in. The stage (gradeId) decides the family; the student is placed in the stage's first group when one exists.</summary>
+    /// <summary>Submits a student registration for review. The account remains pending and receives no access or refresh tokens until an assigned servant, assistant secretary, family secretary, or admin approves it.</summary>
     [HttpPost("register"), AllowAnonymous, EnableRateLimiting("auth")]
-    [ProducesResponseType(typeof(AuthResponse), 201)]
-    public async Task<ActionResult<AuthResponse>> Register(RegisterRequest r, CancellationToken ct)
+    [ProducesResponseType(typeof(RegistrationSubmittedDto), 202)]
+    public async Task<ActionResult<RegistrationSubmittedDto>> Register(RegisterRequest r, CancellationToken ct)
     {
         var res = await _svc.Register(r, ct);
-        Response.StatusCode = 201;
-        return res;
+        return Accepted(res);
     }
 
 
@@ -52,6 +51,11 @@ public sealed class AuthController : ControllerBase
     [ProducesResponseType(typeof(List<IdName>), 200)]
     public async Task<ActionResult<List<IdName>>> Grades(CancellationToken ct) => await _svc.Grades(ct);
 
+
+    /// <summary>Active classes under a public-registration academic year.</summary>
+    [HttpGet("grades/{gradeId:guid}/groups"), AllowAnonymous]
+    [ProducesResponseType(typeof(List<GroupOption>), 200)]
+    public async Task<ActionResult<List<GroupOption>>> GroupsForGrade(Guid gradeId, CancellationToken ct) => await _svc.GroupsForGrade(gradeId, ct);
 
     /// <summary>Searchable public football-club catalog for registration. `category` is `egyptian` or `international`; the international category contains a curated worldwide shortlist of 150 clubs. Each option includes an API-relative `logoUrl` served by the versioned public assets route.</summary>
     [HttpGet("teams"), AllowAnonymous]

@@ -21,7 +21,11 @@ public sealed record RegisterRequest(
     [Required] bool? IsDeacon,
     [Required] bool? OutsideArea,
     [RegularExpression(@"^\+?[0-9]{8,15}$", ErrorMessage = "Phone must be 8-15 digits.")] string? WhatsAppPhone = null,
-    [StringLength(500)] string? RegistrationNotes = null);
+    [StringLength(500)] string? RegistrationNotes = null,
+    Guid? GroupId = null);
+
+public sealed record RegistrationSubmittedDto(Guid Id, string FullName, string NationalId, string Status);
+public sealed record GroupOption(Guid Id, string Name, string? NameEn = null);
 
 public sealed record FootballTeamOption(Guid Id, string Name, string Country, string Kind, string NameAr, string CountryAr, string LogoUrl);
 

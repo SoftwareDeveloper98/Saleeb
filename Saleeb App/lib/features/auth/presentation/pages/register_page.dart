@@ -19,7 +19,6 @@ import 'package:saleeb_app/core/widgets/saleeb_text_field.dart';
 import 'package:saleeb_app/core/widgets/stafro_chip.dart';
 import 'package:saleeb_app/features/auth/domain/entities/football_team_option.dart';
 import 'package:saleeb_app/features/auth/presentation/auth_failure_message.dart';
-import 'package:saleeb_app/features/auth/presentation/bloc/auth_bloc.dart';
 import 'package:saleeb_app/features/auth/presentation/cubit/register_cubit.dart';
 
 class RegisterPage extends StatefulWidget {
@@ -43,9 +42,11 @@ class _RegisterPageState extends State<RegisterPage> {
   final _password = TextEditingController();
   final _confirm = TextEditingController();
   String? _gradeId;
+  String? _groupId;
   String? _egyptianTeamId;
   String? _internationalTeamId;
   bool _gradeError = false;
+  bool _groupError = false;
   bool _egyptianTeamError = false;
   bool _internationalTeamError = false;
   bool _attemptedSubmit = false;
@@ -78,9 +79,25 @@ class _RegisterPageState extends State<RegisterPage> {
     if (id != null) {
       setState(() {
         _gradeId = id;
+        _groupId = null;
         _gradeError = false;
+        _groupError = false;
       });
+      await context.read<RegisterCubit>().loadGroups(id);
     }
+  }
+
+  Future<void> _pickGroup(RegisterState state) async {
+    final id = await showOptionPicker(
+      context,
+      title: context.t('auth.group'),
+      selectedId: _groupId,
+      options: [
+        for (final group in state.groups)
+          (id: group.id, label: context.isArabic ? group.name : (group.nameEn?.trim().isNotEmpty == true ? group.nameEn! : group.name)),
+      ],
+    );
+    if (id != null) setState(() { _groupId = id; _groupError = false; });
   }
 
   String _teamLabel(FootballTeamOption team) => context.isArabic
@@ -185,6 +202,7 @@ class _RegisterPageState extends State<RegisterPage> {
     setState(() {
       _attemptedSubmit = true;
       _gradeError = _gradeId == null;
+      _groupError = _groupId == null;
       _egyptianTeamError = _egyptianTeamId == null;
       _internationalTeamError = _internationalTeamId == null;
     });
@@ -192,12 +210,13 @@ class _RegisterPageState extends State<RegisterPage> {
       AppDialogs.warning(context, message: context.t('auth.err.mismatch'));
       return;
     }
-    if (!valid || _gradeId == null || _egyptianTeamId == null || _internationalTeamId == null || _isDeacon == null || _outsideArea == null) return;
+    if (!valid || _gradeId == null || _groupId == null || _egyptianTeamId == null || _internationalTeamId == null || _isDeacon == null || _outsideArea == null) return;
     context.read<RegisterCubit>().submit(
       fullName: _name.text,
       phone: _phone.text,
       password: _password.text,
       gradeId: _gradeId!,
+      groupId: _groupId!,
       egyptianFootballTeamId: _egyptianTeamId!,
       internationalFootballTeamId: _internationalTeamId!,
       nationalId: Validators.normalizeDigits(_nationalId.text.trim()),
@@ -216,14 +235,14 @@ class _RegisterPageState extends State<RegisterPage> {
   Widget build(BuildContext context) {
     return BlocConsumer<RegisterCubit, RegisterState>(
       listener: (context, state) {
-        if (state.status.isSuccess && state.user != null) {
-          final user = state.user!;
+        if (state.status.isSuccess && state.receipt != null) {
+          final receipt = state.receipt!;
           AppDialogs.success(
             context,
-            title: context.t('auth.registerDone'),
-            message: context.t('auth.registerDoneMsg', {'name': user.displayName, 'id': user.nationalId ?? ''}),
+            title: context.t('auth.registrationPendingTitle'),
+            message: context.t('auth.registrationPendingMessage', {'name': receipt.fullName, 'id': receipt.nationalId}),
           ).then((_) {
-            if (context.mounted) context.read<AuthBloc>().add(AuthSignedIn(user));
+            if (context.mounted) context.go(AppRoutes.login);
           });
         } else if (state.status.isFailure && state.failure != null) {
           AppDialogs.error(context, message: authFailureMessage(context, state.failure!));
@@ -233,6 +252,10 @@ class _RegisterPageState extends State<RegisterPage> {
         final gradeName = state.grades
             .where((g) => g.id == _gradeId)
             .map((g) => g.name)
+            .firstOrNull;
+        final groupName = state.groups
+            .where((g) => g.id == _groupId)
+            .map((g) => context.isArabic ? g.name : (g.nameEn?.trim().isNotEmpty == true ? g.nameEn! : g.name))
             .firstOrNull;
         final egyptianTeamName = state.egyptianTeams
             .where((team) => team.id == _egyptianTeamId)
@@ -423,6 +446,21 @@ class _RegisterPageState extends State<RegisterPage> {
                                 : null,
                             onTap: () => _pickGrade(state),
                           ),
+                          if (_gradeId != null) ...[
+                            const SizedBox(height: 12),
+                            SelectField(
+                              label: context.t('auth.group'),
+                              icon: Icons.class_outlined,
+                              value: groupName,
+                              errorText: _groupError ? context.t('auth.err.group') : null,
+                              onTap: () => _pickGroup(state),
+                            ),
+                            if (state.groups.isEmpty)
+                              Padding(
+                                padding: const EdgeInsetsDirectional.only(top: 6),
+                                child: Text(context.t('auth.noGroupsForGrade'), style: AppText.caption.copyWith(color: AppColors.danger)),
+                              ),
+                          ],
                           const SizedBox(height: 12),
                           SelectField(
                             label: context.t('auth.egyptianFootballTeam'),

@@ -89,11 +89,13 @@ public sealed class OrgFamiliesService : ServiceBase, IOrgFamiliesService
         await _a.EnsureFamilyAsync(familyId, ct);
         await _a.RequirePermissionAsync("families.manage_members", familyId, ct);
         if (r.Role == Roles.Admin || !Roles.All.Contains(r.Role)) throw ApiException.Validation("role", "Invalid role.");
+        if (r.Role == Roles.Secretary && _a.Role != Roles.Admin) throw ApiException.Forbidden("Only the system administrator may appoint a family secretary.");
         var u = await _db.Users.FirstOrDefaultAsync(x => x.Id == r.UserId, ct) ?? throw ApiException.NotFound("User");
         if (u.Role != r.Role) throw ApiException.Validation("role", "Role does not match the user's role.");
         if (Roles.Rank(r.Role) >= Roles.Rank(_a.Role) && _a.Role != Roles.Admin) throw ApiException.Forbidden("You cannot add users of your own or a higher role.");
         if (await _db.FamilyMembers.AnyAsync(m => m.FamilyId == familyId && m.UserId == r.UserId, ct)) throw ApiException.Conflict("The user is already a member.");
-        _db.FamilyMembers.Add(new FamilyMember { FamilyId = familyId, UserId = r.UserId, RoleInFamily = r.Role });
+        if (r.Role == Roles.Secretary && await _db.FamilyMembers.AnyAsync(m => m.FamilyId == familyId && m.RoleInFamily == Roles.Secretary, ct)) throw ApiException.Conflict("This family already has a secretary.", "family_secretary_exists");
+        _db.FamilyMembers.Add(new FamilyMember { FamilyId = familyId, UserId = r.UserId, RoleInFamily = r.Role, CreatedBy = _a.UserId });
         Audit("family.member.add", familyId, r.UserId.ToString());
         await _db.SaveChangesAsync(ct);
         return NoContent();
@@ -123,6 +125,8 @@ public sealed class OrgFamiliesService : ServiceBase, IOrgFamiliesService
         await _a.RequirePermissionAsync("families.manage_members", r.ToFamilyId, ct);
         var m = await _db.FamilyMembers.FirstOrDefaultAsync(x => x.FamilyId == familyId && x.UserId == userId, ct) ?? throw ApiException.NotFound("Member");
         if (Roles.Rank(m.RoleInFamily) >= Roles.Rank(_a.Role) && _a.Role != Roles.Admin) throw ApiException.Forbidden("You cannot move users of your own or a higher role.");
+        if (m.RoleInFamily == Roles.Secretary && _a.Role != Roles.Admin) throw ApiException.Forbidden("Only the system administrator may move a family secretary.");
+        if (m.RoleInFamily == Roles.Secretary && await _db.FamilyMembers.AnyAsync(x => x.FamilyId == r.ToFamilyId && x.RoleInFamily == Roles.Secretary, ct)) throw ApiException.Conflict("The target family already has a secretary.", "family_secretary_exists");
         if (await _db.FamilyMembers.AnyAsync(x => x.FamilyId == r.ToFamilyId && x.UserId == userId, ct)) throw ApiException.Conflict("The user is already a member of the target family.");
         await EndAssignments(familyId, userId, ct);
         m.IsDeleted = true;

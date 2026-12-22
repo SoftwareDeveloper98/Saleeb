@@ -59,6 +59,7 @@ class RemoteMyAccountRepository implements MyAccountRepository {
 
   @override
   Future<Result<MyAccountView>> updateProfile(AppUser viewer, Map<String, Object?> changes) async {
+    if (viewer.isStudent) return const Result.err(ValidationFailure('acct.err.protected'));
     if (changes.isEmpty) return const Result.err(ValidationFailure('acct.err.nothing'));
     for (final k in changes.keys) {
       if (AccountField.protectedKeys.contains(k) || !AccountField.all.contains(k)) return const Result.err(ValidationFailure('acct.err.protected'));

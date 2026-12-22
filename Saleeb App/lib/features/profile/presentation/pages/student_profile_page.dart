@@ -20,6 +20,7 @@ import 'package:saleeb_app/features/shop/presentation/student/shop_page.dart' sh
 import 'package:saleeb_app/features/attendance/presentation/cubit/sessions_cubit.dart';
 import 'package:saleeb_app/features/auth/presentation/bloc/auth_bloc.dart';
 import 'package:saleeb_app/features/profile/domain/entities/student_profile.dart';
+import 'package:saleeb_app/features/profile/domain/talent_catalog.dart';
 import 'package:saleeb_app/features/profile/presentation/cubit/profile_cubit.dart';
 
 IconData achievementIcon(String key) => switch (key) {
@@ -180,7 +181,7 @@ class _Body extends StatelessWidget {
                     children: [
                       for (final t in p.talents)
                         Chip(
-                          label: Text(t, style: AppText.chip),
+                          label: Text(studentHobbyLabel(t), style: AppText.chip),
                           backgroundColor: AppColors.goldSoft,
                           side: BorderSide(
                             color: AppColors.gold.withValues(alpha: 0.6),

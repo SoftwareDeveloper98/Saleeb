@@ -66,9 +66,8 @@ abstract interface class MyAccountRepository {
   /// The student's own account (students only).
   Future<Result<MyAccountView>> myAccount(AppUser viewer);
 
-  /// Applies a student's edit. `changes` holds ONLY the fields being changed
-  /// (see [AccountField]); a protected or disabled field rejects the whole
-  /// request and nothing is written.
+  /// Kept for API compatibility; student self-edits are disabled. The server
+  /// rejects every request, and account changes must be made by assigned staff.
   Future<Result<MyAccountView>> updateProfile(AppUser viewer, Map<String, Object?> changes);
 
   /// Families [actor] may configure (id + name).

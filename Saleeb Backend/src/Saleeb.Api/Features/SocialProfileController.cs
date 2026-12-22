@@ -16,10 +16,26 @@ public sealed class ProfileController : ControllerBase
     [HttpGet("me/profile"), ProducesResponseType(typeof(MyProfileDto), 200)]
     public async Task<MyProfileDto> Me(CancellationToken ct) => await _svc.Me(ct);
 
-    /// <summary>Edits my profile. For students the family's published layout decides which fields are editable.</summary>
+    /// <summary>Edits my profile. Students cannot edit account data; they must contact their assigned servant.</summary>
     [StudentAbility("self.edit_profile")]
     [HttpPut("me/profile"), ProducesResponseType(typeof(MyProfileDto), 200)]
     public async Task<MyProfileDto> UpdateMe(MyProfileWrite w, CancellationToken ct) => await _svc.UpdateMe(w, ct);
+
+    /// <summary>Updates only the student's own short bio; no other profile fields are writable from this route.</summary>
+    [HttpPut("me/profile/bio")]
+    public async Task<IActionResult> UpdateStudentBio(StudentBioWrite w, CancellationToken ct) => (await _svc.UpdateStudentBio(w, ct)).ToActionResult();
+
+    /// <summary>A student submits a new profile picture for assigned-servant approval.</summary>
+    [HttpPost("me/profile/avatar-request")]
+    public async Task<IActionResult> RequestAvatar(AvatarRequestWrite w, CancellationToken ct) => (await _svc.RequestAvatar(w, ct)).ToActionResult();
+
+    /// <summary>Profile pictures awaiting review for students in the caller's assigned scope.</summary>
+    [HttpGet("profile/avatar-requests"), ProducesResponseType(typeof(List<PendingAvatarReviewDto>), 200)]
+    public async Task<List<PendingAvatarReviewDto>> PendingAvatars(CancellationToken ct) => await _svc.PendingAvatars(ct);
+
+    /// <summary>Approves or rejects a student's pending profile picture.</summary>
+    [HttpPost("profile/avatar-requests/{studentId:guid}/review")]
+    public async Task<IActionResult> ReviewAvatar(Guid studentId, AvatarReviewRequest r, CancellationToken ct) => (await _svc.ReviewAvatar(studentId, r.Approve, ct)).ToActionResult();
 
     /// <summary>Someone's public profile (same family only; admin: anyone).</summary>
     [HttpGet("users/{id:guid}/profile"), ProducesResponseType(typeof(PublicProfileDto), 200)]

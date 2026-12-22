@@ -9,6 +9,8 @@ public interface IOrgMembershipService
     Task<ApiResult> Assign(Guid familyId, Guid groupId, AssignRequest r, CancellationToken ct);
     Task<ApiResult> Unassign(Guid familyId, Guid groupId, Guid userId, Guid? moveStudentsTo, CancellationToken ct);
     Task<ApiResult> MoveServant(Guid familyId, Guid fromGroupId, Guid servantId, MoveServantRequest r, CancellationToken ct);
+    Task<ApiResult> AssignAssistantStage(Guid familyId, Guid stageId, Guid assistantId, CancellationToken ct);
+    Task<ApiResult> UnassignAssistantStage(Guid familyId, Guid stageId, Guid assistantId, CancellationToken ct);
     Task<List<OrgTreeStage>> Tree(Guid familyId, CancellationToken ct);
 }
 
@@ -120,6 +122,38 @@ public sealed class OrgMembershipService : ServiceBase, IOrgMembershipService
     private async Task ClearLinks(Guid groupId, Guid servantId, CancellationToken ct) =>
         await _db.GroupAssignments.Where(x => x.GroupId == groupId && x.AssignmentRole == "student" && x.ServantId == servantId && x.To == null).ExecuteUpdateAsync(x => x.SetProperty(a => a.ServantId, (Guid?)null), ct);
 
+
+    public async Task<ApiResult> AssignAssistantStage(Guid familyId, Guid stageId, Guid assistantId, CancellationToken ct)
+    {
+        await _a.EnsureFamilyAsync(familyId, ct);
+        await _a.RequirePermissionAsync("org.assign_assistants", familyId, ct);
+        var scope = await _a.ScopeAsync(ct);
+        if (!scope.IsAdmin && scope.Role != Roles.Secretary) throw ApiException.Forbidden("Only the family secretary or system administrator may assign assistant secretaries to academic years.");
+        if (!await _db.Stages.AnyAsync(st => st.Id == stageId && st.FamilyId == familyId && st.Status == "active", ct)) throw ApiException.NotFound("Academic year");
+        if (!await _db.FamilyMembers.AnyAsync(m => m.FamilyId == familyId && m.UserId == assistantId && m.RoleInFamily == Roles.AssistantSecretary, ct)) throw ApiException.Validation("assistantId", "The user is not an assistant secretary in this family.");
+        if (await _db.StageAssignments.AnyAsync(a => a.StageId == stageId && a.UserId == assistantId && (a.To == null || a.To > DateTime.UtcNow), ct)) throw ApiException.Conflict("The assistant is already assigned to this academic year.");
+        _db.StageAssignments.Add(new StageAssignment { StageId = stageId, UserId = assistantId, CreatedBy = scope.UserId });
+        Audit("stage.assignAssistant", stageId, assistantId.ToString());
+        await _db.SaveChangesAsync(ct);
+        return NoContent();
+    }
+
+    public async Task<ApiResult> UnassignAssistantStage(Guid familyId, Guid stageId, Guid assistantId, CancellationToken ct)
+    {
+        await _a.EnsureFamilyAsync(familyId, ct);
+        await _a.RequirePermissionAsync("org.assign_assistants", familyId, ct);
+        var scope = await _a.ScopeAsync(ct);
+        if (!scope.IsAdmin && scope.Role != Roles.Secretary) throw ApiException.Forbidden("Only the family secretary or system administrator may change assistant assignments.");
+        if (!await _db.Stages.AnyAsync(st => st.Id == stageId && st.FamilyId == familyId, ct)) throw ApiException.NotFound("Academic year");
+        var assignment = await _db.StageAssignments.FirstOrDefaultAsync(a => a.StageId == stageId && a.UserId == assistantId && (a.To == null || a.To > DateTime.UtcNow), ct)
+            ?? throw ApiException.NotFound("Assistant assignment");
+        if (!await _db.FamilyMembers.AnyAsync(m => m.FamilyId == familyId && m.UserId == assistantId && m.RoleInFamily == Roles.AssistantSecretary, ct)) throw ApiException.NotFound("Assistant assignment");
+        assignment.To = DateTime.UtcNow;
+        assignment.UpdatedBy = scope.UserId;
+        Audit("stage.unassignAssistant", stageId, assistantId.ToString());
+        await _db.SaveChangesAsync(ct);
+        return NoContent();
+    }
 
     public async Task<List<OrgTreeStage>> Tree(Guid familyId, CancellationToken ct)
     {

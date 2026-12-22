@@ -47,6 +47,12 @@ public sealed class AccessService : IAccessService
         if (role is Roles.Servant or Roles.AssistantSecretary or Roles.Student)
             groups = await _db.GroupAssignments.Where(a => a.UserId == uid && (a.To == null || a.To > now)).Select(a => a.GroupId).ToListAsync(ct);
         else groups = new();
+        if (role == Roles.AssistantSecretary)
+        {
+            var stageIds = await _db.StageAssignments.Where(a => a.UserId == uid && (a.To == null || a.To > now)).Select(a => a.StageId).ToListAsync(ct);
+            if (stageIds.Count > 0)
+                groups.AddRange(await _db.Groups.Where(g => stageIds.Contains(g.StageId) && g.Status == "active").Select(g => g.Id).ToListAsync(ct));
+        }
         _scope = new UserScope(uid, role, fams, groups.ToHashSet());
         return _scope;
     }
@@ -242,7 +248,7 @@ public sealed class AccessService : IAccessService
         if (s.IsStudent) { var me = s.UserId; return _db.Users.Where(u => u.Id == me).Select(u => u.Id); }
         var groups = await GroupIdsInScopeAsync(familyId, ct);
         var now = _clock.UtcNow;
-        return _db.GroupAssignments.Where(a => a.AssignmentRole == "student" && (a.To == null || a.To > now) && groups.Contains(a.GroupId)).Select(a => a.UserId).Distinct();
+        return _db.GroupAssignments.Where(a => a.AssignmentRole == "student" && (a.To == null || a.To > now) && groups.Contains(a.GroupId) && _db.Users.Any(u => u.Id == a.UserId && u.Status == "active")).Select(a => a.UserId).Distinct();
     }
 
     public async Task EnsureStudentAsync(Guid studentId, Guid? familyId = null, CancellationToken ct = default)
