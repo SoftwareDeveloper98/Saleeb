@@ -1,7 +1,6 @@
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Logging;
-using Microsoft.EntityFrameworkCore;
 using Saleeb.Application.Abstractions;
 using Saleeb.Application.Common;
 using Saleeb.Domain;
@@ -24,7 +23,9 @@ public sealed class Notifier : INotifier
         }
         catch (DbUpdateException) when (!string.IsNullOrWhiteSpace(deduplicationKey))
         {
-            _db.ChangeTracker.Entry(row).State = EntityState.Detached;
+            var trackedRow = _db.ChangeTracker.Entries<Notification>()
+                .FirstOrDefault(entry => ReferenceEquals(entry.Entity, row));
+            if (trackedRow is not null) trackedRow.State = EntityState.Detached;
             if (await _db.Notifications.IgnoreQueryFilters().AnyAsync(n => n.UserId == userId && n.DeduplicationKey == deduplicationKey, ct)) return;
             throw;
         }

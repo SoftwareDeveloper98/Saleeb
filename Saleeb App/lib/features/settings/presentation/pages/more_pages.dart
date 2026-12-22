@@ -183,7 +183,7 @@ class _SettingsPageState extends State<SettingsPage> {
                 TextButton.icon(
                   onPressed: () async {
                     final enabled = await sl<PushService>().requestPermission();
-                    if (!mounted) return;
+                    if (!context.mounted) return;
                     ScaffoldMessenger.of(context).showSnackBar(
                       SnackBar(content: Text(context.t(
                         enabled ? 'settings.pushOn' : 'settings.pushUnavailable',

@@ -73,7 +73,9 @@ class _SaleebAppState extends State<SaleebApp> with WidgetsBindingObserver {
     if (uri == null || _auth.state.user == null) return;
     if (uri.hasAuthority && uri.scheme.isEmpty) return;
     if ((uri.scheme == 'http' || uri.scheme == 'https') &&
-        uri.host != Uri.tryParse(DeepLinks.webBase)?.host) return;
+        uri.host != Uri.tryParse(DeepLinks.webBase)?.host) {
+      return;
+    }
     final path = DeepLinks.toPath(rawLink);
     if (path == null || !path.startsWith('/') || path.startsWith('//')) return;
     _router.go(path);
