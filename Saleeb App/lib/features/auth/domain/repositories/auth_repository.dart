@@ -24,12 +24,13 @@ abstract interface class AuthRepository {
     required String newPassword,
   });
 
-  /// Registers a new *student* account and signs it in.
-  Future<Result<AppUser>> register({
+  /// Submits a new student registration for review; it does not create a session.
+  Future<Result<RegistrationReceipt>> register({
     required String fullName,
     required String phone,
     required String password,
     required String gradeId,
+    required String groupId,
     required String egyptianFootballTeamId,
     required String internationalFootballTeamId,
     required String nationalId,
@@ -46,6 +47,8 @@ abstract interface class AuthRepository {
   Future<Result<void>> logOut();
 
   Future<Result<List<GradeOption>>> getGrades();
+
+  Future<Result<List<RegistrationGroup>>> getGroups(String gradeId);
 
   Future<Result<List<FootballTeamOption>>> getFootballTeams(String category);
 

@@ -13,49 +13,59 @@ class RegisterState extends Equatable {
     this.grades = const [],
     this.egyptianTeams = const [],
     this.internationalTeams = const [],
+    this.groups = const [],
     this.failure,
-    this.user,
+    this.receipt,
   });
 
   final FormStatus status;
   final List<GradeOption> grades;
   final List<FootballTeamOption> egyptianTeams;
   final List<FootballTeamOption> internationalTeams;
+  final List<RegistrationGroup> groups;
   final Failure? failure;
-  final AppUser? user;
+  final RegistrationReceipt? receipt;
 
   RegisterState copyWith({
     FormStatus? status,
     List<GradeOption>? grades,
     List<FootballTeamOption>? egyptianTeams,
     List<FootballTeamOption>? internationalTeams,
+    List<RegistrationGroup>? groups,
     Failure? failure,
-    AppUser? user,
+    RegistrationReceipt? receipt,
   }) {
     return RegisterState(
       status: status ?? this.status,
       grades: grades ?? this.grades,
       egyptianTeams: egyptianTeams ?? this.egyptianTeams,
       internationalTeams: internationalTeams ?? this.internationalTeams,
+      groups: groups ?? this.groups,
       failure: failure,
-      user: user ?? this.user,
+      receipt: receipt ?? this.receipt,
     );
   }
 
   @override
-  List<Object?> get props => [status, grades, egyptianTeams, internationalTeams, failure, user];
+  List<Object?> get props => [status, grades, egyptianTeams, internationalTeams, groups, failure, receipt];
 }
 
 class RegisterCubit extends Cubit<RegisterState> {
   RegisterCubit({
-    required this._register,
-    required this._getGrades,
-    required this._getFootballTeams,
-  }) : super(const RegisterState());
+    required RegisterStudent register,
+    required GetGrades getGrades,
+    required GetFootballTeams getFootballTeams,
+    required GetRegistrationGroups getGroups,
+  }) : _register = register,
+       _getGrades = getGrades,
+       _getFootballTeams = getFootballTeams,
+       _getGroups = getGroups,
+       super(const RegisterState());
 
   final RegisterStudent _register;
   final GetGrades _getGrades;
   final GetFootballTeams _getFootballTeams;
+  final GetRegistrationGroups _getGroups;
 
   Future<void> loadGrades() async {
     final result = await _getGrades(const NoParams());
@@ -77,11 +87,19 @@ class RegisterCubit extends Cubit<RegisterState> {
     ));
   }
 
+  Future<void> loadGroups(String gradeId) async {
+    emit(state.copyWith(groups: const [], status: FormStatus.initial));
+    final result = await _getGroups(gradeId);
+    final groups = result.valueOrNull;
+    if (groups != null) emit(state.copyWith(groups: groups));
+  }
+
   Future<void> submit({
     required String fullName,
     required String phone,
     required String password,
     required String gradeId,
+    required String groupId,
     String egyptianFootballTeamId = '',
     String internationalFootballTeamId = '',
     required String nationalId,
@@ -102,6 +120,7 @@ class RegisterCubit extends Cubit<RegisterState> {
         phone: phone,
         password: password,
         gradeId: gradeId,
+        groupId: groupId,
         egyptianFootballTeamId: egyptianFootballTeamId,
         internationalFootballTeamId: internationalFootballTeamId,
         nationalId: nationalId,
@@ -118,8 +137,8 @@ class RegisterCubit extends Cubit<RegisterState> {
     result.fold(
       onFailure: (f) =>
           emit(state.copyWith(status: FormStatus.failure, failure: f)),
-      onSuccess: (u) =>
-          emit(state.copyWith(status: FormStatus.success, user: u)),
+      onSuccess: (receipt) =>
+          emit(state.copyWith(status: FormStatus.success, receipt: receipt)),
     );
   }
 }

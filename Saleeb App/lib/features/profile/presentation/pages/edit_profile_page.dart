@@ -11,18 +11,8 @@ import 'package:saleeb_app/core/widgets/saleeb_header.dart';
 import 'package:saleeb_app/core/widgets/saleeb_text_field.dart';
 import 'package:saleeb_app/features/auth/presentation/bloc/auth_bloc.dart';
 import 'package:saleeb_app/features/profile/domain/entities/student_profile.dart';
+import 'package:saleeb_app/features/profile/domain/talent_catalog.dart';
 import 'package:saleeb_app/features/profile/presentation/cubit/profile_cubit.dart';
-
-const _allTalents = [
-  'موسيقى',
-  'رسم',
-  'رياضة',
-  'تمثيل',
-  'تصوير',
-  'برمجة',
-  'كتابة',
-  'ترتيل',
-];
 
 class EditProfilePage extends StatefulWidget {
   const EditProfilePage({required this.profile, super.key});
@@ -124,10 +114,10 @@ class _EditProfilePageState extends State<EditProfilePage> {
                 spacing: 8,
                 runSpacing: 8,
                 children: [
-                  for (final t in _allTalents)
+                  for (final t in studentHobbyEmojis.keys)
                     FilterChip(
                       label: Text(
-                        t,
+                        studentHobbyLabel(t),
                         style: AppText.chip.copyWith(
                           color: _talents.contains(t)
                               ? AppColors.white

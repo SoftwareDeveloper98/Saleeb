@@ -1,6 +1,7 @@
 using Microsoft.EntityFrameworkCore;
 using System.ComponentModel.DataAnnotations;
 using System.Security.Cryptography;
+using System.Text.Json;
 
 namespace Saleeb.Application.Features;
 
@@ -8,6 +9,8 @@ public interface IAccountsService
 {
     Task<PagedResult<AccountRowDto>> List(PageQuery p, string? role, Guid? familyId, Guid? groupId, bool? active, CancellationToken ct);
     Task<AccountDetailDto> Get(Guid id, CancellationToken ct);
+    Task<List<PendingStudentRegistrationDto>> PendingStudentRegistrations(Guid? familyId, Guid? groupId, CancellationToken ct);
+    Task<ApiResult> ReviewStudentRegistration(Guid id, RegistrationReviewRequest r, CancellationToken ct);
     Task<ApiResult> Create(CreateAccountRequest r, CancellationToken ct);
     Task<AccountDetailDto> Update(Guid id, UpdateAccountRequest r, CancellationToken ct);
     Task<ApiResult> SetStatus(Guid id, StatusRequest r, CancellationToken ct);
@@ -25,17 +28,21 @@ public sealed class AccountsService : ServiceBase, IAccountsService
  private readonly IAccessService _a;
  private readonly IPasswordService _pw;
  private readonly IAuthStateCache _auth;
- private readonly PermissionWorkspaceStore _store;
+    private readonly PermissionWorkspaceStore _store;
+    private readonly IPointsService _points;
+    private const int StudentRegistrationBonus = 50;
 
-    public AccountsService(IAppDbContext db, IAccessService a, IPasswordService pw, IAuthStateCache auth, PermissionWorkspaceStore store) { _db = db; _a = a; _pw = pw; _auth = auth; _store = store; }
+    public AccountsService(IAppDbContext db, IAccessService a, IPasswordService pw, IAuthStateCache auth, PermissionWorkspaceStore store, IPointsService points) { _db = db; _a = a; _pw = pw; _auth = auth; _store = store; _points = points; }
 
 
     private static readonly Dictionary<string, System.Linq.Expressions.Expression<Func<User, object?>>> Sort = new() { ["fullName"] = u => u.FullName, ["createdAt"] = u => u.CreatedAt, ["role"] = u => u.Role, ["joinedAt"] = u => u.JoinedAt };
+    private static List<string> ParseTalents(string? json) { try { return string.IsNullOrWhiteSpace(json) ? new() : JsonSerializer.Deserialize<List<string>>(json) ?? new(); } catch (JsonException) { return new(); } }
 
     public async Task<PagedResult<AccountRowDto>> List(PageQuery p, string? role, Guid? familyId, Guid? groupId, bool? active, CancellationToken ct)
     {
         await _a.RequirePermissionAsync("accounts.view", familyId, ct);
         var q = await VisibleUsersAsync(familyId, ct);
+        q = q.Where(u => u.Status != "pending"); // pending student registrations live in the scoped review queue
         if (!string.IsNullOrWhiteSpace(role)) q = q.Where(u => u.Role == role);
         if (active.HasValue) q = q.Where(u => (u.Status == "active") == active.Value);
         if (groupId.HasValue) { var now = DateTime.UtcNow; q = q.Where(u => _db.GroupAssignments.Any(a => a.UserId == u.Id && a.GroupId == groupId && (a.To == null || a.To > now))); }
@@ -67,7 +74,123 @@ public sealed class AccountsService : ServiceBase, IAccountsService
         var famName = famId.HasValue ? await _db.Families.Where(f => f.Id == famId).Select(f => f.Name).FirstOrDefaultAsync(ct) ?? "" : "";
         var custom = await _store.GetCustomRolesAsync(ct);
         var row = new AccountRowDto(u.Id, u.Username ?? u.LegacyCode, u.FullName, u.Role, u.Status == "active", u.Email, u.Phone, famId, famName, groups.Select(g => g.Name).ToList(), u.MustChangePassword, u.JoinedAt, custom.Assignments.GetValueOrDefault(id.ToString()));
-        return new AccountDetailDto(row, u.DisplayName, u.Avatar, u.BirthDate, showNid ? u.NationalId : null, groups.Select(g => g.Id).ToList(), u.GuardianName, u.GuardianPhone, u.ConfessionFather, u.ConfessionChurch, u.IsDeacon, u.Bio, u.FatherPhone, u.MotherPhone, row.CustomRoleId, u.BioEn, u.ConfessionFatherEn, u.ConfessionChurchEn, u.WhatsAppPhone, u.OutsideArea, u.RegistrationNotes ?? u.Bio, new AccountAddressDto(u.AddressBuilding, u.AddressStreet, u.AddressBranchesFrom, u.AddressLandmark, u.AddressFloor, u.AddressApartment), u.ServiceClass, u.ServiceClassYear);
+        return new AccountDetailDto(row, u.DisplayName, u.Avatar, u.BirthDate, showNid ? u.NationalId : null, groups.Select(g => g.Id).ToList(), u.GuardianName, u.GuardianPhone, u.ConfessionFather, u.ConfessionChurch, u.IsDeacon, u.Bio, u.FatherPhone, u.MotherPhone, row.CustomRoleId, u.BioEn, u.ConfessionFatherEn, u.ConfessionChurchEn, u.WhatsAppPhone, u.OutsideArea, u.RegistrationNotes ?? u.Bio, new AccountAddressDto(u.AddressBuilding, u.AddressStreet, u.AddressBranchesFrom, u.AddressLandmark, u.AddressFloor, u.AddressApartment), u.ServiceClass, u.ServiceClassYear, ParseTalents(u.TalentsJson));
+    }
+
+    public async Task<List<PendingStudentRegistrationDto>> PendingStudentRegistrations(Guid? familyId, Guid? groupId, CancellationToken ct)
+    {
+        var scope = await _a.ScopeAsync(ct);
+        if (scope.IsStudent) throw ApiException.Forbidden();
+        if (familyId.HasValue) await _a.EnsureFamilyAsync(familyId.Value, ct);
+        var now = DateTime.UtcNow;
+        var q = from u in _db.Users
+                join a in _db.GroupAssignments on u.Id equals a.UserId
+                join g in _db.Groups on a.GroupId equals g.Id
+                join st in _db.Stages on g.StageId equals st.Id
+                join f in _db.Families on g.FamilyId equals f.Id
+                where u.Role == Roles.Student && u.Status == "pending" && a.AssignmentRole == "student" && (a.To == null || a.To > now)
+                select new { User = u, Assignment = a, Group = g, Stage = st, Family = f };
+        if (scope.IsAdmin)
+        {
+            if (familyId.HasValue) q = q.Where(x => x.Family.Id == familyId.Value);
+        }
+        else if (scope.Role == Roles.Secretary)
+        {
+            var familyIds = scope.FamilyIds;
+            q = q.Where(x => familyIds.Contains(x.Family.Id));
+            if (familyId.HasValue) q = q.Where(x => x.Family.Id == familyId.Value);
+        }
+        else
+        {
+            var groupIds = scope.GroupIds;
+            q = q.Where(x => groupIds.Contains(x.Group.Id));
+            if (familyId.HasValue) q = q.Where(x => x.Family.Id == familyId.Value);
+        }
+        if (groupId.HasValue) q = q.Where(x => x.Group.Id == groupId.Value);
+        var rows = await q.OrderBy(x => x.User.JoinedAt).Take(300).ToListAsync(ct);
+        var result = new List<PendingStudentRegistrationDto>(rows.Count);
+        foreach (var x in rows)
+        {
+            await _a.RequirePermissionAsync("accounts.review_registrations", x.Family.Id, ct);
+            var canSeeNationalId = await _a.CanPermitAsync("accounts.view_national_id", x.Family.Id, ct);
+            result.Add(new PendingStudentRegistrationDto(
+                x.User.Id, x.User.FullName, x.User.Phone ?? "", canSeeNationalId ? x.User.NationalId : null,
+                x.User.JoinedAt, x.Family.Id, x.Family.Name, x.Stage.Id, x.Stage.Name, x.Group.Id, x.Group.Name,
+                x.User.GuardianName, x.User.GuardianPhone, x.User.FatherPhone, x.User.MotherPhone,
+                x.User.ConfessionFather, x.User.ConfessionChurch, x.User.IsDeacon, x.User.OutsideArea,
+                x.User.WhatsAppPhone, x.User.RegistrationNotes));
+        }
+        return result;
+    }
+
+    public async Task<ApiResult> ReviewStudentRegistration(Guid id, RegistrationReviewRequest r, CancellationToken ct)
+    {
+        var scope = await _a.ScopeAsync(ct);
+        if (scope.IsStudent) throw ApiException.Forbidden();
+        var user = await _db.Users.FirstOrDefaultAsync(u => u.Id == id && u.Role == Roles.Student && u.Status == "pending", ct)
+            ?? throw ApiException.NotFound("Pending student registration");
+        var now = DateTime.UtcNow;
+        var placement = await (from a in _db.GroupAssignments
+                               join g in _db.Groups on a.GroupId equals g.Id
+                               join st in _db.Stages on g.StageId equals st.Id
+                               where a.UserId == id && a.AssignmentRole == "student" && (a.To == null || a.To > now)
+                               select new { a.GroupId, g.FamilyId, g.StageId }).FirstOrDefaultAsync(ct)
+            ?? throw ApiException.Conflict("The pending registration has no active class assignment.", "registration_unassigned");
+        await _a.EnsureFamilyAsync(placement.FamilyId, ct);
+        await _a.RequirePermissionAsync("accounts.review_registrations", placement.FamilyId, ct);
+        if (!scope.IsAdmin)
+        {
+            var responsible = scope.Role switch
+            {
+                Roles.Secretary => scope.FamilyIds.Contains(placement.FamilyId),
+                Roles.AssistantSecretary => scope.GroupIds.Contains(placement.GroupId) &&
+                    (await _db.StageAssignments.AnyAsync(a => a.UserId == scope.UserId && a.StageId == placement.StageId && (a.To == null || a.To > now), ct) ||
+                     await _db.GroupAssignments.AnyAsync(a => a.UserId == scope.UserId && a.GroupId == placement.GroupId && a.AssignmentRole == "assistant_secretary" && (a.To == null || a.To > now), ct)),
+                Roles.Servant => await _db.GroupAssignments.AnyAsync(a => a.UserId == scope.UserId && a.GroupId == placement.GroupId && a.AssignmentRole == "servant" && (a.To == null || a.To > now), ct),
+                _ => false
+            };
+            if (!responsible) throw ApiException.NotFound("Pending student registration");
+        }
+        var reason = string.IsNullOrWhiteSpace(r.RejectionReason) ? null : r.RejectionReason.Trim();
+        if (!r.Approve && reason == null) throw ApiException.Validation("rejectionReason", "A reason is required when rejecting a registration.");
+        if (reason?.Length > 500) throw ApiException.Validation("rejectionReason", "The reason cannot exceed 500 characters.");
+        user.Status = r.Approve ? "active" : "rejected";
+        user.RegistrationRejectionReason = r.Approve ? null : reason;
+        user.RegistrationReviewedBy = scope.UserId;
+        user.RegistrationReviewedAt = now;
+        user.CredentialVersion++;
+        user.UpdatedBy = scope.UserId;
+        _db.AuditLogs.Add(new AuditLog
+        {
+            ActorId = scope.UserId,
+            Action = r.Approve ? "student.registration.approve" : "student.registration.reject",
+            Entity = "User",
+            EntityId = user.Id.ToString(),
+            Detail = r.Approve ? $"family:{placement.FamilyId};group:{placement.GroupId}" : $"family:{placement.FamilyId};group:{placement.GroupId};reason:{reason}"
+        });
+        await using var transaction = await _db.Database.BeginTransactionAsync(ct);
+        if (r.Approve)
+        {
+            // The bonus is part of the approval transaction, never the public/pending registration.
+            // SourceType + SourceId are uniquely constrained for this reward to prevent double-crediting.
+            await _points.AwardAsync(
+                placement.FamilyId,
+                user.Id,
+                StudentRegistrationBonus,
+                "مكافأة التسجيل بعد الموافقة",
+                "registration_bonus",
+                user.Id,
+                scope.UserId,
+                ct,
+                "Registration bonus after approval");
+        }
+        else
+        {
+            await _db.SaveChangesAsync(ct);
+        }
+        await transaction.CommitAsync(ct);
+        _auth.Invalidate(user.Id);
+        return NoContent();
     }
 
     public async Task<ApiResult> Create(CreateAccountRequest r, CancellationToken ct)
@@ -76,6 +199,11 @@ public sealed class AccountsService : ServiceBase, IAccountsService
         await _a.EnsureFamilyAsync(r.FamilyId, ct);
         await _a.RequirePermissionAsync("accounts.create_" + (r.Role == Roles.AssistantSecretary ? "assistant" : r.Role), r.FamilyId, ct);
         if (_a.Role != Roles.Admin && Roles.Rank(_a.Role) <= Roles.Rank(r.Role)) throw ApiException.Forbidden("You can only create accounts below your own role.");
+        if (r.Role == Roles.Secretary && _a.Role != Roles.Admin) throw ApiException.Forbidden("Only a system administrator may appoint a family secretary.");
+        if (r.Role == Roles.Servant && _a.Role != Roles.Admin && _a.Role != Roles.AssistantSecretary) throw ApiException.Forbidden("Only an assistant secretary may add servants.");
+        if (r.Role == Roles.Student && _a.Role != Roles.Admin && _a.Role != Roles.Servant) throw ApiException.Forbidden("Students are registered publicly or added by their assigned servant.");
+        if (r.Role == Roles.Secretary && await _db.FamilyMembers.AnyAsync(m => m.FamilyId == r.FamilyId && m.RoleInFamily == Roles.Secretary, ct))
+            throw ApiException.Conflict("This family already has a secretary.", "family_secretary_exists");
         var phone = r.Phone.Trim();
         if (await _db.Users.AnyAsync(u => u.Phone == phone, ct)) throw ApiException.Conflict("This phone number is already registered.", "duplicate_phone");
         if (!string.IsNullOrWhiteSpace(r.Email) && await _db.Users.AnyAsync(u => u.Email == r.Email, ct)) throw ApiException.Conflict("This email is already registered.", "duplicate_email");
@@ -100,13 +228,28 @@ public sealed class AccountsService : ServiceBase, IAccountsService
         }
         var nationalId = await NationalIdRules.ResolveNewAsync(_db, r.NationalId, ct);
         var groupIds = (r.GroupIds ?? new()).Concat(r.GroupId.HasValue ? new[] { r.GroupId.Value } : Array.Empty<Guid>()).Distinct().ToList();
-        if (r.Role == Roles.Student && groupIds.Count > 1) throw ApiException.Validation("groupIds", "A student belongs to exactly one group.");
+        if (r.Role == Roles.Student && groupIds.Count != 1) throw ApiException.Validation("groupIds", "Choose exactly one class for the student.");
+        if (r.Role == Roles.Servant && groupIds.Count == 0) throw ApiException.Validation("groupIds", "Assign the servant to at least one class.");
+        if (r.Role == Roles.Secretary && groupIds.Count > 0) throw ApiException.Validation("groupIds", "A family secretary is not assigned to a class.");
         if (groupIds.Count > 0)
         {
-            var valid = await _db.Groups.CountAsync(g => groupIds.Contains(g.Id) && g.FamilyId == r.FamilyId, ct);
-            if (valid != groupIds.Count) throw ApiException.Validation("groupIds", "A group does not belong to this family.");
-            var s = await _a.ScopeAsync(ct);
-            if (!s.IsAdmin && s.Role != Roles.Secretary && groupIds.Any(g => !s.GroupIds.Contains(g))) throw ApiException.Forbidden("You can only add people to your own groups.");
+            var valid = await _db.Groups.CountAsync(g => groupIds.Contains(g.Id) && g.FamilyId == r.FamilyId && g.Status == "active", ct);
+            if (valid != groupIds.Count) throw ApiException.Validation("groupIds", "A class does not belong to this family or is inactive.");
+            var scope = await _a.ScopeAsync(ct);
+            if (!scope.IsAdmin && scope.Role != Roles.Secretary && groupIds.Any(g => !scope.GroupIds.Contains(g))) throw ApiException.Forbidden("You can only assign people to your responsible classes.");
+        }
+        var stageIds = (r.StageIds ?? new()).Distinct().ToList();
+        if (r.Role == Roles.AssistantSecretary)
+        {
+            stageIds.AddRange(await _db.Groups.Where(g => groupIds.Contains(g.Id) && g.FamilyId == r.FamilyId).Select(g => g.StageId).ToListAsync(ct));
+            stageIds = stageIds.Distinct().ToList();
+            if (stageIds.Count == 0) throw ApiException.Validation("stageIds", "Assign the assistant secretary to at least one academic year.");
+            var validStages = await _db.Stages.CountAsync(st => stageIds.Contains(st.Id) && st.FamilyId == r.FamilyId && st.Status == "active", ct);
+            if (validStages != stageIds.Count) throw ApiException.Validation("stageIds", "An academic year does not belong to this family or is inactive.");
+        }
+        else if (stageIds.Count > 0)
+        {
+            throw ApiException.Validation("stageIds", "Only assistant secretaries are assigned to academic years.");
         }
         string? generated = null; var pass = r.Password;
         if (string.IsNullOrWhiteSpace(pass)) { pass = Generate(); generated = pass; } else _pw.Validate(pass);
@@ -128,8 +271,9 @@ public sealed class AccountsService : ServiceBase, IAccountsService
         _db.Users.Add(u);
         _db.FamilyMembers.Add(new FamilyMember { FamilyId = r.FamilyId, UserId = u.Id, RoleInFamily = r.Role });
         var ar = r.Role == Roles.Student ? "student" : r.Role == Roles.Servant ? "servant" : "assistant_secretary";
-        foreach (var g in groupIds) _db.GroupAssignments.Add(new GroupAssignment { GroupId = g, UserId = u.Id, AssignmentRole = ar });
-        _db.AuditLogs.Add(new AuditLog { ActorId = _a.UserId, Action = "account.create", Entity = "User", EntityId = u.Id.ToString(), Detail = r.Role });
+        foreach (var g in groupIds) _db.GroupAssignments.Add(new GroupAssignment { GroupId = g, UserId = u.Id, AssignmentRole = ar, CreatedBy = _a.UserId });
+        foreach (var stageId in stageIds) _db.StageAssignments.Add(new StageAssignment { StageId = stageId, UserId = u.Id, CreatedBy = _a.UserId });
+        _db.AuditLogs.Add(new AuditLog { ActorId = _a.UserId, Action = "account.create", Entity = "User", EntityId = u.Id.ToString(), Detail = $"{r.Role};family:{r.FamilyId};stages:{string.Join(',', stageIds)};groups:{string.Join(',', groupIds)}" });
         await _db.SaveChangesAsync(ct);
         if (!string.IsNullOrEmpty(customRoleId)) await ApplyCustomRoleAsync(u.Id, customRoleId, ct);
         return Created($"api/v1/accounts/{u.Id}", new CreatedAccountDto(u.Id, u.Username ?? u.Phone!, u.FullName, u.Role, nationalId, generated));
@@ -155,6 +299,7 @@ public sealed class AccountsService : ServiceBase, IAccountsService
         if (r.ConfessionFather != null) u.ConfessionFather = Clean(r.ConfessionFather); if (r.ConfessionFatherEn != null) u.ConfessionFatherEn = Clean(r.ConfessionFatherEn);
         if (r.ConfessionChurch != null) u.ConfessionChurch = Clean(r.ConfessionChurch); if (r.ConfessionChurchEn != null) u.ConfessionChurchEn = Clean(r.ConfessionChurchEn);
         if (r.Bio != null) u.Bio = Clean(r.Bio); if (r.BioEn != null) u.BioEn = Clean(r.BioEn); if (r.IsDeacon != null) u.IsDeacon = r.IsDeacon.Value;
+        if (r.Talents != null) u.TalentsJson = JsonSerializer.Serialize(r.Talents.Where(t => !string.IsNullOrWhiteSpace(t)).Select(t => t.Trim()).Distinct().Take(50));
         if (r.OutsideArea != null) u.OutsideArea = r.OutsideArea.Value;
         if (r.WhatsAppPhone != null) u.WhatsAppPhone = Clean(r.WhatsAppPhone);
         if (r.RegistrationNotes != null) u.RegistrationNotes = Clean(r.RegistrationNotes);

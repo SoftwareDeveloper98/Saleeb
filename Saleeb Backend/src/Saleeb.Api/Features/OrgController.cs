@@ -116,6 +116,14 @@ public sealed class OrgController : ControllerBase
     public async Task<IActionResult> Unassign(Guid familyId, Guid groupId, Guid userId, [FromQuery] Guid? moveStudentsTo, CancellationToken ct) => (await _membership.Unassign(familyId, groupId, userId, moveStudentsTo, ct)).ToActionResult();
 
 
+    /// <summary>Assigns an assistant secretary to an academic year. Multiple assistants may cover the same year.</summary>
+    [HttpPost("families/{familyId:guid}/stages/{stageId:guid}/assistants/{assistantId:guid}")]
+    public async Task<IActionResult> AssignAssistantStage(Guid familyId, Guid stageId, Guid assistantId, CancellationToken ct) => (await _membership.AssignAssistantStage(familyId, stageId, assistantId, ct)).ToActionResult();
+
+    /// <summary>Ends an assistant secretary's academic-year assignment.</summary>
+    [HttpDelete("families/{familyId:guid}/stages/{stageId:guid}/assistants/{assistantId:guid}")]
+    public async Task<IActionResult> UnassignAssistantStage(Guid familyId, Guid stageId, Guid assistantId, CancellationToken ct) => (await _membership.UnassignAssistantStage(familyId, stageId, assistantId, ct)).ToActionResult();
+
     /// <summary>Whole organisation tree of a family (stages → groups with counts) for the dashboard.</summary>
     [HttpGet("families/{familyId:guid}/org/tree"), ProducesResponseType(typeof(List<OrgTreeStage>), 200)]
     public async Task<List<OrgTreeStage>> Tree(Guid familyId, CancellationToken ct) => await _membership.Tree(familyId, ct);

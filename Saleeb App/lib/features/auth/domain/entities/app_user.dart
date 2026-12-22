@@ -126,3 +126,28 @@ class GradeOption extends Equatable {
   @override
   List<Object?> get props => [id, name];
 }
+
+/// Public registration classes (groups) within a selected academic year.
+class RegistrationGroup extends Equatable {
+  const RegistrationGroup({required this.id, required this.name, this.nameEn});
+
+  final String id;
+  final String name;
+  final String? nameEn;
+
+  @override
+  List<Object?> get props => [id, name, nameEn];
+}
+
+/// A submitted student registration is pending and has no authenticated session.
+class RegistrationReceipt extends Equatable {
+  const RegistrationReceipt({required this.id, required this.fullName, required this.nationalId, required this.status});
+
+  final String id;
+  final String fullName;
+  final String nationalId;
+  final String status;
+
+  @override
+  List<Object?> get props => [id, fullName, nationalId, status];
+}

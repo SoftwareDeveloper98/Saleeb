@@ -44,8 +44,12 @@ public class User : BaseEntity
     public string? Username { get; set; }
     public string PasswordHash { get; set; } = "";
     public bool MustChangePassword { get; set; }
-    public string Status { get; set; } = "active"; // active | inactive | suspended
+    public string Status { get; set; } = "active"; // active | inactive | suspended | pending | rejected
+    public string? RegistrationRejectionReason { get; set; }
+    public Guid? RegistrationReviewedBy { get; set; }
+    public DateTime? RegistrationReviewedAt { get; set; }
     public string? Avatar { get; set; }
+    public string? PendingAvatar { get; set; }
     public DateTime? BirthDate { get; set; }
     public string? NationalId { get; set; }
     public string? Bio { get; set; }
@@ -116,6 +120,15 @@ public class FamilyMember : BaseEntity
 public class Stage : BaseEntity { public Guid FamilyId { get; set; } public string Name { get; set; } = ""; public string? NameEn { get; set; } public int Order { get; set; } public string Status { get; set; } = "active"; /* active | inactive | archived */ }
 
 public class Group : BaseEntity { public Guid StageId { get; set; } public Guid FamilyId { get; set; } public string Name { get; set; } = ""; public string? NameEn { get; set; } public int Order { get; set; } public string Status { get; set; } = "active"; /* active | inactive | archived */ }
+
+/// <summary>Assistant Amin responsibility over one academic year (Stage); multiple assistants per stage are allowed.</summary>
+public class StageAssignment : BaseEntity
+{
+    public Guid StageId { get; set; }
+    public Guid UserId { get; set; }
+    public DateTime From { get; set; } = DateTime.UtcNow;
+    public DateTime? To { get; set; }
+}
 
 public class GroupAssignment : BaseEntity
 {

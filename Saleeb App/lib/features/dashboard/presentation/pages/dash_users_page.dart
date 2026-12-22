@@ -14,7 +14,6 @@ import 'package:saleeb_app/core/widgets/saleeb_buttons.dart';
 import 'package:saleeb_app/features/auth/domain/entities/app_user.dart';
 import 'package:saleeb_app/features/community/presentation/widgets/post_widgets.dart';
 import 'package:saleeb_app/features/dashboard/domain/user_admin.dart';
-import 'package:saleeb_app/features/accounts/domain/user_profile.dart';
 import 'package:saleeb_app/features/dashboard/presentation/widgets/dash_widgets.dart';
 
 String roleLabel(BuildContext c, ManagedUser u) {
@@ -33,6 +32,7 @@ class DashUsersPage extends StatefulWidget {
 class _DashUsersPageState extends State<DashUsersPage> {
   final _repo = sl<UserAdminRepository>();
   List<ManagedUser>? _users;
+  List<PendingStudentRegistration> _pendingRegistrations = const [];
   UserLookups? _lookups;
   Object? _error;
   int _tab = 0;
@@ -48,11 +48,13 @@ class _DashUsersPageState extends State<DashUsersPage> {
     final me = context.me;
     final r = await _repo.list(me);
     final l = await _repo.lookups();
+    final pending = await _repo.pendingRegistrations(me);
     if (!mounted) return;
     setState(() {
       _users = r.valueOrNull;
       _error = r.failureOrNull;
       _lookups = l.valueOrNull;
+      _pendingRegistrations = pending.valueOrNull ?? const [];
     });
   }
 
@@ -84,6 +86,37 @@ class _DashUsersPageState extends State<DashUsersPage> {
     } else {
       showAppSnackSafe(context, context.t(doneKey));
     }
+    await _load();
+  }
+
+  Future<void> _reviewPending(PendingStudentRegistration item, {required bool approve}) async {
+    String? reason;
+    if (approve) {
+      if (!await AppDialogs.confirm(context, title: context.t('users.approveRegistration'), message: context.t('users.approveRegistrationConfirm', {'name': item.fullName}), confirmLabel: context.t('users.approve'))) return;
+    } else {
+      final controller = TextEditingController();
+      reason = await showDialog<String>(
+        context: context,
+        builder: (ctx) => AlertDialog(
+          title: Text(ctx.t('users.rejectRegistration')),
+          content: TextField(controller: controller, autofocus: true, maxLength: 500, maxLines: 3, decoration: InputDecoration(labelText: ctx.t('users.rejectionReason'))),
+          actions: [
+            TextButton(onPressed: () => Navigator.pop(ctx), child: Text(ctx.t('common.cancel'))),
+            FilledButton(onPressed: () { if (controller.text.trim().isNotEmpty) Navigator.pop(ctx, controller.text.trim()); }, child: Text(ctx.t('users.reject'))),
+          ],
+        ),
+      );
+      controller.dispose();
+      if (reason == null || !mounted) return;
+    }
+    final result = await _repo.reviewRegistration(context.me, item.id, approve: approve, rejectionReason: reason);
+    if (!mounted) return;
+    final failure = result.failureOrNull;
+    if (failure != null) {
+      showFailure(context, failure);
+      return;
+    }
+    showAppSnackSafe(context, context.t(approve ? 'users.registrationApproved' : 'users.registrationRejected'));
     await _load();
   }
 
@@ -167,6 +200,51 @@ class _DashUsersPageState extends State<DashUsersPage> {
               onSelectionChanged: (v) => setState(() => _tab = v.first),
             ),
           ),
+        if (tab == 0 && _pendingRegistrations.isNotEmpty) ...[
+          Card(
+            child: Padding(
+              padding: const EdgeInsets.all(12),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text('${context.t('users.pendingRegistrations')} (${_pendingRegistrations.length})', style: AppText.h3),
+                  const SizedBox(height: 8),
+                  for (final p in _pendingRegistrations)
+                    Card(
+                      color: AppColors.cream,
+                      child: ExpansionTile(
+                        leading: const Icon(Icons.hourglass_top_rounded, color: AppColors.warning),
+                        title: Text(p.fullName),
+                        subtitle: Text('${p.phone} · ${p.familyName} · ${p.stageName} / ${p.groupName}'),
+                        childrenPadding: const EdgeInsetsDirectional.fromSTEB(16, 0, 16, 12),
+                        children: [
+                          for (final line in <String>[
+                            if (p.nationalId != null) '${context.t('auth.nationalId')}: ${p.nationalId}',
+                            if (p.guardianName?.isNotEmpty == true) '${context.t('users.guardianName')}: ${p.guardianName}',
+                            if (p.guardianPhone?.isNotEmpty == true) '${context.t('users.guardianPhone')}: ${p.guardianPhone}',
+                            if (p.fatherPhone?.isNotEmpty == true) '${context.t('auth.fatherPhone')}: ${p.fatherPhone}',
+                            if (p.motherPhone?.isNotEmpty == true) '${context.t('auth.motherPhone')}: ${p.motherPhone}',
+                            if (p.confessionFather?.isNotEmpty == true) '${context.t('auth.confessionFather')}: ${p.confessionFather}',
+                            if (p.confessionChurch?.isNotEmpty == true) '${context.t('auth.confessionChurch')}: ${p.confessionChurch}',
+                            '${context.t('auth.isDeacon')}: ${context.t(p.isDeacon ? 'common.yes' : 'common.no')}',
+                            '${context.t('auth.outsideArea')}: ${context.t(p.outsideArea ? 'common.yes' : 'common.no')}',
+                            if (p.whatsAppPhone?.isNotEmpty == true) '${context.t('auth.whatsAppPhone')}: ${p.whatsAppPhone}',
+                            if (p.registrationNotes?.isNotEmpty == true) '${context.t('auth.registrationNotes')}: ${p.registrationNotes}',
+                          ])
+                            Align(alignment: AlignmentDirectional.centerStart, child: Padding(padding: const EdgeInsets.symmetric(vertical: 2), child: Text(line))),
+                          const SizedBox(height: 10),
+                          Wrap(spacing: 8, children: [
+                            FilledButton.icon(onPressed: () => _reviewPending(p, approve: true), icon: const Icon(Icons.check_rounded), label: Text(context.t('users.approve'))),
+                            OutlinedButton.icon(onPressed: () => _reviewPending(p, approve: false), icon: const Icon(Icons.close_rounded), label: Text(context.t('users.reject'))),
+                          ]),
+                        ],
+                      ),
+                    ),
+                ],
+              ),
+            ),
+          ),
+        ],
         if (tab == 0)
           PagedTable<ManagedUser>(
             rows: shownStudents,

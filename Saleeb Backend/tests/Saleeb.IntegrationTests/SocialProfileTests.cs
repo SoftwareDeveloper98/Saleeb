@@ -27,22 +27,51 @@ public class SocialProfileTests
         Assert.Equal(HttpStatusCode.NotFound, (await other.GetAsync($"/api/v1/users/{_t.StuA1}/profile")).StatusCode);
     }
 
-    [Fact] public async Task Student_edit_is_limited_by_the_published_layout_and_other_fields_are_untouched()
+    [Fact] public async Task Student_avatar_requires_approval_from_an_assigned_servant()
     {
-        var s = await _t.ClientAsync(_t.StuA1); var sec = await _t.ClientAsync(_t.SecA);
-        Assert.Equal(HttpStatusCode.OK, (await s.PutAsJsonAsync("/api/v1/me/profile", new { bio = "hello" })).StatusCode);
+        var student = await _t.ClientAsync(_t.StuA1);
+        var upload = await student.PostAsJsonAsync("/api/v1/me/profile/avatar-request", new { avatar = "uploads/student-avatar.jpg" });
+        Assert.Equal(HttpStatusCode.OK, upload.StatusCode);
+        var own = await (await student.GetAsync($"/api/v1/users/{_t.StuA1}/profile")).J();
+        Assert.Equal("uploads/student-avatar.jpg", own.GetProperty("pendingAvatar").GetString());
+        Assert.NotEqual("uploads/student-avatar.jpg", own.GetProperty("avatar").GetString());
 
-        var layout = new { layout = new { editable = new[] { "picture" }, bioMaxLength = 10 } };
-        Assert.Equal(HttpStatusCode.OK, (await sec.PutAsJsonAsync($"/api/v1/families/{_t.FamA}/profile-layout/draft", layout)).StatusCode);
-        Assert.Equal(HttpStatusCode.OK, (await sec.PostAsync($"/api/v1/families/{_t.FamA}/profile-layout/publish", null)).StatusCode);
+        var servant = await _t.ClientAsync(_t.ServA1);
+        var queue = await (await servant.GetAsync("/api/v1/profile/avatar-requests")).J();
+        Assert.Contains(queue.EnumerateArray(), x => x.GetProperty("studentId").GetGuid() == _t.StuA1);
+        var approve = await servant.PostAsJsonAsync($"/api/v1/profile/avatar-requests/{_t.StuA1}/review", new { approve = true });
+        Assert.Equal(HttpStatusCode.OK, approve.StatusCode);
+        own = await (await student.GetAsync($"/api/v1/users/{_t.StuA1}/profile")).J();
+        Assert.Equal("uploads/student-avatar.jpg", own.GetProperty("avatar").GetString());
+        Assert.True(!own.TryGetProperty("pendingAvatar", out var pending) || pending.ValueKind == System.Text.Json.JsonValueKind.Null);
 
-        Assert.Equal(HttpStatusCode.Forbidden, (await s.PutAsJsonAsync("/api/v1/me/profile", new { bio = "no longer editable" })).StatusCode);
-        Assert.Equal(HttpStatusCode.Forbidden, (await s.PutAsJsonAsync("/api/v1/me/profile", new { displayName = "x" })).StatusCode);
-        Assert.Equal("hello", (await (await s.GetAsync("/api/v1/me/profile")).J()).GetProperty("bio").GetString());
-        // a student cannot edit the layout
-        Assert.Equal(HttpStatusCode.Forbidden, (await s.PutAsJsonAsync($"/api/v1/families/{_t.FamA}/profile-layout/draft", layout)).StatusCode);
-        // another family's secretary cannot either
-        var other = await _t.ClientAsync(_t.SecB);
-        Assert.Equal(HttpStatusCode.NotFound, (await other.PutAsJsonAsync($"/api/v1/families/{_t.FamA}/profile-layout/draft", layout)).StatusCode);
+        await student.PostAsJsonAsync("/api/v1/me/profile/avatar-request", new { avatar = "uploads/second-avatar.jpg" });
+        var otherServant = await _t.ClientAsync(_t.ServA2);
+        Assert.Equal(HttpStatusCode.NotFound, (await otherServant.PostAsJsonAsync($"/api/v1/profile/avatar-requests/{_t.StuA1}/review", new { approve = true })).StatusCode);
+    }
+
+    [Fact] public async Task Students_can_update_only_their_bio_and_assigned_servants_can_edit_their_accounts()
+    {
+        var student = await _t.ClientAsync(_t.StuA1);
+        var bioEdit = await student.PutAsJsonAsync("/api/v1/me/profile/bio", new { phraseIds = new[] { "reading" }, isArabic = false });
+        Assert.Equal(HttpStatusCode.OK, bioEdit.StatusCode);
+        var ownProfile = await (await student.GetAsync($"/api/v1/users/{_t.StuA1}/profile")).J();
+        Assert.Equal("I enjoy reading and discovering stories.", ownProfile.GetProperty("bio").GetString());
+        Assert.Equal(HttpStatusCode.BadRequest, (await student.PutAsJsonAsync("/api/v1/me/profile/bio", new { phraseIds = new[] { "arbitrary free text" }, isArabic = false })).StatusCode);
+        var selfSocialEdit = await student.PutAsJsonAsync("/api/v1/me/profile", new { bio = "self edit attempt", fullName = "Should Not Change" });
+        Assert.Equal(HttpStatusCode.Forbidden, selfSocialEdit.StatusCode);
+        var selfAccountEdit = await student.PutAsJsonAsync($"/api/v1/accounts/{_t.StuA1}", new { fullName = "Changed By Student" });
+        Assert.Equal(HttpStatusCode.Forbidden, selfAccountEdit.StatusCode);
+
+        var servant = await _t.ClientAsync(_t.ServA1);
+        var editStudent = await servant.PutAsJsonAsync($"/api/v1/accounts/{_t.StuA1}", new { fullName = "Updated By Assigned Servant", talents = new[] { "singing", "cycling" } });
+        Assert.Equal(HttpStatusCode.OK, editStudent.StatusCode);
+        var edited = await editStudent.J();
+        Assert.Equal("Updated By Assigned Servant", edited.GetProperty("displayName").GetString());
+        Assert.Equal(new[] { "singing", "cycling" }, edited.GetProperty("talents").EnumerateArray().Select(x => x.GetString()).ToArray());
+
+        // A servant cannot edit a student outside the servant's assigned group.
+        var otherServant = await _t.ClientAsync(_t.ServA2);
+        Assert.Equal(HttpStatusCode.NotFound, (await otherServant.PutAsJsonAsync($"/api/v1/accounts/{_t.StuA1}", new { fullName = "Out Of Scope" })).StatusCode);
     }
 }

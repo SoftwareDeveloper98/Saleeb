@@ -16,6 +16,7 @@ public class AppDbContext : DbContext, IAppDbContext
     public DbSet<Family> Families => Set<Family>();
     public DbSet<FamilyMember> FamilyMembers => Set<FamilyMember>();
     public DbSet<Stage> Stages => Set<Stage>();
+    public DbSet<StageAssignment> StageAssignments => Set<StageAssignment>();
     public DbSet<Group> Groups => Set<Group>();
     public DbSet<GroupAssignment> GroupAssignments => Set<GroupAssignment>();
     public DbSet<RefreshToken> RefreshTokens => Set<RefreshToken>();
@@ -116,7 +117,9 @@ public class AppDbContext : DbContext, IAppDbContext
             e.Property(x => x.Username).HasMaxLength(64);
             e.Property(x => x.PasswordHash).HasMaxLength(512);
             e.Property(x => x.Status).HasMaxLength(16);
+            e.Property(x => x.RegistrationRejectionReason).HasMaxLength(500);
             e.Property(x => x.Avatar).HasMaxLength(500);
+            e.Property(x => x.PendingAvatar).HasMaxLength(500);
             e.Property(x => x.NationalId).HasMaxLength(32);
             e.Property(x => x.WhatsAppPhone).HasMaxLength(32);
             e.Property(x => x.RegistrationNotes).HasMaxLength(500);
@@ -167,6 +170,7 @@ public class AppDbContext : DbContext, IAppDbContext
             e.HasOne<User>().WithMany().HasForeignKey(x => x.UserId).OnDelete(DeleteBehavior.Restrict);
             e.HasIndex(x => new { x.FamilyId, x.UserId });
             e.HasIndex(x => x.UserId);
+            e.HasIndex(x => x.FamilyId).IsUnique().HasFilter("[RoleInFamily] = 'secretary' AND [IsDeleted] = 0");
         });
         b.Entity<Stage>(e => { e.Property(x => x.Name).HasMaxLength(200).IsRequired(); e.Property(x => x.NameEn).HasMaxLength(200); e.Property(x => x.Status).HasMaxLength(20).HasDefaultValue("active"); e.HasOne<Family>().WithMany().HasForeignKey(x => x.FamilyId).OnDelete(DeleteBehavior.Restrict); e.HasIndex(x => new { x.FamilyId, x.Order }); });
         b.Entity<Group>(e =>
@@ -177,6 +181,13 @@ public class AppDbContext : DbContext, IAppDbContext
             e.HasOne<Stage>().WithMany().HasForeignKey(x => x.StageId).OnDelete(DeleteBehavior.Restrict);
             e.HasOne<Family>().WithMany().HasForeignKey(x => x.FamilyId).OnDelete(DeleteBehavior.Restrict);
             e.HasIndex(x => new { x.FamilyId, x.StageId });
+        });
+        b.Entity<StageAssignment>(e =>
+        {
+            e.HasOne<Stage>().WithMany().HasForeignKey(x => x.StageId).OnDelete(DeleteBehavior.Restrict);
+            e.HasOne<User>().WithMany().HasForeignKey(x => x.UserId).OnDelete(DeleteBehavior.Restrict);
+            e.HasIndex(x => new { x.StageId, x.UserId });
+            e.HasIndex(x => x.UserId);
         });
         b.Entity<GroupAssignment>(e =>
         {
@@ -224,6 +235,7 @@ public class AppDbContext : DbContext, IAppDbContext
             e.HasOne<User>().WithMany().HasForeignKey(x => x.StudentId).OnDelete(DeleteBehavior.Restrict);
             e.HasIndex(x => new { x.FamilyId, x.StudentId, x.CreatedAt });
             e.HasIndex(x => new { x.SourceType, x.SourceId });
+            e.HasIndex(x => x.SourceId).IsUnique().HasFilter("[SourceType] = 'registration_bonus' AND [SourceId] IS NOT NULL");
         });
         b.Entity<GamiCategory>(e => { e.Property(x => x.NameAr).HasMaxLength(200); e.Property(x => x.NameEn).HasMaxLength(200); e.HasOne<Family>().WithMany().HasForeignKey(x => x.FamilyId).OnDelete(DeleteBehavior.Restrict); });
         b.Entity<Competition>(e =>

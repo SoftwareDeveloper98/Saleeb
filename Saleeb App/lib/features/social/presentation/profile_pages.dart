@@ -42,6 +42,59 @@ class SocialProfilePage extends StatefulWidget {
   State<SocialProfilePage> createState() => _SocialProfilePageState();
 }
 
+const _bioPhrases = <String, String>{
+  'learning': 'social.bioPhrase.learning',
+  'helping': 'social.bioPhrase.helping',
+  'reading': 'social.bioPhrase.reading',
+  'art': 'social.bioPhrase.art',
+  'music': 'social.bioPhrase.music',
+  'sports': 'social.bioPhrase.sports',
+  'creating': 'social.bioPhrase.creating',
+  'friends': 'social.bioPhrase.friends',
+  'difference': 'social.bioPhrase.difference',
+  'nature': 'social.bioPhrase.nature',
+  'animals': 'social.bioPhrase.animals',
+  'puzzles': 'social.bioPhrase.puzzles',
+  'science': 'social.bioPhrase.science',
+  'building': 'social.bioPhrase.building',
+  'stories': 'social.bioPhrase.stories',
+  'photography': 'social.bioPhrase.photography',
+  'dancing': 'social.bioPhrase.dancing',
+  'football': 'social.bioPhrase.football',
+  'swimming': 'social.bioPhrase.swimming',
+  'cooking': 'social.bioPhrase.cooking',
+  'crafts': 'social.bioPhrase.crafts',
+  'languages': 'social.bioPhrase.languages',
+  'plants': 'social.bioPhrase.plants',
+  'home': 'social.bioPhrase.home',
+  'teamwork': 'social.bioPhrase.teamwork',
+  'kind': 'social.bioPhrase.kind',
+  'best': 'social.bioPhrase.best',
+  'meeting': 'social.bioPhrase.meeting',
+  'smiles': 'social.bioPhrase.smiles',
+  'family': 'social.bioPhrase.family',
+  'history': 'social.bioPhrase.history',
+  'brainGames': 'social.bioPhrase.brainGames',
+  'basketball': 'social.bioPhrase.basketball',
+  'running': 'social.bioPhrase.running',
+  'exploring': 'social.bioPhrase.exploring',
+  'technology': 'social.bioPhrase.technology',
+  'design': 'social.bioPhrase.design',
+  'singingTogether': 'social.bioPhrase.singingTogether',
+  'instruments': 'social.bioPhrase.instruments',
+  'performance': 'social.bioPhrase.performance',
+  'sharing': 'social.bioPhrase.sharing',
+  'community': 'social.bioPhrase.community',
+  'care': 'social.bioPhrase.care',
+  'reflection': 'social.bioPhrase.reflection',
+  'goals': 'social.bioPhrase.goals',
+  'resilience': 'social.bioPhrase.resilience',
+  'celebration': 'social.bioPhrase.celebration',
+  'bible': 'social.bioPhrase.bible',
+  'curious': 'social.bioPhrase.curious',
+  'everyday': 'social.bioPhrase.everyday',
+};
+
 class _SocialProfilePageState extends State<SocialProfilePage> {
   final SocialRepository _repo = sl<SocialRepository>();
   SocialProfile? _profile;
@@ -79,6 +132,27 @@ class _SocialProfilePageState extends State<SocialProfilePage> {
     if (f != null) showFailure(context, f);
     setState(() => _busy = false);
     await _load();
+  }
+
+  Future<void> _editStudentBio(SocialProfile p) async {
+    final current = p.bio.split('\n').toSet();
+    final initial = _bioPhrases.entries.where((entry) => current.contains(context.t(entry.value))).map((entry) => entry.key).toSet();
+    final bio = await showModalBottomSheet<String>(
+      context: context,
+      isScrollControlled: true,
+      backgroundColor: AppColors.ivory,
+      showDragHandle: true,
+      builder: (_) => _StudentBioBuilder(initialSelection: initial),
+    );
+    if (bio == null || !mounted) return;
+    final phraseIds = [for (final id in _bioPhrases.keys) if (bio.split('\n').contains(context.t(_bioPhrases[id]!))) id];
+    await _act(() => _repo.updateStudentBio(context.me, phraseIds, isArabic: context.isArabic));
+  }
+
+  Future<void> _requestAvatar() async {
+    final ref = await pickMedia(context);
+    if (ref == null || !mounted) return;
+    await _act(() => _repo.requestAvatar(context.me, ref));
   }
 
   Future<void> _addMedia() async {
@@ -250,11 +324,26 @@ class _SocialProfilePageState extends State<SocialProfilePage> {
           children: [
             Row(
               children: [
-                Expanded(child: SecondaryButton(label: t('social.editProfile'), onPressed: () => _editProfile(p))),
-                const SizedBox(width: 8),
+                if (!me.isStudent) ...[
+                  Expanded(child: SecondaryButton(label: t('social.editProfile'), onPressed: () => _editProfile(p))),
+                  const SizedBox(width: 8),
+                ],
                 Expanded(child: SecondaryButton(label: t('social.friends'), onPressed: () => context.pushGuarded(AppRoutes.friends))),
               ],
             ),
+            if (me.isStudent) ...[
+              const SizedBox(height: 8),
+              SecondaryButton(label: t('social.buildBio'), onPressed: _busy ? null : () => _editStudentBio(p)),
+              const SizedBox(height: 8),
+              if ((p.pendingAvatar ?? '').isNotEmpty)
+                Container(
+                  padding: const EdgeInsets.all(10),
+                  decoration: BoxDecoration(color: AppColors.gold.withValues(alpha: 0.16), borderRadius: BorderRadius.circular(14)),
+                  child: Row(children: [UserAvatar(name: me.displayName, imagePath: p.pendingAvatar, radius: 22), const SizedBox(width: 10), Expanded(child: Text(t('social.avatarAwaitingApproval'), style: AppText.body))]),
+                ),
+              const SizedBox(height: 8),
+              SecondaryButton(label: t((p.pendingAvatar ?? '').isNotEmpty ? 'social.replacePendingAvatar' : 'social.requestAvatar'), onPressed: _busy ? null : _requestAvatar),
+            ],
             const SizedBox(height: 8),
             if (_canPost) PrimaryButton(label: t('social.addMedia'), icon: Icons.add_photo_alternate_outlined, onPressed: _busy ? null : _addMedia),
           ],
@@ -406,6 +495,74 @@ class _CaptionDialogState extends State<_CaptionDialog> {
       TextButton(onPressed: () => Navigator.pop(context, _c.text), child: Text(context.t('feed.publish'))),
     ],
   );
+}
+
+class _StudentBioBuilder extends StatefulWidget {
+  const _StudentBioBuilder({required this.initialSelection});
+
+  final Set<String> initialSelection;
+
+  @override
+  State<_StudentBioBuilder> createState() => _StudentBioBuilderState();
+}
+
+class _StudentBioBuilderState extends State<_StudentBioBuilder> {
+  late final Set<String> _selected = {...widget.initialSelection};
+
+  String _bio(BuildContext context) => [for (final entry in _bioPhrases.entries) if (_selected.contains(entry.key)) context.t(entry.value)].join('\n');
+
+  @override
+  Widget build(BuildContext context) {
+    final bio = _bio(context);
+    return SafeArea(
+      child: SingleChildScrollView(
+        padding: const EdgeInsets.fromLTRB(18, 4, 18, 20),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            Text(context.t('social.bioBuilderTitle'), style: AppText.h2),
+            const SizedBox(height: 6),
+            Text(context.t('social.bioBuilderHint'), style: AppText.bodyMuted),
+            const SizedBox(height: 14),
+            Wrap(
+              spacing: 8,
+              runSpacing: 8,
+              children: [
+                for (final entry in _bioPhrases.entries)
+                  ChoiceChip(
+                    label: Text(context.t(entry.value)),
+                    selected: _selected.contains(entry.key),
+                    onSelected: (selected) => setState(() {
+                      if (selected && _selected.length >= 3) return;
+                      if (selected) {
+                        _selected.add(entry.key);
+                      } else {
+                        _selected.remove(entry.key);
+                      }
+                    }),
+                  ),
+              ],
+            ),
+            const SizedBox(height: 14),
+            Container(
+              padding: const EdgeInsets.all(14),
+              decoration: BoxDecoration(color: AppColors.white, borderRadius: BorderRadius.circular(14)),
+              child: Text(bio.isEmpty ? context.t('social.bioBuilderPreviewEmpty') : bio, style: bio.isEmpty ? AppText.bodyMuted : AppText.body),
+            ),
+            const SizedBox(height: 12),
+            Row(children: [
+              TextButton(onPressed: () => Navigator.pop(context, ''), child: Text(context.t('social.clearBio'))),
+              const Spacer(),
+              TextButton(onPressed: () => Navigator.pop(context), child: Text(context.t('common.cancel'))),
+              const SizedBox(width: 8),
+              Expanded(child: PrimaryButton(label: context.t('common.save'), onPressed: bio.isEmpty ? null : () => Navigator.pop(context, bio))),
+            ]),
+          ],
+        ),
+      ),
+    );
+  }
 }
 
 class _ProfileEdit {

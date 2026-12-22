@@ -62,6 +62,7 @@ import 'package:saleeb_app/features/community/presentation/pages/feed_page.dart'
 import 'package:saleeb_app/features/shop/presentation/student/shop_page.dart';
 import 'package:saleeb_app/features/shop/presentation/student/shop_detail_pages.dart';
 import 'package:saleeb_app/features/social/presentation/profile_pages.dart';
+import 'package:saleeb_app/features/social/presentation/avatar_approval_page.dart';
 import 'package:saleeb_app/features/community/presentation/pages/post_detail_page.dart';
 import 'package:saleeb_app/features/engagement/presentation/pages/events_pages.dart';
 import 'package:saleeb_app/features/settings/presentation/pages/more_pages.dart';
@@ -200,6 +201,7 @@ abstract final class AppRouter {
               register: sl<RegisterStudent>(),
               getGrades: sl<GetGrades>(),
               getFootballTeams: sl<GetFootballTeams>(),
+              getGroups: sl<GetRegistrationGroups>(),
             )..loadRegistrationOptions(),
             child: const RegisterPage(),
           ),
@@ -363,6 +365,7 @@ abstract final class AppRouter {
         GoRoute(path: AppRoutes.community, redirect: (_, _) => AppRoutes.feed),
         GoRoute(
           path: AppRoutes.editProfile,
+          redirect: (context, state) => context.me.isStudent ? AppRoutes.studentAccount : null,
           builder: (context, state) => EditAccountPage(view: state.extra! as MyAccountView),
         ),
         GoRoute(
@@ -500,6 +503,7 @@ abstract final class AppRouter {
         _page(AppRoutes.moderation, (_) => const ModerationManagementPage()),
         _page(AppRoutes.staffCommunity, (_) => const CommunityManagementPage()),
         _page(AppRoutes.staffProfileLayout, (_) => const ProfileLayoutAdminPage()),
+        _page(AppRoutes.staffAvatarReviews, (_) => const AvatarApprovalPage()),
 
         // ---------------- Servant shell ----------------
         StatefulShellRoute.indexedStack(

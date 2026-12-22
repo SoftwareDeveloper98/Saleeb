@@ -32,6 +32,10 @@ final class MissingGradeFailure extends AuthFailure {
   const MissingGradeFailure();
 }
 
+final class MissingGroupFailure extends AuthFailure {
+  const MissingGroupFailure();
+}
+
 final class MissingFootballTeamFailure extends AuthFailure {
   const MissingFootballTeamFailure();
 }
@@ -54,6 +58,14 @@ final class AccountNotFoundFailure extends AuthFailure {
 
 final class InvalidResetCodeFailure extends AuthFailure {
   const InvalidResetCodeFailure();
+}
+
+final class RegistrationPendingFailure extends AuthFailure {
+  const RegistrationPendingFailure();
+}
+
+final class RegistrationRejectedFailure extends AuthFailure {
+  const RegistrationRejectedFailure();
 }
 
 final class AccountDisabledFailure extends AuthFailure {

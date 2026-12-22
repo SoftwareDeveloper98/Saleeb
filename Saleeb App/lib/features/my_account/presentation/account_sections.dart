@@ -14,6 +14,7 @@ import 'package:saleeb_app/features/attendance/domain/repositories/attendance_re
 import 'package:saleeb_app/features/gamification/presentation/student/gami_student_pages.dart' show AchievementsGallery;
 import 'package:saleeb_app/features/my_account/domain/my_account_core.dart';
 import 'package:saleeb_app/features/my_account/domain/my_account_repository.dart';
+import 'package:saleeb_app/features/profile/domain/talent_catalog.dart';
 import 'package:saleeb_app/features/shop/domain/shop_repository.dart';
 import 'package:saleeb_app/features/shop/presentation/shop_ui.dart' show FamilyCurrencyChip;
 import 'package:saleeb_app/features/shop/presentation/student/shop_page.dart' show ShopRoutes;
@@ -83,7 +84,7 @@ class _Row extends StatelessWidget {
 
 /// Builds the card of one section from REAL data. Attendance, wallet,
 /// achievements and offers come from their own repositories; nothing is copied.
-Widget buildAccountSection(BuildContext context, ProfileSection s, MyAccountView v, {required VoidCallback onEdit, required VoidCallback onChanged}) {
+Widget buildAccountSection(BuildContext context, ProfileSection s, MyAccountView v, {required VoidCallback? onEdit, required VoidCallback onChanged}) {
   final l = v.layout;
   final ar = context.isArabic;
   switch (s) {
@@ -105,16 +106,16 @@ Widget buildAccountSection(BuildContext context, ProfileSection s, MyAccountView
     case ProfileSection.confession:
       return AccountCard(
         section: s,
-        trailing: l.canEdit(AccountField.confessionFather) || l.canEdit(AccountField.confessionChurch) ? IconButton(onPressed: onEdit, icon: const Icon(Icons.edit_outlined, size: 18)) : null,
+        trailing: onEdit != null && (l.canEdit(AccountField.confessionFather) || l.canEdit(AccountField.confessionChurch)) ? IconButton(onPressed: onEdit, icon: const Icon(Icons.edit_outlined, size: 18)) : null,
         child: Column(children: [_Row(context.t('acct.f.confessionFather'), v.confessionFather), _Row(context.t('acct.f.confessionChurch'), v.confessionChurch)]),
       );
     case ProfileSection.talents:
       final names = [
-        for (final id in v.talents) l.talents.where((t) => t.id == id).firstOrNull?.name(ar) ?? id,
+        for (final id in v.talents) l.talents.where((t) => t.id == id).firstOrNull?.label(ar) ?? studentHobbyLabel(id),
       ];
       return AccountCard(
         section: s,
-        trailing: l.canEdit(AccountField.talents) ? IconButton(onPressed: onEdit, icon: const Icon(Icons.edit_outlined, size: 18)) : null,
+        trailing: onEdit != null && l.canEdit(AccountField.talents) ? IconButton(onPressed: onEdit, icon: const Icon(Icons.edit_outlined, size: 18)) : null,
         child: names.isEmpty
             ? Text(context.t('acct.noTalents'), style: AppText.bodyMuted)
             : Wrap(spacing: 8, runSpacing: 8, children: [for (final n in names) Chip(label: Text(n, style: AppText.chip), backgroundColor: AppColors.goldSoft, side: BorderSide(color: AppColors.gold.withValues(alpha: 0.6)))]),

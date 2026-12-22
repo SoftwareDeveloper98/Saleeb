@@ -21,6 +21,14 @@ public sealed class AccountsController : ControllerBase
     public async Task<PagedResult<AccountRowDto>> List([FromQuery] PageQuery p, [FromQuery] string? role, [FromQuery] Guid? familyId, [FromQuery] Guid? groupId, [FromQuery] bool? active, CancellationToken ct) => await _svc.List(p, role, familyId, groupId, active, ct);
 
 
+    /// <summary>Student registrations awaiting review within the caller's family/group responsibility.</summary>
+    [HttpGet("pending-registrations"), ProducesResponseType(typeof(List<PendingStudentRegistrationDto>), 200)]
+    public async Task<List<PendingStudentRegistrationDto>> PendingRegistrations([FromQuery] Guid? familyId, [FromQuery] Guid? groupId, CancellationToken ct) => await _svc.PendingStudentRegistrations(familyId, groupId, ct);
+
+    /// <summary>Approves a pending registration or rejects it with a required reason. Only the assigned servant/assistant or the family secretary/admin may decide.</summary>
+    [HttpPost("{id:guid}/registration-review")]
+    public async Task<IActionResult> ReviewRegistration(Guid id, RegistrationReviewRequest r, CancellationToken ct) => (await _svc.ReviewStudentRegistration(id, r, ct)).ToActionResult();
+
     /// <summary>One account with profile fields. National id is only returned with permission accounts.view_national_id.</summary>
     [HttpGet("{id:guid}"), ProducesResponseType(typeof(AccountDetailDto), 200)]
     public async Task<AccountDetailDto> Get(Guid id, CancellationToken ct) => await _svc.Get(id, ct);

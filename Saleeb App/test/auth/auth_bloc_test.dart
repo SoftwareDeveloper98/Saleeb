@@ -239,7 +239,7 @@ void main() {
     );
 
     test('ignores a second submit while the first is in flight', () async {
-      final gate = Completer<Result<AppUser>>();
+      final gate = Completer<Result<RegistrationReceipt>>();
       auth.logInHandler = (_, _) => gate.future;
       final cubit = build();
       addTearDown(cubit.close);
@@ -249,7 +249,7 @@ void main() {
 
       final first = cubit.submit(identifier: 'STU-0001', password: _password);
       final second = cubit.submit(identifier: 'STU-0001', password: _password);
-      gate.complete(const Ok(studentUser));
+      gate.complete(const Ok(RegistrationReceipt(id: 'registration-1', fullName: 'New Test Student Name', nationalId: '30101010000001', status: 'pending')));
       await Future.wait([first, second]);
       await Future<void>.delayed(Duration.zero);
 
@@ -268,6 +268,7 @@ void main() {
       register: RegisterStudent(auth),
       getGrades: GetGrades(auth),
       getFootballTeams: GetFootballTeams(auth),
+      getGroups: GetRegistrationGroups(auth),
     );
 
     const grades = [
@@ -280,6 +281,7 @@ void main() {
       phone: ' 01012345678 ',
       password: _password,
       gradeId: 'grade-1',
+      groupId: 'group-1',
       egyptianFootballTeamId: 'egypt-team-1',
       internationalFootballTeamId: 'international-team-1',
       nationalId: '30101010000001',
@@ -322,6 +324,7 @@ void main() {
         phone: valid.phone,
         password: valid.password,
         gradeId: valid.gradeId,
+        groupId: valid.groupId,
         nationalId: valid.nationalId,
         fatherPhone: valid.fatherPhone,
         motherPhone: valid.motherPhone,
@@ -350,6 +353,7 @@ void main() {
         phone: '12345',
         password: valid.password,
         gradeId: valid.gradeId,
+        groupId: valid.groupId,
         nationalId: valid.nationalId,
         fatherPhone: valid.fatherPhone,
         motherPhone: valid.motherPhone,
@@ -378,6 +382,7 @@ void main() {
         phone: valid.phone,
         password: 'short',
         gradeId: valid.gradeId,
+        groupId: valid.groupId,
         nationalId: valid.nationalId,
         fatherPhone: valid.fatherPhone,
         motherPhone: valid.motherPhone,
@@ -406,6 +411,7 @@ void main() {
         phone: valid.phone,
         password: valid.password,
         gradeId: '',
+        groupId: valid.groupId,
         nationalId: valid.nationalId,
         fatherPhone: valid.fatherPhone,
         motherPhone: valid.motherPhone,
@@ -434,6 +440,7 @@ void main() {
         phone: valid.phone,
         password: valid.password,
         gradeId: valid.gradeId,
+        groupId: valid.groupId,
         nationalId: valid.nationalId,
         fatherPhone: valid.fatherPhone,
         motherPhone: valid.motherPhone,
@@ -459,7 +466,7 @@ void main() {
           expect(phone, _phone);
           expect(password, _password);
           expect(gradeId, 'grade-1');
-          return const Ok(studentUser);
+          return const Ok(RegistrationReceipt(id: 'registration-1', fullName: 'New Test Student Name', nationalId: '30101010000001', status: 'pending'));
         };
         return build();
       },
@@ -468,6 +475,7 @@ void main() {
         phone: ' $_phone ',
         password: valid.password,
         gradeId: valid.gradeId,
+        groupId: valid.groupId,
         nationalId: valid.nationalId,
         fatherPhone: valid.fatherPhone,
         motherPhone: valid.motherPhone,
@@ -482,7 +490,7 @@ void main() {
       ),
       expect: () => [
         const RegisterState(status: FormStatus.submitting),
-        const RegisterState(status: FormStatus.success, user: studentUser),
+        const RegisterState(status: FormStatus.success, receipt: RegistrationReceipt(id: 'registration-1', fullName: 'New Test Student Name', nationalId: '30101010000001', status: 'pending')),
       ],
       verify: (_) => expect(auth.calls, contains('register:$_phone')),
     );
@@ -491,7 +499,7 @@ void main() {
       'maps a duplicate phone error to a failure state',
       build: () {
         auth.registerHandler = (_, _, _, _) async =>
-            const Result<AppUser>.err(PhoneAlreadyRegisteredFailure());
+            const Result<RegistrationReceipt>.err(PhoneAlreadyRegisteredFailure());
         return build();
       },
       act: (c) => c.submit(
@@ -499,6 +507,7 @@ void main() {
         phone: valid.phone,
         password: valid.password,
         gradeId: valid.gradeId,
+        groupId: valid.groupId,
         nationalId: valid.nationalId,
         fatherPhone: valid.fatherPhone,
         motherPhone: valid.motherPhone,
@@ -521,7 +530,7 @@ void main() {
     );
 
     test('ignores a second submit while the first is in flight', () async {
-      final gate = Completer<Result<AppUser>>();
+      final gate = Completer<Result<RegistrationReceipt>>();
       auth.registerHandler = (_, _, _, _) => gate.future;
       final cubit = build();
       addTearDown(cubit.close);
@@ -534,6 +543,7 @@ void main() {
         phone: valid.phone,
         password: valid.password,
         gradeId: valid.gradeId,
+        groupId: valid.groupId,
         nationalId: valid.nationalId,
         fatherPhone: valid.fatherPhone,
         motherPhone: valid.motherPhone,
@@ -551,6 +561,7 @@ void main() {
         phone: valid.phone,
         password: valid.password,
         gradeId: valid.gradeId,
+        groupId: valid.groupId,
         nationalId: valid.nationalId,
         fatherPhone: valid.fatherPhone,
         motherPhone: valid.motherPhone,
@@ -563,14 +574,14 @@ void main() {
         egyptianFootballTeamId: valid.egyptianFootballTeamId,
         internationalFootballTeamId: valid.internationalFootballTeamId,
       );
-      gate.complete(const Ok(studentUser));
+      gate.complete(const Ok(RegistrationReceipt(id: 'registration-1', fullName: 'New Test Student Name', nationalId: '30101010000001', status: 'pending')));
       await Future.wait([first, second]);
       await Future<void>.delayed(Duration.zero);
 
       expect(auth.calls, ['register:$_phone']);
       expect(seen, [
         const RegisterState(status: FormStatus.submitting),
-        const RegisterState(status: FormStatus.success, user: studentUser),
+        const RegisterState(status: FormStatus.success, receipt: RegistrationReceipt(id: 'registration-1', fullName: 'New Test Student Name', nationalId: '30101010000001', status: 'pending')),
       ]);
     });
   });

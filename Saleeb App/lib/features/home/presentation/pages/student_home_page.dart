@@ -120,10 +120,17 @@ class _Greeting extends StatelessWidget {
       padding: const EdgeInsets.fromLTRB(16, 0, 16, 10),
       child: Row(
         children: [
-          UserAvatar(
-            name: user?.displayName ?? '',
-            imagePath: user?.avatar,
-            radius: 24,
+          Tooltip(
+            message: context.t('profile.title'),
+            child: InkWell(
+              borderRadius: BorderRadius.circular(28),
+              onTap: user == null ? null : () => context.push(AppRoutes.profile(user.id)),
+              child: UserAvatar(
+                name: user?.displayName ?? '',
+                imagePath: user?.avatar,
+                radius: 24,
+              ),
+            ),
           ),
           const SizedBox(width: 10),
           Expanded(

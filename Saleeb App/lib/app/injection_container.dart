@@ -371,6 +371,7 @@ void _registerUseCases() {
     ..registerLazySingleton(() => RegisterStudent(sl()))
     ..registerLazySingleton(() => LogOut(sl()))
     ..registerLazySingleton(() => GetGrades(sl()))
+    ..registerLazySingleton(() => GetRegistrationGroups(sl()))
     ..registerLazySingleton(() => GetFootballTeams(sl()))
     ..registerLazySingleton(() => RefreshUser(sl()))
     // attendance

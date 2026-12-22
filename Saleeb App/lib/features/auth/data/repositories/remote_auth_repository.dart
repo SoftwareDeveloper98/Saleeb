@@ -65,6 +65,10 @@ class RemoteAuthRepository implements AuthRepository {
         return const TooManyAttemptsFailure();
       case 'account_inactive':
         return const AccountDisabledFailure();
+      case 'pending_approval':
+        return const RegistrationPendingFailure();
+      case 'registration_rejected':
+        return const RegistrationRejectedFailure();
       case 'duplicate_phone':
         return const PhoneAlreadyRegisteredFailure();
       case 'duplicate_national_id':
@@ -163,11 +167,12 @@ class RemoteAuthRepository implements AuthRepository {
   }
 
   @override
-  Future<Result<AppUser>> register({
+  Future<Result<RegistrationReceipt>> register({
     required String fullName,
     required String phone,
     required String password,
     required String gradeId,
+    required String groupId,
     required String egyptianFootballTeamId,
     required String internationalFootballTeamId,
     required String nationalId,
@@ -181,6 +186,7 @@ class RemoteAuthRepository implements AuthRepository {
     String? registrationNotes,
   }) async {
     if (gradeId.isEmpty) return const Result.err(MissingGradeFailure());
+    if (groupId.isEmpty) return const Result.err(MissingGroupFailure());
     try {
       final res = await _dio.post<Map<String, dynamic>>(
         'auth/register',
@@ -189,6 +195,7 @@ class RemoteAuthRepository implements AuthRepository {
           'phone': phone.trim(),
           'password': password,
           'gradeId': gradeId,
+          'groupId': groupId,
           'egyptianFootballTeamId': egyptianFootballTeamId,
           'internationalFootballTeamId': internationalFootballTeamId,
           'nationalId': nationalId.trim(),
@@ -202,7 +209,13 @@ class RemoteAuthRepository implements AuthRepository {
           if (registrationNotes?.trim().isNotEmpty == true) 'registrationNotes': registrationNotes!.trim(),
         },
       );
-      return Result.ok(await _storeSession(res.data!));
+      final body = res.data!;
+      return Result.ok(RegistrationReceipt(
+        id: '${body['id']}',
+        fullName: '${body['fullName']}',
+        nationalId: '${body['nationalId']}',
+        status: '${body['status'] ?? 'pending'}',
+      ));
     } on DioException catch (e) {
       return Result.err(mapError(e));
     } on Object catch (e) {
@@ -232,6 +245,21 @@ class RemoteAuthRepository implements AuthRepository {
       return Result.ok([
         for (final g in res.data ?? const [])
           GradeOption(id: '${(g as Map)['id']}', name: '${g['name']}'),
+      ]);
+    } on DioException catch (e) {
+      return Result.err(mapError(e));
+    } on Object catch (e) {
+      return Result.err(UnexpectedFailure(e));
+    }
+  }
+
+  @override
+  Future<Result<List<RegistrationGroup>>> getGroups(String gradeId) async {
+    try {
+      final res = await _dio.get<List<dynamic>>('auth/grades/$gradeId/groups');
+      return Result.ok([
+        for (final raw in res.data ?? const [])
+          RegistrationGroup(id: '${(raw as Map)['id']}', name: '${raw['name']}', nameEn: raw['nameEn'] as String?),
       ]);
     } on DioException catch (e) {
       return Result.err(mapError(e));

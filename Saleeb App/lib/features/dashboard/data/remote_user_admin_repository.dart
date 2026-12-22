@@ -56,6 +56,36 @@ class RemoteUserAdminRepository implements UserAdminRepository {
   Future<Result<List<ManagedUser>>> list(AppUser actor) => _run(() async => [for (final r in await _pages('accounts')) _user(r)]);
 
   @override
+  Future<Result<List<PendingStudentRegistration>>> pendingRegistrations(AppUser actor) => _run(() async {
+        final rows = (await _dio.get<List<dynamic>>('accounts/pending-registrations')).data ?? const [];
+        return [
+          for (final raw in rows)
+            (() {
+              final j = (raw as Map).cast<String, dynamic>();
+              return PendingStudentRegistration(
+                id: '${j['id']}', fullName: '${j['fullName']}', phone: '${j['phone']}',
+                familyName: '${j['familyName']}', stageName: '${j['stageName']}', groupName: '${j['groupName']}',
+                submittedAt: DateTime.tryParse('${j['joinedAt'] ?? ''}') ?? DateTime.now(),
+                nationalId: j['nationalId'] as String?, guardianName: j['guardianName'] as String?,
+                guardianPhone: j['guardianPhone'] as String?, fatherPhone: j['fatherPhone'] as String?,
+                motherPhone: j['motherPhone'] as String?, confessionFather: j['confessionFather'] as String?,
+                confessionChurch: j['confessionChurch'] as String?, isDeacon: j['isDeacon'] == true,
+                outsideArea: j['outsideArea'] == true, whatsAppPhone: j['whatsAppPhone'] as String?,
+                registrationNotes: j['registrationNotes'] as String?,
+              );
+            })(),
+        ];
+      });
+
+  @override
+  Future<Result<void>> reviewRegistration(AppUser actor, String id, {required bool approve, String? rejectionReason}) => _run(() async {
+        await _dio.post<void>('accounts/$id/registration-review', data: {
+          'approve': approve,
+          if (rejectionReason != null) 'rejectionReason': rejectionReason,
+        });
+      });
+
+  @override
   Future<Result<UserLookups>> lookups() => _run(() async {
         final families = await _pages('families');
         final classes = <Option>[];

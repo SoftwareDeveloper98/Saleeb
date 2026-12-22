@@ -29,13 +29,14 @@ class FakeAuthRepository implements AuthRepository {
     String newPassword,
   )?
   changePasswordHandler;
-  Future<Result<AppUser>> Function(
+  Future<Result<RegistrationReceipt>> Function(
     String fullName,
     String phone,
     String password,
     String gradeId,
   )?
   registerHandler;
+  Future<Result<List<RegistrationGroup>>> Function(String gradeId)? groupsHandler;
   Future<Result<void>> Function()? logOutHandler;
   Future<Result<List<GradeOption>>> Function()? gradesHandler;
   Future<Result<AppUser>> Function(String userId)? refreshHandler;
@@ -75,11 +76,12 @@ class FakeAuthRepository implements AuthRepository {
   }
 
   @override
-  Future<Result<AppUser>> register({
+  Future<Result<RegistrationReceipt>> register({
     required String fullName,
     required String phone,
     required String password,
     required String gradeId,
+    required String groupId,
     required String egyptianFootballTeamId,
     required String internationalFootballTeamId,
     required String nationalId,
@@ -108,6 +110,12 @@ class FakeAuthRepository implements AuthRepository {
     calls.add('getGrades');
     return gradesHandler?.call() ??
         Future.value(const Ok<List<GradeOption>>([]));
+  }
+
+  @override
+  Future<Result<List<RegistrationGroup>>> getGroups(String gradeId) {
+    calls.add('getGroups:$gradeId');
+    return groupsHandler?.call(gradeId) ?? Future.value(const Ok<List<RegistrationGroup>>([]));
   }
 
   @override

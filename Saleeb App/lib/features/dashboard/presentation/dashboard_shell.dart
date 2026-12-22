@@ -375,42 +375,57 @@ class _AccountMenu extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final user = context.me;
-    return PopupMenuButton<String>(
-      tooltip: context.t('dash.account'),
-      offset: const Offset(0, 48),
-      onSelected: (v) {
-        switch (v) {
-          case 'lang':
-            context.read<LocaleCubit>().toggle();
-          case 'settings':
-            context.push(AppRoutes.settings);
-          case 'mobile':
-            DashPrefs.preferMobile = true;
-            context.go(AppRoutes.servantHome);
-          case 'logout':
-            DashPrefs.preferMobile = false;
-            DashPrefs.landed = false;
-            context.read<AuthBloc>().add(const AuthLogoutRequested());
-        }
-      },
-      itemBuilder: (_) => [
-        PopupMenuItem(enabled: false, child: Text('${user.displayName} · ${Rbac.customRoleOf(user.id) == null ? context.t(user.role.labelKey) : (context.isArabic ? Rbac.customRoleOf(user.id)!.nameAr : Rbac.customRoleOf(user.id)!.nameEn)}')),
-        const PopupMenuDivider(),
-        PopupMenuItem(value: 'lang', child: Text(context.t('dash.language'))),
-        PopupMenuItem(value: 'settings', child: Text(context.t('dash.settings'))),
-        PopupMenuItem(value: 'mobile', child: Text(context.t('dash.mobileView'))),
-        PopupMenuItem(value: 'logout', child: Text(context.t('dash.logout'))),
-      ],
-      child: Padding(
-        padding: const EdgeInsets.symmetric(horizontal: 6),
-        child: Row(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            UserAvatar(name: user.displayName, imagePath: user.avatar, radius: 18),
-            if (!compact) ...[const SizedBox(width: 8), Text(user.displayName, style: AppText.body), const Icon(Icons.arrow_drop_down)],
-          ],
+    return Row(
+      mainAxisSize: MainAxisSize.min,
+      children: [
+        Tooltip(
+          message: context.t('profile.title'),
+          child: InkWell(
+            borderRadius: BorderRadius.circular(24),
+            onTap: () => context.push(AppRoutes.profile(user.id)),
+            child: Padding(
+              padding: const EdgeInsets.all(4),
+              child: UserAvatar(name: user.displayName, imagePath: user.avatar, radius: 18),
+            ),
+          ),
         ),
-      ),
+        PopupMenuButton<String>(
+          tooltip: context.t('dash.account'),
+          offset: const Offset(0, 48),
+          onSelected: (v) {
+            switch (v) {
+              case 'lang':
+                context.read<LocaleCubit>().toggle();
+              case 'settings':
+                context.push(AppRoutes.settings);
+              case 'avatarReviews':
+                context.push(AppRoutes.staffAvatarReviews);
+              case 'mobile':
+                DashPrefs.preferMobile = true;
+                context.go(AppRoutes.servantHome);
+              case 'logout':
+                DashPrefs.preferMobile = false;
+                DashPrefs.landed = false;
+                context.read<AuthBloc>().add(const AuthLogoutRequested());
+            }
+          },
+          itemBuilder: (_) => [
+            PopupMenuItem(enabled: false, child: Text('${user.displayName} · ${Rbac.customRoleOf(user.id) == null ? context.t(user.role.labelKey) : (context.isArabic ? Rbac.customRoleOf(user.id)!.nameAr : Rbac.customRoleOf(user.id)!.nameEn)}')),
+            const PopupMenuDivider(),
+            PopupMenuItem(value: 'lang', child: Text(context.t('dash.language'))),
+            PopupMenuItem(value: 'settings', child: Text(context.t('dash.settings'))),
+            PopupMenuItem(value: 'avatarReviews', child: Text(context.t('social.avatarApprovalTitle'))),
+            PopupMenuItem(value: 'mobile', child: Text(context.t('dash.mobileView'))),
+            PopupMenuItem(value: 'logout', child: Text(context.t('dash.logout'))),
+          ],
+          child: Padding(
+            padding: const EdgeInsets.symmetric(horizontal: 4),
+            child: compact
+                ? const Icon(Icons.more_vert_rounded)
+                : Row(mainAxisSize: MainAxisSize.min, children: [Text(user.displayName, style: AppText.body), const Icon(Icons.arrow_drop_down)]),
+          ),
+        ),
+      ],
     );
   }
 }

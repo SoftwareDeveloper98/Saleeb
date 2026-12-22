@@ -18,8 +18,8 @@ import 'package:saleeb_app/features/my_account/domain/my_account_repository.dart
 import 'package:saleeb_app/features/my_account/presentation/account_layout.dart';
 import 'package:saleeb_app/features/my_account/presentation/account_sections.dart';
 
-/// The student's "My Account" tab. Which cards appear, in which order and
-/// which fields can be edited is read from the family's published layout.
+/// The student's read-only "My Account" tab. The family layout still controls
+/// which cards appear and their order; account data is changed by assigned staff.
 class MyAccountPage extends StatefulWidget {
   const MyAccountPage({super.key});
 
@@ -60,6 +60,7 @@ class _MyAccountPageState extends State<MyAccountPage> {
   @override
   Widget build(BuildContext context) {
     final v = _view;
+    final VoidCallback? onEdit = context.me.isStudent ? null : _edit;
     return SaleebPage(
       title: context.t('acct.my.title'),
       child: _failed
@@ -70,9 +71,9 @@ class _MyAccountPageState extends State<MyAccountPage> {
               color: AppColors.wine,
               onRefresh: _load,
               child: AccountPageBody(
-                header: AccountHeader(view: v, onEdit: _edit),
+                header: AccountHeader(view: v, onEdit: onEdit),
                 sections: v.layout.visibleSections,
-                sectionBuilder: (s) => buildAccountSection(context, s, v, onEdit: _edit, onChanged: _load),
+                sectionBuilder: (s) => buildAccountSection(context, s, v, onEdit: onEdit, onChanged: _load),
                 footer: Padding(
                   padding: const EdgeInsets.only(top: 4),
                   child: Column(
