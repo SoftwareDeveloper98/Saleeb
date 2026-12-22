@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:saleeb_app/core/widgets/skeleton.dart';
 import 'package:saleeb_app/app/injection_container.dart';
 import 'package:saleeb_app/core/auth/rbac.dart';
 import 'package:saleeb_app/core/dialogs/app_dialogs.dart';
@@ -387,7 +388,7 @@ class _DashPermissionsPageState extends State<DashPermissionsPage> {
 
   @override
   Widget build(BuildContext context) {
-    if (_loading) return const Center(child: CircularProgressIndicator());
+    if (_loading) return const SkeletonScreen();
     final error = _loadError;
     if (error != null) {
       return Center(

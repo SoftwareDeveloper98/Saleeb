@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:saleeb_app/core/widgets/skeleton.dart';
 import 'package:saleeb_app/core/media/media_models.dart';
 import 'package:saleeb_app/core/media/media_selector.dart';
 import 'package:saleeb_app/app/injection_container.dart';
@@ -202,7 +203,7 @@ class _EventsManagementPageState extends State<EventsManagementPage> {
       embedded: widget.embedded,
       actions: [if (_can('create')) PrimaryButton(label: context.t('evm.new'), icon: Icons.add, dense: true, onPressed: _edit)],
       child: _loading
-          ? const Center(child: CircularProgressIndicator())
+          ? const SkeletonScreen()
           : _failed
           ? ErrorState(onRetry: _load)
           : ListView(
@@ -377,7 +378,7 @@ class _RegistrationsDialogState extends State<_RegistrationsDialog> {
       content: SizedBox(
         width: 480,
         child: _loading
-            ? const SizedBox(height: 80, child: Center(child: CircularProgressIndicator()))
+            ? const SkeletonScreen(count: 1, itemHeight: 56, padding: EdgeInsets.all(8))
             : Column(
                 mainAxisSize: MainAxisSize.min,
                 children: [

@@ -53,7 +53,7 @@ public sealed class AuthController : ControllerBase
     public async Task<ActionResult<List<IdName>>> Grades(CancellationToken ct) => await _svc.Grades(ct);
 
 
-    /// <summary>Searchable public team catalog for registration. `category` is `egyptian` or `international`; international includes clubs and current FIFA national teams.</summary>
+    /// <summary>Searchable public football-club catalog for registration. `category` is `egyptian` or `international`; the international category contains a curated worldwide shortlist of 150 clubs.</summary>
     [HttpGet("teams"), AllowAnonymous]
     [ProducesResponseType(typeof(List<FootballTeamOption>), 200)]
     public async Task<ActionResult<List<FootballTeamOption>>> FootballTeams([FromQuery, Required] string category, [FromQuery] string? search, CancellationToken ct) => await _svc.FootballTeams(category, search, ct);

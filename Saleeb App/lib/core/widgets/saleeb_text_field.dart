@@ -101,6 +101,7 @@ class SelectField extends StatelessWidget {
     required this.onTap,
     this.value,
     this.errorText,
+    this.leading,
     super.key,
   });
 
@@ -108,6 +109,7 @@ class SelectField extends StatelessWidget {
   final IconData icon;
   final String? value;
   final String? errorText;
+  final Widget? leading;
   final VoidCallback onTap;
 
   @override
@@ -132,7 +134,7 @@ class SelectField extends StatelessWidget {
               padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 15),
               child: Row(
                 children: [
-                  Icon(icon, color: AppColors.wine),
+                  leading ?? Icon(icon, color: AppColors.wine),
                   const SizedBox(width: 12),
                   Expanded(
                     child: Text(
@@ -168,6 +170,7 @@ Future<String?> showOptionPicker(
   required String title,
   required List<({String id, String label})> options,
   String? selectedId,
+  Map<String, Widget>? leading,
 }) {
   final search = TextEditingController();
   return showModalBottomSheet<String>(
@@ -213,6 +216,7 @@ Future<String?> showOptionPicker(
                             itemBuilder: (context, index) {
                               final option = filtered[index];
                               return ListTile(
+                                leading: leading?[option.id],
                                 title: Text(option.label, style: AppText.body),
                                 trailing: option.id == selectedId
                                     ? Icon(Icons.check_circle, color: AppColors.wine)

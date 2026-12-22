@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:saleeb_app/core/widgets/skeleton.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:go_router/go_router.dart';
 import 'package:saleeb_app/app/app_routes.dart';
@@ -41,7 +42,7 @@ class _OnboardingPageState extends State<OnboardingPage> {
     return OnboardingScaffold(
       child: BlocBuilder<OnboardingCubit, OnboardingState>(
         builder: (context, st) {
-          if (!st.loaded) return const Center(child: CircularProgressIndicator());
+          if (!st.loaded) return const SkeletonScreen();
           return OnboardingFlow(pages: st.config.resolve(seasonId: seasonId), settings: st.config.settings, onFinish: _finish);
         },
       ),

@@ -1,6 +1,7 @@
 import 'dart:math' as math;
 
 import 'package:flutter/material.dart';
+import 'package:saleeb_app/core/widgets/skeleton.dart';
 import 'package:saleeb_app/core/widgets/directional_icon.dart';
 import 'package:go_router/go_router.dart';
 import 'package:saleeb_app/core/dialogs/app_dialogs.dart';
@@ -170,7 +171,7 @@ class _WheelAdminListPageState extends State<WheelAdminListPage> {
           onSelectionChanged: (v) => setState(() => _showArchived = v.first),
         ),
         const SizedBox(height: 12),
-        if (_wheels == null && _error == null) const Center(child: Padding(padding: EdgeInsets.all(24), child: CircularProgressIndicator())),
+        if (_wheels == null && _error == null) const SkeletonScreen(count: 3, itemHeight: 72),
         if (_error != null)
           Panel(
             title: context.t('state.errorMsg'),
@@ -306,7 +307,7 @@ class _WheelEditorPageState extends State<WheelEditorPage> with SingleTickerProv
   Widget build(BuildContext context) {
     if (_missing) return Center(child: Text(context.t('state.notFound')));
     final w = _w;
-    if (w == null) return const Center(child: CircularProgressIndicator());
+    if (w == null) return const SkeletonScreen();
     final report = WheelEngine.validate(w);
     return Column(
       children: [

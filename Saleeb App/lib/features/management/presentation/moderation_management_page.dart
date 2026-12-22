@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:saleeb_app/core/widgets/skeleton.dart';
 import 'package:go_router/go_router.dart';
 import 'package:saleeb_app/app/app_routes.dart';
 import 'package:saleeb_app/app/injection_container.dart';
@@ -206,7 +207,7 @@ class _ModerationManagementPageState extends State<ModerationManagementPage> {
       embedded: widget.embedded,
       actions: [if (_can('view_history')) TextButton.icon(onPressed: _history, icon: const Icon(Icons.history), label: Text(context.t('mod.history')))],
       child: _loading
-          ? const Center(child: CircularProgressIndicator())
+          ? const SkeletonScreen()
           : _failed
           ? ErrorState(onRetry: _load)
           : ListView(

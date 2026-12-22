@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:saleeb_app/core/widgets/skeleton.dart';
 import 'package:saleeb_app/app/injection_container.dart';
 import 'package:saleeb_app/core/constants/app_colors.dart';
 import 'package:saleeb_app/core/dialogs/app_dialogs.dart';
@@ -82,7 +83,7 @@ class _ResetRequestsPageState extends State<ResetRequestsPage> {
       embedded: widget.embedded,
       actions: [if (pending > 0) Padding(padding: const EdgeInsets.symmetric(horizontal: 8), child: StatusChip('${context.t('reset.pendingCount')}: $pending', Colors.orange.shade800))],
       child: _loading
-          ? const Center(child: CircularProgressIndicator())
+          ? const SkeletonScreen()
           : all == null
           ? Center(
               child: Column(mainAxisSize: MainAxisSize.min, children: [

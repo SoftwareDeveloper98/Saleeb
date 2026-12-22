@@ -151,7 +151,7 @@ class _Footer extends StatelessWidget {
         child: Center(child: TextButton.icon(onPressed: onRetry, icon: const Icon(Icons.refresh), label: Text(context.t('perf.pageFailed')))),
       );
     }
-    return const Padding(padding: EdgeInsets.symmetric(vertical: 16), child: Center(child: SizedBox(width: 22, height: 22, child: CircularProgressIndicator(strokeWidth: 2.4))));
+    return const Padding(padding: EdgeInsets.symmetric(vertical: 8), child: SkeletonBox(height: 64, radius: 18));
   }
 }
 

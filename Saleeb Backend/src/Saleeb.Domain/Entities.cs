@@ -70,9 +70,9 @@ public class User : BaseEntity
 
 public class FootballTeam : BaseEntity
 {
-    /// <summary>egyptian or international; national teams are international choices.</summary>
+    /// <summary>egyptian or international.</summary>
     public string Category { get; set; } = "international";
-    /// <summary>club or national_team.</summary>
+    /// <summary>club or legacy national_team record.</summary>
     public string Kind { get; set; } = "club";
     public string Name { get; set; } = "";
     public string Country { get; set; } = "";

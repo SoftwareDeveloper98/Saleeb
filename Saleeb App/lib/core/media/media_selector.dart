@@ -1,6 +1,7 @@
 import 'dart:typed_data';
 
 import 'package:flutter/material.dart';
+import 'package:saleeb_app/core/widgets/skeleton.dart';
 import 'package:image_picker/image_picker.dart';
 import 'package:saleeb_app/app/injection_container.dart';
 import 'package:saleeb_app/core/constants/app_colors.dart';
@@ -220,7 +221,7 @@ class _SelectorBodyState extends State<_SelectorBody> with SingleTickerProviderS
             if (frame != null && _urlOk != u) WidgetsBinding.instance.addPostFrameCallback((_) => mounted && _url.text.trim() == u ? setState(() => _urlOk = u) : null);
             return child;
           },
-          loadingBuilder: (_, child, p) => p == null ? child : const Center(child: CircularProgressIndicator()),
+          loadingBuilder: (_, child, p) => p == null ? child : const SkeletonBox(height: 200, radius: 14),
           errorBuilder: (_, _, _) => Center(child: Padding(padding: const EdgeInsets.all(16), child: Text(context.t('media.err.unreachable'), textAlign: TextAlign.center, style: AppText.caption))),
         )),
       if (_urlOk != null) Padding(padding: const EdgeInsets.only(top: 6), child: Text(context.t('media.url.ok'), style: AppText.caption.copyWith(color: Colors.green.shade700))),

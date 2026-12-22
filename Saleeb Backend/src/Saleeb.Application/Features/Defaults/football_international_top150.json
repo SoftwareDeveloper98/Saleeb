@@ -1,0 +1,752 @@
+[
+  {
+    "id": "80ffb7a9-368b-59a8-9500-8eff4ac8e5de",
+    "name": "Arsenal FC",
+    "country": "England"
+  },
+  {
+    "id": "5540863f-e73a-5fb0-a1c3-42717b12c437",
+    "name": "Coventry City FC",
+    "country": "England"
+  },
+  {
+    "id": "298c0358-81a5-5b44-9bf6-e5b4e29e8bfb",
+    "name": "Hull City AFC",
+    "country": "England"
+  },
+  {
+    "id": "dc5fea92-fe4f-5729-ab0f-f94ec2639f6f",
+    "name": "Manchester United FC",
+    "country": "England"
+  },
+  {
+    "id": "ce490ddf-00a1-552b-9650-363959d9e752",
+    "name": "Ipswich Town FC",
+    "country": "England"
+  },
+  {
+    "id": "049eb7a0-668e-5f34-a63b-d886b441bc6a",
+    "name": "Sunderland AFC",
+    "country": "England"
+  },
+  {
+    "id": "bdd11ad9-3a42-5a89-ba39-e53dccf0d838",
+    "name": "Nottingham Forest FC",
+    "country": "England"
+  },
+  {
+    "id": "14191ef7-4f98-5f4d-a88d-1eefd6abe4e3",
+    "name": "Leeds United FC",
+    "country": "England"
+  },
+  {
+    "id": "fe851adc-4197-5b05-905e-92bef32577d8",
+    "name": "Everton FC",
+    "country": "England"
+  },
+  {
+    "id": "904be915-2407-5832-9110-0662ed4e1347",
+    "name": "Crystal Palace FC",
+    "country": "England"
+  },
+  {
+    "id": "f49a48ca-c7e5-5129-a26e-cdb75acf66d5",
+    "name": "Brentford FC",
+    "country": "England"
+  },
+  {
+    "id": "1a0f47be-33bf-5c3d-9b57-769244a71f26",
+    "name": "Tottenham Hotspur FC",
+    "country": "England"
+  },
+  {
+    "id": "c0122c85-778e-5349-81a4-d7f59093f725",
+    "name": "Manchester City FC",
+    "country": "England"
+  },
+  {
+    "id": "38f1563e-fe6b-581e-a2c2-b84f426c40c8",
+    "name": "AFC Bournemouth",
+    "country": "England"
+  },
+  {
+    "id": "13042edf-8d14-5989-a5c4-7c182e084883",
+    "name": "Brighton & Hove Albion FC",
+    "country": "England"
+  },
+  {
+    "id": "b06f0b50-a0b3-5629-be12-2cae10a508e1",
+    "name": "Aston Villa FC",
+    "country": "England"
+  },
+  {
+    "id": "07c7bcaf-2a52-519d-aeed-63842a92dfd7",
+    "name": "Newcastle United FC",
+    "country": "England"
+  },
+  {
+    "id": "43924fc5-27d9-5e02-b1bb-10729d12aa02",
+    "name": "Liverpool FC",
+    "country": "England"
+  },
+  {
+    "id": "e925802c-aad3-5df7-b9d0-9e258ab25798",
+    "name": "Fulham FC",
+    "country": "England"
+  },
+  {
+    "id": "b398c740-72d9-5d1b-807b-aa6ea8d1aa94",
+    "name": "Chelsea FC",
+    "country": "England"
+  },
+  {
+    "id": "8a6a1d53-0f16-5171-aa7a-d1cede1c7b17",
+    "name": "Real Madrid",
+    "country": "Spain"
+  },
+  {
+    "id": "215c3797-a35e-5d5c-91b7-1f73f66b261a",
+    "name": "FC Barcelona",
+    "country": "Spain"
+  },
+  {
+    "id": "dd7b402f-e1cf-5e73-b20f-ddc51eef9c74",
+    "name": "Atlético Madrid",
+    "country": "Spain"
+  },
+  {
+    "id": "5071f0aa-ba67-530b-ace7-66fd75c61bab",
+    "name": "Athletic Club Bilbao",
+    "country": "Spain"
+  },
+  {
+    "id": "6b104ed6-b211-53c2-a3e3-b3034ba30ab8",
+    "name": "Sevilla FC",
+    "country": "Spain"
+  },
+  {
+    "id": "552f1100-85f5-50d6-bae4-5943762c4691",
+    "name": "Valencia CF",
+    "country": "Spain"
+  },
+  {
+    "id": "0f1967d2-4733-5000-a70a-a7b640f2b9fa",
+    "name": "Real Sociedad",
+    "country": "Spain"
+  },
+  {
+    "id": "e9d8890a-280f-55cf-ad46-c23e262eac41",
+    "name": "Villarreal CF",
+    "country": "Spain"
+  },
+  {
+    "id": "e6e04026-0022-579d-b4e1-3eaa46fe9f26",
+    "name": "Juventus",
+    "country": "Italy"
+  },
+  {
+    "id": "a12fc38a-161a-5523-8a50-57dd889a0941",
+    "name": "AC Milan",
+    "country": "Italy"
+  },
+  {
+    "id": "7ecb2a5c-45ec-5aba-9b1d-bc215e98cf01",
+    "name": "FC Internazionale Milano",
+    "country": "Italy"
+  },
+  {
+    "id": "9e195b0d-5108-53b0-8e38-2fc8eae6b4c4",
+    "name": "SSC Napoli",
+    "country": "Italy"
+  },
+  {
+    "id": "ae0a1d92-fe7c-5391-a175-7cd49a0733de",
+    "name": "AS Roma",
+    "country": "Italy"
+  },
+  {
+    "id": "9ee03d85-5e93-5507-8939-e7f65ea29b93",
+    "name": "SS Lazio",
+    "country": "Italy"
+  },
+  {
+    "id": "3b34e437-f03e-5ef9-9e95-e0cae919a75a",
+    "name": "Atalanta Bergamo",
+    "country": "Italy"
+  },
+  {
+    "id": "047ffa57-a3ee-5a87-a11b-9ece094571df",
+    "name": "ACF Fiorentina",
+    "country": "Italy"
+  },
+  {
+    "id": "f11599b4-6cfd-56c9-9b41-311cc03fd6f6",
+    "name": "Bayern München",
+    "country": "Germany"
+  },
+  {
+    "id": "705bf633-bf52-5d9b-b7f0-38d2d366095e",
+    "name": "Borussia Dortmund",
+    "country": "Germany"
+  },
+  {
+    "id": "e998d5c5-073e-5d4f-8b8f-b2ba62c868f9",
+    "name": "Bayer 04 Leverkusen",
+    "country": "Germany"
+  },
+  {
+    "id": "47023ac1-6129-5b0a-9505-6985060c23e9",
+    "name": "RB Leipzig",
+    "country": "Germany"
+  },
+  {
+    "id": "9603f43c-53f4-564b-8074-684971d8fabb",
+    "name": "FC Schalke 04",
+    "country": "Germany"
+  },
+  {
+    "id": "c9812e3e-a882-5591-be0c-6f8a70df0717",
+    "name": "Eintracht Frankfurt",
+    "country": "Germany"
+  },
+  {
+    "id": "dba24cea-b243-5614-9d43-4beddbc64aa5",
+    "name": "VfB Stuttgart",
+    "country": "Germany"
+  },
+  {
+    "id": "eae1a0fc-0cc1-565c-9e91-a7d38085e844",
+    "name": "Bor. Mönchengladbach",
+    "country": "Germany"
+  },
+  {
+    "id": "c6b30942-6ce7-5af9-9150-2001aa00ea4f",
+    "name": "Paris Saint-Germain",
+    "country": "France"
+  },
+  {
+    "id": "70bb4115-be1b-56d2-94b2-b0ec47f760c1",
+    "name": "Olympique de Marseille",
+    "country": "France"
+  },
+  {
+    "id": "80ddd1a6-71ea-5d85-a921-dbde525fff71",
+    "name": "Olympique Lyonnais",
+    "country": "France"
+  },
+  {
+    "id": "afb0f3ea-459d-524a-81a3-b52e3c21327c",
+    "name": "Lille OSC",
+    "country": "France"
+  },
+  {
+    "id": "41a42b93-074b-5960-8597-6cca0b67a925",
+    "name": "RC Lens",
+    "country": "France"
+  },
+  {
+    "id": "d9a4701d-745d-5478-ae75-311dc4fff71f",
+    "name": "Stade Rennais FC",
+    "country": "France"
+  },
+  {
+    "id": "6fe010d5-4295-53d2-bb99-94f7c243f4c9",
+    "name": "OGC Nice",
+    "country": "France"
+  },
+  {
+    "id": "6be5d3e5-886a-5f34-97c3-2ad97bf70076",
+    "name": "SL Benfica",
+    "country": "Portugal"
+  },
+  {
+    "id": "907948df-dd26-50af-bd2b-791f1f248d52",
+    "name": "FC Porto",
+    "country": "Portugal"
+  },
+  {
+    "id": "ba581593-9c59-5f4e-8b10-6735c5767be8",
+    "name": "Sporting CP",
+    "country": "Portugal"
+  },
+  {
+    "id": "9b7ffca2-b545-5015-9e2b-7dbf5050a8f5",
+    "name": "SC Braga",
+    "country": "Portugal"
+  },
+  {
+    "id": "16e10a7e-aca1-5579-be93-c4b7cda1736b",
+    "name": "Ajax Amsterdam",
+    "country": "Netherlands"
+  },
+  {
+    "id": "4a1e16e1-9959-5d06-8629-633b7fb7bd15",
+    "name": "PSV Eindhoven",
+    "country": "Netherlands"
+  },
+  {
+    "id": "a894debb-ced7-57a3-8cab-8d60bdafa90c",
+    "name": "Feyenoord Rotterdam",
+    "country": "Netherlands"
+  },
+  {
+    "id": "5aac7708-9a07-5326-a031-3432db439bef",
+    "name": "Club Brugge",
+    "country": "Belgium"
+  },
+  {
+    "id": "8966e2fc-ea9a-5eba-9f49-af92b3ae4cd3",
+    "name": "RSC Anderlecht",
+    "country": "Belgium"
+  },
+  {
+    "id": "4c0c2fe7-0510-5c04-9e99-e2c5f36cac90",
+    "name": "Galatasaray İstanbul",
+    "country": "Turkey"
+  },
+  {
+    "id": "3e92f4a2-237c-52e2-b694-46b33e2962cb",
+    "name": "Fenerbahçe İstanbul",
+    "country": "Turkey"
+  },
+  {
+    "id": "987346ca-8325-5473-a282-8fbd1026c263",
+    "name": "Beşiktaş İstanbul",
+    "country": "Turkey"
+  },
+  {
+    "id": "62ad6292-7107-5330-a910-2f1abc25f23b",
+    "name": "Celtic FC",
+    "country": "Scotland"
+  },
+  {
+    "id": "d404b06b-d378-5106-9a57-49b4035fa52a",
+    "name": "Rangers FC",
+    "country": "Scotland"
+  },
+  {
+    "id": "2dfb7f3c-f32c-5395-b20d-c0b46fb6608e",
+    "name": "Olympiacos Piraeus FC",
+    "country": "Greece"
+  },
+  {
+    "id": "cd56aa18-0083-5997-9a79-3c5b97caec90",
+    "name": "Panathinaikos FC",
+    "country": "Greece"
+  },
+  {
+    "id": "21dc9e4d-8ebf-5afb-bfb1-cdb795ee87da",
+    "name": "FC RB Salzburg",
+    "country": "Austria"
+  },
+  {
+    "id": "be5d59d3-9d04-5e45-80b7-a55a585b02ba",
+    "name": "FC Shakhtar Donetsk",
+    "country": "Ukraine"
+  },
+  {
+    "id": "224961eb-dba9-57d5-bc91-393110557ce5",
+    "name": "FC Dynamo Kyiv",
+    "country": "Ukraine"
+  },
+  {
+    "id": "0e33b546-0409-5bea-b7f6-10ed7a0e69d4",
+    "name": "Red Star Belgrade",
+    "country": "Serbia"
+  },
+  {
+    "id": "0b6abe12-dc21-5f43-b193-b99d475ce287",
+    "name": "GNK Dinamo Zagreb",
+    "country": "Croatia"
+  },
+  {
+    "id": "8060f655-b699-5a56-97fa-530f21632ca5",
+    "name": "FC København",
+    "country": "Denmark"
+  },
+  {
+    "id": "6b1f8bca-9dca-5271-94f5-6a551b1c17ae",
+    "name": "Bodø/Glimt",
+    "country": "Norway"
+  },
+  {
+    "id": "f1c53876-e572-5246-b01b-7bafa2efa772",
+    "name": "Malmö FF",
+    "country": "Sweden"
+  },
+  {
+    "id": "8a8ba92d-bd9c-591d-b330-b2f5b83e55f3",
+    "name": "Flamengo RJ",
+    "country": "Brazil"
+  },
+  {
+    "id": "3e65e098-337c-5ce1-a4a3-57ae8e61b633",
+    "name": "Palmeiras SP",
+    "country": "Brazil"
+  },
+  {
+    "id": "72473cd1-e83f-5cf6-9803-af41565d4057",
+    "name": "Corinthians SP",
+    "country": "Brazil"
+  },
+  {
+    "id": "c42fbaa1-723a-502a-a061-b7fa9f0b049c",
+    "name": "São Paulo FC",
+    "country": "Brazil"
+  },
+  {
+    "id": "b65a8a31-1736-5eae-9963-991bf496061e",
+    "name": "Santos SP",
+    "country": "Brazil"
+  },
+  {
+    "id": "5dc0e738-7461-52cb-b1ce-31d5bc84e2cb",
+    "name": "Grêmio RS",
+    "country": "Brazil"
+  },
+  {
+    "id": "2e2e2f45-ba85-54b9-9b0e-31c33f986b88",
+    "name": "Internacional Porto Alegre",
+    "country": "Brazil"
+  },
+  {
+    "id": "d8752c4b-d73a-523d-bace-674c909da114",
+    "name": "Atlético MG",
+    "country": "Brazil"
+  },
+  {
+    "id": "2fe1dcc9-3928-5e42-9e21-2e9bacc2f9d5",
+    "name": "Fluminense RJ",
+    "country": "Brazil"
+  },
+  {
+    "id": "60091b49-3d97-5f97-8eea-67447834229f",
+    "name": "Botafogo RJ",
+    "country": "Brazil"
+  },
+  {
+    "id": "9185e2de-c37e-50a3-aa47-20ed0fe57e8d",
+    "name": "Cruzeiro MG",
+    "country": "Brazil"
+  },
+  {
+    "id": "75dd2286-2454-54a9-8640-1367ddb305a5",
+    "name": "Boca Juniors",
+    "country": "Argentina"
+  },
+  {
+    "id": "01da42e6-c899-5c14-842c-78b68dd81cda",
+    "name": "River Plate",
+    "country": "Argentina"
+  },
+  {
+    "id": "7c0a9554-d509-5bb1-815d-f1405904d01c",
+    "name": "CA Independiente de Avellaneda",
+    "country": "Argentina"
+  },
+  {
+    "id": "1c636a10-4d49-55f5-84b0-895a783f95ba",
+    "name": "Racing Club",
+    "country": "Argentina"
+  },
+  {
+    "id": "954b3ecb-ac69-5f6b-8905-9a2f46838acb",
+    "name": "San Lorenzo",
+    "country": "Argentina"
+  },
+  {
+    "id": "734551cc-72ff-5ae1-bc0d-d21e7500475d",
+    "name": "Vélez Sarsfield",
+    "country": "Argentina"
+  },
+  {
+    "id": "d7f89e84-46e1-5709-a421-94ac9e2893ae",
+    "name": "Estudiantes LP",
+    "country": "Argentina"
+  },
+  {
+    "id": "602d4c50-9456-5934-a3fe-e5d8e72e7a2a",
+    "name": "CA Peñarol",
+    "country": "Uruguay"
+  },
+  {
+    "id": "ff3ed2cd-2e0e-54e6-92e2-1aae89928970",
+    "name": "Nacional de Montevideo",
+    "country": "Uruguay"
+  },
+  {
+    "id": "ded1fb6b-ac9c-5458-b52a-d66bd91f5ad7",
+    "name": "Colo-Colo",
+    "country": "Chile"
+  },
+  {
+    "id": "8235ca11-4831-51da-8757-43431bbcc50b",
+    "name": "Universidad de Chile",
+    "country": "Chile"
+  },
+  {
+    "id": "3f8387c2-ef7c-51c4-ae59-cbb72df387ff",
+    "name": "Atlético Nacional",
+    "country": "Colombia"
+  },
+  {
+    "id": "beb6e0ee-dddf-5273-82e7-dfa94d914cbb",
+    "name": "Millonarios Bogotá",
+    "country": "Colombia"
+  },
+  {
+    "id": "36a9b208-ff23-56e6-82f2-cd9733579564",
+    "name": "Club Olimpia",
+    "country": "Paraguay"
+  },
+  {
+    "id": "e5c1dd54-815b-59ff-b26b-2f66299f03e5",
+    "name": "Cerro Porteño",
+    "country": "Paraguay"
+  },
+  {
+    "id": "3485f8f4-f8f8-5273-8845-4b1f4327b2fc",
+    "name": "LDU Quito",
+    "country": "Ecuador"
+  },
+  {
+    "id": "2a7aa0a1-61f7-5dc6-aa71-dee4c7ade08b",
+    "name": "Independiente del Valle",
+    "country": "Ecuador"
+  },
+  {
+    "id": "8384cbbe-52f1-55ec-90d3-9882e8b5453c",
+    "name": "Alianza Lima",
+    "country": "Peru"
+  },
+  {
+    "id": "735b642d-e8ba-5e23-ae61-9c9d8be42bdc",
+    "name": "Club América",
+    "country": "Mexico"
+  },
+  {
+    "id": "ec7f8f68-e49d-5145-b4c0-c2b619ab0340",
+    "name": "CD Guadalajara Chivas",
+    "country": "Mexico"
+  },
+  {
+    "id": "d34e6b88-071c-51e9-a854-b608e2be3698",
+    "name": "CF Monterrey",
+    "country": "Mexico"
+  },
+  {
+    "id": "d8f92476-6bc9-5410-8a75-2f8405374374",
+    "name": "Cruz Azul",
+    "country": "Mexico"
+  },
+  {
+    "id": "227d7109-3d46-584f-a1d7-d9b220d62e2d",
+    "name": "Tigres UANL",
+    "country": "Mexico"
+  },
+  {
+    "id": "b37db529-1519-549a-8dc3-dbc2b2c6ccd8",
+    "name": "Deportivo Toluca FC",
+    "country": "Mexico"
+  },
+  {
+    "id": "cd66b07d-73f5-51d1-bf80-91c287aa2680",
+    "name": "CF Pachuca",
+    "country": "Mexico"
+  },
+  {
+    "id": "3fedd326-269d-550a-84a9-4dbc68893410",
+    "name": "Pumas UNAM",
+    "country": "Mexico"
+  },
+  {
+    "id": "a4fa53b3-d4ab-5b50-9912-8175a2cbc29d",
+    "name": "Santos Laguna",
+    "country": "Mexico"
+  },
+  {
+    "id": "b8457fcd-28d3-560b-a159-a311718df66a",
+    "name": "Inter Miami CF",
+    "country": "United States"
+  },
+  {
+    "id": "aa7cdc5e-5adc-51b9-b989-d5baa1f663ca",
+    "name": "Los Angeles FC",
+    "country": "United States"
+  },
+  {
+    "id": "e9e6d228-1575-53b6-9059-2032a97b0d65",
+    "name": "LA Galaxy",
+    "country": "United States"
+  },
+  {
+    "id": "95b83b2c-8376-5bf6-8cc4-8ce30d6d5b35",
+    "name": "Seattle Sounders FC",
+    "country": "United States"
+  },
+  {
+    "id": "5c525855-e553-571f-8349-dbadaaee0d79",
+    "name": "Columbus Crew SC",
+    "country": "United States"
+  },
+  {
+    "id": "636d92b6-2605-5fd3-ac2a-19e943761e2a",
+    "name": "New York City FC",
+    "country": "United States"
+  },
+  {
+    "id": "10d689f3-24f5-595d-adeb-c61d549524e8",
+    "name": "Atlanta United FC",
+    "country": "United States"
+  },
+  {
+    "id": "9a87ab72-a27a-5cd6-a428-d5bbf737c114",
+    "name": "Toronto FC",
+    "country": "Canada"
+  },
+  {
+    "id": "9bd79ee3-98a7-5e79-a6eb-41f51e7f444e",
+    "name": "Vancouver Whitecaps FC",
+    "country": "Canada"
+  },
+  {
+    "id": "51993af0-3c11-5da5-83c6-132beca79ccd",
+    "name": "CF Montréal",
+    "country": "Canada"
+  },
+  {
+    "id": "42629c3e-8b0b-54c4-9065-34709b70edfe",
+    "name": "Al-Hilal",
+    "country": "Saudi Arabia"
+  },
+  {
+    "id": "3725a3dd-50b9-5f03-9a83-40008b3d5f04",
+    "name": "Al-Nassr",
+    "country": "Saudi Arabia"
+  },
+  {
+    "id": "233d41f3-8b74-5983-8c89-2f4a74e7d634",
+    "name": "Al-Ittihad",
+    "country": "Saudi Arabia"
+  },
+  {
+    "id": "db9dfbf1-dad2-56e0-86a5-26f154635c6f",
+    "name": "Al-Ahli",
+    "country": "Saudi Arabia"
+  },
+  {
+    "id": "50c96574-869b-5243-9d0e-523c1149abdf",
+    "name": "Al-Shabab",
+    "country": "Saudi Arabia"
+  },
+  {
+    "id": "fdb3e03e-6c89-5baf-9cc8-88e1bbd1c3ad",
+    "name": "Urawa Red Diamonds",
+    "country": "Japan"
+  },
+  {
+    "id": "e54332b3-4311-53e8-826c-c3fe1713e887",
+    "name": "Yokohama F. Marinos",
+    "country": "Japan"
+  },
+  {
+    "id": "845ace1d-079f-5c75-80fe-9b2eae440f35",
+    "name": "Kawasaki Frontale",
+    "country": "Japan"
+  },
+  {
+    "id": "19cf6d89-7e45-5f36-b503-e6f30c2cf959",
+    "name": "Kashiwa Reysol",
+    "country": "Japan"
+  },
+  {
+    "id": "388e80fd-1885-550d-8630-4f6b73ca22f4",
+    "name": "Nagoya Grampus",
+    "country": "Japan"
+  },
+  {
+    "id": "8b0f4092-427b-5fab-8a27-efb0ff48a095",
+    "name": "Jeonbuk Motors",
+    "country": "South Korea"
+  },
+  {
+    "id": "761442a0-a37d-504c-8488-3f52118311fb",
+    "name": "Ulsan HD FC",
+    "country": "South Korea"
+  },
+  {
+    "id": "79901e3d-600c-5d9f-a1ae-85778a0bd9de",
+    "name": "FC Seoul",
+    "country": "South Korea"
+  },
+  {
+    "id": "3c71141e-f3c6-52d0-ba39-26af6c9cc91e",
+    "name": "Shanghai Port FC",
+    "country": "China"
+  },
+  {
+    "id": "ee452c20-77bd-5b3e-907a-7c35b7dd434a",
+    "name": "Shandong Taishan",
+    "country": "China"
+  },
+  {
+    "id": "0d96da7c-0b6a-5012-9324-e2993f38cc17",
+    "name": "Guangzhou FC",
+    "country": "China"
+  },
+  {
+    "id": "98a005b7-5558-5204-9ed3-bc5d5f72f8ee",
+    "name": "Persepolis FC",
+    "country": "Iran"
+  },
+  {
+    "id": "1dcec5b6-bb1a-5898-9c5a-ab8a8a7e162d",
+    "name": "Al Ain FC",
+    "country": "United Arab Emirates"
+  },
+  {
+    "id": "6ded333f-9ddf-510b-8f51-269f81621e98",
+    "name": "Espérance Sportive de Tunis",
+    "country": "Tunisia"
+  },
+  {
+    "id": "c589774c-3729-5691-87c0-a6bf2dd66ba3",
+    "name": "Raja Casablanca",
+    "country": "Morocco"
+  },
+  {
+    "id": "552e0bf3-1eb0-5034-b3ab-d36fec7ad359",
+    "name": "Wydad Casablanca",
+    "country": "Morocco"
+  },
+  {
+    "id": "661e2567-f451-5980-98ce-925d96db0f22",
+    "name": "Mamelodi Sundowns",
+    "country": "South Africa"
+  },
+  {
+    "id": "92c4a5cd-f40d-56dc-8d24-03d438e33c61",
+    "name": "Kaizer Chiefs",
+    "country": "South Africa"
+  },
+  {
+    "id": "08855814-fa48-5e7d-b717-817f956b0c44",
+    "name": "Orlando Pirates",
+    "country": "South Africa"
+  },
+  {
+    "id": "f18997b5-06d6-5ed2-809b-4f76b76f7a10",
+    "name": "AS Vita Club",
+    "country": "Congo Dr"
+  },
+  {
+    "id": "919a6d82-17a4-586e-8764-fb609cb78066",
+    "name": "Sydney FC",
+    "country": "Australia"
+  },
+  {
+    "id": "d35a3e13-e116-54f0-b58c-84d666518bf1",
+    "name": "Melbourne Victory",
+    "country": "Australia"
+  }
+]

@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:saleeb_app/core/widgets/skeleton.dart';
 import 'package:saleeb_app/core/widgets/directional_icon.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
@@ -195,7 +196,7 @@ class _BibleAsync<C extends AsyncCubit<T>, T> extends StatelessWidget {
         switch (state.status) {
           case LoadStatus.initial:
           case LoadStatus.loading:
-            return Center(child: CircularProgressIndicator(color: p.accent));
+            return const SkeletonScreen();
           case LoadStatus.failure:
             return _message(
               context,
@@ -1080,7 +1081,7 @@ class _ChapterReaderState extends State<_ChapterReader> {
                         ),
                         label: Text(context.t('bible.prev')),
                       ),
-                      TextButton.icon(
+                      TextButton(
                         onPressed: nextChapter == null
                             ? null
                             : () => context.pushReplacement(
@@ -1089,10 +1090,14 @@ class _ChapterReaderState extends State<_ChapterReader> {
                                   nextChapter.chapter,
                                 ),
                               ),
-                        icon: DirectionalIcon(
-                          Icons.chevron_right,
+                        child: Row(
+                          mainAxisSize: MainAxisSize.min,
+                          children: [
+                            Text(context.t('bible.next')),
+                            const SizedBox(width: 4),
+                            DirectionalIcon(Icons.chevron_right),
+                          ],
                         ),
-                        label: Text(context.t('bible.next')),
                       ),
                     ],
                   ),
@@ -1419,7 +1424,7 @@ class _BibleSearchPageState extends State<BibleSearchPage> {
                     builder: (context, s) {
                       if (s.loading) {
                         return Center(
-                          child: CircularProgressIndicator(color: p.accent),
+                          child: const SkeletonScreen(),
                         );
                       }
                       if (s.failure != null) {

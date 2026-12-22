@@ -1,5 +1,6 @@
 import 'package:saleeb_app/core/widgets/windowed_list_view.dart';
 import 'package:flutter/material.dart';
+import 'package:saleeb_app/core/widgets/skeleton.dart';
 import 'package:go_router/go_router.dart';
 import 'package:saleeb_app/app/injection_container.dart';
 import 'package:saleeb_app/core/constants/app_colors.dart';
@@ -100,7 +101,7 @@ abstract class _ConfigState<T extends StatefulWidget> extends State<T> {
 
   Widget? gate(BuildContext context) {
     if (failed) return Center(child: Text(context.t('state.unauthorizedMsg'), style: AppText.h3));
-    if (cfg == null) return const Center(child: CircularProgressIndicator());
+    if (cfg == null) return const SkeletonScreen();
     return null;
   }
 }
@@ -357,7 +358,7 @@ class _PrizeInventoryPageState extends State<PrizeInventoryPage> {
   Widget build(BuildContext context) {
     if (_failed) return Center(child: Text(context.t('state.unauthorizedMsg'), style: AppText.h3));
     final wheels = _wheels;
-    if (wheels == null) return const Center(child: CircularProgressIndicator());
+    if (wheels == null) return const SkeletonScreen();
     final low = _cfg?.lowStockThreshold ?? 0;
     final canStock = _access.can(context.me, WheelPerm.manageInventory, widget.familyId);
     if (wheels.isEmpty) return Center(child: Text(context.t('lw.noWheels'), style: AppText.bodyMuted));
@@ -527,7 +528,7 @@ class _RedemptionsPageState extends State<RedemptionsPage> {
   Widget build(BuildContext context) {
     if (_failed) return Center(child: Text(context.t('state.unauthorizedMsg'), style: AppText.h3));
     final list = _list;
-    if (list == null) return const Center(child: CircularProgressIndicator());
+    if (list == null) return const SkeletonScreen();
     if (list.isEmpty) return Center(child: Text(context.t('lw.noRedemptions'), style: AppText.bodyMuted));
     final can = _access.can(context.me, WheelPerm.manageRedemptions, widget.familyId);
     final now = DateTime.now().toUtc();

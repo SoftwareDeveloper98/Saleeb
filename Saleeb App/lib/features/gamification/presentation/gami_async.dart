@@ -5,10 +5,52 @@ import 'package:saleeb_app/core/l10n/l10n.dart';
 import 'package:saleeb_app/core/result/result.dart';
 import 'package:saleeb_app/core/theme/app_text_theme.dart';
 import 'package:saleeb_app/core/time/trusted_clock.dart';
+import 'package:saleeb_app/core/widgets/skeleton.dart';
 import 'package:saleeb_app/features/gamification/domain/gami_repository.dart';
 import 'package:saleeb_app/features/gamification/presentation/gami_ui.dart';
 
 DateTime gamiNow() => sl<TrustedClock>().now().toUtc();
+
+class _GamiLoadingSkeleton extends StatelessWidget {
+  const _GamiLoadingSkeleton();
+
+  @override
+  Widget build(BuildContext context) => Padding(
+    padding: const EdgeInsets.fromLTRB(16, 12, 16, 24),
+    child: Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        Row(
+          children: [
+            const Expanded(child: SkeletonBox(height: 104, radius: 22)),
+            const SizedBox(width: 12),
+            const Expanded(child: SkeletonBox(height: 104, radius: 22)),
+          ],
+        ),
+        const SizedBox(height: 24),
+        const Align(
+          alignment: AlignmentDirectional.centerStart,
+          child: SkeletonBox(width: 184, height: 18, radius: 9),
+        ),
+        const SizedBox(height: 12),
+        const SkeletonBox(height: 118, radius: 22),
+        const SizedBox(height: 20),
+        const Align(
+          alignment: AlignmentDirectional.centerStart,
+          child: SkeletonBox(width: 142, height: 18, radius: 9),
+        ),
+        const SizedBox(height: 12),
+        const Row(
+          children: [
+            Expanded(child: SkeletonBox(height: 136, radius: 22)),
+            SizedBox(width: 12),
+            Expanded(child: SkeletonBox(height: 136, radius: 22)),
+          ],
+        ),
+      ],
+    ),
+  );
+}
 
 /// Loads something from the repository, reloads when the module reports a
 /// change (a join, an approval…) and survives screen changes: the data always
@@ -63,8 +105,9 @@ class _GamiAsyncState<T> extends State<GamiAsync<T>> {
   Widget build(BuildContext context) {
     if (widget.quiet && _data == null) return const SizedBox.shrink();
     if (_loading && _data == null) {
-      // Never a ListView here: this widget is also used inside panels and lists (unbounded height).
-      return const Padding(padding: EdgeInsets.all(24), child: Center(child: SizedBox(width: 28, height: 28, child: CircularProgressIndicator(strokeWidth: 3))));
+      // Use a finite skeleton layout: GamiAsync is also embedded inside panels
+      // and other scrollable content, where a nested ListView would be unbounded.
+      return const _GamiLoadingSkeleton();
     }
     final d = _data;
     if (d == null) {

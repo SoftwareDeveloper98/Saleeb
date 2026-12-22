@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:saleeb_app/core/widgets/skeleton.dart';
 import 'package:go_router/go_router.dart';
 import 'package:saleeb_app/app/injection_container.dart';
 import 'package:saleeb_app/core/constants/app_colors.dart';
@@ -81,7 +82,7 @@ class _HomePreviewPageState extends State<HomePreviewPage> {
               future: _load(),
               builder: (context, snap) {
                 final d = snap.data;
-                if (d == null) return const Padding(padding: EdgeInsets.all(24), child: Center(child: CircularProgressIndicator()));
+                if (d == null) return const SkeletonScreen();
                 return Container(
                   decoration: BoxDecoration(color: AppColors.cream, borderRadius: BorderRadius.circular(16), border: Border.all(color: AppColors.lavender)),
                   padding: const EdgeInsets.symmetric(vertical: 12),

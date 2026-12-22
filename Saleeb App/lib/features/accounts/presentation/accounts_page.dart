@@ -2,6 +2,7 @@ import 'package:saleeb_app/core/widgets/windowed_list_view.dart';
 import 'dart:async';
 
 import 'package:flutter/material.dart';
+import 'package:saleeb_app/core/widgets/skeleton.dart';
 import 'package:go_router/go_router.dart';
 import 'package:saleeb_app/app/injection_container.dart';
 import 'package:saleeb_app/core/config/app_config.dart';
@@ -350,7 +351,7 @@ class _AccountsPageState extends State<AccountsPage> {
         if (_canCreate) IconButton(tooltip: context.t('acct.create'), icon: const Icon(Icons.person_add_alt_1_outlined), onPressed: _create),
       ],
       child: _loading
-          ? const Center(child: CircularProgressIndicator())
+          ? const SkeletonScreen()
           : rows == null
           ? Center(
               child: Column(mainAxisSize: MainAxisSize.min, children: [
@@ -460,7 +461,7 @@ class _AccountsPageState extends State<AccountsPage> {
         const SizedBox(height: 6),
         if (rows.isEmpty) Padding(padding: const EdgeInsets.all(24), child: Center(child: Text(context.t('acct.none'), style: AppText.bodyMuted))),
         for (final r in rows) _card(r),
-        if (_loadingMore) const Padding(padding: EdgeInsets.all(16), child: Center(child: SizedBox(width: 22, height: 22, child: CircularProgressIndicator(strokeWidth: 2.4)))),
+        if (_loadingMore) const Padding(padding: EdgeInsets.symmetric(vertical: 8), child: SkeletonBox(height: 72, radius: 18)),
         if (_moreFailed) Center(child: TextButton.icon(onPressed: _loadMore, icon: const Icon(Icons.refresh), label: Text(context.t('perf.pageFailed')))),
         if (_hasMore && !_loadingMore && !_moreFailed) Center(child: TextButton(onPressed: _loadMore, child: Text(context.t('acct.loadMore', {'n': '${(_total ?? rows.length) - rows.length}'})))),
       ],

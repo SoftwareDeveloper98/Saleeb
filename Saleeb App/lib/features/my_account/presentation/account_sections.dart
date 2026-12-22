@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:saleeb_app/core/widgets/skeleton.dart';
 import 'package:saleeb_app/core/widgets/directional_icon.dart';
 import 'package:saleeb_app/app/app_routes.dart';
 import 'package:saleeb_app/app/injection_container.dart';
@@ -165,7 +166,7 @@ class _AttendanceCardState extends State<_AttendanceCard> {
     if (_failed) {
       body = Text(context.t('state.errorMsg'), style: AppText.bodyMuted);
     } else if (items == null) {
-      body = const Padding(padding: EdgeInsets.all(8), child: Center(child: CircularProgressIndicator()));
+      body = const SkeletonScreen(count: 1, itemHeight: 56, padding: EdgeInsets.all(8));
     } else {
       final present = items.where((e) => e.status == AttendanceStatus.present || e.status == AttendanceStatus.late).length;
       final absent = items.where((e) => e.status == AttendanceStatus.absent).length;
@@ -251,7 +252,7 @@ class _WalletCardState extends State<_WalletCard> {
     if (_failed) {
       body = Text(context.t('state.errorMsg'), style: AppText.bodyMuted);
     } else if (w == null) {
-      body = const Padding(padding: EdgeInsets.all(8), child: Center(child: CircularProgressIndicator()));
+      body = const SkeletonScreen(count: 1, itemHeight: 56, padding: EdgeInsets.all(8));
     } else {
       body = Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -316,7 +317,7 @@ class _FriendsCardState extends State<_FriendsCard> {
         widget.onChanged();
       },
       child: o == null
-          ? const Padding(padding: EdgeInsets.all(8), child: Center(child: CircularProgressIndicator()))
+          ? const SkeletonScreen(count: 1, itemHeight: 56, padding: EdgeInsets.all(8))
           : Column(
               crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
@@ -367,7 +368,7 @@ class _OffersCardState extends State<_OffersCard> {
       trailing: const DirectionalIcon(Icons.chevron_right),
       onTap: () => context.pushGuarded(AppRoutes.offers),
       child: o == null
-          ? const Padding(padding: EdgeInsets.all(8), child: Center(child: CircularProgressIndicator()))
+          ? const SkeletonScreen(count: 1, itemHeight: 56, padding: EdgeInsets.all(8))
           : Row(
               children: [
                 Icon(Icons.local_fire_department_rounded, color: AppColors.gold, size: 34),

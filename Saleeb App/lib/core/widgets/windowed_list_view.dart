@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:saleeb_app/core/widgets/skeleton.dart';
 
 /// Scrolling list that builds its rows lazily and reveals them in batches.
 ///
@@ -67,7 +68,7 @@ class _WindowedListViewState<T> extends State<WindowedListView<T>> {
           if (emptyRow == 1 && i == h) return widget.empty!;
           final k = i - h - emptyRow;
           if (k >= shown) {
-            return const Padding(padding: EdgeInsets.symmetric(vertical: 14), child: Center(child: SizedBox(width: 20, height: 20, child: CircularProgressIndicator(strokeWidth: 2.4))));
+            return const Padding(padding: EdgeInsets.symmetric(vertical: 8), child: SkeletonBox(height: 64, radius: 18));
           }
           final row = widget.itemBuilder(context, widget.items[k], k);
           return widget.separatorHeight == 0 ? row : Padding(padding: EdgeInsets.only(bottom: widget.separatorHeight), child: row);

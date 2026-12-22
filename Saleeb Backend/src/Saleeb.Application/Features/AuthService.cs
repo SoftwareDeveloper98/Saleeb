@@ -86,8 +86,8 @@ public sealed class AuthService : ServiceBase, IAuthService
             throw ApiException.Validation("footballTeamId", "Choose a team in both football lists.");
         if (!await _db.FootballTeams.AnyAsync(t => t.Id == egyptianTeamId && t.Category == "egyptian" && t.Kind == "club", ct))
             throw ApiException.Validation("egyptianFootballTeamId", "Choose a valid Egyptian football club.");
-        if (!await _db.FootballTeams.AnyAsync(t => t.Id == internationalTeamId && t.Category == "international", ct))
-            throw ApiException.Validation("internationalFootballTeamId", "Choose a valid international club or national team.");
+        if (!await _db.FootballTeams.AnyAsync(t => t.Id == internationalTeamId && t.Category == "international" && t.Kind == "club", ct))
+            throw ApiException.Validation("internationalFootballTeamId", "Choose a valid international football club.");
         var phone = r.Phone.Trim();
         if (await _db.Users.AnyAsync(u => u.Phone == phone, ct)) throw ApiException.Conflict("This phone number is already registered.", "duplicate_phone");
         var nationalId = await ResolveNationalIdAsync(r.NationalId, ct);
@@ -111,17 +111,41 @@ public sealed class AuthService : ServiceBase, IAuthService
         category = (category ?? "").Trim().ToLowerInvariant();
         if (category is not ("egyptian" or "international"))
             throw ApiException.Validation("category", "Category must be egyptian or international.");
-        var query = _db.FootballTeams.Where(t => t.Category == category);
+        // The international list is an explicitly curated worldwide top 150.
+        // Older national-team rows and other clubs stay stored for existing references,
+        // but are not presented as registration choices.
+        var query = _db.FootballTeams.Where(t => t.Category == category && t.Kind == "club");
+        if (category == "international")
+        {
+            var topIds = InternationalFootballClubCatalog.Top150Ids.ToArray();
+            query = query.Where(t => topIds.Contains(t.Id));
+        }
         var term = (search ?? "").Trim();
         if (term.Length > 100) term = term[..100];
+        var teams = await query.OrderBy(t => t.Country).ThenBy(t => t.Name)
+            .Select(t => new { t.Id, t.Name, t.Country, t.Kind })
+            .Take(5000).ToListAsync(ct);
+        var translations = FootballClubLocalization.ById;
+        var options = teams.Select(team =>
+        {
+            var translated = translations.GetValueOrDefault(team.Id);
+            return new FootballTeamOption(
+                team.Id,
+                team.Name,
+                team.Country,
+                team.Kind,
+                translated?.NameAr ?? team.Name,
+                translated?.CountryAr ?? team.Country);
+        });
         if (term.Length > 0)
         {
-            var normalized = term.ToLower();
-            query = query.Where(t => t.Name.ToLower().Contains(normalized) || t.Country.ToLower().Contains(normalized));
+            options = options.Where(team =>
+                team.Name.Contains(term, StringComparison.OrdinalIgnoreCase) ||
+                team.Country.Contains(term, StringComparison.OrdinalIgnoreCase) ||
+                team.NameAr.Contains(term, StringComparison.OrdinalIgnoreCase) ||
+                team.CountryAr.Contains(term, StringComparison.OrdinalIgnoreCase));
         }
-        return await query.OrderBy(t => t.Country).ThenBy(t => t.Name)
-            .Select(t => new FootballTeamOption(t.Id, t.Name, t.Country, t.Kind))
-            .Take(5000).ToListAsync(ct);
+        return options.ToList();
     }
 
     public async Task<AppUserDto> Me(CancellationToken ct)

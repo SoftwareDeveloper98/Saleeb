@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:saleeb_app/core/widgets/skeleton.dart';
 import 'package:go_router/go_router.dart';
 import 'package:saleeb_app/app/app_routes.dart';
 import 'package:saleeb_app/app/injection_container.dart';
@@ -66,7 +67,7 @@ class _MyGroupsPageState extends State<MyGroupsPage> {
     title: context.t('org.myGroups'),
     onBack: () => context.canPop() ? context.pop() : context.go(AppRoutes.staffTools),
     child: _loading
-        ? const Center(child: CircularProgressIndicator())
+        ? const SkeletonScreen()
         : context.me.role.isStudent
         ? _student(context)
         : _staff(context),

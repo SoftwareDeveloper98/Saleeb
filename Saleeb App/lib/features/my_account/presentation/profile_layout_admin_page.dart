@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:saleeb_app/core/widgets/skeleton.dart';
 import 'package:saleeb_app/app/injection_container.dart';
 import 'package:saleeb_app/core/constants/app_colors.dart';
 import 'package:saleeb_app/core/dialogs/app_dialogs.dart';
@@ -114,7 +115,7 @@ class _ProfileLayoutAdminPageState extends State<ProfileLayoutAdminPage> {
       title: context.t('acct.adm.title'),
       embedded: widget.embedded,
       child: fams == null
-          ? const Center(child: CircularProgressIndicator())
+          ? const SkeletonScreen()
           : fams.isEmpty || w == null
           ? Center(child: Text(context.t('state.unauthorizedMsg'), style: AppText.bodyMuted))
           : ListView(

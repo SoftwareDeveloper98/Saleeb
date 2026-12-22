@@ -8,7 +8,7 @@ public sealed record LoginRequest([Required, RegularExpression(@"^\d{14}$", Erro
 
 public sealed record RegisterRequest([Required, StringLength(200, MinimumLength = 3)] string FullName, [Required, RegularExpression(@"^\+?[0-9]{8,15}$", ErrorMessage = "Phone must be 8-15 digits.")] string Phone, [Required, StringLength(128)] string Password, [Required] Guid GradeId, [Required] Guid? EgyptianFootballTeamId, [Required] Guid? InternationalFootballTeamId, [StringLength(32)] string? NationalId = null);
 
-public sealed record FootballTeamOption(Guid Id, string Name, string Country, string Kind);
+public sealed record FootballTeamOption(Guid Id, string Name, string Country, string Kind, string NameAr, string CountryAr);
 
 public sealed record RefreshRequest([Required] string RefreshToken, [StringLength(100)] string? DeviceId);
 

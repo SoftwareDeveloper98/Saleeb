@@ -224,15 +224,18 @@ class RemoteAuthRepository implements AuthRepository {
   Future<Result<List<FootballTeamOption>>> getFootballTeams(String category) async {
     try {
       final res = await _dio.get<List<dynamic>>('auth/teams', queryParameters: {'category': category});
-      return Result.ok([
+      final teams = [
         for (final raw in res.data ?? const [])
           FootballTeamOption(
             id: '${(raw as Map)['id']}',
             name: '${raw['name']}',
             country: '${raw['country']}',
             kind: '${raw['kind']}',
+            nameAr: '${raw['nameAr'] ?? raw['name']}',
+            countryAr: '${raw['countryAr'] ?? raw['country']}',
           ),
-      ]);
+      ];
+      return Result.ok(teams.where((team) => team.kind == 'club').toList());
     } on DioException catch (e) {
       return Result.err(mapError(e));
     } on Object catch (e) {

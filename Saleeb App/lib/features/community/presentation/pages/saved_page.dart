@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:saleeb_app/core/widgets/skeleton.dart';
 import 'package:go_router/go_router.dart';
 import 'package:saleeb_app/app/app_routes.dart';
 import 'package:saleeb_app/app/injection_container.dart';
@@ -68,7 +69,7 @@ class _SavedPageState extends State<SavedPage> {
         child: _failed
             ? Center(child: TextButton(onPressed: _load, child: Text(context.t('common.retry'))))
             : _posts == null
-            ? const Center(child: CircularProgressIndicator())
+            ? const SkeletonScreen()
             : Column(
                 children: [
                   TabBar(

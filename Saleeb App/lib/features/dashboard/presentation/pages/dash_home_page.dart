@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:saleeb_app/core/widgets/skeleton.dart';
 import 'package:saleeb_app/core/media/media_models.dart';
 import 'package:saleeb_app/core/media/media_selector.dart';
 import 'package:saleeb_app/app/injection_container.dart';
@@ -251,7 +252,7 @@ class _DashHomePageState extends State<DashHomePage> {
     final cfg = _cfg;
     final filter = widget.types;
     if (cfg == null) {
-      if (_loadErr == null) return const Center(child: CircularProgressIndicator());
+      if (_loadErr == null) return const SkeletonScreen();
       return Center(child: Column(mainAxisSize: MainAxisSize.min, children: [Text(AppDialogs.failureMessage(context, _loadErr!)), const SizedBox(height: 10), PrimaryButton(label: context.t('common.retry'), onPressed: _load)]));
     }
     return ListView(
@@ -837,7 +838,7 @@ class _ItemDialogState extends State<_ItemDialog> {
             children: [
               if (_featured) ...[
                 if (_options == null)
-                  const Padding(padding: EdgeInsets.all(12), child: CircularProgressIndicator())
+                  const SkeletonBox(width: 300, height: 44, radius: 12)
                 else
                   DropdownButtonFormField<String>(
                     isExpanded: true,
