@@ -9,6 +9,8 @@
   </PropertyGroup>
   <ItemGroup>
     <EmbeddedResource Include="Features\Defaults\seasons_default.json" LogicalName="seasons.default.json" />
+    <EmbeddedResource Include="Features\Defaults\football_international_top150.json" LogicalName="football.international.top150.json" />
+    <EmbeddedResource Include="Features\Defaults\football_club_translations.json" LogicalName="football.club.translations.json" />
   </ItemGroup>
   <ItemGroup>
     <ProjectReference Include="..\Saleeb.Domain\Saleeb.Domain.csproj" />

@@ -1,6 +1,7 @@
 import 'dart:async';
 
 import 'package:flutter/material.dart';
+import 'package:saleeb_app/core/widgets/skeleton.dart';
 import 'package:saleeb_app/app/injection_container.dart';
 import 'package:saleeb_app/core/constants/app_colors.dart';
 import 'package:saleeb_app/core/l10n/l10n.dart';
@@ -192,7 +193,7 @@ class _PredefinedCommentSheetState extends State<PredefinedCommentSheet> {
               if (_failed)
                 Expanded(child: Center(child: TextButton(onPressed: _load, child: Text(context.t('common.retry')))))
               else if (choices == null)
-                const Expanded(child: Center(child: CircularProgressIndicator()))
+                const Expanded(child: SkeletonScreen(count: 3, itemHeight: 72, padding: EdgeInsets.all(8)))
               else if (choices.isEmpty)
                 Expanded(child: Center(child: Text(context.t('comm.noneAvailable'), style: AppText.bodyMuted, textAlign: TextAlign.center)))
               else ...[

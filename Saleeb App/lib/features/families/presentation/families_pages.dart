@@ -1,5 +1,6 @@
 import 'package:saleeb_app/core/widgets/windowed_list_view.dart';
 import 'package:flutter/material.dart';
+import 'package:saleeb_app/core/widgets/skeleton.dart';
 import 'package:saleeb_app/core/widgets/directional_icon.dart';
 import 'package:go_router/go_router.dart';
 import 'package:saleeb_app/app/injection_container.dart';
@@ -66,7 +67,7 @@ class _AsyncState<T> extends State<_Async<T>> {
 
   @override
   Widget build(BuildContext context) {
-    if (_loading) return const Center(child: CircularProgressIndicator());
+    if (_loading) return const SkeletonScreen();
     final data = _data;
     if (data == null) {
       return Center(
@@ -671,7 +672,7 @@ class _AddMemberDialogState extends State<_AddMemberDialog> {
             .clamp(240.0, 420.0)
             .toDouble(),
         child: _all == null
-            ? const Center(child: CircularProgressIndicator())
+            ? const SkeletonScreen()
             : _err != null
             ? Center(child: Text(AppDialogs.failureMessage(context, _err!)))
             : Column(

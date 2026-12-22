@@ -147,11 +147,15 @@ void main() {
 
   test('getFootballTeams loads typed searchable catalog entries', () async {
     fake.on('GET auth/teams', (_) => _Fake.json([
-      {'id': 'team-egypt', 'name': 'Al Ahly', 'country': 'Egypt', 'kind': 'club'},
+      {'id': 'team-club', 'name': 'Al Ahly', 'country': 'Egypt', 'kind': 'club', 'nameAr': 'الأهلي', 'countryAr': 'مصر'},
+      {'id': 'team-national', 'name': 'Egypt', 'country': 'Egypt', 'kind': 'national_team'},
     ]));
-    final result = await repo.getFootballTeams('egyptian');
-    expect(result.valueOrNull!.single.label, 'Al Ahly · Egypt');
-    expect(fake.seen.single.queryParameters['category'], 'egyptian');
+    final result = await repo.getFootballTeams('international');
+    expect(result.valueOrNull!.map((team) => team.label).toList(), ['Al Ahly · Egypt']);
+    expect(result.valueOrNull!.every((team) => team.kind == 'club'), isTrue);
+    expect(result.valueOrNull!.single.nameAr, 'الأهلي');
+    expect(result.valueOrNull!.single.countryAr, 'مصر');
+    expect(fake.seen.single.queryParameters['category'], 'international');
   });
 
   test('restoreSession: no tokens -> signed out without a request', () async {

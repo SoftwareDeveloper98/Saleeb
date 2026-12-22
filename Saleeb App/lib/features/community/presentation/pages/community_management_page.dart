@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:saleeb_app/core/widgets/skeleton.dart';
 import 'package:saleeb_app/app/injection_container.dart';
 import 'package:saleeb_app/core/constants/app_colors.dart';
 import 'package:saleeb_app/core/dialogs/app_dialogs.dart';
@@ -55,7 +56,7 @@ class _CommunityManagementPageState extends State<CommunityManagementPage> {
       title: context.t('comm.mgmt.title'),
       embedded: widget.embedded,
       child: fams == null
-          ? const Center(child: CircularProgressIndicator())
+          ? const SkeletonScreen()
           : fams.isEmpty
           ? Center(child: Text(context.t('state.unauthorizedMsg'), style: AppText.bodyMuted))
           : DefaultTabController(
@@ -170,7 +171,7 @@ class _PublishingTabState extends State<_PublishingTab> {
   @override
   Widget build(BuildContext context) {
     final list = _students;
-    if (list == null) return const Center(child: CircularProgressIndicator());
+    if (list == null) return const SkeletonScreen();
     return ListView(
       padding: const EdgeInsets.all(16),
       children: [
@@ -397,7 +398,7 @@ class _CommentsTabState extends State<_CommentsTab> {
 
   @override
   Widget build(BuildContext context) {
-    if (!_loaded) return const Center(child: CircularProgressIndicator());
+    if (!_loaded) return const SkeletonScreen();
     final ar = context.isArabic;
     final inCat = [for (final t in _tpls) if (t.categoryId == _catId) t];
     return ListView(
@@ -561,7 +562,7 @@ class _SettingsTabState extends State<_SettingsTab> {
   @override
   Widget build(BuildContext context) {
     final s = _s;
-    if (s == null) return const Center(child: CircularProgressIndicator());
+    if (s == null) return const SkeletonScreen();
     final ar = context.isArabic;
     return ListView(
       padding: const EdgeInsets.all(16),

@@ -1,6 +1,7 @@
 import 'dart:math' as math;
 
 import 'package:flutter/material.dart';
+import 'package:saleeb_app/core/widgets/skeleton.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:saleeb_app/core/async/async_state.dart';
 import 'package:saleeb_app/core/error/failures.dart';
@@ -136,7 +137,7 @@ class PagedFooter<C extends PagedAsyncCubit<I>, I> extends StatelessWidget {
         if (s == MoreStatus.failed) {
           return Padding(padding: const EdgeInsets.symmetric(vertical: 8), child: Center(child: TextButton.icon(onPressed: c.loadMore, icon: const Icon(Icons.refresh), label: Text(context.t('perf.pageFailed')))));
         }
-        return const Padding(padding: EdgeInsets.symmetric(vertical: 16), child: Center(child: SizedBox(width: 22, height: 22, child: CircularProgressIndicator(strokeWidth: 2.4))));
+        return const Padding(padding: EdgeInsets.symmetric(vertical: 8), child: SkeletonBox(height: 64, radius: 18));
       },
     );
   }

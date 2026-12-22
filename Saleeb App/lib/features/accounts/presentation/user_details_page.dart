@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:saleeb_app/core/widgets/skeleton.dart';
 import 'package:saleeb_app/core/widgets/directional_icon.dart';
 import 'package:go_router/go_router.dart';
 import 'package:saleeb_app/app/app_routes.dart';
@@ -90,7 +91,7 @@ class _UserDetailsPageState extends State<UserDetailsPage> {
   Widget build(BuildContext context) {
     final title = context.t(widget.self ? 'prof.myInfo' : 'prof.details');
     final body = _loading
-        ? const Center(child: CircularProgressIndicator())
+        ? const SkeletonScreen()
         : _d == null
         ? Center(
             child: Column(mainAxisSize: MainAxisSize.min, children: [

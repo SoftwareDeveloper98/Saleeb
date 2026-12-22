@@ -1,6 +1,7 @@
 import 'dart:async';
 
 import 'package:flutter/material.dart';
+import 'package:saleeb_app/core/widgets/skeleton.dart';
 import 'package:saleeb_app/core/widgets/directional_icon.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:go_router/go_router.dart';
@@ -152,12 +153,7 @@ class _AgpeyaPageState extends State<AgpeyaPage> {
                       action: context.t('common.retry'),
                       onAction: () => context.read<HoursCubit>().load(),
                     ),
-                    _ => Padding(
-                      padding: const EdgeInsets.all(48),
-                      child: Center(
-                        child: CircularProgressIndicator(color: AppColors.wine),
-                      ),
-                    ),
+                    _ => const SkeletonScreen(),
                   },
                 ),
               ],
@@ -663,7 +659,7 @@ class _ReaderState extends State<_Reader> {
           ),
         ],
       ),
-      _ => Center(child: CircularProgressIndicator(color: AppColors.wine)),
+      _ => const SkeletonScreen(),
     };
 
     return Scaffold(

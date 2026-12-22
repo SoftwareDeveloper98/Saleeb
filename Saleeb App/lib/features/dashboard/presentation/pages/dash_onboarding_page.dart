@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:saleeb_app/core/widgets/skeleton.dart';
 import 'package:saleeb_app/core/media/media_models.dart';
 import 'package:saleeb_app/core/media/media_selector.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
@@ -141,7 +142,7 @@ class _DashOnboardingPageState extends State<DashOnboardingPage> {
   Widget build(BuildContext context) {
     final cfg = _cfg;
     if (cfg == null) {
-      if (_loadErr == null) return const Center(child: CircularProgressIndicator());
+      if (_loadErr == null) return const SkeletonScreen();
       return Center(child: Column(mainAxisSize: MainAxisSize.min, children: [Text(AppDialogs.failureMessage(context, _loadErr!)), const SizedBox(height: 10), PrimaryButton(label: context.t('common.retry'), onPressed: _load)]));
     }
     final ar = context.isArabic;

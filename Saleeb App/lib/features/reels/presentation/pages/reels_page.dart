@@ -1,6 +1,7 @@
 import 'dart:io' show File;
 
 import 'package:flutter/material.dart';
+import 'package:saleeb_app/core/widgets/skeleton.dart';
 import 'package:saleeb_app/core/widgets/directional_icon.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:go_router/go_router.dart';
@@ -338,7 +339,7 @@ class _ReelItemState extends State<_ReelItem> with WidgetsBindingObserver {
                 child: VideoPlayer(v),
               ),
             ),
-          if (isVideo && !ready && !_failed && widget.active) Center(child: CircularProgressIndicator(color: AppColors.gold)),
+          if (isVideo && !ready && !_failed && widget.active && r.thumbnail == null) const SkeletonBox(height: 260, radius: 0),
           if (_failed && isVideo)
             Center(
               child: Column(
@@ -662,7 +663,7 @@ class _ReelCommentsState extends State<_ReelComments> {
               child: _error != null
                   ? failureView(context, null, _load)
                   : _items == null
-                  ? const Center(child: CircularProgressIndicator())
+                  ? const SkeletonScreen(count: 3, itemHeight: 64, padding: EdgeInsets.all(12))
                   : _items!.isEmpty
                   ? Center(child: Text(context.t('feed.noComments'), style: AppText.bodyMuted))
                   : ListView(

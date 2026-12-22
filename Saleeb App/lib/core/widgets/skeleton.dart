@@ -1,3 +1,5 @@
+import 'dart:math' as math;
+
 import 'package:flutter/material.dart';
 import 'package:saleeb_app/core/constants/app_colors.dart';
 
@@ -56,6 +58,79 @@ class _SkeletonBoxState extends State<SkeletonBox>
       },
     );
   }
+}
+
+/// Finite vertical placeholders for page-level loading states. Unlike a
+/// ListView, this remains safe inside cards, dialogs, and other scrollables.
+class SkeletonScreen extends StatelessWidget {
+  const SkeletonScreen({
+    this.count = 4,
+    this.itemHeight = 96,
+    this.padding = const EdgeInsets.all(16),
+    this.spacing = 12,
+    super.key,
+  });
+
+  final int count;
+  final double itemHeight;
+  final EdgeInsetsGeometry padding;
+  final double spacing;
+
+  @override
+  Widget build(BuildContext context) => LayoutBuilder(
+    builder: (context, constraints) {
+      final resolved = padding.resolve(Directionality.of(context));
+      var effectiveCount = count;
+      var effectiveHeight = itemHeight;
+      var effectiveSpacing = spacing;
+      var effectivePadding = resolved;
+
+      if (constraints.hasBoundedHeight) {
+        final height = constraints.maxHeight;
+        final verticalPadding = math.min(resolved.vertical, height).toDouble();
+        effectivePadding = EdgeInsets.fromLTRB(
+          resolved.left,
+          math.min(resolved.top, verticalPadding / 2).toDouble(),
+          resolved.right,
+          math.min(resolved.bottom, verticalPadding / 2).toDouble(),
+        );
+        final available = math.max(0.0, height - effectivePadding.vertical).toDouble();
+        effectiveCount = count
+            .clamp(
+              1,
+              math.max(
+                1,
+                ((available + spacing) / (itemHeight + spacing)).floor(),
+              ),
+            )
+            .toInt();
+        effectiveSpacing = effectiveCount > 1 ? spacing : 0;
+        effectiveHeight = math
+            .min(
+              itemHeight,
+              math.max(
+                0.0,
+                (available - effectiveSpacing * (effectiveCount - 1)) /
+                    effectiveCount,
+              ),
+            )
+            .toDouble();
+      }
+
+      return Padding(
+        padding: effectivePadding,
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            for (var i = 0; i < effectiveCount; i++) ...[
+              SkeletonBox(height: effectiveHeight, radius: 22),
+              if (i < effectiveCount - 1) SizedBox(height: effectiveSpacing),
+            ],
+          ],
+        ),
+      );
+    },
+  );
 }
 
 /// A column of skeleton cards (list loading state).

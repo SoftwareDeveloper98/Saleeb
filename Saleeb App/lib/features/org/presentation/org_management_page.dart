@@ -1,5 +1,6 @@
 import 'package:saleeb_app/core/widgets/windowed_list_view.dart';
 import 'package:flutter/material.dart';
+import 'package:saleeb_app/core/widgets/skeleton.dart';
 import 'package:saleeb_app/core/widgets/directional_icon.dart';
 import 'package:saleeb_app/app/injection_container.dart';
 import 'package:saleeb_app/core/constants/app_colors.dart';
@@ -115,7 +116,7 @@ class _OrgManagementPageState extends State<OrgManagementPage> {
         ),
       ],
       child: _loading
-          ? const Center(child: CircularProgressIndicator())
+          ? const SkeletonScreen()
           : _families == null
           ? Center(
               child: Column(

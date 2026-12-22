@@ -21,11 +21,44 @@ public class AuthTests
         var egyptian = await client.GetFromJsonAsync<JsonElement[]>("/api/v1/auth/teams?category=egyptian");
         var international = await client.GetFromJsonAsync<JsonElement[]>("/api/v1/auth/teams?category=international");
         var searched = await client.GetFromJsonAsync<JsonElement[]>("/api/v1/auth/teams?category=egyptian&search=Ahly");
-        Assert.NotNull(egyptian); Assert.NotNull(international); Assert.NotNull(searched);
-        Assert.Contains(egyptian!, team => team.GetProperty("name").GetString() == "Al Ahly");
-        Assert.True(international!.Length > 1000);
-        Assert.Contains(international, team => team.GetProperty("kind").GetString() == "national_team");
+        var searchedArabic = await client.GetFromJsonAsync<JsonElement[]>("/api/v1/auth/teams?category=egyptian&search=الأهلي");
+        Assert.NotNull(egyptian); Assert.NotNull(international); Assert.NotNull(searched); Assert.NotNull(searchedArabic);
+        Assert.Equal(35, egyptian!.Length);
+        foreach (var club in new[]
+        {
+            "Abu Qir Fertilizers", "Asyut Petroleum", "Eastern Company", "El Qanah SC",
+            "El Mansoura SC", "El Olympi", "Tersana SC"
+        })
+            Assert.Contains(egyptian, team => team.GetProperty("name").GetString() == club);
+        Assert.All(egyptian, team =>
+        {
+            Assert.False(string.IsNullOrWhiteSpace(team.GetProperty("nameAr").GetString()));
+            Assert.False(string.IsNullOrWhiteSpace(team.GetProperty("countryAr").GetString()));
+        });
+        Assert.Contains(egyptian, team => team.GetProperty("name").GetString() == "Al Ahly");
+        Assert.Contains(egyptian, team => team.GetProperty("nameAr").GetString() == "الأهلي");
+        Assert.Equal(150, international!.Length);
+        Assert.All(international, team =>
+        {
+            Assert.Equal("club", team.GetProperty("kind").GetString());
+            Assert.False(string.IsNullOrWhiteSpace(team.GetProperty("nameAr").GetString()));
+            Assert.False(string.IsNullOrWhiteSpace(team.GetProperty("countryAr").GetString()));
+        });
+        Assert.Contains(international, team => team.GetProperty("name").GetString() == "Real Madrid");
+        Assert.Contains(international, team => team.GetProperty("name").GetString() == "Flamengo RJ");
+        Assert.Contains(international, team => team.GetProperty("name").GetString() == "Mamelodi Sundowns");
+        Assert.DoesNotContain(international, team => team.GetProperty("country").GetString() == "Egypt");
+        var premierLeagueClubs = new[]
+        {
+            "Arsenal FC", "Aston Villa FC", "AFC Bournemouth", "Brentford FC", "Brighton & Hove Albion FC",
+            "Chelsea FC", "Coventry City FC", "Crystal Palace FC", "Everton FC", "Fulham FC",
+            "Hull City AFC", "Ipswich Town FC", "Leeds United FC", "Liverpool FC", "Manchester City FC",
+            "Manchester United FC", "Newcastle United FC", "Nottingham Forest FC", "Sunderland AFC", "Tottenham Hotspur FC"
+        };
+        foreach (var club in premierLeagueClubs)
+            Assert.Contains(international, team => team.GetProperty("name").GetString() == club);
         Assert.Contains(searched!, team => team.GetProperty("name").GetString() == "Al Ahly");
+        Assert.Contains(searchedArabic!, team => team.GetProperty("nameAr").GetString() == "الأهلي");
     }
 
     [Fact] public async Task Registration_requires_valid_choices_from_both_football_catalogs()
@@ -55,6 +88,14 @@ public class AuthTests
             egyptianFootballTeamId = internationalTeam, internationalFootballTeamId = internationalTeam
         });
         Assert.Equal(HttpStatusCode.BadRequest, invalidEgyptianChoice.StatusCode);
+
+        var nationalTeamId = db.FootballTeams.Single(team => team.Kind == "national_team").Id;
+        var invalidNationalTeamChoice = await client.PostAsJsonAsync("/api/v1/auth/register", new
+        {
+            fullName = "Test Student Three", phone = "01099990004", password = TestApp.Pw, gradeId = grade,
+            egyptianFootballTeamId = egyptianTeam, internationalFootballTeamId = nationalTeamId
+        });
+        Assert.Equal(HttpStatusCode.BadRequest, invalidNationalTeamChoice.StatusCode);
     }
 
     [Fact] public async Task Final_team_results_notify_winners_losers_and_draws_once()

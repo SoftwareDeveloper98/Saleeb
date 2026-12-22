@@ -65,12 +65,30 @@ class _RegisterPageState extends State<RegisterPage> {
     }
   }
 
-  String _teamLabel(FootballTeamOption team) {
-    if (team.kind == 'national_team') {
-      final qualifier = context.t('auth.nationalTeam');
-      return '${team.name} · $qualifier';
-    }
-    return '${team.name} · ${team.country}';
+  String _teamLabel(FootballTeamOption team) => context.isArabic
+      ? '${team.nameAr} · ${team.countryAr}'
+      : '${team.name} · ${team.country}';
+
+  Widget _teamLogo(FootballTeamOption team) => Container(
+    width: 42,
+    height: 42,
+    padding: const EdgeInsets.all(5),
+    decoration: BoxDecoration(
+      color: Colors.white,
+      shape: BoxShape.circle,
+      border: Border.all(color: AppColors.gold.withValues(alpha: 0.45)),
+    ),
+    child: Image.asset(
+      'assets/images/football/clubs/${team.id}.webp',
+      semanticLabel: context.isArabic ? team.nameAr : team.name,
+      fit: BoxFit.contain,
+      errorBuilder: (_, _, _) => const Icon(Icons.sports_soccer_rounded, color: AppColors.wine),
+    ),
+  );
+
+  Widget? _selectedTeamLogo(List<FootballTeamOption> teams, String? id) {
+    final team = teams.where((team) => team.id == id).firstOrNull;
+    return team == null ? null : _teamLogo(team);
   }
 
   Future<void> _pickTeam({required String title, required List<FootballTeamOption> teams, required bool egyptian}) async {
@@ -79,6 +97,7 @@ class _RegisterPageState extends State<RegisterPage> {
       title: title,
       selectedId: egyptian ? _egyptianTeamId : _internationalTeamId,
       options: [for (final team in teams) (id: team.id, label: _teamLabel(team))],
+      leading: {for (final team in teams) team.id: _teamLogo(team)},
     );
     if (id == null) return;
     setState(() {
@@ -138,7 +157,7 @@ class _RegisterPageState extends State<RegisterPage> {
             .firstOrNull;
         final egyptianTeamName = state.egyptianTeams
             .where((team) => team.id == _egyptianTeamId)
-            .map((team) => team.name)
+            .map(_teamLabel)
             .firstOrNull;
         final internationalTeamName = state.internationalTeams
             .where((team) => team.id == _internationalTeamId)
@@ -258,6 +277,7 @@ class _RegisterPageState extends State<RegisterPage> {
                             label: context.t('auth.egyptianFootballTeam'),
                             icon: Icons.sports_soccer_rounded,
                             value: egyptianTeamName,
+                            leading: _selectedTeamLogo(state.egyptianTeams, _egyptianTeamId),
                             errorText: _egyptianTeamError ? context.t('auth.err.footballTeam') : null,
                             onTap: () => _pickTeam(title: context.t('auth.egyptianFootballTeam'), teams: state.egyptianTeams, egyptian: true),
                           ),
@@ -266,8 +286,9 @@ class _RegisterPageState extends State<RegisterPage> {
                             label: context.t('auth.internationalFootballTeam'),
                             icon: Icons.sports_soccer_rounded,
                             value: internationalTeamName,
+                            leading: _selectedTeamLogo(state.internationalTeams, _internationalTeamId),
                             errorText: _internationalTeamError ? context.t('auth.err.footballTeam') : null,
-                            onTap: () => _pickTeam(title: context.t('auth.internationalFootballTeam'), teams: state.internationalTeams, egyptian: false),
+                            onTap: () => _pickTeam(title: context.t('auth.internationalFootballTeam'), teams: state.internationalTeams.where((team) => team.kind == 'club').toList(), egyptian: false),
                           ),
                           const SizedBox(height: 20),
                           PrimaryButton(

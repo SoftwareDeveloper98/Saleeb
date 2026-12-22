@@ -1,0 +1,927 @@
+[
+  {
+    "id": "01da42e6-c899-5c14-842c-78b68dd81cda",
+    "nameAr": "ريفر بليت",
+    "countryAr": "الأرجنتين"
+  },
+  {
+    "id": "02f49557-4dfd-588f-a055-e1952d04f7d7",
+    "nameAr": "الإسماعيلي",
+    "countryAr": "مصر"
+  },
+  {
+    "id": "047ffa57-a3ee-5a87-a11b-9ece094571df",
+    "nameAr": "فيورنتينا",
+    "countryAr": "إيطاليا"
+  },
+  {
+    "id": "049eb7a0-668e-5f34-a63b-d886b441bc6a",
+    "nameAr": "سندرلاند",
+    "countryAr": "إنجلترا"
+  },
+  {
+    "id": "07c7bcaf-2a52-519d-aeed-63842a92dfd7",
+    "nameAr": "نيوكاسل يونايتد",
+    "countryAr": "إنجلترا"
+  },
+  {
+    "id": "08855814-fa48-5e7d-b717-817f956b0c44",
+    "nameAr": "أورلاندو بايرتس",
+    "countryAr": "جنوب أفريقيا"
+  },
+  {
+    "id": "0b49d31c-6124-575c-97eb-4e622e4dd0ce",
+    "nameAr": "الداخلية",
+    "countryAr": "مصر"
+  },
+  {
+    "id": "0b6abe12-dc21-5f43-b193-b99d475ce287",
+    "nameAr": "دينامو زغرب",
+    "countryAr": "كرواتيا"
+  },
+  {
+    "id": "0d96da7c-0b6a-5012-9324-e2993f38cc17",
+    "nameAr": "غوانغجو",
+    "countryAr": "الصين"
+  },
+  {
+    "id": "0e33b546-0409-5bea-b7f6-10ed7a0e69d4",
+    "nameAr": "النجم الأحمر",
+    "countryAr": "صربيا"
+  },
+  {
+    "id": "0f1967d2-4733-5000-a70a-a7b640f2b9fa",
+    "nameAr": "ريال سوسيداد",
+    "countryAr": "إسبانيا"
+  },
+  {
+    "id": "10d689f3-24f5-595d-adeb-c61d549524e8",
+    "nameAr": "أتلانتا يونايتد",
+    "countryAr": "الولايات المتحدة"
+  },
+  {
+    "id": "13042edf-8d14-5989-a5c4-7c182e084883",
+    "nameAr": "برايتون",
+    "countryAr": "إنجلترا"
+  },
+  {
+    "id": "14191ef7-4f98-5f4d-a88d-1eefd6abe4e3",
+    "nameAr": "ليدز يونايتد",
+    "countryAr": "إنجلترا"
+  },
+  {
+    "id": "166e85cc-27fa-5690-aab3-d29a6cd9b4d1",
+    "nameAr": "مصر المقاصة",
+    "countryAr": "مصر"
+  },
+  {
+    "id": "16d90caa-4964-5785-a28d-eb34f6c60b0b",
+    "nameAr": "حرس الحدود",
+    "countryAr": "مصر"
+  },
+  {
+    "id": "16e10a7e-aca1-5579-be93-c4b7cda1736b",
+    "nameAr": "أياكس أمستردام",
+    "countryAr": "هولندا"
+  },
+  {
+    "id": "19860df5-3386-58bf-a601-1f3506d6d18b",
+    "nameAr": "الأهلي",
+    "countryAr": "مصر"
+  },
+  {
+    "id": "19cf6d89-7e45-5f36-b503-e6f30c2cf959",
+    "nameAr": "كاشيوا ريسول",
+    "countryAr": "اليابان"
+  },
+  {
+    "id": "1a0f47be-33bf-5c3d-9b57-769244a71f26",
+    "nameAr": "توتنهام هوتسبير",
+    "countryAr": "إنجلترا"
+  },
+  {
+    "id": "1bf8da13-83ba-5c36-ada6-3d8de1ad5e1a",
+    "nameAr": "طنطا",
+    "countryAr": "مصر"
+  },
+  {
+    "id": "1c636a10-4d49-55f5-84b0-895a783f95ba",
+    "nameAr": "راسينغ كلوب",
+    "countryAr": "الأرجنتين"
+  },
+  {
+    "id": "1dcec5b6-bb1a-5898-9c5a-ab8a8a7e162d",
+    "nameAr": "العين",
+    "countryAr": "الإمارات العربية المتحدة"
+  },
+  {
+    "id": "215c3797-a35e-5d5c-91b7-1f73f66b261a",
+    "nameAr": "برشلونة",
+    "countryAr": "إسبانيا"
+  },
+  {
+    "id": "21dc9e4d-8ebf-5afb-bfb1-cdb795ee87da",
+    "nameAr": "ريد بول سالزبورغ",
+    "countryAr": "النمسا"
+  },
+  {
+    "id": "224961eb-dba9-57d5-bc91-393110557ce5",
+    "nameAr": "دينامو كييف",
+    "countryAr": "أوكرانيا"
+  },
+  {
+    "id": "227d7109-3d46-584f-a1d7-d9b220d62e2d",
+    "nameAr": "تيغريس أونال",
+    "countryAr": "المكسيك"
+  },
+  {
+    "id": "233d41f3-8b74-5983-8c89-2f4a74e7d634",
+    "nameAr": "الاتحاد السعودي",
+    "countryAr": "السعودية"
+  },
+  {
+    "id": "298c0358-81a5-5b44-9bf6-e5b4e29e8bfb",
+    "nameAr": "هال سيتي",
+    "countryAr": "إنجلترا"
+  },
+  {
+    "id": "2a7aa0a1-61f7-5dc6-aa71-dee4c7ade08b",
+    "nameAr": "إنديبندينتي ديل فالي",
+    "countryAr": "الإكوادور"
+  },
+  {
+    "id": "2dfb7f3c-f32c-5395-b20d-c0b46fb6608e",
+    "nameAr": "أولمبياكوس",
+    "countryAr": "اليونان"
+  },
+  {
+    "id": "2e2e2f45-ba85-54b9-9b0e-31c33f986b88",
+    "nameAr": "إنترناسيونال",
+    "countryAr": "البرازيل"
+  },
+  {
+    "id": "2fe1dcc9-3928-5e42-9e21-2e9bacc2f9d5",
+    "nameAr": "فلومينينسي",
+    "countryAr": "البرازيل"
+  },
+  {
+    "id": "3485f8f4-f8f8-5273-8845-4b1f4327b2fc",
+    "nameAr": "ليغا دي كيتو",
+    "countryAr": "الإكوادور"
+  },
+  {
+    "id": "36a9b208-ff23-56e6-82f2-cd9733579564",
+    "nameAr": "أوليمبيا",
+    "countryAr": "باراغواي"
+  },
+  {
+    "id": "3725a3dd-50b9-5f03-9a83-40008b3d5f04",
+    "nameAr": "النصر",
+    "countryAr": "السعودية"
+  },
+  {
+    "id": "388e80fd-1885-550d-8630-4f6b73ca22f4",
+    "nameAr": "ناغويا غرامبوس",
+    "countryAr": "اليابان"
+  },
+  {
+    "id": "38f1563e-fe6b-581e-a2c2-b84f426c40c8",
+    "nameAr": "بورنموث",
+    "countryAr": "إنجلترا"
+  },
+  {
+    "id": "3b34e437-f03e-5ef9-9e95-e0cae919a75a",
+    "nameAr": "أتالانتا",
+    "countryAr": "إيطاليا"
+  },
+  {
+    "id": "3c71141e-f3c6-52d0-ba39-26af6c9cc91e",
+    "nameAr": "شنغهاي بورت",
+    "countryAr": "الصين"
+  },
+  {
+    "id": "3e65e098-337c-5ce1-a4a3-57ae8e61b633",
+    "nameAr": "بالميراس",
+    "countryAr": "البرازيل"
+  },
+  {
+    "id": "3e92f4a2-237c-52e2-b694-46b33e2962cb",
+    "nameAr": "فنربخشة",
+    "countryAr": "تركيا"
+  },
+  {
+    "id": "3f8387c2-ef7c-51c4-ae59-cbb72df387ff",
+    "nameAr": "أتلتيكو ناسيونال",
+    "countryAr": "كولومبيا"
+  },
+  {
+    "id": "3fedd326-269d-550a-84a9-4dbc68893410",
+    "nameAr": "بوماس أونام",
+    "countryAr": "المكسيك"
+  },
+  {
+    "id": "41a42b93-074b-5960-8597-6cca0b67a925",
+    "nameAr": "لانس",
+    "countryAr": "فرنسا"
+  },
+  {
+    "id": "42629c3e-8b0b-54c4-9065-34709b70edfe",
+    "nameAr": "الهلال",
+    "countryAr": "السعودية"
+  },
+  {
+    "id": "43924fc5-27d9-5e02-b1bb-10729d12aa02",
+    "nameAr": "ليفربول",
+    "countryAr": "إنجلترا"
+  },
+  {
+    "id": "4583b916-9a52-5c37-90aa-a38b0938be54",
+    "nameAr": "المقاولون العرب",
+    "countryAr": "مصر"
+  },
+  {
+    "id": "47023ac1-6129-5b0a-9505-6985060c23e9",
+    "nameAr": "آر بي لايبزيغ",
+    "countryAr": "ألمانيا"
+  },
+  {
+    "id": "48432f80-77f7-52ac-a6b3-d4bbfd996f4e",
+    "nameAr": "تليفونات بني سويف",
+    "countryAr": "مصر"
+  },
+  {
+    "id": "4a1e16e1-9959-5d06-8629-633b7fb7bd15",
+    "nameAr": "بي إس في آيندهوفن",
+    "countryAr": "هولندا"
+  },
+  {
+    "id": "4b4c8f76-19d2-5a12-8680-b6dff61b037c",
+    "nameAr": "أبو قير للأسمدة",
+    "countryAr": "مصر"
+  },
+  {
+    "id": "4c0c2fe7-0510-5c04-9e99-e2c5f36cac90",
+    "nameAr": "غلطة سراي",
+    "countryAr": "تركيا"
+  },
+  {
+    "id": "5071f0aa-ba67-530b-ace7-66fd75c61bab",
+    "nameAr": "أتلتيك بلباو",
+    "countryAr": "إسبانيا"
+  },
+  {
+    "id": "50c96574-869b-5243-9d0e-523c1149abdf",
+    "nameAr": "الشباب السعودي",
+    "countryAr": "السعودية"
+  },
+  {
+    "id": "51993af0-3c11-5da5-83c6-132beca79ccd",
+    "nameAr": "مونتريال",
+    "countryAr": "كندا"
+  },
+  {
+    "id": "552e0bf3-1eb0-5034-b3ab-d36fec7ad359",
+    "nameAr": "الوداد الرياضي",
+    "countryAr": "المغرب"
+  },
+  {
+    "id": "552f1100-85f5-50d6-bae4-5943762c4691",
+    "nameAr": "فالنسيا",
+    "countryAr": "إسبانيا"
+  },
+  {
+    "id": "5540863f-e73a-5fb0-a1c3-42717b12c437",
+    "nameAr": "كوفنتري سيتي",
+    "countryAr": "إنجلترا"
+  },
+  {
+    "id": "5aac7708-9a07-5326-a031-3432db439bef",
+    "nameAr": "كلوب بروج",
+    "countryAr": "بلجيكا"
+  },
+  {
+    "id": "5c525855-e553-571f-8349-dbadaaee0d79",
+    "nameAr": "كولومبوس كرو",
+    "countryAr": "الولايات المتحدة"
+  },
+  {
+    "id": "5d95ceea-dfcd-582a-9da0-38c90c8459f0",
+    "nameAr": "أسوان",
+    "countryAr": "مصر"
+  },
+  {
+    "id": "5dc0e738-7461-52cb-b1ce-31d5bc84e2cb",
+    "nameAr": "غريميو",
+    "countryAr": "البرازيل"
+  },
+  {
+    "id": "60091b49-3d97-5f97-8eea-67447834229f",
+    "nameAr": "بوتافوغو",
+    "countryAr": "البرازيل"
+  },
+  {
+    "id": "602d4c50-9456-5934-a3fe-e5d8e72e7a2a",
+    "nameAr": "بينارول",
+    "countryAr": "أوروغواي"
+  },
+  {
+    "id": "62ad6292-7107-5330-a910-2f1abc25f23b",
+    "nameAr": "سيلتيك",
+    "countryAr": "اسكتلندا"
+  },
+  {
+    "id": "636d92b6-2605-5fd3-ac2a-19e943761e2a",
+    "nameAr": "نيويورك سيتي",
+    "countryAr": "الولايات المتحدة"
+  },
+  {
+    "id": "661e2567-f451-5980-98ce-925d96db0f22",
+    "nameAr": "ماميلودي صن داونز",
+    "countryAr": "جنوب أفريقيا"
+  },
+  {
+    "id": "6b104ed6-b211-53c2-a3e3-b3034ba30ab8",
+    "nameAr": "إشبيلية",
+    "countryAr": "إسبانيا"
+  },
+  {
+    "id": "6b1f8bca-9dca-5271-94f5-6a551b1c17ae",
+    "nameAr": "بودو غليمت",
+    "countryAr": "النرويج"
+  },
+  {
+    "id": "6be5d3e5-886a-5f34-97c3-2ad97bf70076",
+    "nameAr": "بنفيكا",
+    "countryAr": "البرتغال"
+  },
+  {
+    "id": "6ded333f-9ddf-510b-8f51-269f81621e98",
+    "nameAr": "الترجي الرياضي التونسي",
+    "countryAr": "تونس"
+  },
+  {
+    "id": "6f2e772e-3b36-5b61-a96b-a1936ce8e045",
+    "nameAr": "بتروجت",
+    "countryAr": "مصر"
+  },
+  {
+    "id": "6fe010d5-4295-53d2-bb99-94f7c243f4c9",
+    "nameAr": "نيس",
+    "countryAr": "فرنسا"
+  },
+  {
+    "id": "705bf633-bf52-5d9b-b7f0-38d2d366095e",
+    "nameAr": "بوروسيا دورتموند",
+    "countryAr": "ألمانيا"
+  },
+  {
+    "id": "70bb4115-be1b-56d2-94b2-b0ec47f760c1",
+    "nameAr": "أولمبيك مارسيليا",
+    "countryAr": "فرنسا"
+  },
+  {
+    "id": "7213a9e0-6733-5520-abd2-180e80504d36",
+    "nameAr": "البنك الأهلي",
+    "countryAr": "مصر"
+  },
+  {
+    "id": "72473cd1-e83f-5cf6-9803-af41565d4057",
+    "nameAr": "كورينثيانز",
+    "countryAr": "البرازيل"
+  },
+  {
+    "id": "7302c8de-6930-5960-ad38-c1a25ba37199",
+    "nameAr": "غزل المحلة",
+    "countryAr": "مصر"
+  },
+  {
+    "id": "734551cc-72ff-5ae1-bc0d-d21e7500475d",
+    "nameAr": "فيليز سارسفيلد",
+    "countryAr": "الأرجنتين"
+  },
+  {
+    "id": "735b642d-e8ba-5e23-ae61-9c9d8be42bdc",
+    "nameAr": "أمريكا",
+    "countryAr": "المكسيك"
+  },
+  {
+    "id": "75d2359c-22df-57a2-83fd-b4eb08123c7f",
+    "nameAr": "مودرن سبورت",
+    "countryAr": "مصر"
+  },
+  {
+    "id": "75dd2286-2454-54a9-8640-1367ddb305a5",
+    "nameAr": "بوكا جونيورز",
+    "countryAr": "الأرجنتين"
+  },
+  {
+    "id": "761442a0-a37d-504c-8488-3f52118311fb",
+    "nameAr": "أولسان إتش دي",
+    "countryAr": "كوريا الجنوبية"
+  },
+  {
+    "id": "7671a1dc-d203-5cc9-b7e6-62b97e24e815",
+    "nameAr": "بترول أسيوط",
+    "countryAr": "مصر"
+  },
+  {
+    "id": "79901e3d-600c-5d9f-a1ae-85778a0bd9de",
+    "nameAr": "إف سي سيول",
+    "countryAr": "كوريا الجنوبية"
+  },
+  {
+    "id": "7c0a9554-d509-5bb1-815d-f1405904d01c",
+    "nameAr": "إنديبندينتي",
+    "countryAr": "الأرجنتين"
+  },
+  {
+    "id": "7ecb2a5c-45ec-5aba-9b1d-bc215e98cf01",
+    "nameAr": "إنتر ميلان",
+    "countryAr": "إيطاليا"
+  },
+  {
+    "id": "8060f655-b699-5a56-97fa-530f21632ca5",
+    "nameAr": "كوبنهاغن",
+    "countryAr": "الدنمارك"
+  },
+  {
+    "id": "80ddd1a6-71ea-5d85-a921-dbde525fff71",
+    "nameAr": "أولمبيك ليون",
+    "countryAr": "فرنسا"
+  },
+  {
+    "id": "80ffb7a9-368b-59a8-9500-8eff4ac8e5de",
+    "nameAr": "أرسنال",
+    "countryAr": "إنجلترا"
+  },
+  {
+    "id": "8235ca11-4831-51da-8757-43431bbcc50b",
+    "nameAr": "يونيفرسيداد دي تشيلي",
+    "countryAr": "تشيلي"
+  },
+  {
+    "id": "8346eed7-e1eb-5962-a2aa-1575d677975d",
+    "nameAr": "سموحة",
+    "countryAr": "مصر"
+  },
+  {
+    "id": "8384cbbe-52f1-55ec-90d3-9882e8b5453c",
+    "nameAr": "أليانزا ليما",
+    "countryAr": "بيرو"
+  },
+  {
+    "id": "845ace1d-079f-5c75-80fe-9b2eae440f35",
+    "nameAr": "كاواساكي فرونتال",
+    "countryAr": "اليابان"
+  },
+  {
+    "id": "87c42950-b36a-523f-ae64-5c3e236f4454",
+    "nameAr": "فاركو",
+    "countryAr": "مصر"
+  },
+  {
+    "id": "8966e2fc-ea9a-5eba-9f49-af92b3ae4cd3",
+    "nameAr": "أندرلخت",
+    "countryAr": "بلجيكا"
+  },
+  {
+    "id": "8a6a1d53-0f16-5171-aa7a-d1cede1c7b17",
+    "nameAr": "ريال مدريد",
+    "countryAr": "إسبانيا"
+  },
+  {
+    "id": "8a8ba92d-bd9c-591d-b330-b2f5b83e55f3",
+    "nameAr": "فلامنغو",
+    "countryAr": "البرازيل"
+  },
+  {
+    "id": "8b0f4092-427b-5fab-8a27-efb0ff48a095",
+    "nameAr": "جيونبوك هيونداي موتورز",
+    "countryAr": "كوريا الجنوبية"
+  },
+  {
+    "id": "904be915-2407-5832-9110-0662ed4e1347",
+    "nameAr": "كريستال بالاس",
+    "countryAr": "إنجلترا"
+  },
+  {
+    "id": "907948df-dd26-50af-bd2b-791f1f248d52",
+    "nameAr": "بورتو",
+    "countryAr": "البرتغال"
+  },
+  {
+    "id": "9185e2de-c37e-50a3-aa47-20ed0fe57e8d",
+    "nameAr": "كروزيرو",
+    "countryAr": "البرازيل"
+  },
+  {
+    "id": "919a6d82-17a4-586e-8764-fb609cb78066",
+    "nameAr": "سيدني",
+    "countryAr": "أستراليا"
+  },
+  {
+    "id": "92c4a5cd-f40d-56dc-8d24-03d438e33c61",
+    "nameAr": "كايزر تشيفز",
+    "countryAr": "جنوب أفريقيا"
+  },
+  {
+    "id": "92da41f8-cc51-5eba-97d3-4d39dc2a682e",
+    "nameAr": "المنصورة",
+    "countryAr": "مصر"
+  },
+  {
+    "id": "94b8b5fb-0a0c-54ad-8a6e-363d630e8345",
+    "nameAr": "الزمالك",
+    "countryAr": "مصر"
+  },
+  {
+    "id": "954b3ecb-ac69-5f6b-8905-9a2f46838acb",
+    "nameAr": "سان لورينزو",
+    "countryAr": "الأرجنتين"
+  },
+  {
+    "id": "95b83b2c-8376-5bf6-8cc4-8ce30d6d5b35",
+    "nameAr": "سياتل ساوندرز",
+    "countryAr": "الولايات المتحدة"
+  },
+  {
+    "id": "9603f43c-53f4-564b-8074-684971d8fabb",
+    "nameAr": "شالكه",
+    "countryAr": "ألمانيا"
+  },
+  {
+    "id": "985ad48f-e821-5462-af7d-9f1e191f4200",
+    "nameAr": "الشرقية للدخان",
+    "countryAr": "مصر"
+  },
+  {
+    "id": "987346ca-8325-5473-a282-8fbd1026c263",
+    "nameAr": "بشكتاش",
+    "countryAr": "تركيا"
+  },
+  {
+    "id": "98a005b7-5558-5204-9ed3-bc5d5f72f8ee",
+    "nameAr": "بيرسبوليس",
+    "countryAr": "إيران"
+  },
+  {
+    "id": "9a87ab72-a27a-5cd6-a428-d5bbf737c114",
+    "nameAr": "تورونتو",
+    "countryAr": "كندا"
+  },
+  {
+    "id": "9b7ffca2-b545-5015-9e2b-7dbf5050a8f5",
+    "nameAr": "براغا",
+    "countryAr": "البرتغال"
+  },
+  {
+    "id": "9bd79ee3-98a7-5e79-a6eb-41f51e7f444e",
+    "nameAr": "فانكوفر وايتكابس",
+    "countryAr": "كندا"
+  },
+  {
+    "id": "9c28c8fa-a192-5839-92bc-2bc24b8b84d8",
+    "nameAr": "الأوليمبي",
+    "countryAr": "مصر"
+  },
+  {
+    "id": "9e195b0d-5108-53b0-8e38-2fc8eae6b4c4",
+    "nameAr": "نابولي",
+    "countryAr": "إيطاليا"
+  },
+  {
+    "id": "9ee03d85-5e93-5507-8939-e7f65ea29b93",
+    "nameAr": "لاتسيو",
+    "countryAr": "إيطاليا"
+  },
+  {
+    "id": "a12fc38a-161a-5523-8a50-57dd889a0941",
+    "nameAr": "إيه سي ميلان",
+    "countryAr": "إيطاليا"
+  },
+  {
+    "id": "a40d09a8-c923-59be-8509-9c807eb79fd4",
+    "nameAr": "المصري",
+    "countryAr": "مصر"
+  },
+  {
+    "id": "a410593e-c534-5b68-aaee-f3bc72ded076",
+    "nameAr": "طلائع الجيش",
+    "countryAr": "مصر"
+  },
+  {
+    "id": "a4fa53b3-d4ab-5b50-9912-8175a2cbc29d",
+    "nameAr": "سانتوس لاغونا",
+    "countryAr": "المكسيك"
+  },
+  {
+    "id": "a529637f-2e1f-5628-a262-86fca7f418da",
+    "nameAr": "الاتحاد السكندري",
+    "countryAr": "مصر"
+  },
+  {
+    "id": "a894debb-ced7-57a3-8cab-8d60bdafa90c",
+    "nameAr": "فينورد",
+    "countryAr": "هولندا"
+  },
+  {
+    "id": "a94a506d-3498-50ea-ad74-2194fc7e427e",
+    "nameAr": "بيراميدز",
+    "countryAr": "مصر"
+  },
+  {
+    "id": "a9b4651c-821b-5a30-a53e-22feed7da29a",
+    "nameAr": "الإنتاج الحربي",
+    "countryAr": "مصر"
+  },
+  {
+    "id": "aa7cdc5e-5adc-51b9-b989-d5baa1f663ca",
+    "nameAr": "لوس أنجلوس إف سي",
+    "countryAr": "الولايات المتحدة"
+  },
+  {
+    "id": "ae0a1d92-fe7c-5391-a175-7cd49a0733de",
+    "nameAr": "روما",
+    "countryAr": "إيطاليا"
+  },
+  {
+    "id": "afb0f3ea-459d-524a-81a3-b52e3c21327c",
+    "nameAr": "ليل",
+    "countryAr": "فرنسا"
+  },
+  {
+    "id": "b06f0b50-a0b3-5629-be12-2cae10a508e1",
+    "nameAr": "أستون فيلا",
+    "countryAr": "إنجلترا"
+  },
+  {
+    "id": "b36afb64-b538-5b95-992b-15087ad279e8",
+    "nameAr": "بلدية المحلة",
+    "countryAr": "مصر"
+  },
+  {
+    "id": "b37db529-1519-549a-8dc3-dbc2b2c6ccd8",
+    "nameAr": "تولوكا",
+    "countryAr": "المكسيك"
+  },
+  {
+    "id": "b398c740-72d9-5d1b-807b-aa6ea8d1aa94",
+    "nameAr": "تشيلسي",
+    "countryAr": "إنجلترا"
+  },
+  {
+    "id": "b567b474-e219-5934-8eb9-f500afa7842c",
+    "nameAr": "اتحاد الشرطة",
+    "countryAr": "مصر"
+  },
+  {
+    "id": "b65a8a31-1736-5eae-9963-991bf496061e",
+    "nameAr": "سانتوس",
+    "countryAr": "البرازيل"
+  },
+  {
+    "id": "b8457fcd-28d3-560b-a159-a311718df66a",
+    "nameAr": "إنتر ميامي",
+    "countryAr": "الولايات المتحدة"
+  },
+  {
+    "id": "ba581593-9c59-5f4e-8b10-6735c5767be8",
+    "nameAr": "سبورتينغ لشبونة",
+    "countryAr": "البرتغال"
+  },
+  {
+    "id": "bdd11ad9-3a42-5a89-ba39-e53dccf0d838",
+    "nameAr": "نوتنغهام فورست",
+    "countryAr": "إنجلترا"
+  },
+  {
+    "id": "be5d59d3-9d04-5e45-80b7-a55a585b02ba",
+    "nameAr": "شاختار دونيتسك",
+    "countryAr": "أوكرانيا"
+  },
+  {
+    "id": "beb6e0ee-dddf-5273-82e7-dfa94d914cbb",
+    "nameAr": "ميوناريوس",
+    "countryAr": "كولومبيا"
+  },
+  {
+    "id": "c0122c85-778e-5349-81a4-d7f59093f725",
+    "nameAr": "مانشستر سيتي",
+    "countryAr": "إنجلترا"
+  },
+  {
+    "id": "c15eb646-1fe7-5467-a7e8-37b608e251e0",
+    "nameAr": "سيراميكا كليوباترا",
+    "countryAr": "مصر"
+  },
+  {
+    "id": "c42fbaa1-723a-502a-a061-b7fa9f0b049c",
+    "nameAr": "ساو باولو",
+    "countryAr": "البرازيل"
+  },
+  {
+    "id": "c589774c-3729-5691-87c0-a6bf2dd66ba3",
+    "nameAr": "الرجاء الرياضي",
+    "countryAr": "المغرب"
+  },
+  {
+    "id": "c61a5a81-70d5-56dc-97e8-123737764454",
+    "nameAr": "الجونة",
+    "countryAr": "مصر"
+  },
+  {
+    "id": "c6b30942-6ce7-5af9-9150-2001aa00ea4f",
+    "nameAr": "باريس سان جيرمان",
+    "countryAr": "فرنسا"
+  },
+  {
+    "id": "c9812e3e-a882-5591-be0c-6f8a70df0717",
+    "nameAr": "آينتراخت فرانكفورت",
+    "countryAr": "ألمانيا"
+  },
+  {
+    "id": "cd56aa18-0083-5997-9a79-3c5b97caec90",
+    "nameAr": "باناثينايكوس",
+    "countryAr": "اليونان"
+  },
+  {
+    "id": "cd66b07d-73f5-51d1-bf80-91c287aa2680",
+    "nameAr": "باتشوكا",
+    "countryAr": "المكسيك"
+  },
+  {
+    "id": "ce490ddf-00a1-552b-9650-363959d9e752",
+    "nameAr": "إيبسويتش تاون",
+    "countryAr": "إنجلترا"
+  },
+  {
+    "id": "cffac773-51bc-552f-863c-b0d86600a115",
+    "nameAr": "إنبي",
+    "countryAr": "مصر"
+  },
+  {
+    "id": "d34e6b88-071c-51e9-a854-b608e2be3698",
+    "nameAr": "مونتيري",
+    "countryAr": "المكسيك"
+  },
+  {
+    "id": "d35a3e13-e116-54f0-b58c-84d666518bf1",
+    "nameAr": "ملبورن فيكتوري",
+    "countryAr": "أستراليا"
+  },
+  {
+    "id": "d404b06b-d378-5106-9a57-49b4035fa52a",
+    "nameAr": "رينجرز",
+    "countryAr": "اسكتلندا"
+  },
+  {
+    "id": "d7f89e84-46e1-5709-a421-94ac9e2893ae",
+    "nameAr": "إستوديانتس",
+    "countryAr": "الأرجنتين"
+  },
+  {
+    "id": "d8752c4b-d73a-523d-bace-674c909da114",
+    "nameAr": "أتلتيكو مينيرو",
+    "countryAr": "البرازيل"
+  },
+  {
+    "id": "d8f92476-6bc9-5410-8a75-2f8405374374",
+    "nameAr": "كروز أزول",
+    "countryAr": "المكسيك"
+  },
+  {
+    "id": "d9a4701d-745d-5478-ae75-311dc4fff71f",
+    "nameAr": "رين",
+    "countryAr": "فرنسا"
+  },
+  {
+    "id": "db1d1dad-9677-5dd2-9f6a-15c7c172d31f",
+    "nameAr": "زد",
+    "countryAr": "مصر"
+  },
+  {
+    "id": "db9dfbf1-dad2-56e0-86a5-26f154635c6f",
+    "nameAr": "الأهلي السعودي",
+    "countryAr": "السعودية"
+  },
+  {
+    "id": "dba24cea-b243-5614-9d43-4beddbc64aa5",
+    "nameAr": "شتوتغارت",
+    "countryAr": "ألمانيا"
+  },
+  {
+    "id": "dc5fea92-fe4f-5729-ab0f-f94ec2639f6f",
+    "nameAr": "مانشستر يونايتد",
+    "countryAr": "إنجلترا"
+  },
+  {
+    "id": "dd7b402f-e1cf-5e73-b20f-ddc51eef9c74",
+    "nameAr": "أتلتيكو مدريد",
+    "countryAr": "إسبانيا"
+  },
+  {
+    "id": "ded1fb6b-ac9c-5458-b52a-d66bd91f5ad7",
+    "nameAr": "كولو كولو",
+    "countryAr": "تشيلي"
+  },
+  {
+    "id": "e2d6d723-db4a-5885-8891-c08d52502e68",
+    "nameAr": "وادي دجلة",
+    "countryAr": "مصر"
+  },
+  {
+    "id": "e54332b3-4311-53e8-826c-c3fe1713e887",
+    "nameAr": "يوكوهاما إف مارينوس",
+    "countryAr": "اليابان"
+  },
+  {
+    "id": "e5c1dd54-815b-59ff-b26b-2f66299f03e5",
+    "nameAr": "سيرو بورتينيو",
+    "countryAr": "باراغواي"
+  },
+  {
+    "id": "e6e04026-0022-579d-b4e1-3eaa46fe9f26",
+    "nameAr": "يوفنتوس",
+    "countryAr": "إيطاليا"
+  },
+  {
+    "id": "e925802c-aad3-5df7-b9d0-9e258ab25798",
+    "nameAr": "فولهام",
+    "countryAr": "إنجلترا"
+  },
+  {
+    "id": "e998d5c5-073e-5d4f-8b8f-b2ba62c868f9",
+    "nameAr": "باير ليفركوزن",
+    "countryAr": "ألمانيا"
+  },
+  {
+    "id": "e9d8890a-280f-55cf-ad46-c23e262eac41",
+    "nameAr": "فياريال",
+    "countryAr": "إسبانيا"
+  },
+  {
+    "id": "e9e6d228-1575-53b6-9059-2032a97b0d65",
+    "nameAr": "لوس أنجلوس غالاكسي",
+    "countryAr": "الولايات المتحدة"
+  },
+  {
+    "id": "eae1a0fc-0cc1-565c-9e91-a7d38085e844",
+    "nameAr": "بوروسيا مونشنغلادباخ",
+    "countryAr": "ألمانيا"
+  },
+  {
+    "id": "ec7f8f68-e49d-5145-b4c0-c2b619ab0340",
+    "nameAr": "غوادالاخارا",
+    "countryAr": "المكسيك"
+  },
+  {
+    "id": "ed489110-e4ba-5de5-a902-de7e95ea66cc",
+    "nameAr": "الترسانة",
+    "countryAr": "مصر"
+  },
+  {
+    "id": "edf4e62a-f6c9-53af-9730-5d6dbdb3180e",
+    "nameAr": "القناة",
+    "countryAr": "مصر"
+  },
+  {
+    "id": "ee452c20-77bd-5b3e-907a-7c35b7dd434a",
+    "nameAr": "شاندونغ تايشان",
+    "countryAr": "الصين"
+  },
+  {
+    "id": "f11599b4-6cfd-56c9-9b41-311cc03fd6f6",
+    "nameAr": "بايرن ميونخ",
+    "countryAr": "ألمانيا"
+  },
+  {
+    "id": "f18997b5-06d6-5ed2-809b-4f76b76f7a10",
+    "nameAr": "إيه إس فيتا كلوب",
+    "countryAr": "الكونغو الديمقراطية"
+  },
+  {
+    "id": "f1c53876-e572-5246-b01b-7bafa2efa772",
+    "nameAr": "مالمو",
+    "countryAr": "السويد"
+  },
+  {
+    "id": "f49a48ca-c7e5-5129-a26e-cdb75acf66d5",
+    "nameAr": "برينتفورد",
+    "countryAr": "إنجلترا"
+  },
+  {
+    "id": "fdb3e03e-6c89-5baf-9cc8-88e1bbd1c3ad",
+    "nameAr": "أوراوا ريد دايموندز",
+    "countryAr": "اليابان"
+  },
+  {
+    "id": "fe851adc-4197-5b05-905e-92bef32577d8",
+    "nameAr": "إيفرتون",
+    "countryAr": "إنجلترا"
+  },
+  {
+    "id": "ff3ed2cd-2e0e-54e6-92e2-1aae89928970",
+    "nameAr": "ناسيونال مونتيفيديو",
+    "countryAr": "أوروغواي"
+  }
+]

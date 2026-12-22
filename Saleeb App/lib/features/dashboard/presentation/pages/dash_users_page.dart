@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:saleeb_app/core/widgets/skeleton.dart';
 import 'package:go_router/go_router.dart';
 import 'package:saleeb_app/core/dialogs/app_dialogs.dart';
 import 'package:saleeb_app/app/app_routes.dart';
@@ -108,7 +109,7 @@ class _DashUsersPageState extends State<DashUsersPage> {
   @override
   Widget build(BuildContext context) {
     final me = context.me;
-    if (_users == null && _error == null) return const Center(child: CircularProgressIndicator());
+    if (_users == null && _error == null) return const SkeletonScreen();
     if (_error != null) return Center(child: Text(context.t('state.unauthorizedMsg')));
     final all = _users!;
     final hasStaff = all.any((u) => !u.isStudent);

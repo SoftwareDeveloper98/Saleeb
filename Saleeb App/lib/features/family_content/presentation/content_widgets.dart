@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:saleeb_app/core/widgets/skeleton.dart';
 import 'package:saleeb_app/core/constants/app_colors.dart';
 import 'package:saleeb_app/core/error/failures.dart';
 import 'package:saleeb_app/core/l10n/l10n.dart';
@@ -43,7 +44,7 @@ class _ContentAsyncState<T> extends State<ContentAsync<T>> {
 
   @override
   Widget build(BuildContext context) {
-    if (_loading) return const Center(child: CircularProgressIndicator());
+    if (_loading) return const SkeletonScreen();
     final d = _data;
     if (d == null) {
       return Center(

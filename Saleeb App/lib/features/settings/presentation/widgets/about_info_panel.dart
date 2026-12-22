@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:saleeb_app/core/widgets/skeleton.dart';
 import 'package:saleeb_app/app/injection_container.dart';
 import 'package:saleeb_app/core/config/app_flavor.dart';
 import 'package:saleeb_app/core/constants/app_colors.dart';
@@ -145,7 +146,7 @@ class _AboutInfoPanelState extends State<AboutInfoPanel> {
         ],
       ),
       child: rows == null
-          ? const Center(child: CircularProgressIndicator())
+          ? const SkeletonScreen()
           : Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [

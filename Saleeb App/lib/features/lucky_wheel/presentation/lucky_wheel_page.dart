@@ -285,7 +285,7 @@ class _WheelScaffoldState extends State<_WheelScaffold> with SingleTickerProvide
             return _Message(icon: Icons.casino_outlined, title: context.t('wheel.noWheel'), body: context.t('wheel.noWheelBody'));
           }
           final st = s.status;
-          if (st == null) return const Center(child: CircularProgressIndicator());
+          if (st == null) return const SkeletonScreen();
           final season = context.watch<SeasonCubit>().state;
           final skin = resolveSkin(st.wheel, season, s.settings);
           final segments = st.wheel.segments;

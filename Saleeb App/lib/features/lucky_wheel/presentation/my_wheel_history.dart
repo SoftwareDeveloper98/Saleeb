@@ -1,5 +1,6 @@
 import 'package:saleeb_app/core/widgets/windowed_list_view.dart';
 import 'package:flutter/material.dart';
+import 'package:saleeb_app/core/widgets/skeleton.dart';
 import 'package:saleeb_app/app/injection_container.dart';
 import 'package:saleeb_app/core/constants/app_colors.dart';
 import 'package:saleeb_app/core/l10n/l10n.dart';
@@ -29,7 +30,7 @@ class _MyHistory extends StatelessWidget {
       child: FutureBuilder(
         future: sl<WheelRepository>().myHistory(me),
         builder: (context, snap) {
-          if (!snap.hasData) return const Center(child: CircularProgressIndicator());
+          if (!snap.hasData) return const SkeletonScreen();
           final list = snap.data!.valueOrNull;
           if (list == null) return Center(child: Text(context.t('state.errorMsg')));
           if (list.isEmpty) return Center(child: Text(context.t('lw.noHistory'), style: AppText.bodyMuted));

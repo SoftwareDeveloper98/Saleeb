@@ -1,0 +1,1667 @@
+[
+  {
+    "id": "19860df5-3386-58bf-a601-1f3506d6d18b",
+    "name": "Al Ahly",
+    "country": "Egypt",
+    "asset": "assets/images/football/clubs/19860df5-3386-58bf-a601-1f3506d6d18b.webp",
+    "source": "https://github.com/JoseArroyave/football-logos/blob/main/logos/egypt/Al_Ahly_SC.svg",
+    "sourcePath": "logos/egypt/Al_Ahly_SC.svg",
+    "type": "club-crest"
+  },
+  {
+    "id": "a529637f-2e1f-5628-a262-86fca7f418da",
+    "name": "Al Ittihad Al Sakandary",
+    "country": "Egypt",
+    "asset": "assets/images/football/clubs/a529637f-2e1f-5628-a262-86fca7f418da.webp",
+    "source": "https://github.com/JoseArroyave/football-logos/blob/main/logos/egypt/Al_Ittihad_Alexandria_Club.svg",
+    "sourcePath": "logos/egypt/Al_Ittihad_Alexandria_Club.svg",
+    "type": "club-crest"
+  },
+  {
+    "id": "a40d09a8-c923-59be-8509-9c807eb79fd4",
+    "name": "Al Masry SC",
+    "country": "Egypt",
+    "asset": "assets/images/football/clubs/a40d09a8-c923-59be-8509-9c807eb79fd4.webp",
+    "source": "https://github.com/JoseArroyave/football-logos/blob/main/logos/egypt/Al-Masry_SC.svg",
+    "sourcePath": "logos/egypt/Al-Masry_SC.svg",
+    "type": "club-crest"
+  },
+  {
+    "id": "4583b916-9a52-5c37-90aa-a38b0938be54",
+    "name": "Al Mokawloon Al Arab",
+    "country": "Egypt",
+    "asset": "assets/images/football/clubs/4583b916-9a52-5c37-90aa-a38b0938be54.webp",
+    "source": "https://github.com/JoseArroyave/football-logos/blob/main/logos/egypt/Al_Mokawloon_Al_Arab_SC.svg",
+    "sourcePath": "logos/egypt/Al_Mokawloon_Al_Arab_SC.svg",
+    "type": "club-crest"
+  },
+  {
+    "id": "5d95ceea-dfcd-582a-9da0-38c90c8459f0",
+    "name": "Aswan SC",
+    "country": "Egypt",
+    "asset": "assets/images/football/clubs/5d95ceea-dfcd-582a-9da0-38c90c8459f0.webp",
+    "source": null,
+    "sourcePath": null,
+    "type": "generated-monogram"
+  },
+  {
+    "id": "b36afb64-b538-5b95-992b-15087ad279e8",
+    "name": "Baladiyat El Mahalla",
+    "country": "Egypt",
+    "asset": "assets/images/football/clubs/b36afb64-b538-5b95-992b-15087ad279e8.webp",
+    "source": null,
+    "sourcePath": null,
+    "type": "generated-monogram"
+  },
+  {
+    "id": "c15eb646-1fe7-5467-a7e8-37b608e251e0",
+    "name": "Ceramica Cleopatra",
+    "country": "Egypt",
+    "asset": "assets/images/football/clubs/c15eb646-1fe7-5467-a7e8-37b608e251e0.webp",
+    "source": "https://github.com/JoseArroyave/football-logos/blob/main/logos/egypt/Ceramica_Cleopatra_FC.svg",
+    "sourcePath": "logos/egypt/Ceramica_Cleopatra_FC.svg",
+    "type": "club-crest"
+  },
+  {
+    "id": "0b49d31c-6124-575c-97eb-4e622e4dd0ce",
+    "name": "El Dakhleya",
+    "country": "Egypt",
+    "asset": "assets/images/football/clubs/0b49d31c-6124-575c-97eb-4e622e4dd0ce.webp",
+    "source": "User-provided crest (image-17.png)",
+    "sourcePath": "image-17.png",
+    "type": "user-provided-crest"
+  },
+  {
+    "id": "a9b4651c-821b-5a30-a53e-22feed7da29a",
+    "name": "El Entag El Harby",
+    "country": "Egypt",
+    "asset": "assets/images/football/clubs/a9b4651c-821b-5a30-a53e-22feed7da29a.webp",
+    "source": "User-provided crest (image-18.png)",
+    "sourcePath": "image-18.png",
+    "type": "user-provided-crest"
+  },
+  {
+    "id": "c61a5a81-70d5-56dc-97e8-123737764454",
+    "name": "El Gouna",
+    "country": "Egypt",
+    "asset": "assets/images/football/clubs/c61a5a81-70d5-56dc-97e8-123737764454.webp",
+    "source": "https://github.com/JoseArroyave/football-logos/blob/main/logos/egypt/El_Gouna_FC.svg",
+    "sourcePath": "logos/egypt/El_Gouna_FC.svg",
+    "type": "club-crest"
+  },
+  {
+    "id": "cffac773-51bc-552f-863c-b0d86600a115",
+    "name": "ENPPI SC",
+    "country": "Egypt",
+    "asset": "assets/images/football/clubs/cffac773-51bc-552f-863c-b0d86600a115.webp",
+    "source": "https://github.com/JoseArroyave/football-logos/blob/main/logos/egypt/ENPPI_SC.svg",
+    "sourcePath": "logos/egypt/ENPPI_SC.svg",
+    "type": "club-crest"
+  },
+  {
+    "id": "7302c8de-6930-5960-ad38-c1a25ba37199",
+    "name": "Ghazl El Mahalla",
+    "country": "Egypt",
+    "asset": "assets/images/football/clubs/7302c8de-6930-5960-ad38-c1a25ba37199.webp",
+    "source": "https://github.com/JoseArroyave/football-logos/blob/main/logos/egypt/Ghazl_El_Mahalla.svg",
+    "sourcePath": "logos/egypt/Ghazl_El_Mahalla.svg",
+    "type": "club-crest"
+  },
+  {
+    "id": "16d90caa-4964-5785-a28d-eb34f6c60b0b",
+    "name": "Haras El Hodood",
+    "country": "Egypt",
+    "asset": "assets/images/football/clubs/16d90caa-4964-5785-a28d-eb34f6c60b0b.webp",
+    "source": "https://github.com/JoseArroyave/football-logos/blob/main/logos/egypt/Haras_El_Hodoud_SC.svg",
+    "sourcePath": "logos/egypt/Haras_El_Hodoud_SC.svg",
+    "type": "club-crest"
+  },
+  {
+    "id": "02f49557-4dfd-588f-a055-e1952d04f7d7",
+    "name": "Ismaily",
+    "country": "Egypt",
+    "asset": "assets/images/football/clubs/02f49557-4dfd-588f-a055-e1952d04f7d7.webp",
+    "source": "https://github.com/JoseArroyave/football-logos/blob/main/logos/egypt/Ismaily_SC.svg",
+    "sourcePath": "logos/egypt/Ismaily_SC.svg",
+    "type": "club-crest"
+  },
+  {
+    "id": "b567b474-e219-5934-8eb9-f500afa7842c",
+    "name": "Ittihad El Shorta",
+    "country": "Egypt",
+    "asset": "assets/images/football/clubs/b567b474-e219-5934-8eb9-f500afa7842c.webp",
+    "source": "User-provided crest (image-19.png)",
+    "sourcePath": "image-19.png",
+    "type": "user-provided-crest"
+  },
+  {
+    "id": "166e85cc-27fa-5690-aab3-d29a6cd9b4d1",
+    "name": "Misr El Makasa",
+    "country": "Egypt",
+    "asset": "assets/images/football/clubs/166e85cc-27fa-5690-aab3-d29a6cd9b4d1.webp",
+    "source": "User-provided crest (image-20.png)",
+    "sourcePath": "image-20.png",
+    "type": "user-provided-crest"
+  },
+  {
+    "id": "75d2359c-22df-57a2-83fd-b4eb08123c7f",
+    "name": "Modern Sport FC",
+    "country": "Egypt",
+    "asset": "assets/images/football/clubs/75d2359c-22df-57a2-83fd-b4eb08123c7f.webp",
+    "source": "https://github.com/JoseArroyave/football-logos/blob/main/logos/egypt/Modern_Sport_FC.svg",
+    "sourcePath": "logos/egypt/Modern_Sport_FC.svg",
+    "type": "club-crest"
+  },
+  {
+    "id": "7213a9e0-6733-5520-abd2-180e80504d36",
+    "name": "National Bank SC",
+    "country": "Egypt",
+    "asset": "assets/images/football/clubs/7213a9e0-6733-5520-abd2-180e80504d36.webp",
+    "source": "https://github.com/JoseArroyave/football-logos/blob/main/logos/egypt/National_Bank_of_Egypt_SC.svg",
+    "sourcePath": "logos/egypt/National_Bank_of_Egypt_SC.svg",
+    "type": "club-crest"
+  },
+  {
+    "id": "6f2e772e-3b36-5b61-a96b-a1936ce8e045",
+    "name": "Petrojet",
+    "country": "Egypt",
+    "asset": "assets/images/football/clubs/6f2e772e-3b36-5b61-a96b-a1936ce8e045.webp",
+    "source": "https://github.com/JoseArroyave/football-logos/blob/main/logos/egypt/Petrojet_FC.svg",
+    "sourcePath": "logos/egypt/Petrojet_FC.svg",
+    "type": "club-crest"
+  },
+  {
+    "id": "87c42950-b36a-523f-ae64-5c3e236f4454",
+    "name": "Pharco FC",
+    "country": "Egypt",
+    "asset": "assets/images/football/clubs/87c42950-b36a-523f-ae64-5c3e236f4454.webp",
+    "source": "https://github.com/JoseArroyave/football-logos/blob/main/logos/egypt/Pharco_FC.svg",
+    "sourcePath": "logos/egypt/Pharco_FC.svg",
+    "type": "club-crest"
+  },
+  {
+    "id": "a94a506d-3498-50ea-ad74-2194fc7e427e",
+    "name": "Pyramids FC",
+    "country": "Egypt",
+    "asset": "assets/images/football/clubs/a94a506d-3498-50ea-ad74-2194fc7e427e.webp",
+    "source": "https://github.com/JoseArroyave/football-logos/blob/main/logos/egypt/Pyramids_FC.svg",
+    "sourcePath": "logos/egypt/Pyramids_FC.svg",
+    "type": "club-crest"
+  },
+  {
+    "id": "8346eed7-e1eb-5962-a2aa-1575d677975d",
+    "name": "Smouha SC",
+    "country": "Egypt",
+    "asset": "assets/images/football/clubs/8346eed7-e1eb-5962-a2aa-1575d677975d.webp",
+    "source": "https://github.com/JoseArroyave/football-logos/blob/main/logos/egypt/Smouha_SC.svg",
+    "sourcePath": "logos/egypt/Smouha_SC.svg",
+    "type": "club-crest"
+  },
+  {
+    "id": "a410593e-c534-5b68-aaee-f3bc72ded076",
+    "name": "Tala'ea El Gaish",
+    "country": "Egypt",
+    "asset": "assets/images/football/clubs/a410593e-c534-5b68-aaee-f3bc72ded076.webp",
+    "source": "https://github.com/JoseArroyave/football-logos/blob/main/logos/egypt/Tala'ea_El_Gaish_SC.svg",
+    "sourcePath": "logos/egypt/Tala'ea_El_Gaish_SC.svg",
+    "type": "club-crest"
+  },
+  {
+    "id": "1bf8da13-83ba-5c36-ada6-3d8de1ad5e1a",
+    "name": "Tanta SC",
+    "country": "Egypt",
+    "asset": "assets/images/football/clubs/1bf8da13-83ba-5c36-ada6-3d8de1ad5e1a.webp",
+    "source": "User-provided crest (image-21.png)",
+    "sourcePath": "image-21.png",
+    "type": "user-provided-crest"
+  },
+  {
+    "id": "48432f80-77f7-52ac-a6b3-d4bbfd996f4e",
+    "name": "Telephonat Bani Sweif",
+    "country": "Egypt",
+    "asset": "assets/images/football/clubs/48432f80-77f7-52ac-a6b3-d4bbfd996f4e.webp",
+    "source": "User-provided crest (image-22.png)",
+    "sourcePath": "image-22.png",
+    "type": "user-provided-crest"
+  },
+  {
+    "id": "e2d6d723-db4a-5885-8891-c08d52502e68",
+    "name": "Wadi Degla",
+    "country": "Egypt",
+    "asset": "assets/images/football/clubs/e2d6d723-db4a-5885-8891-c08d52502e68.webp",
+    "source": "https://github.com/JoseArroyave/football-logos/blob/main/logos/egypt/Wadi_Degla_SC.svg",
+    "sourcePath": "logos/egypt/Wadi_Degla_SC.svg",
+    "type": "club-crest"
+  },
+  {
+    "id": "94b8b5fb-0a0c-54ad-8a6e-363d630e8345",
+    "name": "Zamalek",
+    "country": "Egypt",
+    "asset": "assets/images/football/clubs/94b8b5fb-0a0c-54ad-8a6e-363d630e8345.webp",
+    "source": "https://github.com/JoseArroyave/football-logos/blob/main/logos/egypt/Zamalek_SC.svg",
+    "sourcePath": "logos/egypt/Zamalek_SC.svg",
+    "type": "club-crest"
+  },
+  {
+    "id": "db1d1dad-9677-5dd2-9f6a-15c7c172d31f",
+    "name": "ZED FC",
+    "country": "Egypt",
+    "asset": "assets/images/football/clubs/db1d1dad-9677-5dd2-9f6a-15c7c172d31f.webp",
+    "source": "https://github.com/JoseArroyave/football-logos/blob/main/logos/egypt/ZED_FC.svg",
+    "sourcePath": "logos/egypt/ZED_FC.svg",
+    "type": "club-crest"
+  },
+  {
+    "id": "75dd2286-2454-54a9-8640-1367ddb305a5",
+    "name": "Boca Juniors",
+    "country": "Argentina",
+    "asset": "assets/images/football/clubs/75dd2286-2454-54a9-8640-1367ddb305a5.webp",
+    "source": "https://github.com/JoseArroyave/football-logos/blob/main/logos/argentina/Boca_Juniors.svg",
+    "sourcePath": "logos/argentina/Boca_Juniors.svg",
+    "type": "club-crest"
+  },
+  {
+    "id": "7c0a9554-d509-5bb1-815d-f1405904d01c",
+    "name": "CA Independiente de Avellaneda",
+    "country": "Argentina",
+    "asset": "assets/images/football/clubs/7c0a9554-d509-5bb1-815d-f1405904d01c.webp",
+    "source": "https://github.com/JoseArroyave/football-logos/blob/main/logos/argentina/Independiente.svg",
+    "sourcePath": "logos/argentina/Independiente.svg",
+    "type": "club-crest"
+  },
+  {
+    "id": "d7f89e84-46e1-5709-a421-94ac9e2893ae",
+    "name": "Estudiantes LP",
+    "country": "Argentina",
+    "asset": "assets/images/football/clubs/d7f89e84-46e1-5709-a421-94ac9e2893ae.webp",
+    "source": "https://github.com/JoseArroyave/football-logos/blob/main/logos/argentina/Estudiantes_de_La_Plata.svg",
+    "sourcePath": "logos/argentina/Estudiantes_de_La_Plata.svg",
+    "type": "club-crest"
+  },
+  {
+    "id": "1c636a10-4d49-55f5-84b0-895a783f95ba",
+    "name": "Racing Club",
+    "country": "Argentina",
+    "asset": "assets/images/football/clubs/1c636a10-4d49-55f5-84b0-895a783f95ba.webp",
+    "source": "https://github.com/JoseArroyave/football-logos/blob/main/logos/argentina/Racing_Club.svg",
+    "sourcePath": "logos/argentina/Racing_Club.svg",
+    "type": "club-crest"
+  },
+  {
+    "id": "01da42e6-c899-5c14-842c-78b68dd81cda",
+    "name": "River Plate",
+    "country": "Argentina",
+    "asset": "assets/images/football/clubs/01da42e6-c899-5c14-842c-78b68dd81cda.webp",
+    "source": "https://github.com/JoseArroyave/football-logos/blob/main/logos/argentina/River_Plate.svg",
+    "sourcePath": "logos/argentina/River_Plate.svg",
+    "type": "club-crest"
+  },
+  {
+    "id": "954b3ecb-ac69-5f6b-8905-9a2f46838acb",
+    "name": "San Lorenzo",
+    "country": "Argentina",
+    "asset": "assets/images/football/clubs/954b3ecb-ac69-5f6b-8905-9a2f46838acb.webp",
+    "source": "https://github.com/JoseArroyave/football-logos/blob/main/logos/argentina/San_Lorenzo_de_Almagro.svg",
+    "sourcePath": "logos/argentina/San_Lorenzo_de_Almagro.svg",
+    "type": "club-crest"
+  },
+  {
+    "id": "734551cc-72ff-5ae1-bc0d-d21e7500475d",
+    "name": "Vélez Sarsfield",
+    "country": "Argentina",
+    "asset": "assets/images/football/clubs/734551cc-72ff-5ae1-bc0d-d21e7500475d.webp",
+    "source": "https://github.com/JoseArroyave/football-logos/blob/main/logos/argentina/Vélez_Sarsfield.svg",
+    "sourcePath": "logos/argentina/Vélez_Sarsfield.svg",
+    "type": "club-crest"
+  },
+  {
+    "id": "d35a3e13-e116-54f0-b58c-84d666518bf1",
+    "name": "Melbourne Victory",
+    "country": "Australia",
+    "asset": "assets/images/football/clubs/d35a3e13-e116-54f0-b58c-84d666518bf1.webp",
+    "source": "https://github.com/JoseArroyave/football-logos/blob/main/logos/australia/Melbourne_Victory_FC.svg",
+    "sourcePath": "logos/australia/Melbourne_Victory_FC.svg",
+    "type": "club-crest"
+  },
+  {
+    "id": "919a6d82-17a4-586e-8764-fb609cb78066",
+    "name": "Sydney FC",
+    "country": "Australia",
+    "asset": "assets/images/football/clubs/919a6d82-17a4-586e-8764-fb609cb78066.webp",
+    "source": "https://github.com/JoseArroyave/football-logos/blob/main/logos/australia/Sydney_FC.svg",
+    "sourcePath": "logos/australia/Sydney_FC.svg",
+    "type": "club-crest"
+  },
+  {
+    "id": "21dc9e4d-8ebf-5afb-bfb1-cdb795ee87da",
+    "name": "FC RB Salzburg",
+    "country": "Austria",
+    "asset": "assets/images/football/clubs/21dc9e4d-8ebf-5afb-bfb1-cdb795ee87da.webp",
+    "source": "https://github.com/JoseArroyave/football-logos/blob/main/logos/austria/Salzburg.svg",
+    "sourcePath": "logos/austria/Salzburg.svg",
+    "type": "club-crest"
+  },
+  {
+    "id": "5aac7708-9a07-5326-a031-3432db439bef",
+    "name": "Club Brugge",
+    "country": "Belgium",
+    "asset": "assets/images/football/clubs/5aac7708-9a07-5326-a031-3432db439bef.webp",
+    "source": "https://github.com/JoseArroyave/football-logos/blob/main/logos/belgium/Club_Brugge.svg",
+    "sourcePath": "logos/belgium/Club_Brugge.svg",
+    "type": "club-crest"
+  },
+  {
+    "id": "8966e2fc-ea9a-5eba-9f49-af92b3ae4cd3",
+    "name": "RSC Anderlecht",
+    "country": "Belgium",
+    "asset": "assets/images/football/clubs/8966e2fc-ea9a-5eba-9f49-af92b3ae4cd3.webp",
+    "source": "https://github.com/JoseArroyave/football-logos/blob/main/logos/belgium/RSC_Anderlecht.svg",
+    "sourcePath": "logos/belgium/RSC_Anderlecht.svg",
+    "type": "club-crest"
+  },
+  {
+    "id": "d8752c4b-d73a-523d-bace-674c909da114",
+    "name": "Atlético MG",
+    "country": "Brazil",
+    "asset": "assets/images/football/clubs/d8752c4b-d73a-523d-bace-674c909da114.webp",
+    "source": "https://github.com/JoseArroyave/football-logos/blob/main/logos/brazil/Atlético_Mineiro.svg",
+    "sourcePath": "logos/brazil/Atlético_Mineiro.svg",
+    "type": "club-crest"
+  },
+  {
+    "id": "60091b49-3d97-5f97-8eea-67447834229f",
+    "name": "Botafogo RJ",
+    "country": "Brazil",
+    "asset": "assets/images/football/clubs/60091b49-3d97-5f97-8eea-67447834229f.webp",
+    "source": "https://github.com/JoseArroyave/football-logos/blob/main/logos/brazil/Botafogo_FR.svg",
+    "sourcePath": "logos/brazil/Botafogo_FR.svg",
+    "type": "club-crest"
+  },
+  {
+    "id": "72473cd1-e83f-5cf6-9803-af41565d4057",
+    "name": "Corinthians SP",
+    "country": "Brazil",
+    "asset": "assets/images/football/clubs/72473cd1-e83f-5cf6-9803-af41565d4057.webp",
+    "source": "https://github.com/JoseArroyave/football-logos/blob/main/logos/brazil/Corinthians.svg",
+    "sourcePath": "logos/brazil/Corinthians.svg",
+    "type": "club-crest"
+  },
+  {
+    "id": "9185e2de-c37e-50a3-aa47-20ed0fe57e8d",
+    "name": "Cruzeiro MG",
+    "country": "Brazil",
+    "asset": "assets/images/football/clubs/9185e2de-c37e-50a3-aa47-20ed0fe57e8d.webp",
+    "source": "https://github.com/JoseArroyave/football-logos/blob/main/logos/brazil/Cruzeiro.svg",
+    "sourcePath": "logos/brazil/Cruzeiro.svg",
+    "type": "club-crest"
+  },
+  {
+    "id": "8a8ba92d-bd9c-591d-b330-b2f5b83e55f3",
+    "name": "Flamengo RJ",
+    "country": "Brazil",
+    "asset": "assets/images/football/clubs/8a8ba92d-bd9c-591d-b330-b2f5b83e55f3.webp",
+    "source": "https://github.com/JoseArroyave/football-logos/blob/main/logos/brazil/Flamengo.svg",
+    "sourcePath": "logos/brazil/Flamengo.svg",
+    "type": "club-crest"
+  },
+  {
+    "id": "2fe1dcc9-3928-5e42-9e21-2e9bacc2f9d5",
+    "name": "Fluminense RJ",
+    "country": "Brazil",
+    "asset": "assets/images/football/clubs/2fe1dcc9-3928-5e42-9e21-2e9bacc2f9d5.webp",
+    "source": "https://github.com/JoseArroyave/football-logos/blob/main/logos/brazil/Fluminense.svg",
+    "sourcePath": "logos/brazil/Fluminense.svg",
+    "type": "club-crest"
+  },
+  {
+    "id": "5dc0e738-7461-52cb-b1ce-31d5bc84e2cb",
+    "name": "Grêmio RS",
+    "country": "Brazil",
+    "asset": "assets/images/football/clubs/5dc0e738-7461-52cb-b1ce-31d5bc84e2cb.webp",
+    "source": "https://github.com/JoseArroyave/football-logos/blob/main/logos/brazil/Grêmio.svg",
+    "sourcePath": "logos/brazil/Grêmio.svg",
+    "type": "club-crest"
+  },
+  {
+    "id": "2e2e2f45-ba85-54b9-9b0e-31c33f986b88",
+    "name": "Internacional Porto Alegre",
+    "country": "Brazil",
+    "asset": "assets/images/football/clubs/2e2e2f45-ba85-54b9-9b0e-31c33f986b88.webp",
+    "source": "https://github.com/JoseArroyave/football-logos/blob/main/logos/brazil/Internacional.svg",
+    "sourcePath": "logos/brazil/Internacional.svg",
+    "type": "club-crest"
+  },
+  {
+    "id": "3e65e098-337c-5ce1-a4a3-57ae8e61b633",
+    "name": "Palmeiras SP",
+    "country": "Brazil",
+    "asset": "assets/images/football/clubs/3e65e098-337c-5ce1-a4a3-57ae8e61b633.webp",
+    "source": "https://github.com/JoseArroyave/football-logos/blob/main/logos/brazil/Palmeiras.svg",
+    "sourcePath": "logos/brazil/Palmeiras.svg",
+    "type": "club-crest"
+  },
+  {
+    "id": "b65a8a31-1736-5eae-9963-991bf496061e",
+    "name": "Santos SP",
+    "country": "Brazil",
+    "asset": "assets/images/football/clubs/b65a8a31-1736-5eae-9963-991bf496061e.webp",
+    "source": "https://github.com/JoseArroyave/football-logos/blob/main/logos/brazil/Santos_FC.svg",
+    "sourcePath": "logos/brazil/Santos_FC.svg",
+    "type": "club-crest"
+  },
+  {
+    "id": "c42fbaa1-723a-502a-a061-b7fa9f0b049c",
+    "name": "São Paulo FC",
+    "country": "Brazil",
+    "asset": "assets/images/football/clubs/c42fbaa1-723a-502a-a061-b7fa9f0b049c.webp",
+    "source": "https://github.com/JoseArroyave/football-logos/blob/main/logos/brazil/São_Paulo.svg",
+    "sourcePath": "logos/brazil/São_Paulo.svg",
+    "type": "club-crest"
+  },
+  {
+    "id": "51993af0-3c11-5da5-83c6-132beca79ccd",
+    "name": "CF Montréal",
+    "country": "Canada",
+    "asset": "assets/images/football/clubs/51993af0-3c11-5da5-83c6-132beca79ccd.webp",
+    "source": "https://github.com/JoseArroyave/football-logos/blob/main/logos/usa/CF_Montréal.svg",
+    "sourcePath": "logos/usa/CF_Montréal.svg",
+    "type": "club-crest"
+  },
+  {
+    "id": "9a87ab72-a27a-5cd6-a428-d5bbf737c114",
+    "name": "Toronto FC",
+    "country": "Canada",
+    "asset": "assets/images/football/clubs/9a87ab72-a27a-5cd6-a428-d5bbf737c114.webp",
+    "source": "https://github.com/JoseArroyave/football-logos/blob/main/logos/usa/Toronto_FC.svg",
+    "sourcePath": "logos/usa/Toronto_FC.svg",
+    "type": "club-crest"
+  },
+  {
+    "id": "9bd79ee3-98a7-5e79-a6eb-41f51e7f444e",
+    "name": "Vancouver Whitecaps FC",
+    "country": "Canada",
+    "asset": "assets/images/football/clubs/9bd79ee3-98a7-5e79-a6eb-41f51e7f444e.webp",
+    "source": "https://github.com/JoseArroyave/football-logos/blob/main/logos/usa/Vancouver_Whitecaps_FC.svg",
+    "sourcePath": "logos/usa/Vancouver_Whitecaps_FC.svg",
+    "type": "club-crest"
+  },
+  {
+    "id": "ded1fb6b-ac9c-5458-b52a-d66bd91f5ad7",
+    "name": "Colo-Colo",
+    "country": "Chile",
+    "asset": "assets/images/football/clubs/ded1fb6b-ac9c-5458-b52a-d66bd91f5ad7.webp",
+    "source": "https://github.com/JoseArroyave/football-logos/blob/main/logos/chile/Colo_Colo.svg",
+    "sourcePath": "logos/chile/Colo_Colo.svg",
+    "type": "club-crest"
+  },
+  {
+    "id": "8235ca11-4831-51da-8757-43431bbcc50b",
+    "name": "Universidad de Chile",
+    "country": "Chile",
+    "asset": "assets/images/football/clubs/8235ca11-4831-51da-8757-43431bbcc50b.webp",
+    "source": "https://github.com/JoseArroyave/football-logos/blob/main/logos/chile/Universidad_de_Chile.svg",
+    "sourcePath": "logos/chile/Universidad_de_Chile.svg",
+    "type": "club-crest"
+  },
+  {
+    "id": "0d96da7c-0b6a-5012-9324-e2993f38cc17",
+    "name": "Guangzhou FC",
+    "country": "China",
+    "asset": "assets/images/football/clubs/0d96da7c-0b6a-5012-9324-e2993f38cc17.webp",
+    "source": "User-provided crest (image-23.png)",
+    "sourcePath": "image-23.png",
+    "type": "user-provided-crest"
+  },
+  {
+    "id": "ee452c20-77bd-5b3e-907a-7c35b7dd434a",
+    "name": "Shandong Taishan",
+    "country": "China",
+    "asset": "assets/images/football/clubs/ee452c20-77bd-5b3e-907a-7c35b7dd434a.webp",
+    "source": "https://github.com/JoseArroyave/football-logos/blob/main/logos/china/Shandong_Taishan.svg",
+    "sourcePath": "logos/china/Shandong_Taishan.svg",
+    "type": "club-crest"
+  },
+  {
+    "id": "3c71141e-f3c6-52d0-ba39-26af6c9cc91e",
+    "name": "Shanghai Port FC",
+    "country": "China",
+    "asset": "assets/images/football/clubs/3c71141e-f3c6-52d0-ba39-26af6c9cc91e.webp",
+    "source": "https://github.com/JoseArroyave/football-logos/blob/main/logos/china/Shanghai_Port.svg",
+    "sourcePath": "logos/china/Shanghai_Port.svg",
+    "type": "club-crest"
+  },
+  {
+    "id": "3f8387c2-ef7c-51c4-ae59-cbb72df387ff",
+    "name": "Atlético Nacional",
+    "country": "Colombia",
+    "asset": "assets/images/football/clubs/3f8387c2-ef7c-51c4-ae59-cbb72df387ff.webp",
+    "source": "https://github.com/JoseArroyave/football-logos/blob/main/logos/colombia/Atlético_Nacional.svg",
+    "sourcePath": "logos/colombia/Atlético_Nacional.svg",
+    "type": "club-crest"
+  },
+  {
+    "id": "beb6e0ee-dddf-5273-82e7-dfa94d914cbb",
+    "name": "Millonarios Bogotá",
+    "country": "Colombia",
+    "asset": "assets/images/football/clubs/beb6e0ee-dddf-5273-82e7-dfa94d914cbb.webp",
+    "source": "https://github.com/JoseArroyave/football-logos/blob/main/logos/colombia/Millonarios.svg",
+    "sourcePath": "logos/colombia/Millonarios.svg",
+    "type": "club-crest"
+  },
+  {
+    "id": "f18997b5-06d6-5ed2-809b-4f76b76f7a10",
+    "name": "AS Vita Club",
+    "country": "Congo Dr",
+    "asset": "assets/images/football/clubs/f18997b5-06d6-5ed2-809b-4f76b76f7a10.webp",
+    "source": "User-provided crest (image-24.png)",
+    "sourcePath": "image-24.png",
+    "type": "user-provided-crest"
+  },
+  {
+    "id": "0b6abe12-dc21-5f43-b193-b99d475ce287",
+    "name": "GNK Dinamo Zagreb",
+    "country": "Croatia",
+    "asset": "assets/images/football/clubs/0b6abe12-dc21-5f43-b193-b99d475ce287.webp",
+    "source": "https://github.com/JoseArroyave/football-logos/blob/main/logos/croatia/GNK_Dinamo_Zagreb.svg",
+    "sourcePath": "logos/croatia/GNK_Dinamo_Zagreb.svg",
+    "type": "club-crest"
+  },
+  {
+    "id": "8060f655-b699-5a56-97fa-530f21632ca5",
+    "name": "FC København",
+    "country": "Denmark",
+    "asset": "assets/images/football/clubs/8060f655-b699-5a56-97fa-530f21632ca5.webp",
+    "source": "https://github.com/JoseArroyave/football-logos/blob/main/logos/denmark/F.C._Copenhagen.svg",
+    "sourcePath": "logos/denmark/F.C._Copenhagen.svg",
+    "type": "club-crest"
+  },
+  {
+    "id": "2a7aa0a1-61f7-5dc6-aa71-dee4c7ade08b",
+    "name": "Independiente del Valle",
+    "country": "Ecuador",
+    "asset": "assets/images/football/clubs/2a7aa0a1-61f7-5dc6-aa71-dee4c7ade08b.webp",
+    "source": "https://github.com/JoseArroyave/football-logos/blob/main/logos/ecuador/Independiente_del_Valle.svg",
+    "sourcePath": "logos/ecuador/Independiente_del_Valle.svg",
+    "type": "club-crest"
+  },
+  {
+    "id": "3485f8f4-f8f8-5273-8845-4b1f4327b2fc",
+    "name": "LDU Quito",
+    "country": "Ecuador",
+    "asset": "assets/images/football/clubs/3485f8f4-f8f8-5273-8845-4b1f4327b2fc.webp",
+    "source": "https://github.com/JoseArroyave/football-logos/blob/main/logos/ecuador/Liga_de_Quito.svg",
+    "sourcePath": "logos/ecuador/Liga_de_Quito.svg",
+    "type": "club-crest"
+  },
+  {
+    "id": "38f1563e-fe6b-581e-a2c2-b84f426c40c8",
+    "name": "AFC Bournemouth",
+    "country": "England",
+    "asset": "assets/images/football/clubs/38f1563e-fe6b-581e-a2c2-b84f426c40c8.webp",
+    "source": "https://github.com/JoseArroyave/football-logos/blob/main/logos/england/Bournemouth.svg",
+    "sourcePath": "logos/england/Bournemouth.svg",
+    "type": "club-crest"
+  },
+  {
+    "id": "80ffb7a9-368b-59a8-9500-8eff4ac8e5de",
+    "name": "Arsenal FC",
+    "country": "England",
+    "asset": "assets/images/football/clubs/80ffb7a9-368b-59a8-9500-8eff4ac8e5de.webp",
+    "source": "https://github.com/JoseArroyave/football-logos/blob/main/logos/england/Arsenal.svg",
+    "sourcePath": "logos/england/Arsenal.svg",
+    "type": "club-crest"
+  },
+  {
+    "id": "b06f0b50-a0b3-5629-be12-2cae10a508e1",
+    "name": "Aston Villa FC",
+    "country": "England",
+    "asset": "assets/images/football/clubs/b06f0b50-a0b3-5629-be12-2cae10a508e1.webp",
+    "source": "https://github.com/JoseArroyave/football-logos/blob/main/logos/england/Aston_Villa.svg",
+    "sourcePath": "logos/england/Aston_Villa.svg",
+    "type": "club-crest"
+  },
+  {
+    "id": "f49a48ca-c7e5-5129-a26e-cdb75acf66d5",
+    "name": "Brentford FC",
+    "country": "England",
+    "asset": "assets/images/football/clubs/f49a48ca-c7e5-5129-a26e-cdb75acf66d5.webp",
+    "source": "https://github.com/JoseArroyave/football-logos/blob/main/logos/england/Brentford.svg",
+    "sourcePath": "logos/england/Brentford.svg",
+    "type": "club-crest"
+  },
+  {
+    "id": "13042edf-8d14-5989-a5c4-7c182e084883",
+    "name": "Brighton & Hove Albion FC",
+    "country": "England",
+    "asset": "assets/images/football/clubs/13042edf-8d14-5989-a5c4-7c182e084883.webp",
+    "source": "https://github.com/JoseArroyave/football-logos/blob/main/logos/england/Brighton.svg",
+    "sourcePath": "logos/england/Brighton.svg",
+    "type": "club-crest"
+  },
+  {
+    "id": "b398c740-72d9-5d1b-807b-aa6ea8d1aa94",
+    "name": "Chelsea FC",
+    "country": "England",
+    "asset": "assets/images/football/clubs/b398c740-72d9-5d1b-807b-aa6ea8d1aa94.webp",
+    "source": "https://github.com/JoseArroyave/football-logos/blob/main/logos/england/Chelsea.svg",
+    "sourcePath": "logos/england/Chelsea.svg",
+    "type": "club-crest"
+  },
+  {
+    "id": "5540863f-e73a-5fb0-a1c3-42717b12c437",
+    "name": "Coventry City FC",
+    "country": "England",
+    "asset": "assets/images/football/clubs/5540863f-e73a-5fb0-a1c3-42717b12c437.webp",
+    "source": "https://github.com/JoseArroyave/football-logos/blob/main/logos/england/Coventry_City.svg",
+    "sourcePath": "logos/england/Coventry_City.svg",
+    "type": "club-crest"
+  },
+  {
+    "id": "904be915-2407-5832-9110-0662ed4e1347",
+    "name": "Crystal Palace FC",
+    "country": "England",
+    "asset": "assets/images/football/clubs/904be915-2407-5832-9110-0662ed4e1347.webp",
+    "source": "https://github.com/JoseArroyave/football-logos/blob/main/logos/england/Crystal_Palace.svg",
+    "sourcePath": "logos/england/Crystal_Palace.svg",
+    "type": "club-crest"
+  },
+  {
+    "id": "fe851adc-4197-5b05-905e-92bef32577d8",
+    "name": "Everton FC",
+    "country": "England",
+    "asset": "assets/images/football/clubs/fe851adc-4197-5b05-905e-92bef32577d8.webp",
+    "source": "https://github.com/JoseArroyave/football-logos/blob/main/logos/england/Everton.svg",
+    "sourcePath": "logos/england/Everton.svg",
+    "type": "club-crest"
+  },
+  {
+    "id": "e925802c-aad3-5df7-b9d0-9e258ab25798",
+    "name": "Fulham FC",
+    "country": "England",
+    "asset": "assets/images/football/clubs/e925802c-aad3-5df7-b9d0-9e258ab25798.webp",
+    "source": "https://github.com/JoseArroyave/football-logos/blob/main/logos/england/Fulham.svg",
+    "sourcePath": "logos/england/Fulham.svg",
+    "type": "club-crest"
+  },
+  {
+    "id": "298c0358-81a5-5b44-9bf6-e5b4e29e8bfb",
+    "name": "Hull City AFC",
+    "country": "England",
+    "asset": "assets/images/football/clubs/298c0358-81a5-5b44-9bf6-e5b4e29e8bfb.webp",
+    "source": "https://github.com/JoseArroyave/football-logos/blob/main/logos/england/Hull_City.svg",
+    "sourcePath": "logos/england/Hull_City.svg",
+    "type": "club-crest"
+  },
+  {
+    "id": "ce490ddf-00a1-552b-9650-363959d9e752",
+    "name": "Ipswich Town FC",
+    "country": "England",
+    "asset": "assets/images/football/clubs/ce490ddf-00a1-552b-9650-363959d9e752.webp",
+    "source": "https://github.com/JoseArroyave/football-logos/blob/main/logos/england/Ipswich.svg",
+    "sourcePath": "logos/england/Ipswich.svg",
+    "type": "club-crest"
+  },
+  {
+    "id": "14191ef7-4f98-5f4d-a88d-1eefd6abe4e3",
+    "name": "Leeds United FC",
+    "country": "England",
+    "asset": "assets/images/football/clubs/14191ef7-4f98-5f4d-a88d-1eefd6abe4e3.webp",
+    "source": "https://github.com/JoseArroyave/football-logos/blob/main/logos/england/Leeds_United.svg",
+    "sourcePath": "logos/england/Leeds_United.svg",
+    "type": "club-crest"
+  },
+  {
+    "id": "43924fc5-27d9-5e02-b1bb-10729d12aa02",
+    "name": "Liverpool FC",
+    "country": "England",
+    "asset": "assets/images/football/clubs/43924fc5-27d9-5e02-b1bb-10729d12aa02.webp",
+    "source": "https://github.com/JoseArroyave/football-logos/blob/main/logos/england/Liverpool_FC.svg",
+    "sourcePath": "logos/england/Liverpool_FC.svg",
+    "type": "club-crest"
+  },
+  {
+    "id": "c0122c85-778e-5349-81a4-d7f59093f725",
+    "name": "Manchester City FC",
+    "country": "England",
+    "asset": "assets/images/football/clubs/c0122c85-778e-5349-81a4-d7f59093f725.webp",
+    "source": "https://github.com/JoseArroyave/football-logos/blob/main/logos/england/Manchester_City.svg",
+    "sourcePath": "logos/england/Manchester_City.svg",
+    "type": "club-crest"
+  },
+  {
+    "id": "dc5fea92-fe4f-5729-ab0f-f94ec2639f6f",
+    "name": "Manchester United FC",
+    "country": "England",
+    "asset": "assets/images/football/clubs/dc5fea92-fe4f-5729-ab0f-f94ec2639f6f.webp",
+    "source": "https://github.com/JoseArroyave/football-logos/blob/main/logos/england/Manchester_United.svg",
+    "sourcePath": "logos/england/Manchester_United.svg",
+    "type": "club-crest"
+  },
+  {
+    "id": "07c7bcaf-2a52-519d-aeed-63842a92dfd7",
+    "name": "Newcastle United FC",
+    "country": "England",
+    "asset": "assets/images/football/clubs/07c7bcaf-2a52-519d-aeed-63842a92dfd7.webp",
+    "source": "https://github.com/JoseArroyave/football-logos/blob/main/logos/england/Newcastle_United.svg",
+    "sourcePath": "logos/england/Newcastle_United.svg",
+    "type": "club-crest"
+  },
+  {
+    "id": "bdd11ad9-3a42-5a89-ba39-e53dccf0d838",
+    "name": "Nottingham Forest FC",
+    "country": "England",
+    "asset": "assets/images/football/clubs/bdd11ad9-3a42-5a89-ba39-e53dccf0d838.webp",
+    "source": "https://github.com/JoseArroyave/football-logos/blob/main/logos/england/Nottingham_Forest.svg",
+    "sourcePath": "logos/england/Nottingham_Forest.svg",
+    "type": "club-crest"
+  },
+  {
+    "id": "049eb7a0-668e-5f34-a63b-d886b441bc6a",
+    "name": "Sunderland AFC",
+    "country": "England",
+    "asset": "assets/images/football/clubs/049eb7a0-668e-5f34-a63b-d886b441bc6a.webp",
+    "source": "https://github.com/JoseArroyave/football-logos/blob/main/logos/england/Sunderland.svg",
+    "sourcePath": "logos/england/Sunderland.svg",
+    "type": "club-crest"
+  },
+  {
+    "id": "1a0f47be-33bf-5c3d-9b57-769244a71f26",
+    "name": "Tottenham Hotspur FC",
+    "country": "England",
+    "asset": "assets/images/football/clubs/1a0f47be-33bf-5c3d-9b57-769244a71f26.webp",
+    "source": "https://github.com/JoseArroyave/football-logos/blob/main/logos/england/Tottenham.svg",
+    "sourcePath": "logos/england/Tottenham.svg",
+    "type": "club-crest"
+  },
+  {
+    "id": "afb0f3ea-459d-524a-81a3-b52e3c21327c",
+    "name": "Lille OSC",
+    "country": "France",
+    "asset": "assets/images/football/clubs/afb0f3ea-459d-524a-81a3-b52e3c21327c.webp",
+    "source": "https://github.com/JoseArroyave/football-logos/blob/main/logos/france/Lille.svg",
+    "sourcePath": "logos/france/Lille.svg",
+    "type": "club-crest"
+  },
+  {
+    "id": "6fe010d5-4295-53d2-bb99-94f7c243f4c9",
+    "name": "OGC Nice",
+    "country": "France",
+    "asset": "assets/images/football/clubs/6fe010d5-4295-53d2-bb99-94f7c243f4c9.webp",
+    "source": "https://github.com/JoseArroyave/football-logos/blob/main/logos/france/Nice.svg",
+    "sourcePath": "logos/france/Nice.svg",
+    "type": "club-crest"
+  },
+  {
+    "id": "70bb4115-be1b-56d2-94b2-b0ec47f760c1",
+    "name": "Olympique de Marseille",
+    "country": "France",
+    "asset": "assets/images/football/clubs/70bb4115-be1b-56d2-94b2-b0ec47f760c1.webp",
+    "source": "https://github.com/JoseArroyave/football-logos/blob/main/logos/france/Marseille.svg",
+    "sourcePath": "logos/france/Marseille.svg",
+    "type": "club-crest"
+  },
+  {
+    "id": "80ddd1a6-71ea-5d85-a921-dbde525fff71",
+    "name": "Olympique Lyonnais",
+    "country": "France",
+    "asset": "assets/images/football/clubs/80ddd1a6-71ea-5d85-a921-dbde525fff71.webp",
+    "source": "https://github.com/JoseArroyave/football-logos/blob/main/logos/france/Olympique_Lyonnais.svg",
+    "sourcePath": "logos/france/Olympique_Lyonnais.svg",
+    "type": "club-crest"
+  },
+  {
+    "id": "c6b30942-6ce7-5af9-9150-2001aa00ea4f",
+    "name": "Paris Saint-Germain",
+    "country": "France",
+    "asset": "assets/images/football/clubs/c6b30942-6ce7-5af9-9150-2001aa00ea4f.webp",
+    "source": "https://github.com/JoseArroyave/football-logos/blob/main/logos/france/Paris_Saint-Germain_(PSG).svg",
+    "sourcePath": "logos/france/Paris_Saint-Germain_(PSG).svg",
+    "type": "club-crest"
+  },
+  {
+    "id": "41a42b93-074b-5960-8597-6cca0b67a925",
+    "name": "RC Lens",
+    "country": "France",
+    "asset": "assets/images/football/clubs/41a42b93-074b-5960-8597-6cca0b67a925.webp",
+    "source": "https://github.com/JoseArroyave/football-logos/blob/main/logos/france/RC_Lens.svg",
+    "sourcePath": "logos/france/RC_Lens.svg",
+    "type": "club-crest"
+  },
+  {
+    "id": "d9a4701d-745d-5478-ae75-311dc4fff71f",
+    "name": "Stade Rennais FC",
+    "country": "France",
+    "asset": "assets/images/football/clubs/d9a4701d-745d-5478-ae75-311dc4fff71f.webp",
+    "source": "https://github.com/JoseArroyave/football-logos/blob/main/logos/france/Rennes.svg",
+    "sourcePath": "logos/france/Rennes.svg",
+    "type": "club-crest"
+  },
+  {
+    "id": "e998d5c5-073e-5d4f-8b8f-b2ba62c868f9",
+    "name": "Bayer 04 Leverkusen",
+    "country": "Germany",
+    "asset": "assets/images/football/clubs/e998d5c5-073e-5d4f-8b8f-b2ba62c868f9.webp",
+    "source": "https://github.com/JoseArroyave/football-logos/blob/main/logos/germany/Bayer_Leverkusen.svg",
+    "sourcePath": "logos/germany/Bayer_Leverkusen.svg",
+    "type": "club-crest"
+  },
+  {
+    "id": "f11599b4-6cfd-56c9-9b41-311cc03fd6f6",
+    "name": "Bayern München",
+    "country": "Germany",
+    "asset": "assets/images/football/clubs/f11599b4-6cfd-56c9-9b41-311cc03fd6f6.webp",
+    "source": "https://github.com/JoseArroyave/football-logos/blob/main/logos/germany/Bayern_München.svg",
+    "sourcePath": "logos/germany/Bayern_München.svg",
+    "type": "club-crest"
+  },
+  {
+    "id": "eae1a0fc-0cc1-565c-9e91-a7d38085e844",
+    "name": "Bor. Mönchengladbach",
+    "country": "Germany",
+    "asset": "assets/images/football/clubs/eae1a0fc-0cc1-565c-9e91-a7d38085e844.webp",
+    "source": "https://github.com/JoseArroyave/football-logos/blob/main/logos/germany/Borussia_Mönchengladbach.svg",
+    "sourcePath": "logos/germany/Borussia_Mönchengladbach.svg",
+    "type": "club-crest"
+  },
+  {
+    "id": "705bf633-bf52-5d9b-b7f0-38d2d366095e",
+    "name": "Borussia Dortmund",
+    "country": "Germany",
+    "asset": "assets/images/football/clubs/705bf633-bf52-5d9b-b7f0-38d2d366095e.webp",
+    "source": "https://github.com/JoseArroyave/football-logos/blob/main/logos/germany/Borussia_Dortmund.svg",
+    "sourcePath": "logos/germany/Borussia_Dortmund.svg",
+    "type": "club-crest"
+  },
+  {
+    "id": "c9812e3e-a882-5591-be0c-6f8a70df0717",
+    "name": "Eintracht Frankfurt",
+    "country": "Germany",
+    "asset": "assets/images/football/clubs/c9812e3e-a882-5591-be0c-6f8a70df0717.webp",
+    "source": "https://github.com/JoseArroyave/football-logos/blob/main/logos/germany/Eintracht_Frankfurt.svg",
+    "sourcePath": "logos/germany/Eintracht_Frankfurt.svg",
+    "type": "club-crest"
+  },
+  {
+    "id": "9603f43c-53f4-564b-8074-684971d8fabb",
+    "name": "FC Schalke 04",
+    "country": "Germany",
+    "asset": "assets/images/football/clubs/9603f43c-53f4-564b-8074-684971d8fabb.webp",
+    "source": "https://github.com/JoseArroyave/football-logos/blob/main/logos/germany/Schalke_04.svg",
+    "sourcePath": "logos/germany/Schalke_04.svg",
+    "type": "club-crest"
+  },
+  {
+    "id": "47023ac1-6129-5b0a-9505-6985060c23e9",
+    "name": "RB Leipzig",
+    "country": "Germany",
+    "asset": "assets/images/football/clubs/47023ac1-6129-5b0a-9505-6985060c23e9.webp",
+    "source": "https://github.com/JoseArroyave/football-logos/blob/main/logos/germany/RB_Leipzig.svg",
+    "sourcePath": "logos/germany/RB_Leipzig.svg",
+    "type": "club-crest"
+  },
+  {
+    "id": "dba24cea-b243-5614-9d43-4beddbc64aa5",
+    "name": "VfB Stuttgart",
+    "country": "Germany",
+    "asset": "assets/images/football/clubs/dba24cea-b243-5614-9d43-4beddbc64aa5.webp",
+    "source": "https://github.com/JoseArroyave/football-logos/blob/main/logos/germany/VfB_Stuttgart.svg",
+    "sourcePath": "logos/germany/VfB_Stuttgart.svg",
+    "type": "club-crest"
+  },
+  {
+    "id": "2dfb7f3c-f32c-5395-b20d-c0b46fb6608e",
+    "name": "Olympiacos Piraeus FC",
+    "country": "Greece",
+    "asset": "assets/images/football/clubs/2dfb7f3c-f32c-5395-b20d-c0b46fb6608e.webp",
+    "source": "https://github.com/JoseArroyave/football-logos/blob/main/logos/greece/Olympiacos.svg",
+    "sourcePath": "logos/greece/Olympiacos.svg",
+    "type": "club-crest"
+  },
+  {
+    "id": "cd56aa18-0083-5997-9a79-3c5b97caec90",
+    "name": "Panathinaikos FC",
+    "country": "Greece",
+    "asset": "assets/images/football/clubs/cd56aa18-0083-5997-9a79-3c5b97caec90.webp",
+    "source": "https://github.com/JoseArroyave/football-logos/blob/main/logos/greece/Panathinaikos.svg",
+    "sourcePath": "logos/greece/Panathinaikos.svg",
+    "type": "club-crest"
+  },
+  {
+    "id": "98a005b7-5558-5204-9ed3-bc5d5f72f8ee",
+    "name": "Persepolis FC",
+    "country": "Iran",
+    "asset": "assets/images/football/clubs/98a005b7-5558-5204-9ed3-bc5d5f72f8ee.webp",
+    "source": "https://github.com/JoseArroyave/football-logos/blob/main/logos/iran/Persepolis.svg",
+    "sourcePath": "logos/iran/Persepolis.svg",
+    "type": "club-crest"
+  },
+  {
+    "id": "a12fc38a-161a-5523-8a50-57dd889a0941",
+    "name": "AC Milan",
+    "country": "Italy",
+    "asset": "assets/images/football/clubs/a12fc38a-161a-5523-8a50-57dd889a0941.webp",
+    "source": "https://github.com/JoseArroyave/football-logos/blob/main/logos/italy/Milan.svg",
+    "sourcePath": "logos/italy/Milan.svg",
+    "type": "club-crest"
+  },
+  {
+    "id": "047ffa57-a3ee-5a87-a11b-9ece094571df",
+    "name": "ACF Fiorentina",
+    "country": "Italy",
+    "asset": "assets/images/football/clubs/047ffa57-a3ee-5a87-a11b-9ece094571df.webp",
+    "source": "https://github.com/JoseArroyave/football-logos/blob/main/logos/italy/Fiorentina.svg",
+    "sourcePath": "logos/italy/Fiorentina.svg",
+    "type": "club-crest"
+  },
+  {
+    "id": "ae0a1d92-fe7c-5391-a175-7cd49a0733de",
+    "name": "AS Roma",
+    "country": "Italy",
+    "asset": "assets/images/football/clubs/ae0a1d92-fe7c-5391-a175-7cd49a0733de.webp",
+    "source": "https://github.com/JoseArroyave/football-logos/blob/main/logos/italy/AS_Roma.svg",
+    "sourcePath": "logos/italy/AS_Roma.svg",
+    "type": "club-crest"
+  },
+  {
+    "id": "3b34e437-f03e-5ef9-9e95-e0cae919a75a",
+    "name": "Atalanta Bergamo",
+    "country": "Italy",
+    "asset": "assets/images/football/clubs/3b34e437-f03e-5ef9-9e95-e0cae919a75a.webp",
+    "source": "https://github.com/JoseArroyave/football-logos/blob/main/logos/italy/Atalanta.svg",
+    "sourcePath": "logos/italy/Atalanta.svg",
+    "type": "club-crest"
+  },
+  {
+    "id": "7ecb2a5c-45ec-5aba-9b1d-bc215e98cf01",
+    "name": "FC Internazionale Milano",
+    "country": "Italy",
+    "asset": "assets/images/football/clubs/7ecb2a5c-45ec-5aba-9b1d-bc215e98cf01.webp",
+    "source": "https://github.com/JoseArroyave/football-logos/blob/main/logos/italy/Inter.svg",
+    "sourcePath": "logos/italy/Inter.svg",
+    "type": "club-crest"
+  },
+  {
+    "id": "e6e04026-0022-579d-b4e1-3eaa46fe9f26",
+    "name": "Juventus",
+    "country": "Italy",
+    "asset": "assets/images/football/clubs/e6e04026-0022-579d-b4e1-3eaa46fe9f26.webp",
+    "source": "https://github.com/JoseArroyave/football-logos/blob/main/logos/italy/Juventus.svg",
+    "sourcePath": "logos/italy/Juventus.svg",
+    "type": "club-crest"
+  },
+  {
+    "id": "9ee03d85-5e93-5507-8939-e7f65ea29b93",
+    "name": "SS Lazio",
+    "country": "Italy",
+    "asset": "assets/images/football/clubs/9ee03d85-5e93-5507-8939-e7f65ea29b93.webp",
+    "source": "https://github.com/JoseArroyave/football-logos/blob/main/logos/italy/Lazio.svg",
+    "sourcePath": "logos/italy/Lazio.svg",
+    "type": "club-crest"
+  },
+  {
+    "id": "9e195b0d-5108-53b0-8e38-2fc8eae6b4c4",
+    "name": "SSC Napoli",
+    "country": "Italy",
+    "asset": "assets/images/football/clubs/9e195b0d-5108-53b0-8e38-2fc8eae6b4c4.webp",
+    "source": "https://github.com/JoseArroyave/football-logos/blob/main/logos/italy/Napoli.svg",
+    "sourcePath": "logos/italy/Napoli.svg",
+    "type": "club-crest"
+  },
+  {
+    "id": "19cf6d89-7e45-5f36-b503-e6f30c2cf959",
+    "name": "Kashiwa Reysol",
+    "country": "Japan",
+    "asset": "assets/images/football/clubs/19cf6d89-7e45-5f36-b503-e6f30c2cf959.webp",
+    "source": "https://github.com/JoseArroyave/football-logos/blob/main/logos/japan/Kashiwa_Reysol.svg",
+    "sourcePath": "logos/japan/Kashiwa_Reysol.svg",
+    "type": "club-crest"
+  },
+  {
+    "id": "845ace1d-079f-5c75-80fe-9b2eae440f35",
+    "name": "Kawasaki Frontale",
+    "country": "Japan",
+    "asset": "assets/images/football/clubs/845ace1d-079f-5c75-80fe-9b2eae440f35.webp",
+    "source": "https://github.com/JoseArroyave/football-logos/blob/main/logos/japan/Kawasaki_Frontale.svg",
+    "sourcePath": "logos/japan/Kawasaki_Frontale.svg",
+    "type": "club-crest"
+  },
+  {
+    "id": "388e80fd-1885-550d-8630-4f6b73ca22f4",
+    "name": "Nagoya Grampus",
+    "country": "Japan",
+    "asset": "assets/images/football/clubs/388e80fd-1885-550d-8630-4f6b73ca22f4.webp",
+    "source": "https://github.com/JoseArroyave/football-logos/blob/main/logos/japan/Nagoya_Grampus.svg",
+    "sourcePath": "logos/japan/Nagoya_Grampus.svg",
+    "type": "club-crest"
+  },
+  {
+    "id": "fdb3e03e-6c89-5baf-9cc8-88e1bbd1c3ad",
+    "name": "Urawa Red Diamonds",
+    "country": "Japan",
+    "asset": "assets/images/football/clubs/fdb3e03e-6c89-5baf-9cc8-88e1bbd1c3ad.webp",
+    "source": "https://github.com/JoseArroyave/football-logos/blob/main/logos/japan/Urawa_Reds.svg",
+    "sourcePath": "logos/japan/Urawa_Reds.svg",
+    "type": "club-crest"
+  },
+  {
+    "id": "e54332b3-4311-53e8-826c-c3fe1713e887",
+    "name": "Yokohama F. Marinos",
+    "country": "Japan",
+    "asset": "assets/images/football/clubs/e54332b3-4311-53e8-826c-c3fe1713e887.webp",
+    "source": "https://github.com/JoseArroyave/football-logos/blob/main/logos/japan/Yokohama_F._Marinos.svg",
+    "sourcePath": "logos/japan/Yokohama_F._Marinos.svg",
+    "type": "club-crest"
+  },
+  {
+    "id": "ec7f8f68-e49d-5145-b4c0-c2b619ab0340",
+    "name": "CD Guadalajara Chivas",
+    "country": "Mexico",
+    "asset": "assets/images/football/clubs/ec7f8f68-e49d-5145-b4c0-c2b619ab0340.webp",
+    "source": "https://github.com/JoseArroyave/football-logos/blob/main/logos/mexico/CD_Guadalajara.svg",
+    "sourcePath": "logos/mexico/CD_Guadalajara.svg",
+    "type": "club-crest"
+  },
+  {
+    "id": "d34e6b88-071c-51e9-a854-b608e2be3698",
+    "name": "CF Monterrey",
+    "country": "Mexico",
+    "asset": "assets/images/football/clubs/d34e6b88-071c-51e9-a854-b608e2be3698.webp",
+    "source": "https://github.com/JoseArroyave/football-logos/blob/main/logos/mexico/Monterrey.svg",
+    "sourcePath": "logos/mexico/Monterrey.svg",
+    "type": "club-crest"
+  },
+  {
+    "id": "cd66b07d-73f5-51d1-bf80-91c287aa2680",
+    "name": "CF Pachuca",
+    "country": "Mexico",
+    "asset": "assets/images/football/clubs/cd66b07d-73f5-51d1-bf80-91c287aa2680.webp",
+    "source": "https://github.com/JoseArroyave/football-logos/blob/main/logos/mexico/Pachuca.svg",
+    "sourcePath": "logos/mexico/Pachuca.svg",
+    "type": "club-crest"
+  },
+  {
+    "id": "735b642d-e8ba-5e23-ae61-9c9d8be42bdc",
+    "name": "Club América",
+    "country": "Mexico",
+    "asset": "assets/images/football/clubs/735b642d-e8ba-5e23-ae61-9c9d8be42bdc.webp",
+    "source": "https://github.com/JoseArroyave/football-logos/blob/main/logos/mexico/Club_America.svg",
+    "sourcePath": "logos/mexico/Club_America.svg",
+    "type": "club-crest"
+  },
+  {
+    "id": "d8f92476-6bc9-5410-8a75-2f8405374374",
+    "name": "Cruz Azul",
+    "country": "Mexico",
+    "asset": "assets/images/football/clubs/d8f92476-6bc9-5410-8a75-2f8405374374.webp",
+    "source": "https://github.com/JoseArroyave/football-logos/blob/main/logos/mexico/Cruz_Azul.svg",
+    "sourcePath": "logos/mexico/Cruz_Azul.svg",
+    "type": "club-crest"
+  },
+  {
+    "id": "b37db529-1519-549a-8dc3-dbc2b2c6ccd8",
+    "name": "Deportivo Toluca FC",
+    "country": "Mexico",
+    "asset": "assets/images/football/clubs/b37db529-1519-549a-8dc3-dbc2b2c6ccd8.webp",
+    "source": "https://github.com/JoseArroyave/football-logos/blob/main/logos/mexico/Toluca.svg",
+    "sourcePath": "logos/mexico/Toluca.svg",
+    "type": "club-crest"
+  },
+  {
+    "id": "3fedd326-269d-550a-84a9-4dbc68893410",
+    "name": "Pumas UNAM",
+    "country": "Mexico",
+    "asset": "assets/images/football/clubs/3fedd326-269d-550a-84a9-4dbc68893410.webp",
+    "source": "https://github.com/JoseArroyave/football-logos/blob/main/logos/mexico/UNAM_Pumas.svg",
+    "sourcePath": "logos/mexico/UNAM_Pumas.svg",
+    "type": "club-crest"
+  },
+  {
+    "id": "a4fa53b3-d4ab-5b50-9912-8175a2cbc29d",
+    "name": "Santos Laguna",
+    "country": "Mexico",
+    "asset": "assets/images/football/clubs/a4fa53b3-d4ab-5b50-9912-8175a2cbc29d.webp",
+    "source": "https://github.com/JoseArroyave/football-logos/blob/main/logos/mexico/Santos_Laguna.svg",
+    "sourcePath": "logos/mexico/Santos_Laguna.svg",
+    "type": "club-crest"
+  },
+  {
+    "id": "227d7109-3d46-584f-a1d7-d9b220d62e2d",
+    "name": "Tigres UANL",
+    "country": "Mexico",
+    "asset": "assets/images/football/clubs/227d7109-3d46-584f-a1d7-d9b220d62e2d.webp",
+    "source": "https://github.com/JoseArroyave/football-logos/blob/main/logos/mexico/Tigres_UANL.svg",
+    "sourcePath": "logos/mexico/Tigres_UANL.svg",
+    "type": "club-crest"
+  },
+  {
+    "id": "c589774c-3729-5691-87c0-a6bf2dd66ba3",
+    "name": "Raja Casablanca",
+    "country": "Morocco",
+    "asset": "assets/images/football/clubs/c589774c-3729-5691-87c0-a6bf2dd66ba3.webp",
+    "source": "https://github.com/JoseArroyave/football-logos/blob/main/logos/morocco/Raja_Casablanca.svg",
+    "sourcePath": "logos/morocco/Raja_Casablanca.svg",
+    "type": "club-crest"
+  },
+  {
+    "id": "552e0bf3-1eb0-5034-b3ab-d36fec7ad359",
+    "name": "Wydad Casablanca",
+    "country": "Morocco",
+    "asset": "assets/images/football/clubs/552e0bf3-1eb0-5034-b3ab-d36fec7ad359.webp",
+    "source": "https://github.com/JoseArroyave/football-logos/blob/main/logos/morocco/Wydad_AC.svg",
+    "sourcePath": "logos/morocco/Wydad_AC.svg",
+    "type": "club-crest"
+  },
+  {
+    "id": "16e10a7e-aca1-5579-be93-c4b7cda1736b",
+    "name": "Ajax Amsterdam",
+    "country": "Netherlands",
+    "asset": "assets/images/football/clubs/16e10a7e-aca1-5579-be93-c4b7cda1736b.webp",
+    "source": "https://github.com/JoseArroyave/football-logos/blob/main/logos/netherlands/Ajax.svg",
+    "sourcePath": "logos/netherlands/Ajax.svg",
+    "type": "club-crest"
+  },
+  {
+    "id": "a894debb-ced7-57a3-8cab-8d60bdafa90c",
+    "name": "Feyenoord Rotterdam",
+    "country": "Netherlands",
+    "asset": "assets/images/football/clubs/a894debb-ced7-57a3-8cab-8d60bdafa90c.webp",
+    "source": "https://github.com/JoseArroyave/football-logos/blob/main/logos/netherlands/Feyenoord.svg",
+    "sourcePath": "logos/netherlands/Feyenoord.svg",
+    "type": "club-crest"
+  },
+  {
+    "id": "4a1e16e1-9959-5d06-8629-633b7fb7bd15",
+    "name": "PSV Eindhoven",
+    "country": "Netherlands",
+    "asset": "assets/images/football/clubs/4a1e16e1-9959-5d06-8629-633b7fb7bd15.webp",
+    "source": "https://github.com/JoseArroyave/football-logos/blob/main/logos/netherlands/PSV_Eindhoven.svg",
+    "sourcePath": "logos/netherlands/PSV_Eindhoven.svg",
+    "type": "club-crest"
+  },
+  {
+    "id": "6b1f8bca-9dca-5271-94f5-6a551b1c17ae",
+    "name": "Bodø/Glimt",
+    "country": "Norway",
+    "asset": "assets/images/football/clubs/6b1f8bca-9dca-5271-94f5-6a551b1c17ae.webp",
+    "source": "https://github.com/JoseArroyave/football-logos/blob/main/logos/norway/BodøGlimt.svg",
+    "sourcePath": "logos/norway/BodøGlimt.svg",
+    "type": "club-crest"
+  },
+  {
+    "id": "e5c1dd54-815b-59ff-b26b-2f66299f03e5",
+    "name": "Cerro Porteño",
+    "country": "Paraguay",
+    "asset": "assets/images/football/clubs/e5c1dd54-815b-59ff-b26b-2f66299f03e5.webp",
+    "source": "https://github.com/JoseArroyave/football-logos/blob/main/logos/paraguay/Cerro_Porteño.svg",
+    "sourcePath": "logos/paraguay/Cerro_Porteño.svg",
+    "type": "club-crest"
+  },
+  {
+    "id": "36a9b208-ff23-56e6-82f2-cd9733579564",
+    "name": "Club Olimpia",
+    "country": "Paraguay",
+    "asset": "assets/images/football/clubs/36a9b208-ff23-56e6-82f2-cd9733579564.webp",
+    "source": "https://github.com/JoseArroyave/football-logos/blob/main/logos/paraguay/Olimpia.svg",
+    "sourcePath": "logos/paraguay/Olimpia.svg",
+    "type": "club-crest"
+  },
+  {
+    "id": "8384cbbe-52f1-55ec-90d3-9882e8b5453c",
+    "name": "Alianza Lima",
+    "country": "Peru",
+    "asset": "assets/images/football/clubs/8384cbbe-52f1-55ec-90d3-9882e8b5453c.webp",
+    "source": "https://github.com/JoseArroyave/football-logos/blob/main/logos/peru/Alianza_Lima.svg",
+    "sourcePath": "logos/peru/Alianza_Lima.svg",
+    "type": "club-crest"
+  },
+  {
+    "id": "907948df-dd26-50af-bd2b-791f1f248d52",
+    "name": "FC Porto",
+    "country": "Portugal",
+    "asset": "assets/images/football/clubs/907948df-dd26-50af-bd2b-791f1f248d52.webp",
+    "source": "https://github.com/JoseArroyave/football-logos/blob/main/logos/portugal/FC_Porto.svg",
+    "sourcePath": "logos/portugal/FC_Porto.svg",
+    "type": "club-crest"
+  },
+  {
+    "id": "9b7ffca2-b545-5015-9e2b-7dbf5050a8f5",
+    "name": "SC Braga",
+    "country": "Portugal",
+    "asset": "assets/images/football/clubs/9b7ffca2-b545-5015-9e2b-7dbf5050a8f5.webp",
+    "source": "https://github.com/JoseArroyave/football-logos/blob/main/logos/portugal/SC_Braga.svg",
+    "sourcePath": "logos/portugal/SC_Braga.svg",
+    "type": "club-crest"
+  },
+  {
+    "id": "6be5d3e5-886a-5f34-97c3-2ad97bf70076",
+    "name": "SL Benfica",
+    "country": "Portugal",
+    "asset": "assets/images/football/clubs/6be5d3e5-886a-5f34-97c3-2ad97bf70076.webp",
+    "source": "https://github.com/JoseArroyave/football-logos/blob/main/logos/portugal/Benfica.svg",
+    "sourcePath": "logos/portugal/Benfica.svg",
+    "type": "club-crest"
+  },
+  {
+    "id": "ba581593-9c59-5f4e-8b10-6735c5767be8",
+    "name": "Sporting CP",
+    "country": "Portugal",
+    "asset": "assets/images/football/clubs/ba581593-9c59-5f4e-8b10-6735c5767be8.webp",
+    "source": "https://github.com/JoseArroyave/football-logos/blob/main/logos/portugal/Sporting_CP.svg",
+    "sourcePath": "logos/portugal/Sporting_CP.svg",
+    "type": "club-crest"
+  },
+  {
+    "id": "db9dfbf1-dad2-56e0-86a5-26f154635c6f",
+    "name": "Al-Ahli",
+    "country": "Saudi Arabia",
+    "asset": "assets/images/football/clubs/db9dfbf1-dad2-56e0-86a5-26f154635c6f.webp",
+    "source": "https://github.com/JoseArroyave/football-logos/blob/main/logos/saudi-arabia/Al_Ahli.svg",
+    "sourcePath": "logos/saudi-arabia/Al_Ahli.svg",
+    "type": "club-crest"
+  },
+  {
+    "id": "42629c3e-8b0b-54c4-9065-34709b70edfe",
+    "name": "Al-Hilal",
+    "country": "Saudi Arabia",
+    "asset": "assets/images/football/clubs/42629c3e-8b0b-54c4-9065-34709b70edfe.webp",
+    "source": "https://github.com/JoseArroyave/football-logos/blob/main/logos/saudi-arabia/Al_Hilal.svg",
+    "sourcePath": "logos/saudi-arabia/Al_Hilal.svg",
+    "type": "club-crest"
+  },
+  {
+    "id": "233d41f3-8b74-5983-8c89-2f4a74e7d634",
+    "name": "Al-Ittihad",
+    "country": "Saudi Arabia",
+    "asset": "assets/images/football/clubs/233d41f3-8b74-5983-8c89-2f4a74e7d634.webp",
+    "source": "https://github.com/JoseArroyave/football-logos/blob/main/logos/saudi-arabia/Al_Ittihad.svg",
+    "sourcePath": "logos/saudi-arabia/Al_Ittihad.svg",
+    "type": "club-crest"
+  },
+  {
+    "id": "3725a3dd-50b9-5f03-9a83-40008b3d5f04",
+    "name": "Al-Nassr",
+    "country": "Saudi Arabia",
+    "asset": "assets/images/football/clubs/3725a3dd-50b9-5f03-9a83-40008b3d5f04.webp",
+    "source": "https://github.com/JoseArroyave/football-logos/blob/main/logos/saudi-arabia/Al_Nassr.svg",
+    "sourcePath": "logos/saudi-arabia/Al_Nassr.svg",
+    "type": "club-crest"
+  },
+  {
+    "id": "50c96574-869b-5243-9d0e-523c1149abdf",
+    "name": "Al-Shabab",
+    "country": "Saudi Arabia",
+    "asset": "assets/images/football/clubs/50c96574-869b-5243-9d0e-523c1149abdf.webp",
+    "source": "https://github.com/JoseArroyave/football-logos/blob/main/logos/saudi-arabia/Al_Shabab.svg",
+    "sourcePath": "logos/saudi-arabia/Al_Shabab.svg",
+    "type": "club-crest"
+  },
+  {
+    "id": "62ad6292-7107-5330-a910-2f1abc25f23b",
+    "name": "Celtic FC",
+    "country": "Scotland",
+    "asset": "assets/images/football/clubs/62ad6292-7107-5330-a910-2f1abc25f23b.webp",
+    "source": "https://github.com/JoseArroyave/football-logos/blob/main/logos/scotland/Celtic.svg",
+    "sourcePath": "logos/scotland/Celtic.svg",
+    "type": "club-crest"
+  },
+  {
+    "id": "d404b06b-d378-5106-9a57-49b4035fa52a",
+    "name": "Rangers FC",
+    "country": "Scotland",
+    "asset": "assets/images/football/clubs/d404b06b-d378-5106-9a57-49b4035fa52a.webp",
+    "source": "https://github.com/JoseArroyave/football-logos/blob/main/logos/scotland/Rangers.svg",
+    "sourcePath": "logos/scotland/Rangers.svg",
+    "type": "club-crest"
+  },
+  {
+    "id": "0e33b546-0409-5bea-b7f6-10ed7a0e69d4",
+    "name": "Red Star Belgrade",
+    "country": "Serbia",
+    "asset": "assets/images/football/clubs/0e33b546-0409-5bea-b7f6-10ed7a0e69d4.webp",
+    "source": "https://github.com/JoseArroyave/football-logos/blob/main/logos/serbia/Crvena_Zvezda.svg",
+    "sourcePath": "logos/serbia/Crvena_Zvezda.svg",
+    "type": "club-crest"
+  },
+  {
+    "id": "92c4a5cd-f40d-56dc-8d24-03d438e33c61",
+    "name": "Kaizer Chiefs",
+    "country": "South Africa",
+    "asset": "assets/images/football/clubs/92c4a5cd-f40d-56dc-8d24-03d438e33c61.webp",
+    "source": "https://github.com/JoseArroyave/football-logos/blob/main/logos/south-africa/Kaizer_Chiefs.svg",
+    "sourcePath": "logos/south-africa/Kaizer_Chiefs.svg",
+    "type": "club-crest"
+  },
+  {
+    "id": "661e2567-f451-5980-98ce-925d96db0f22",
+    "name": "Mamelodi Sundowns",
+    "country": "South Africa",
+    "asset": "assets/images/football/clubs/661e2567-f451-5980-98ce-925d96db0f22.webp",
+    "source": "https://github.com/JoseArroyave/football-logos/blob/main/logos/south-africa/Mamelodi_Sundowns.svg",
+    "sourcePath": "logos/south-africa/Mamelodi_Sundowns.svg",
+    "type": "club-crest"
+  },
+  {
+    "id": "08855814-fa48-5e7d-b717-817f956b0c44",
+    "name": "Orlando Pirates",
+    "country": "South Africa",
+    "asset": "assets/images/football/clubs/08855814-fa48-5e7d-b717-817f956b0c44.webp",
+    "source": "https://github.com/JoseArroyave/football-logos/blob/main/logos/south-africa/Orlando_Pirates.svg",
+    "sourcePath": "logos/south-africa/Orlando_Pirates.svg",
+    "type": "club-crest"
+  },
+  {
+    "id": "79901e3d-600c-5d9f-a1ae-85778a0bd9de",
+    "name": "FC Seoul",
+    "country": "South Korea",
+    "asset": "assets/images/football/clubs/79901e3d-600c-5d9f-a1ae-85778a0bd9de.webp",
+    "source": "https://github.com/JoseArroyave/football-logos/blob/main/logos/south-korea/FC_Seoul.svg",
+    "sourcePath": "logos/south-korea/FC_Seoul.svg",
+    "type": "club-crest"
+  },
+  {
+    "id": "8b0f4092-427b-5fab-8a27-efb0ff48a095",
+    "name": "Jeonbuk Motors",
+    "country": "South Korea",
+    "asset": "assets/images/football/clubs/8b0f4092-427b-5fab-8a27-efb0ff48a095.webp",
+    "source": "https://github.com/JoseArroyave/football-logos/blob/main/logos/south-korea/Jeonbuk.svg",
+    "sourcePath": "logos/south-korea/Jeonbuk.svg",
+    "type": "club-crest"
+  },
+  {
+    "id": "761442a0-a37d-504c-8488-3f52118311fb",
+    "name": "Ulsan HD FC",
+    "country": "South Korea",
+    "asset": "assets/images/football/clubs/761442a0-a37d-504c-8488-3f52118311fb.webp",
+    "source": "https://github.com/JoseArroyave/football-logos/blob/main/logos/south-korea/Ulsan_HD_FC.svg",
+    "sourcePath": "logos/south-korea/Ulsan_HD_FC.svg",
+    "type": "club-crest"
+  },
+  {
+    "id": "5071f0aa-ba67-530b-ace7-66fd75c61bab",
+    "name": "Athletic Club Bilbao",
+    "country": "Spain",
+    "asset": "assets/images/football/clubs/5071f0aa-ba67-530b-ace7-66fd75c61bab.webp",
+    "source": "https://github.com/JoseArroyave/football-logos/blob/main/logos/spain/Athletic_Club_Bilbao.svg",
+    "sourcePath": "logos/spain/Athletic_Club_Bilbao.svg",
+    "type": "club-crest"
+  },
+  {
+    "id": "dd7b402f-e1cf-5e73-b20f-ddc51eef9c74",
+    "name": "Atlético Madrid",
+    "country": "Spain",
+    "asset": "assets/images/football/clubs/dd7b402f-e1cf-5e73-b20f-ddc51eef9c74.webp",
+    "source": "https://github.com/JoseArroyave/football-logos/blob/main/logos/spain/Atletico_Madrid.svg",
+    "sourcePath": "logos/spain/Atletico_Madrid.svg",
+    "type": "club-crest"
+  },
+  {
+    "id": "215c3797-a35e-5d5c-91b7-1f73f66b261a",
+    "name": "FC Barcelona",
+    "country": "Spain",
+    "asset": "assets/images/football/clubs/215c3797-a35e-5d5c-91b7-1f73f66b261a.webp",
+    "source": "https://github.com/JoseArroyave/football-logos/blob/main/logos/spain/Barcelona.svg",
+    "sourcePath": "logos/spain/Barcelona.svg",
+    "type": "club-crest"
+  },
+  {
+    "id": "8a6a1d53-0f16-5171-aa7a-d1cede1c7b17",
+    "name": "Real Madrid",
+    "country": "Spain",
+    "asset": "assets/images/football/clubs/8a6a1d53-0f16-5171-aa7a-d1cede1c7b17.webp",
+    "source": "https://github.com/JoseArroyave/football-logos/blob/main/logos/spain/Real_Madrid.svg",
+    "sourcePath": "logos/spain/Real_Madrid.svg",
+    "type": "club-crest"
+  },
+  {
+    "id": "0f1967d2-4733-5000-a70a-a7b640f2b9fa",
+    "name": "Real Sociedad",
+    "country": "Spain",
+    "asset": "assets/images/football/clubs/0f1967d2-4733-5000-a70a-a7b640f2b9fa.webp",
+    "source": "https://github.com/JoseArroyave/football-logos/blob/main/logos/spain/Real_Sociedad.svg",
+    "sourcePath": "logos/spain/Real_Sociedad.svg",
+    "type": "club-crest"
+  },
+  {
+    "id": "6b104ed6-b211-53c2-a3e3-b3034ba30ab8",
+    "name": "Sevilla FC",
+    "country": "Spain",
+    "asset": "assets/images/football/clubs/6b104ed6-b211-53c2-a3e3-b3034ba30ab8.webp",
+    "source": "https://github.com/JoseArroyave/football-logos/blob/main/logos/spain/Sevilla.svg",
+    "sourcePath": "logos/spain/Sevilla.svg",
+    "type": "club-crest"
+  },
+  {
+    "id": "552f1100-85f5-50d6-bae4-5943762c4691",
+    "name": "Valencia CF",
+    "country": "Spain",
+    "asset": "assets/images/football/clubs/552f1100-85f5-50d6-bae4-5943762c4691.webp",
+    "source": "https://github.com/JoseArroyave/football-logos/blob/main/logos/spain/Valencia.svg",
+    "sourcePath": "logos/spain/Valencia.svg",
+    "type": "club-crest"
+  },
+  {
+    "id": "e9d8890a-280f-55cf-ad46-c23e262eac41",
+    "name": "Villarreal CF",
+    "country": "Spain",
+    "asset": "assets/images/football/clubs/e9d8890a-280f-55cf-ad46-c23e262eac41.webp",
+    "source": "https://github.com/JoseArroyave/football-logos/blob/main/logos/spain/Villarreal.svg",
+    "sourcePath": "logos/spain/Villarreal.svg",
+    "type": "club-crest"
+  },
+  {
+    "id": "f1c53876-e572-5246-b01b-7bafa2efa772",
+    "name": "Malmö FF",
+    "country": "Sweden",
+    "asset": "assets/images/football/clubs/f1c53876-e572-5246-b01b-7bafa2efa772.webp",
+    "source": "https://github.com/JoseArroyave/football-logos/blob/main/logos/sweden/Malmö.svg",
+    "sourcePath": "logos/sweden/Malmö.svg",
+    "type": "club-crest"
+  },
+  {
+    "id": "6ded333f-9ddf-510b-8f51-269f81621e98",
+    "name": "Espérance Sportive de Tunis",
+    "country": "Tunisia",
+    "asset": "assets/images/football/clubs/6ded333f-9ddf-510b-8f51-269f81621e98.webp",
+    "source": "https://github.com/JoseArroyave/football-logos/blob/main/logos/tunisia/Espérance_Sportive_de_Tunis.svg",
+    "sourcePath": "logos/tunisia/Espérance_Sportive_de_Tunis.svg",
+    "type": "club-crest"
+  },
+  {
+    "id": "987346ca-8325-5473-a282-8fbd1026c263",
+    "name": "Beşiktaş İstanbul",
+    "country": "Turkey",
+    "asset": "assets/images/football/clubs/987346ca-8325-5473-a282-8fbd1026c263.webp",
+    "source": "https://github.com/JoseArroyave/football-logos/blob/main/logos/turkey/Beşiktaş.svg",
+    "sourcePath": "logos/turkey/Beşiktaş.svg",
+    "type": "club-crest"
+  },
+  {
+    "id": "3e92f4a2-237c-52e2-b694-46b33e2962cb",
+    "name": "Fenerbahçe İstanbul",
+    "country": "Turkey",
+    "asset": "assets/images/football/clubs/3e92f4a2-237c-52e2-b694-46b33e2962cb.webp",
+    "source": "https://github.com/JoseArroyave/football-logos/blob/main/logos/turkey/Fenerbahçe.svg",
+    "sourcePath": "logos/turkey/Fenerbahçe.svg",
+    "type": "club-crest"
+  },
+  {
+    "id": "4c0c2fe7-0510-5c04-9e99-e2c5f36cac90",
+    "name": "Galatasaray İstanbul",
+    "country": "Turkey",
+    "asset": "assets/images/football/clubs/4c0c2fe7-0510-5c04-9e99-e2c5f36cac90.webp",
+    "source": "https://github.com/JoseArroyave/football-logos/blob/main/logos/turkey/Galatasaray.svg",
+    "sourcePath": "logos/turkey/Galatasaray.svg",
+    "type": "club-crest"
+  },
+  {
+    "id": "224961eb-dba9-57d5-bc91-393110557ce5",
+    "name": "FC Dynamo Kyiv",
+    "country": "Ukraine",
+    "asset": "assets/images/football/clubs/224961eb-dba9-57d5-bc91-393110557ce5.webp",
+    "source": "https://github.com/JoseArroyave/football-logos/blob/main/logos/ukraine/Dynamo_Kyiv.svg",
+    "sourcePath": "logos/ukraine/Dynamo_Kyiv.svg",
+    "type": "club-crest"
+  },
+  {
+    "id": "be5d59d3-9d04-5e45-80b7-a55a585b02ba",
+    "name": "FC Shakhtar Donetsk",
+    "country": "Ukraine",
+    "asset": "assets/images/football/clubs/be5d59d3-9d04-5e45-80b7-a55a585b02ba.webp",
+    "source": "https://github.com/JoseArroyave/football-logos/blob/main/logos/ukraine/Shakhtar.svg",
+    "sourcePath": "logos/ukraine/Shakhtar.svg",
+    "type": "club-crest"
+  },
+  {
+    "id": "1dcec5b6-bb1a-5898-9c5a-ab8a8a7e162d",
+    "name": "Al Ain FC",
+    "country": "United Arab Emirates",
+    "asset": "assets/images/football/clubs/1dcec5b6-bb1a-5898-9c5a-ab8a8a7e162d.webp",
+    "source": "https://github.com/JoseArroyave/football-logos/blob/main/logos/uae/Al_Ain_FC.svg",
+    "sourcePath": "logos/uae/Al_Ain_FC.svg",
+    "type": "club-crest"
+  },
+  {
+    "id": "10d689f3-24f5-595d-adeb-c61d549524e8",
+    "name": "Atlanta United FC",
+    "country": "United States",
+    "asset": "assets/images/football/clubs/10d689f3-24f5-595d-adeb-c61d549524e8.webp",
+    "source": "https://github.com/JoseArroyave/football-logos/blob/main/logos/usa/Atlanta_United.svg",
+    "sourcePath": "logos/usa/Atlanta_United.svg",
+    "type": "club-crest"
+  },
+  {
+    "id": "5c525855-e553-571f-8349-dbadaaee0d79",
+    "name": "Columbus Crew SC",
+    "country": "United States",
+    "asset": "assets/images/football/clubs/5c525855-e553-571f-8349-dbadaaee0d79.webp",
+    "source": "https://github.com/JoseArroyave/football-logos/blob/main/logos/usa/Columbus_Crew.svg",
+    "sourcePath": "logos/usa/Columbus_Crew.svg",
+    "type": "club-crest"
+  },
+  {
+    "id": "b8457fcd-28d3-560b-a159-a311718df66a",
+    "name": "Inter Miami CF",
+    "country": "United States",
+    "asset": "assets/images/football/clubs/b8457fcd-28d3-560b-a159-a311718df66a.webp",
+    "source": "https://github.com/JoseArroyave/football-logos/blob/main/logos/usa/Inter_Miami_CF.svg",
+    "sourcePath": "logos/usa/Inter_Miami_CF.svg",
+    "type": "club-crest"
+  },
+  {
+    "id": "e9e6d228-1575-53b6-9059-2032a97b0d65",
+    "name": "LA Galaxy",
+    "country": "United States",
+    "asset": "assets/images/football/clubs/e9e6d228-1575-53b6-9059-2032a97b0d65.webp",
+    "source": "https://github.com/JoseArroyave/football-logos/blob/main/logos/usa/Los_Angeles_Galaxy.svg",
+    "sourcePath": "logos/usa/Los_Angeles_Galaxy.svg",
+    "type": "club-crest"
+  },
+  {
+    "id": "aa7cdc5e-5adc-51b9-b989-d5baa1f663ca",
+    "name": "Los Angeles FC",
+    "country": "United States",
+    "asset": "assets/images/football/clubs/aa7cdc5e-5adc-51b9-b989-d5baa1f663ca.webp",
+    "source": "https://github.com/JoseArroyave/football-logos/blob/main/logos/usa/Los_Angeles_Football_Club.svg",
+    "sourcePath": "logos/usa/Los_Angeles_Football_Club.svg",
+    "type": "club-crest"
+  },
+  {
+    "id": "636d92b6-2605-5fd3-ac2a-19e943761e2a",
+    "name": "New York City FC",
+    "country": "United States",
+    "asset": "assets/images/football/clubs/636d92b6-2605-5fd3-ac2a-19e943761e2a.webp",
+    "source": "https://github.com/JoseArroyave/football-logos/blob/main/logos/usa/New_York_City_Football_Club.svg",
+    "sourcePath": "logos/usa/New_York_City_Football_Club.svg",
+    "type": "club-crest"
+  },
+  {
+    "id": "95b83b2c-8376-5bf6-8cc4-8ce30d6d5b35",
+    "name": "Seattle Sounders FC",
+    "country": "United States",
+    "asset": "assets/images/football/clubs/95b83b2c-8376-5bf6-8cc4-8ce30d6d5b35.webp",
+    "source": "https://github.com/JoseArroyave/football-logos/blob/main/logos/usa/Seattle_Sounders_FC.svg",
+    "sourcePath": "logos/usa/Seattle_Sounders_FC.svg",
+    "type": "club-crest"
+  },
+  {
+    "id": "602d4c50-9456-5934-a3fe-e5d8e72e7a2a",
+    "name": "CA Peñarol",
+    "country": "Uruguay",
+    "asset": "assets/images/football/clubs/602d4c50-9456-5934-a3fe-e5d8e72e7a2a.webp",
+    "source": "https://github.com/JoseArroyave/football-logos/blob/main/logos/uruguay/Peñarol.svg",
+    "sourcePath": "logos/uruguay/Peñarol.svg",
+    "type": "club-crest"
+  },
+  {
+    "id": "ff3ed2cd-2e0e-54e6-92e2-1aae89928970",
+    "name": "Nacional de Montevideo",
+    "country": "Uruguay",
+    "asset": "assets/images/football/clubs/ff3ed2cd-2e0e-54e6-92e2-1aae89928970.webp",
+    "source": "https://github.com/JoseArroyave/football-logos/blob/main/logos/uruguay/Nacional.svg",
+    "sourcePath": "logos/uruguay/Nacional.svg",
+    "type": "club-crest"
+  },
+  {
+    "id": "92da41f8-cc51-5eba-97d3-4d39dc2a682e",
+    "name": "El Mansoura SC",
+    "country": "Egypt",
+    "asset": "assets/images/football/clubs/92da41f8-cc51-5eba-97d3-4d39dc2a682e.webp",
+    "source": "User-provided crest (image-9.png)",
+    "sourcePath": "image-9.png",
+    "type": "user-provided-crest"
+  },
+  {
+    "id": "9c28c8fa-a192-5839-92bc-2bc24b8b84d8",
+    "name": "El Olympi",
+    "country": "Egypt",
+    "asset": "assets/images/football/clubs/9c28c8fa-a192-5839-92bc-2bc24b8b84d8.webp",
+    "source": "User-provided crest (image-10.png)",
+    "sourcePath": "image-10.png",
+    "type": "user-provided-crest"
+  },
+  {
+    "id": "ed489110-e4ba-5de5-a902-de7e95ea66cc",
+    "name": "Tersana SC",
+    "country": "Egypt",
+    "asset": "assets/images/football/clubs/ed489110-e4ba-5de5-a902-de7e95ea66cc.webp",
+    "source": "User-provided crest (image-11.png)",
+    "sourcePath": "image-11.png",
+    "type": "user-provided-crest"
+  },
+  {
+    "id": "4b4c8f76-19d2-5a12-8680-b6dff61b037c",
+    "name": "Abu Qir Fertilizers",
+    "country": "Egypt",
+    "asset": "assets/images/football/clubs/4b4c8f76-19d2-5a12-8680-b6dff61b037c.webp",
+    "source": null,
+    "sourcePath": null,
+    "type": "generated-monogram"
+  },
+  {
+    "id": "7671a1dc-d203-5cc9-b7e6-62b97e24e815",
+    "name": "Asyut Petroleum",
+    "country": "Egypt",
+    "asset": "assets/images/football/clubs/7671a1dc-d203-5cc9-b7e6-62b97e24e815.webp",
+    "source": null,
+    "sourcePath": null,
+    "type": "generated-monogram"
+  },
+  {
+    "id": "985ad48f-e821-5462-af7d-9f1e191f4200",
+    "name": "Eastern Company",
+    "country": "Egypt",
+    "asset": "assets/images/football/clubs/985ad48f-e821-5462-af7d-9f1e191f4200.webp",
+    "source": null,
+    "sourcePath": null,
+    "type": "generated-monogram"
+  },
+  {
+    "id": "edf4e62a-f6c9-53af-9730-5d6dbdb3180e",
+    "name": "El Qanah SC",
+    "country": "Egypt",
+    "asset": "assets/images/football/clubs/edf4e62a-f6c9-53af-9730-5d6dbdb3180e.webp",
+    "source": null,
+    "sourcePath": null,
+    "type": "generated-monogram"
+  }
+]

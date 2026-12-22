@@ -1,6 +1,7 @@
 import 'dart:io' show File;
 
 import 'package:flutter/material.dart';
+import 'package:saleeb_app/core/widgets/skeleton.dart';
 import 'package:saleeb_app/core/widgets/directional_icon.dart';
 import 'package:flutter/services.dart';
 import 'package:saleeb_app/core/l10n/l10n.dart';
@@ -261,7 +262,12 @@ class _VideoPaneState extends State<_VideoPane> {
     if (_failed || _c.value.hasError) {
       return Center(child: Text(context.t('reels.videoError'), style: const TextStyle(color: Colors.white)));
     }
-    if (!_c.value.isInitialized) return const Center(child: CircularProgressIndicator(color: Colors.white));
+    if (!_c.value.isInitialized) {
+      return const ColoredBox(
+        color: Colors.black,
+        child: Center(child: SkeletonBox(width: 280, height: 180, radius: 18)),
+      );
+    }
     return ValueListenableBuilder<VideoPlayerValue>(
       valueListenable: _c,
       builder: (_, v, _) => Stack(

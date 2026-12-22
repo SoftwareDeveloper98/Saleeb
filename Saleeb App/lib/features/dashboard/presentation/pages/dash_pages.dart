@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:saleeb_app/core/widgets/skeleton.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:go_router/go_router.dart';
 import 'package:saleeb_app/app/app_routes.dart';
@@ -43,7 +44,7 @@ class _LoadState<T> extends State<_Load<T>> {
   Widget build(BuildContext context) => FutureBuilder<Result<T>>(
     future: _f,
     builder: (context, snap) {
-      if (!snap.hasData) return const Center(child: CircularProgressIndicator());
+      if (!snap.hasData) return const SkeletonScreen();
       final r = snap.data!;
       final v = r.valueOrNull;
       if (v == null) {

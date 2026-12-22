@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:saleeb_app/core/widgets/skeleton.dart';
 import 'package:saleeb_app/app/injection_container.dart';
 import 'package:saleeb_app/core/constants/app_colors.dart';
 import 'package:saleeb_app/core/l10n/l10n.dart';
@@ -54,7 +55,7 @@ class _TourReplayPageState extends State<TourReplayPage> {
       title: context.t('tour.replayTitle'),
       onBack: context.backOrHome,
       child: items == null
-          ? const Center(child: CircularProgressIndicator())
+          ? const SkeletonScreen()
           : items.isEmpty
           ? EmptyState(title: context.t('tour.replayEmpty'))
           : ListView(

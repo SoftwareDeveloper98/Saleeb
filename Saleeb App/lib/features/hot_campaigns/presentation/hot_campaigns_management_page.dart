@@ -1,6 +1,7 @@
 import 'dart:async';
 
 import 'package:flutter/material.dart';
+import 'package:saleeb_app/core/widgets/skeleton.dart';
 import 'package:saleeb_app/core/media/media_models.dart';
 import 'package:saleeb_app/core/media/media_selector.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
@@ -200,7 +201,7 @@ class _HotCampaignsManagementPageState extends State<HotCampaignsManagementPage>
           const SizedBox(height: 8),
           Expanded(
             child: _loading
-                ? const Center(child: CircularProgressIndicator())
+                ? const SkeletonScreen()
                 : _failed
                 ? ErrorState(onRetry: _load)
                 : shown.isEmpty
