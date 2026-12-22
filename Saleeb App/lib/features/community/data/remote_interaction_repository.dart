@@ -204,7 +204,7 @@ class RemoteInteractionRepository implements InteractionRepository {
   Future<Result<ContentComment>> submitPredefined(AppUser viewer, ContentKind kind, String contentId, String templateId, {String? mentionUserId}) {
     final fam = _fam(viewer);
     if (fam == null) return Future.value(const Result.err(NotFoundFailure('family')));
-    return _run(() async => _comment((await _dio.post<Map<String, dynamic>>('${_c(fam)}/interaction/${kind.id}/$contentId/comments/predefined', data: {'templateId': templateId, if (mentionUserId != null) 'mentionUserId': mentionUserId})).data!, fam, kind));
+    return _run(() async => _comment((await _dio.post<Map<String, dynamic>>('${_c(fam)}/interaction/${kind.id}/$contentId/comments/predefined', data: {'templateId': templateId, 'mentionUserId': ?mentionUserId})).data!, fam, kind));
   }
 
   ContentComment _comment(Map<String, dynamic> c, String familyId, ContentKind kind) => ContentComment(
