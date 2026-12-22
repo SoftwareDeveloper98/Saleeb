@@ -128,9 +128,9 @@ void main() {
       expect(off.allows(ContentKind.community, 'share'), isTrue);
     });
 
-    test('the default catalog has the six standard reactions and only active ones are allowed', () {
+    test('the default catalog has eight reactions and only active ones are allowed', () {
       const s = InteractionSettings(familyId: f1);
-      expect(s.activeReactions.map((r) => r.id).toList(), containsAll(['like', 'love', 'happy', 'laugh', 'sad', 'angry']));
+      expect(s.activeReactions.map((r) => r.id).toList(), containsAll(['like', 'love', 'happy', 'laugh', 'sad', 'angry', 'pray', 'clap']));
       final off = s.copyWith(reactions: [for (final r in s.reactions) r.id == 'angry' ? r.copyWith(active: false) : r]);
       expect(off.reactionAllowed('angry'), isFalse);
       expect(off.reactionAllowed('love'), isTrue);

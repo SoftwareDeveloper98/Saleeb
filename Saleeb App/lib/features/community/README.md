@@ -6,8 +6,8 @@
 
 Posts, comments/replies, reactions, edit/delete, report, block. Moderation is performed through `management/` (reports are reviewed there).
 
-**Implemented:** feed, thread, create/edit/delete, 4 reactions, comments + replies + likes, report (post/comment/profile/media), block user, text filter, legacy moderation page (unused for management).  
-**Planned / not implemented:** media upload pipeline, hashtags/mentions (🧭).
+**Implemented:** paged feed and thread, create/edit/delete, eight configurable reactions, comments + replies + likes, report (post/comment/profile/media), block user and text filter. Tap a post to apply Like; hover (or press and hold on touch devices) to choose Like, Love, Happy, Laugh, Sad, Angry, Pray or Clap. Feed videos auto-play muted after scrolling settles when they are the most-visible item; playback pauses while scrolling, when another video takes focus, when the route is covered, and when the app backgrounds. The inline player supports play/pause, sound, scrubbing and full-screen viewing.
+**Planned / not implemented:** hashtags/mentions (🧭), reliable video playback for uploaded `media://` blobs without a playable URL.
 
 ## 2. User flow
 

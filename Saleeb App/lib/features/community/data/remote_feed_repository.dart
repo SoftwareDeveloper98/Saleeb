@@ -2,6 +2,7 @@ import 'package:dio/dio.dart';
 import 'package:saleeb_app/core/error/failures.dart';
 import 'package:saleeb_app/core/people/person_info.dart';
 import 'package:saleeb_app/core/network/api_error.dart';
+import 'package:saleeb_app/core/media/media_ref.dart';
 import 'package:saleeb_app/core/performance/paging.dart';
 import 'package:saleeb_app/core/result/result.dart';
 import 'package:saleeb_app/features/auth/domain/entities/app_user.dart';
@@ -48,13 +49,18 @@ class RemoteFeedRepository implements FeedRepository, ModerationRepository {
       for (final e in ((j['reactions'] as Map?) ?? const {}).entries)
         if (((e.value as num?)?.toInt() ?? 0) > 0) '${e.key}': (e.value as num).toInt(),
     };
-    final media = (j['mediaUrl'] as String?);
+    final media = j['mediaUrl'] as String?;
+    final isVideo = j['kind'] == 'video' ||
+        (media != null && MediaRef.isVideo(media));
+    final mediaRef = media == null || media.isEmpty
+        ? null
+        : (isVideo && !MediaRef.isVideo(media) ? MediaRef.video(media) : media);
     return FeedPost(
       id: '${j['id']}',
       author: _person('${j['authorId']}', '${j['authorName']}', j['authorAvatar'] as String?, '${j['familyId']}', role: j['authorRole'] as String?),
       text: '${j['text'] ?? ''}',
       createdAt: _dt(j['createdAt']),
-      media: [if (media != null && media.isNotEmpty) media],
+      media: [if (mediaRef != null) mediaRef],
       reactions: counts,
       myReaction: j['myReaction'] as String?,
       commentCount: (j['comments'] as num?)?.toInt() ?? 0,

@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:saleeb_app/core/media/media_picker.dart';
+import 'package:saleeb_app/core/media/media_ref.dart';
 import 'package:saleeb_app/core/media/media_widgets.dart';
 import 'package:saleeb_app/core/constants/app_colors.dart';
 import 'package:saleeb_app/core/error/failures.dart';
@@ -18,6 +19,7 @@ import 'package:saleeb_app/core/widgets/student_text_entry.dart';
 import 'package:saleeb_app/core/widgets/user_avatar.dart';
 import 'package:saleeb_app/features/community/domain/feed_domain.dart';
 import 'package:saleeb_app/features/community/domain/interaction_core.dart' show ContentKind;
+import 'package:saleeb_app/features/community/presentation/widgets/feed_video_tile.dart';
 import 'package:saleeb_app/features/community/presentation/widgets/interaction_widgets.dart';
 
 
@@ -105,29 +107,50 @@ class ReactionButton extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final active = myReaction != null;
-    return InkWell(
-      borderRadius: BorderRadius.circular(16),
-      onTap: () => onReact(active ? myReaction : 'like'),
-      onLongPress: () => _pick(context),
-      child: Padding(
-        padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
-        child: BounceOnChange(
-          trigger: myReaction,
-          child: Row(
-            mainAxisSize: MainAxisSize.min,
-            children: [
-              Text(
-                active ? emojiOfReaction(myReaction!) : '👍',
-                style: TextStyle(fontSize: 18, color: active ? null : AppColors.textMuted),
-              ),
-              const SizedBox(width: 4),
-              Text(
-                context.t(active ? 'feed.reacted' : 'feed.react'),
-                style: AppText.chip.copyWith(
-                  color: active ? AppColors.wine : AppColors.textMuted,
+    final reactionColor = switch (myReaction) {
+      'like' => const Color(0xFF1877F2),
+      'love' => const Color(0xFFE53958),
+      'angry' => const Color(0xFFE36A32),
+      _ => AppColors.wine,
+    };
+    return Semantics(
+      button: true,
+      label: active
+          ? nameOfReaction(myReaction!, arabic: context.isArabic)
+          : context.t('feed.react'),
+      hint: context.t('feed.reactHint'),
+      child: InkWell(
+        borderRadius: BorderRadius.circular(16),
+        onTap: () => onReact(active ? myReaction : 'like'),
+        onLongPress: () => _pick(context),
+        onHover: (hovering) {
+          if (hovering) _pick(context);
+        },
+        child: Padding(
+          padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
+          child: BounceOnChange(
+            trigger: myReaction,
+            child: Row(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                Text(
+                  active ? emojiOfReaction(myReaction!) : '👍',
+                  style: TextStyle(
+                    fontSize: 18,
+                    color: active ? reactionColor : AppColors.textMuted,
+                  ),
                 ),
-              ),
-            ],
+                const SizedBox(width: 4),
+                Text(
+                  active
+                      ? nameOfReaction(myReaction!, arabic: context.isArabic)
+                      : context.t('feed.react'),
+                  style: AppText.chip.copyWith(
+                    color: active ? reactionColor : AppColors.textMuted,
+                  ),
+                ),
+              ],
+            ),
           ),
         ),
       ),
@@ -142,6 +165,7 @@ class PostCard extends StatelessWidget {
     required this.onOpen,
     required this.onMenu,
     this.expanded = false,
+    this.autoPlayVideo = false,
     super.key,
   });
 
@@ -150,6 +174,7 @@ class PostCard extends StatelessWidget {
   final VoidCallback? onOpen;
   final ValueChanged<String> onMenu;
   final bool expanded;
+  final bool autoPlayVideo;
 
   @override
   Widget build(BuildContext context) {
@@ -207,7 +232,16 @@ class PostCard extends StatelessWidget {
           Text(post.text, style: AppText.body, maxLines: expanded ? null : 6, overflow: expanded ? null : TextOverflow.ellipsis),
           for (final (i, m) in post.media.indexed) ...[
             const SizedBox(height: 8),
-            MediaTile(media: m, gallery: post.media, index: i),
+            if (autoPlayVideo && MediaRef.isVideo(m))
+              FeedVideoTile(
+                key: ValueKey('${post.id}/video/$i'),
+                postId: post.id,
+                media: m,
+                gallery: post.media,
+                index: i,
+              )
+            else
+              MediaTile(media: m, gallery: post.media, index: i),
           ],
           const SizedBox(height: 8),
           Row(

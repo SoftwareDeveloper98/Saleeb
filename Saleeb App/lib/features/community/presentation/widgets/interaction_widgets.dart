@@ -17,8 +17,12 @@ import 'package:saleeb_app/features/community/presentation/widgets/post_widgets.
 /// Emoji for a reaction id. The defaults are known up front; ids a family
 /// added are remembered the first time its catalog is loaded.
 final Map<String, String> _emojiCache = {for (final r in defaultReactions) r.id: r.emoji};
+final Map<String, ReactionDef> _reactionCache = {for (final r in defaultReactions) r.id: r};
 
 String emojiOfReaction(String id) => _emojiCache[id] ?? '👍';
+
+String nameOfReaction(String id, {required bool arabic}) =>
+    _reactionCache[id]?.name(arabic) ?? id;
 
 /// The reactions the viewer may pick on [kind] (per family, active only).
 Future<List<ReactionDef>> loadReactionCatalog(BuildContext context, ContentKind kind) async {
@@ -26,6 +30,7 @@ Future<List<ReactionDef>> loadReactionCatalog(BuildContext context, ContentKind 
   final list = r.valueOrNull ?? defaultReactions.where((d) => d.active).toList();
   for (final d in list) {
     _emojiCache[d.id] = d.emoji;
+    _reactionCache[d.id] = d;
   }
   return list;
 }
@@ -41,21 +46,53 @@ Future<String?> pickReaction(BuildContext context, ContentKind kind) async {
       shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(30)),
       child: Padding(
         padding: const EdgeInsets.all(12),
-        child: Wrap(
-          alignment: WrapAlignment.center,
-          spacing: 4,
-          runSpacing: 4,
-          children: [
-            for (final r in catalog)
-              Tooltip(
-                message: r.name(ctx.isArabic),
-                child: InkWell(
-                  borderRadius: BorderRadius.circular(20),
-                  onTap: () => Navigator.of(ctx).pop(r.id),
-                  child: Padding(padding: const EdgeInsets.all(6), child: Text(r.emoji, style: const TextStyle(fontSize: 34))),
+        child: ConstrainedBox(
+          constraints: const BoxConstraints(maxWidth: 360),
+          child: Wrap(
+            alignment: WrapAlignment.center,
+            spacing: 4,
+            runSpacing: 4,
+            children: [
+              for (final r in catalog)
+                Semantics(
+                  button: true,
+                  label: r.name(ctx.isArabic),
+                  child: Tooltip(
+                    message: r.name(ctx.isArabic),
+                    child: InkWell(
+                      borderRadius: BorderRadius.circular(16),
+                      onTap: () => Navigator.of(ctx).pop(r.id),
+                      child: SizedBox(
+                        width: 72,
+                        child: Padding(
+                          padding: const EdgeInsets.symmetric(
+                            horizontal: 4,
+                            vertical: 8,
+                          ),
+                          child: Column(
+                            mainAxisSize: MainAxisSize.min,
+                            children: [
+                              Text(
+                                r.emoji,
+                                style: const TextStyle(fontSize: 32),
+                              ),
+                              const SizedBox(height: 3),
+                              Text(
+                                r.name(ctx.isArabic),
+                                style: AppText.caption,
+                                maxLines: 1,
+                                overflow: TextOverflow.ellipsis,
+                                textAlign: TextAlign.center,
+                              ),
+                            ],
+                          ),
+                        ),
+                      ),
+                    ),
+                  ),
                 ),
-              ),
-          ],
+            ],
+          ),
         ),
       ),
     ),
