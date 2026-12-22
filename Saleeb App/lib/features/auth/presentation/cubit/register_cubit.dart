@@ -52,15 +52,11 @@ class RegisterState extends Equatable {
 
 class RegisterCubit extends Cubit<RegisterState> {
   RegisterCubit({
-    required RegisterStudent register,
-    required GetGrades getGrades,
-    required GetFootballTeams getFootballTeams,
-    required GetRegistrationGroups getGroups,
-  }) : _register = register,
-       _getGrades = getGrades,
-       _getFootballTeams = getFootballTeams,
-       _getGroups = getGroups,
-       super(const RegisterState());
+    required this._register,
+    required this._getGrades,
+    required this._getFootballTeams,
+    required this._getGroups,
+  }) : super(const RegisterState());
 
   final RegisterStudent _register;
   final GetGrades _getGrades;

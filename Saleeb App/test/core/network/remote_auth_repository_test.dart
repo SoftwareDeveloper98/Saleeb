@@ -120,23 +120,29 @@ void main() {
 
   test('register: duplicate phone and validation', () async {
     fake.on('POST auth/register', (_) => _Fake.problem(409, 'duplicate_phone'));
-    var r = await repo.register(fullName: 'مينا جرجس', phone: '01012345678', password: 'secret1', gradeId: 'g-1', egyptianFootballTeamId: 'eg-1', internationalFootballTeamId: 'intl-1', nationalId: '30101010000001', fatherPhone: '01000000002', motherPhone: '01000000003', confessionFather: 'Father Mark', confessionChurch: 'St Mark Church', isDeacon: false, outsideArea: false);
+    var r = await repo.register(fullName: 'مينا جرجس', phone: '01012345678', password: 'secret1', gradeId: 'g-1', groupId: 'group-1', egyptianFootballTeamId: 'eg-1', internationalFootballTeamId: 'intl-1', nationalId: '30101010000001', fatherPhone: '01000000002', motherPhone: '01000000003', confessionFather: 'Father Mark', confessionChurch: 'St Mark Church', isDeacon: false, outsideArea: false);
     expect(r.failureOrNull, isA<PhoneAlreadyRegisteredFailure>());
 
     fake.routes.clear();
     fake.on('POST auth/register', (_) => _Fake.problem(400, 'validation_failed', {'phone': ['Phone must be 8-15 digits.']}));
-    r = await repo.register(fullName: 'مينا جرجس', phone: '12', password: 'secret1', gradeId: 'g-1', egyptianFootballTeamId: 'eg-1', internationalFootballTeamId: 'intl-1', nationalId: '30101010000001', fatherPhone: '01000000002', motherPhone: '01000000003', confessionFather: 'Father Mark', confessionChurch: 'St Mark Church', isDeacon: false, outsideArea: false);
+    r = await repo.register(fullName: 'مينا جرجس', phone: '12', password: 'secret1', gradeId: 'g-1', groupId: 'group-1', egyptianFootballTeamId: 'eg-1', internationalFootballTeamId: 'intl-1', nationalId: '30101010000001', fatherPhone: '01000000002', motherPhone: '01000000003', confessionFather: 'Father Mark', confessionChurch: 'St Mark Church', isDeacon: false, outsideArea: false);
     expect(r.failureOrNull, isA<InvalidPhoneFailure>());
 
-    r = await repo.register(fullName: 'مينا جرجس', phone: '01012345678', password: 'secret1', gradeId: '', egyptianFootballTeamId: 'eg-1', internationalFootballTeamId: 'intl-1', nationalId: '30101010000001', fatherPhone: '01000000002', motherPhone: '01000000003', confessionFather: 'Father Mark', confessionChurch: 'St Mark Church', isDeacon: false, outsideArea: false);
+    r = await repo.register(fullName: 'مينا جرجس', phone: '01012345678', password: 'secret1', gradeId: '', groupId: 'group-1', egyptianFootballTeamId: 'eg-1', internationalFootballTeamId: 'intl-1', nationalId: '30101010000001', fatherPhone: '01000000002', motherPhone: '01000000003', confessionFather: 'Father Mark', confessionChurch: 'St Mark Church', isDeacon: false, outsideArea: false);
     expect(r.failureOrNull, isA<MissingGradeFailure>());
   });
 
-  test('register: success signs in', () async {
-    fake.on('POST auth/register', (_) => _Fake.json(_auth(), 201));
-    final r = await repo.register(fullName: 'مينا جرجس', phone: '01012345678', password: 'secret1', gradeId: 'g-1', egyptianFootballTeamId: 'eg-1', internationalFootballTeamId: 'intl-1', nationalId: '30101010000001', fatherPhone: '01000000002', motherPhone: '01000000003', confessionFather: 'Father Mark', confessionChurch: 'St Mark Church', isDeacon: false, outsideArea: false, whatsAppPhone: '01000000004', registrationNotes: 'Note');
-    expect(r.isOk, isTrue);
-    expect(tokens.refreshToken, 'r1');
+  test('register: receives a pending receipt without signing in', () async {
+    fake.on('POST auth/register', (_) => _Fake.json({
+      'id': 'registration-1',
+      'fullName': 'مينا جرجس',
+      'nationalId': '30101010000001',
+      'status': 'pending',
+    }, 201));
+    final r = await repo.register(fullName: 'مينا جرجس', phone: '01012345678', password: 'secret1', gradeId: 'g-1', groupId: 'group-1', egyptianFootballTeamId: 'eg-1', internationalFootballTeamId: 'intl-1', nationalId: '30101010000001', fatherPhone: '01000000002', motherPhone: '01000000003', confessionFather: 'Father Mark', confessionChurch: 'St Mark Church', isDeacon: false, outsideArea: false, whatsAppPhone: '01000000004', registrationNotes: 'Note');
+    expect(r.valueOrNull?.status, 'pending');
+    expect(r.valueOrNull?.id, 'registration-1');
+    expect(tokens.refreshToken, isNull);
     final payload = fake.seen.single.data as Map;
     expect(payload['nationalId'], '30101010000001');
     expect(payload['fatherPhone'], '01000000002');
@@ -145,6 +151,7 @@ void main() {
     expect(payload['outsideArea'], false);
     expect(payload['whatsAppPhone'], '01000000004');
     expect(payload['registrationNotes'], 'Note');
+    expect(payload['groupId'], 'group-1');
   });
 
   test('getGrades parses id/name', () async {

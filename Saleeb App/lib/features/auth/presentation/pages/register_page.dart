@@ -70,21 +70,21 @@ class _RegisterPageState extends State<RegisterPage> {
   }
 
   Future<void> _pickGrade(RegisterState state) async {
+    final cubit = context.read<RegisterCubit>();
     final id = await showOptionPicker(
       context,
       title: context.t('auth.grade'),
       selectedId: _gradeId,
       options: [for (final g in state.grades) (id: g.id, label: g.name)],
     );
-    if (id != null) {
-      setState(() {
-        _gradeId = id;
-        _groupId = null;
-        _gradeError = false;
-        _groupError = false;
-      });
-      await context.read<RegisterCubit>().loadGroups(id);
-    }
+    if (!mounted || id == null) return;
+    setState(() {
+      _gradeId = id;
+      _groupId = null;
+      _gradeError = false;
+      _groupError = false;
+    });
+    await cubit.loadGroups(id);
   }
 
   Future<void> _pickGroup(RegisterState state) async {

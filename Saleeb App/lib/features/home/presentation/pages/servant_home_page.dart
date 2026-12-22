@@ -68,7 +68,7 @@ class ServantHomePage extends StatelessWidget {
                     IconButton(
                       tooltip: context.t('social.avatarApprovalTitle'),
                       onPressed: () => context.push(AppRoutes.staffAvatarReviews),
-                      icon: const Icon(Icons.photo_camera_back_outlined, color: AppColors.wine),
+                      icon: Icon(Icons.photo_camera_back_outlined, color: AppColors.wine),
                     ),
                     IconButton(
                       onPressed: () =>

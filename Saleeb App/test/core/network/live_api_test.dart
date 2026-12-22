@@ -39,6 +39,8 @@ void main() {
 
     final grades = (await repo.getGrades()).valueOrNull!;
     expect(grades, isNotEmpty);
+    final groups = (await repo.getGroups(grades.first.id)).valueOrNull!;
+    expect(groups, isNotEmpty);
 
     final egyptianTeams = (await repo.getFootballTeams('egyptian')).valueOrNull!;
     final internationalTeams = (await repo.getFootballTeams('international')).valueOrNull!;
@@ -47,7 +49,7 @@ void main() {
     final phone = '0155${DateTime.now().millisecondsSinceEpoch % 10000000}';
     final nationalId = '3${(DateTime.now().microsecondsSinceEpoch % 10000000000000).toString().padLeft(13, '0')}';
     final reg = await repo.register(
-      fullName: 'اختبار طالب بيانات جديد', phone: phone, password: 'Live!pass_9', gradeId: grades.first.id,
+      fullName: 'اختبار طالب بيانات جديد', phone: phone, password: 'Live!pass_9', gradeId: grades.first.id, groupId: groups.first.id,
       egyptianFootballTeamId: egyptianTeams.first.id,
       internationalFootballTeamId: internationalTeams.first.id,
       nationalId: nationalId, fatherPhone: '01012345678', motherPhone: '01112345678',
@@ -55,7 +57,7 @@ void main() {
     );
     expect(reg.failureOrNull, isNull);
     final dup = await repo.register(
-      fullName: 'اختبار طالب بيانات جديد', phone: phone, password: 'Live!pass_9', gradeId: grades.first.id,
+      fullName: 'اختبار طالب بيانات جديد', phone: phone, password: 'Live!pass_9', gradeId: grades.first.id, groupId: groups.first.id,
       egyptianFootballTeamId: egyptianTeams.first.id,
       internationalFootballTeamId: internationalTeams.first.id,
       nationalId: nationalId, fatherPhone: '01012345678', motherPhone: '01112345678',
