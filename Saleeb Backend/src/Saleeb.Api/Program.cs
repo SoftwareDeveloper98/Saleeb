@@ -8,6 +8,7 @@ using Microsoft.AspNetCore.Authentication.JwtBearer;
 using Microsoft.AspNetCore.HttpOverrides;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.ResponseCompression;
+using Microsoft.AspNetCore.StaticFiles;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.FileProviders;
 using Microsoft.IdentityModel.Tokens;
@@ -165,13 +166,37 @@ app.UseMiddleware<SecurityHeadersMiddleware>();
 // Request logging wraps the exception boundary so expected 4xx problem responses are logged
 // with their final status instead of being reported as unhandled 500 errors.
 if (!app.Environment.IsDevelopment() && cfg.GetValue("Https:Redirect", true)) { app.UseHsts(); app.UseHttpsRedirection(); }
-// Health probes and media GETs would otherwise dominate request logs; keep them out of Serilog's request log.
-app.UseWhen(ctx => !ctx.Request.Path.StartsWithSegments("/health") && !ctx.Request.Path.StartsWithSegments("/media"),
+// Health probes, uploaded media, and static logo GETs would otherwise dominate request logs.
+app.UseWhen(ctx => !ctx.Request.Path.StartsWithSegments("/health") &&
+                   !ctx.Request.Path.StartsWithSegments("/media") &&
+                   !ctx.Request.Path.StartsWithSegments("/api/v1/assets"),
     branch => branch.UseSerilogRequestLogging());
 app.UseMiddleware<ExceptionMiddleware>();
 app.UseResponseCompression();
 app.UseCors();
 app.UseRateLimiter();
+
+// Public, versioned football-club images are shipped with the API (not with Flutter).
+// StaticFileMiddleware supplies conditional requests/ETags; the one-day freshness window
+// allows a logo refresh without long-lived stale client caches.
+var footballAssetsRoot = Path.Combine(
+    app.Environment.WebRootPath ?? Path.Combine(app.Environment.ContentRootPath, "wwwroot"),
+    "assets");
+if (!Directory.Exists(footballAssetsRoot))
+    throw new DirectoryNotFoundException($"Bundled football assets are missing: {footballAssetsRoot}");
+var footballContentTypes = new FileExtensionContentTypeProvider();
+footballContentTypes.Mappings[".webp"] = "image/webp";
+app.UseStaticFiles(new StaticFileOptions
+{
+    FileProvider = new PhysicalFileProvider(footballAssetsRoot),
+    RequestPath = "/api/v1/assets",
+    ContentTypeProvider = footballContentTypes,
+    OnPrepareResponse = context =>
+    {
+        context.Context.Response.Headers["Cache-Control"] = "public,max-age=86400";
+        context.Context.Response.Headers["X-Content-Type-Options"] = "nosniff";
+    },
+});
 
 // media files (uploads) – served read-only from the storage folder. A broken/unwritable storage path does not
 // crash startup; /health/ready reports it as unhealthy and /media is simply unavailable until it is fixed.

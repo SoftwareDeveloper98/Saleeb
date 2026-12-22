@@ -233,6 +233,7 @@ class RemoteAuthRepository implements AuthRepository {
             kind: '${raw['kind']}',
             nameAr: '${raw['nameAr'] ?? raw['name']}',
             countryAr: '${raw['countryAr'] ?? raw['country']}',
+            logoUrl: '${raw['logoUrl'] ?? ''}',
           ),
       ];
       return Result.ok(teams.where((team) => team.kind == 'club').toList());

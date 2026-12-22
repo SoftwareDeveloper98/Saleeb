@@ -135,7 +135,8 @@ public sealed class AuthService : ServiceBase, IAuthService
                 team.Country,
                 team.Kind,
                 translated?.NameAr ?? team.Name,
-                translated?.CountryAr ?? team.Country);
+                translated?.CountryAr ?? team.Country,
+                $"assets/football/clubs/{team.Id:D}.webp");
         });
         if (term.Length > 0)
         {

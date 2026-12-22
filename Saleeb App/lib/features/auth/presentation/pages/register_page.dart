@@ -2,6 +2,7 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:go_router/go_router.dart';
 import 'package:flutter/material.dart';
 import 'package:saleeb_app/app/app_routes.dart';
+import 'package:saleeb_app/core/config/app_config.dart';
 import 'package:saleeb_app/core/constants/app_assets.dart';
 import 'package:saleeb_app/core/constants/app_colors.dart';
 import 'package:saleeb_app/core/theme/app_text_theme.dart';
@@ -69,22 +70,33 @@ class _RegisterPageState extends State<RegisterPage> {
       ? '${team.nameAr} · ${team.countryAr}'
       : '${team.name} · ${team.country}';
 
-  Widget _teamLogo(FootballTeamOption team) => Container(
-    width: 42,
-    height: 42,
-    padding: const EdgeInsets.all(5),
-    decoration: BoxDecoration(
-      color: Colors.white,
-      shape: BoxShape.circle,
-      border: Border.all(color: AppColors.gold.withValues(alpha: 0.45)),
-    ),
-    child: Image.asset(
-      'assets/images/football/clubs/${team.id}.webp',
-      semanticLabel: context.isArabic ? team.nameAr : team.name,
-      fit: BoxFit.contain,
-      errorBuilder: (_, _, _) => const Icon(Icons.sports_soccer_rounded, color: AppColors.wine),
-    ),
-  );
+  Widget _teamLogo(FootballTeamOption team) {
+    final baseUri = Uri.tryParse(AppConfig.apiBaseUrl);
+    final logoUri = baseUri == null ? null : team.logoUri(baseUri);
+    final fallback = const Icon(Icons.sports_soccer_rounded, color: AppColors.wine);
+    return Container(
+      width: 42,
+      height: 42,
+      padding: const EdgeInsets.all(5),
+      decoration: BoxDecoration(
+        color: Colors.white,
+        shape: BoxShape.circle,
+        border: Border.all(color: AppColors.gold.withValues(alpha: 0.45)),
+      ),
+      child: logoUri == null
+          ? fallback
+          : Image.network(
+              logoUri.toString(),
+              semanticLabel: context.isArabic ? team.nameAr : team.name,
+              fit: BoxFit.contain,
+              cacheWidth: 96,
+              cacheHeight: 96,
+              loadingBuilder: (context, child, progress) =>
+                  progress == null ? child : fallback,
+              errorBuilder: (_, _, _) => fallback,
+            ),
+    );
+  }
 
   Widget? _selectedTeamLogo(List<FootballTeamOption> teams, String? id) {
     final team = teams.where((team) => team.id == id).firstOrNull;
