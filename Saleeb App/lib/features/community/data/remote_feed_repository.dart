@@ -60,7 +60,7 @@ class RemoteFeedRepository implements FeedRepository, ModerationRepository {
       author: _person('${j['authorId']}', '${j['authorName']}', j['authorAvatar'] as String?, '${j['familyId']}', role: j['authorRole'] as String?),
       text: '${j['text'] ?? ''}',
       createdAt: _dt(j['createdAt']),
-      media: [if (mediaRef != null) mediaRef],
+      media: [?mediaRef],
       reactions: counts,
       myReaction: j['myReaction'] as String?,
       commentCount: (j['comments'] as num?)?.toInt() ?? 0,

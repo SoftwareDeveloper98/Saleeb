@@ -6,9 +6,8 @@ import 'package:saleeb_app/core/storage/local_storage.dart';
 /// Device-local font size for Agpeya reading. It is stored independently from
 /// the Bible's reading appearance so each reader can be tuned separately.
 class AgpeyaReadingCubit extends Cubit<double> {
-  AgpeyaReadingCubit({required LocalStorage storage})
-    : _storage = storage,
-      super(defaultFontSize) {
+  AgpeyaReadingCubit({required this._storage})
+    : super(defaultFontSize) {
     unawaited(_load());
   }
 
