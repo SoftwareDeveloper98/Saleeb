@@ -109,6 +109,7 @@ class _DashUsersPageState extends State<DashUsersPage> {
       controller.dispose();
       if (reason == null || !mounted) return;
     }
+    if (!mounted) return;
     final result = await _repo.reviewRegistration(context.me, item.id, approve: approve, rejectionReason: reason);
     if (!mounted) return;
     final failure = result.failureOrNull;

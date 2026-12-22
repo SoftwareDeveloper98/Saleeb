@@ -79,10 +79,9 @@ class RemoteUserAdminRepository implements UserAdminRepository {
 
   @override
   Future<Result<void>> reviewRegistration(AppUser actor, String id, {required bool approve, String? rejectionReason}) => _run(() async {
-        await _dio.post<void>('accounts/$id/registration-review', data: {
-          'approve': approve,
-          if (rejectionReason != null) 'rejectionReason': rejectionReason,
-        });
+        final data = <String, Object>{'approve': approve};
+        if (rejectionReason != null) data['rejectionReason'] = rejectionReason;
+        await _dio.post<void>('accounts/$id/registration-review', data: data);
       });
 
   @override

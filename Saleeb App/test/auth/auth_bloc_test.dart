@@ -239,7 +239,7 @@ void main() {
     );
 
     test('ignores a second submit while the first is in flight', () async {
-      final gate = Completer<Result<RegistrationReceipt>>();
+      final gate = Completer<Result<AppUser>>();
       auth.logInHandler = (_, _) => gate.future;
       final cubit = build();
       addTearDown(cubit.close);
@@ -249,7 +249,7 @@ void main() {
 
       final first = cubit.submit(identifier: 'STU-0001', password: _password);
       final second = cubit.submit(identifier: 'STU-0001', password: _password);
-      gate.complete(const Ok(RegistrationReceipt(id: 'registration-1', fullName: 'New Test Student Name', nationalId: '30101010000001', status: 'pending')));
+      gate.complete(const Ok(studentUser));
       await Future.wait([first, second]);
       await Future<void>.delayed(Duration.zero);
 

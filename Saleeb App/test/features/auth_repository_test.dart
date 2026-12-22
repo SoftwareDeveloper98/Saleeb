@@ -118,7 +118,7 @@ void main() {
     });
 
     test('register rejects a missing grade before reaching the network', () async {
-      final result = await repo.register(fullName: 'A', phone: '01000000001', password: 'Passw0rd!', gradeId: '', egyptianFootballTeamId: 'eg-1', internationalFootballTeamId: 'intl-1', nationalId: '30101010000001', fatherPhone: '01000000002', motherPhone: '01000000003', confessionFather: 'Father Mark', confessionChurch: 'St Mark Church', isDeacon: false, outsideArea: false);
+      final result = await repo.register(fullName: 'A', phone: '01000000001', password: 'Passw0rd!', gradeId: '', groupId: 'group-1', egyptianFootballTeamId: 'eg-1', internationalFootballTeamId: 'intl-1', nationalId: '30101010000001', fatherPhone: '01000000002', motherPhone: '01000000003', confessionFather: 'Father Mark', confessionChurch: 'St Mark Church', isDeacon: false, outsideArea: false);
       expect(result.failureOrNull, const MissingGradeFailure());
       expect(fake.requests, isEmpty);
     });

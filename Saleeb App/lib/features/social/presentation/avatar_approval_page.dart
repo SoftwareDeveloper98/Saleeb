@@ -2,13 +2,14 @@ import 'package:flutter/material.dart';
 import 'package:saleeb_app/app/injection_container.dart';
 import 'package:saleeb_app/core/constants/app_colors.dart';
 import 'package:saleeb_app/core/l10n/l10n.dart';
+import 'package:saleeb_app/core/async/async_state.dart' show failureView;
 import 'package:saleeb_app/core/error/failures.dart';
 import 'package:saleeb_app/core/media/media_viewer.dart';
 import 'package:saleeb_app/core/routing/nav.dart';
 import 'package:saleeb_app/core/theme/app_text_theme.dart';
 import 'package:saleeb_app/core/widgets/saleeb_buttons.dart';
 import 'package:saleeb_app/core/widgets/saleeb_header.dart';
-import 'package:saleeb_app/core/widgets/state_views.dart';
+import 'package:saleeb_app/features/community/presentation/widgets/post_widgets.dart' show showFailure;
 import 'package:saleeb_app/core/widgets/user_avatar.dart';
 import 'package:saleeb_app/features/social/domain/social_domain.dart';
 
