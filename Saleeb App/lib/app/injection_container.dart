@@ -295,9 +295,8 @@ void _bindSession() {
 void _registerRepositories() {
   assert(
     AppConfig.apiBaseUrl.isNotEmpty,
-    'API_BASE_URL is required. Run with --dart-define-from-file=env/testing.local.env '
-    '(Android emulator, local API on :5299) or env/android_emulator.json, or pass '
-    '--dart-define=API_BASE_URL=...; '
+    'API_BASE_URL is required. Run with --dart-define-from-file=env/production.emulator.json '
+    '(Android emulator, local API on :5299) or use the matching JSON file in env/; '
     'see env/README.md (in Android Studio add it under Additional run args).',
   );
   sl
