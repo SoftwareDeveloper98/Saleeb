@@ -12,7 +12,6 @@ import 'package:saleeb_app/core/widgets/app_snack.dart';
 import 'package:saleeb_app/core/widgets/saleeb_buttons.dart';
 import 'package:saleeb_app/core/widgets/skeleton.dart';
 import 'package:saleeb_app/core/widgets/user_avatar.dart';
-import 'package:saleeb_app/features/auth/domain/entities/app_user.dart';
 import 'package:saleeb_app/features/community/domain/interaction_core.dart';
 import 'package:saleeb_app/features/community/domain/interaction_repository.dart';
 import 'package:saleeb_app/features/community/presentation/widgets/post_widgets.dart' show showFailure;
@@ -195,7 +194,7 @@ class _PredefinedCommentSheetState extends State<PredefinedCommentSheet> {
               ListTile(
                 leading: UserAvatar(name: friend.displayName, imagePath: friend.avatar, radius: 21),
                 title: Text(friend.name),
-                trailing: const Icon(Icons.alternate_email_rounded, color: AppColors.wine),
+                trailing: Icon(Icons.alternate_email_rounded, color: AppColors.wine),
                 onTap: () => Navigator.pop(ctx, friend),
               ),
           ],
@@ -244,7 +243,7 @@ class _PredefinedCommentSheetState extends State<PredefinedCommentSheet> {
                     onPressed: _loadingFriends ? null : _pickMention,
                     icon: _loadingFriends
                         ? const SizedBox(width: 20, height: 20, child: CircularProgressIndicator(strokeWidth: 2))
-                        : const Icon(Icons.alternate_email_rounded, color: AppColors.wine),
+                        : Icon(Icons.alternate_email_rounded, color: AppColors.wine),
                   ),
                 ],
               ),

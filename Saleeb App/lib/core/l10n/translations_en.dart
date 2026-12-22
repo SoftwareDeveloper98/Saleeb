@@ -3380,7 +3380,7 @@ const Map<String, String> enStrings = {
   'comm.noneAvailable': 'No comments are available right now',
   'comm.chooseFriendToMention': 'Choose a friend to mention',
   'comm.noFriendsToMention': 'Add a friend before mentioning someone in a comment.',
-  'social.familyMembersHint': 'Choose a person from your family to send a friend request.'
+  'social.familyMembersHint': 'Choose a person from your family to send a friend request.',
   'comm.saved': 'Saved',
   'comm.savedPosts': 'Posts',
   'comm.savedReels': 'Reels',

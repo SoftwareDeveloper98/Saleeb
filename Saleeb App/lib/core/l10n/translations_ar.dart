@@ -3380,7 +3380,7 @@ const Map<String, String> arStrings = {
   'comm.noneAvailable': 'مفيش تعليقات متاحة دلوقتي',
   'comm.chooseFriendToMention': 'اختار صديقًا للإشارة إليه',
   'comm.noFriendsToMention': 'أضف صديقًا قبل الإشارة إلى شخص في تعليق.',
-  'social.familyMembersHint': 'اختر شخصًا من أسرتك لإرسال طلب صداقة.'
+  'social.familyMembersHint': 'اختر شخصًا من أسرتك لإرسال طلب صداقة.',
   'comm.saved': 'المحفوظات',
   'comm.savedPosts': 'بوستات',
   'comm.savedReels': 'ريلز',
