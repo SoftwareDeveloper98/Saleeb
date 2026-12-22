@@ -27,7 +27,7 @@ const Map<String, String> enStrings = {
   'state.unauthorizedMsg': 'You do not have access to this page.',
   'community.interactionDisabled': 'Your family has turned this interaction off for students. Ask a family administrator if you think this is a mistake.',
   'community.err.alreadyReported': 'You have already reported this content.',
-  'community.err.alreadyHandled': 'This report has already been handled.'
+  'community.err.alreadyHandled': 'This report has already been handled.',
   'state.notFound': 'Not found',
   'state.notFoundMsg': 'What you are looking for does not exist or was removed.',
   'content.missing': 'Content not installed',

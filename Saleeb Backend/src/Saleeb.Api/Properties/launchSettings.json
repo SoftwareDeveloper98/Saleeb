@@ -25,6 +25,27 @@
         "Seed__ResetPasswords": "true"
       }
     },
+    "sqlite-local": {
+      "commandName": "Project",
+      "dotnetRunMessages": true,
+      "launchBrowser": true,
+      "launchUrl": "swagger",
+      "applicationUrl": "http://localhost:5299",
+      "environmentVariables": {
+        "ASPNETCORE_ENVIRONMENT": "Development",
+        "ConnectionStrings__Default": "Data Source=saleeb-development.db",
+        "Database__Provider": "Sqlite",
+        "Database__ApplyMigrationsOnStartup": "true",
+        "Seed__DemoData": "true",
+        "Seed__DemoDataMode": "Sync",
+        "Seed__AdminPhone": "01000000000",
+        "Seed__AdminNationalId": "30000000000001",
+        "Seed__AdminPassword": "Admin@123",
+        "Seed__DemoPassword": "Demo12345",
+        "Seed__DemoAdminPassword": "Admin@123",
+        "Seed__ResetPasswords": "true"
+      }
+    },
     "production-local": {
       "commandName": "Project",
       "dotnetRunMessages": true,

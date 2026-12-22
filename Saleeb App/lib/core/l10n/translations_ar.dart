@@ -27,7 +27,7 @@ const Map<String, String> arStrings = {
   'state.unauthorizedMsg': 'مش مسموح لك تفتح الصفحة دي.',
   'community.interactionDisabled': 'عائلتك أوقفت هذا التفاعل للطلاب. اسأل مسؤول العائلة إذا كنت تعتقد أن هذا غير صحيح.',
   'community.err.alreadyReported': 'لقد أبلغت عن هذا المحتوى من قبل.',
-  'community.err.alreadyHandled': 'تم التعامل مع هذا البلاغ من قبل.'
+  'community.err.alreadyHandled': 'تم التعامل مع هذا البلاغ من قبل.',
   'state.notFound': 'مش موجود',
   'state.notFoundMsg': 'اللي بتدور عليه مش موجود أو اتحذف.',
   'content.missing': 'المحتوى لسه متضافش',
