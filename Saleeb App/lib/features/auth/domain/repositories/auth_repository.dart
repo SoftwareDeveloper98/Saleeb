@@ -32,6 +32,15 @@ abstract interface class AuthRepository {
     required String gradeId,
     required String egyptianFootballTeamId,
     required String internationalFootballTeamId,
+    required String nationalId,
+    required String fatherPhone,
+    required String motherPhone,
+    required String confessionFather,
+    required String confessionChurch,
+    required bool isDeacon,
+    required bool outsideArea,
+    String? whatsAppPhone,
+    String? registrationNotes,
   });
 
   Future<Result<void>> logOut();

@@ -6,7 +6,22 @@ namespace Saleeb.Application.Features;
 
 public sealed record LoginRequest([Required, RegularExpression(@"^\d{14}$", ErrorMessage = "National ID must be 14 digits.")] string NationalId, [Required, StringLength(128)] string Password, [StringLength(100)] string? DeviceId);
 
-public sealed record RegisterRequest([Required, StringLength(200, MinimumLength = 3)] string FullName, [Required, RegularExpression(@"^\+?[0-9]{8,15}$", ErrorMessage = "Phone must be 8-15 digits.")] string Phone, [Required, StringLength(128)] string Password, [Required] Guid GradeId, [Required] Guid? EgyptianFootballTeamId, [Required] Guid? InternationalFootballTeamId, [StringLength(32)] string? NationalId = null);
+public sealed record RegisterRequest(
+    [Required, StringLength(200, MinimumLength = 3)] string FullName,
+    [Required, RegularExpression(@"^\+?[0-9]{8,15}$", ErrorMessage = "Phone must be 8-15 digits.")] string Phone,
+    [Required, StringLength(128)] string Password,
+    [Required] Guid GradeId,
+    [Required] Guid? EgyptianFootballTeamId,
+    [Required] Guid? InternationalFootballTeamId,
+    [Required, RegularExpression(@"^\d{14}$", ErrorMessage = "National ID must be 14 digits.")] string NationalId,
+    [Required, RegularExpression(@"^\+?[0-9]{8,15}$", ErrorMessage = "Phone must be 8-15 digits.")] string FatherPhone,
+    [Required, RegularExpression(@"^\+?[0-9]{8,15}$", ErrorMessage = "Phone must be 8-15 digits.")] string MotherPhone,
+    [Required, StringLength(200, MinimumLength = 2)] string ConfessionFather,
+    [Required, StringLength(200, MinimumLength = 2)] string ConfessionChurch,
+    [Required] bool? IsDeacon,
+    [Required] bool? OutsideArea,
+    [RegularExpression(@"^\+?[0-9]{8,15}$", ErrorMessage = "Phone must be 8-15 digits.")] string? WhatsAppPhone = null,
+    [StringLength(500)] string? RegistrationNotes = null);
 
 public sealed record FootballTeamOption(Guid Id, string Name, string Country, string Kind, string NameAr, string CountryAr, string LogoUrl);
 

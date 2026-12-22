@@ -67,6 +67,8 @@ class RemoteAuthRepository implements AuthRepository {
         return const AccountDisabledFailure();
       case 'duplicate_phone':
         return const PhoneAlreadyRegisteredFailure();
+      case 'duplicate_national_id':
+        return const NationalIdAlreadyRegisteredFailure();
     }
     if (api.status == 429) return const TooManyAttemptsFailure();
     if (api.status == 400 || api.status == 422) {
@@ -82,7 +84,7 @@ class RemoteAuthRepository implements AuthRepository {
       }
       if (api.hasField('current')) return const WrongCurrentPasswordFailure();
       if (api.hasField('confirm')) return const PasswordMismatchFailure();
-      if (api.hasField('nationalId')) return const EmptyCredentialsFailure();
+      if (api.hasField('nationalId')) return const InvalidNationalIdFailure();
       return ValidationFailure(api.message);
     }
     return DioClient.mapError(e);
@@ -168,6 +170,15 @@ class RemoteAuthRepository implements AuthRepository {
     required String gradeId,
     required String egyptianFootballTeamId,
     required String internationalFootballTeamId,
+    required String nationalId,
+    required String fatherPhone,
+    required String motherPhone,
+    required String confessionFather,
+    required String confessionChurch,
+    required bool isDeacon,
+    required bool outsideArea,
+    String? whatsAppPhone,
+    String? registrationNotes,
   }) async {
     if (gradeId.isEmpty) return const Result.err(MissingGradeFailure());
     try {
@@ -180,6 +191,15 @@ class RemoteAuthRepository implements AuthRepository {
           'gradeId': gradeId,
           'egyptianFootballTeamId': egyptianFootballTeamId,
           'internationalFootballTeamId': internationalFootballTeamId,
+          'nationalId': nationalId.trim(),
+          'fatherPhone': fatherPhone.trim(),
+          'motherPhone': motherPhone.trim(),
+          'confessionFather': confessionFather.trim(),
+          'confessionChurch': confessionChurch.trim(),
+          'isDeacon': isDeacon,
+          'outsideArea': outsideArea,
+          if (whatsAppPhone?.trim().isNotEmpty == true) 'whatsAppPhone': whatsAppPhone!.trim(),
+          if (registrationNotes?.trim().isNotEmpty == true) 'registrationNotes': registrationNotes!.trim(),
         },
       );
       return Result.ok(await _storeSession(res.data!));

@@ -57,7 +57,18 @@ public class User : BaseEntity
     public string? GuardianName { get; set; }
     public string? FatherPhone { get; set; }
     public string? MotherPhone { get; set; }
+    public string? WhatsAppPhone { get; set; }
+    public string? RegistrationNotes { get; set; }
+    public string? ServiceClass { get; set; }
+    public string? ServiceClassYear { get; set; }
+    public string? AddressBuilding { get; set; }
+    public string? AddressStreet { get; set; }
+    public string? AddressBranchesFrom { get; set; }
+    public string? AddressLandmark { get; set; }
+    public string? AddressFloor { get; set; }
+    public string? AddressApartment { get; set; }
     public bool IsDeacon { get; set; }
+    public bool OutsideArea { get; set; }
     public string? GuardianPhone { get; set; }
     /// <summary>JSON array of talent ids.</summary>
     public string? TalentsJson { get; set; }

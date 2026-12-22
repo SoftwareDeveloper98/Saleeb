@@ -15,6 +15,15 @@ void main() {
       expect(Validators.isValidFullName('مينا ماجد'), isTrue);
       expect(Validators.isValidFullName('مينا'), isFalse);
     });
+
+    test('registration requires a four-part name and a 14-digit national ID', () {
+      expect(Validators.isValidFourPartName('مينا ماجد صبحي جرجس'), isTrue);
+      expect(Validators.isValidFourPartName('مينا ماجد'), isFalse);
+      expect(Validators.isValidFourPartName('مينا ماجد صبحي جرجس كامل'), isFalse);
+      expect(Validators.isValidNationalId('30101010000001'), isTrue);
+      expect(Validators.isValidNationalId('٣٠١٠١٠١٠٠٠٠٠٠١'), isTrue);
+      expect(Validators.isValidNationalId('3010101000000'), isFalse);
+    });
   });
 
   group('Arabic helpers', () {

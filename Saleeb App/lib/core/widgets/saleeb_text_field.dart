@@ -17,6 +17,7 @@ class SaleebTextField extends StatefulWidget {
     this.textInputAction,
     this.enabled = true,
     this.maxLength,
+    this.maxLines,
     super.key,
   });
 
@@ -31,6 +32,7 @@ class SaleebTextField extends StatefulWidget {
   final TextInputAction? textInputAction;
   final bool enabled;
   final int? maxLength;
+  final int? maxLines;
 
   @override
   State<SaleebTextField> createState() => _SaleebTextFieldState();
@@ -57,6 +59,7 @@ class _SaleebTextFieldState extends State<SaleebTextField> {
       textInputAction: widget.textInputAction,
       enabled: widget.enabled,
       maxLength: widget.maxLength,
+      maxLines: widget.maxLines ?? 1,
       style: AppText.body,
       cursorColor: AppColors.wine,
       decoration: InputDecoration(

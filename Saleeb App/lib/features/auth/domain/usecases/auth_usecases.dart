@@ -50,11 +50,18 @@ class RegisterStudent implements UseCase<AppUser, RegisterParams> {
 
   @override
   Future<Result<AppUser>> call(RegisterParams params) async {
-    if (!Validators.isValidFullName(params.fullName)) {
+    if (!Validators.isValidFourPartName(params.fullName)) {
       return const Result.err(InvalidNameFailure());
     }
+    if (!Validators.isValidNationalId(params.nationalId)) {
+      return const Result.err(InvalidNationalIdFailure());
+    }
     final phone = Validators.normalizePhone(params.phone);
-    if (!Validators.isValidEgyptianMobile(phone)) {
+    if (!Validators.isValidEgyptianMobile(phone) ||
+        !Validators.isValidEgyptianMobile(Validators.normalizePhone(params.fatherPhone)) ||
+        !Validators.isValidEgyptianMobile(Validators.normalizePhone(params.motherPhone)) ||
+        (params.whatsAppPhone?.trim().isNotEmpty == true &&
+            !Validators.isValidEgyptianMobile(Validators.normalizePhone(params.whatsAppPhone!)))) {
       return const Result.err(InvalidPhoneFailure());
     }
     if (!Validators.isValidPassword(params.password)) {
@@ -73,6 +80,17 @@ class RegisterStudent implements UseCase<AppUser, RegisterParams> {
       gradeId: params.gradeId,
       egyptianFootballTeamId: params.egyptianFootballTeamId,
       internationalFootballTeamId: params.internationalFootballTeamId,
+      nationalId: Validators.normalizeDigits(params.nationalId.trim()),
+      fatherPhone: Validators.normalizePhone(params.fatherPhone),
+      motherPhone: Validators.normalizePhone(params.motherPhone),
+      confessionFather: params.confessionFather.trim(),
+      confessionChurch: params.confessionChurch.trim(),
+      isDeacon: params.isDeacon,
+      outsideArea: params.outsideArea,
+      whatsAppPhone: params.whatsAppPhone == null || params.whatsAppPhone!.trim().isEmpty
+          ? null
+          : Validators.normalizePhone(params.whatsAppPhone!),
+      registrationNotes: params.registrationNotes?.trim(),
     );
   }
 }
@@ -85,6 +103,15 @@ class RegisterParams extends Equatable {
     required this.gradeId,
     required this.egyptianFootballTeamId,
     required this.internationalFootballTeamId,
+    required this.nationalId,
+    required this.fatherPhone,
+    required this.motherPhone,
+    required this.confessionFather,
+    required this.confessionChurch,
+    required this.isDeacon,
+    required this.outsideArea,
+    this.whatsAppPhone,
+    this.registrationNotes,
   });
 
   final String fullName;
@@ -93,9 +120,18 @@ class RegisterParams extends Equatable {
   final String gradeId;
   final String egyptianFootballTeamId;
   final String internationalFootballTeamId;
+  final String nationalId;
+  final String fatherPhone;
+  final String motherPhone;
+  final String confessionFather;
+  final String confessionChurch;
+  final bool isDeacon;
+  final bool outsideArea;
+  final String? whatsAppPhone;
+  final String? registrationNotes;
 
   @override
-  List<Object?> get props => [fullName, phone, password, gradeId, egyptianFootballTeamId, internationalFootballTeamId];
+  List<Object?> get props => [fullName, phone, password, gradeId, egyptianFootballTeamId, internationalFootballTeamId, nationalId, fatherPhone, motherPhone, confessionFather, confessionChurch, isDeacon, outsideArea, whatsAppPhone, registrationNotes];
 }
 
 class LogOut implements UseCase<void, NoParams> {

@@ -24,6 +24,8 @@ public class AuthTests
         var searchedArabic = await client.GetFromJsonAsync<JsonElement[]>("/api/v1/auth/teams?category=egyptian&search=الأهلي");
         Assert.NotNull(egyptian); Assert.NotNull(international); Assert.NotNull(searched); Assert.NotNull(searchedArabic);
         Assert.Equal(35, egyptian!.Length);
+        Assert.Equal("Al Ahly", egyptian[0].GetProperty("name").GetString());
+        Assert.Equal("Zamalek", egyptian[1].GetProperty("name").GetString());
         foreach (var club in new[]
         {
             "Abu Qir Fertilizers", "Asyut Petroleum", "Eastern Company", "El Qanah SC",
@@ -44,6 +46,9 @@ public class AuthTests
         Assert.Equal("image/webp", logoResponse.Content.Headers.ContentType?.MediaType);
         Assert.Contains("max-age=86400", logoResponse.Headers.CacheControl?.ToString());
         Assert.Equal(150, international!.Length);
+        Assert.Equal("Real Madrid", international[0].GetProperty("name").GetString());
+        Assert.Equal("FC Barcelona", international[1].GetProperty("name").GetString());
+        Assert.Equal("Bayern München", international[2].GetProperty("name").GetString());
         Assert.All(international, team =>
         {
             Assert.Equal("club", team.GetProperty("kind").GetString());
@@ -73,33 +78,64 @@ public class AuthTests
         var grade = (await client.GetFromJsonAsync<JsonElement[]>("/api/v1/auth/grades"))!.First().GetProperty("id").GetGuid();
         var egyptianTeam = (await client.GetFromJsonAsync<JsonElement[]>("/api/v1/auth/teams?category=egyptian"))!.First().GetProperty("id").GetGuid();
         var internationalTeam = (await client.GetFromJsonAsync<JsonElement[]>("/api/v1/auth/teams?category=international"))!.First().GetProperty("id").GetGuid();
-        var missing = await client.PostAsJsonAsync("/api/v1/auth/register", new { fullName = "Test Student", phone = "01099990001", password = TestApp.Pw, gradeId = grade });
+        var missing = await client.PostAsJsonAsync("/api/v1/auth/register", new { fullName = "Test Full Name Student", phone = "01099990001", password = TestApp.Pw, gradeId = grade });
         Assert.Equal(HttpStatusCode.BadRequest, missing.StatusCode);
+        var invalidNationalId = await client.PostAsJsonAsync("/api/v1/auth/register", new
+        {
+            fullName = "Test Full Name Student", phone = "01099990005", password = TestApp.Pw, gradeId = grade,
+            egyptianFootballTeamId = egyptianTeam, internationalFootballTeamId = internationalTeam,
+            nationalId = "123", fatherPhone = "01099990052", motherPhone = "01099990053",
+            confessionFather = "Father Mark", confessionChurch = "St Mark Church", isDeacon = false, outsideArea = false
+        });
+        Assert.Equal(HttpStatusCode.BadRequest, invalidNationalId.StatusCode);
 
         var registered = await client.PostAsJsonAsync("/api/v1/auth/register", new
         {
-            fullName = "Test Student", phone = "01099990002", password = TestApp.Pw, gradeId = grade,
-            egyptianFootballTeamId = egyptianTeam, internationalFootballTeamId = internationalTeam
+            fullName = "Test Full Name Student", phone = "01099990002", password = TestApp.Pw, gradeId = grade,
+            egyptianFootballTeamId = egyptianTeam, internationalFootballTeamId = internationalTeam,
+            nationalId = "30101010000001", fatherPhone = "01099990012", motherPhone = "01099990013",
+            confessionFather = "Father Mark", confessionChurch = "St Mark Church", isDeacon = true, outsideArea = false,
+            whatsAppPhone = "01099990014", registrationNotes = "Test registration"
         });
         Assert.Equal(HttpStatusCode.Created, registered.StatusCode);
+        var registeredBody = await registered.Content.ReadFromJsonAsync<JsonElement>();
+        var registeredId = registeredBody.GetProperty("user").GetProperty("id").GetGuid();
+        client.DefaultRequestHeaders.Authorization = new System.Net.Http.Headers.AuthenticationHeaderValue("Bearer", registeredBody.GetProperty("accessToken").GetString());
+        var accountDetails = await client.GetFromJsonAsync<JsonElement>($"/api/v1/accounts/{registeredId}");
+        Assert.Equal("01099990014", accountDetails!.GetProperty("whatsAppPhone").GetString());
+        Assert.False(accountDetails.GetProperty("outsideArea").GetBoolean());
+        Assert.Equal("Test registration", accountDetails.GetProperty("registrationNotes").GetString());
         using var scope = _t.Factory.Services.CreateScope();
         var db = scope.ServiceProvider.GetRequiredService<AppDbContext>();
         var created = db.Users.Single(user => user.Phone == "01099990002");
         Assert.Equal(egyptianTeam, created.EgyptianFootballTeamId);
         Assert.Equal(internationalTeam, created.InternationalFootballTeamId);
+        Assert.Equal("30101010000001", created.NationalId);
+        Assert.Equal("01099990012", created.FatherPhone);
+        Assert.Equal("01099990013", created.MotherPhone);
+        Assert.Equal("01099990014", created.WhatsAppPhone);
+        Assert.Equal("Father Mark", created.ConfessionFather);
+        Assert.Equal("St Mark Church", created.ConfessionChurch);
+        Assert.True(created.IsDeacon);
+        Assert.False(created.OutsideArea);
+        Assert.Equal("Test registration", created.RegistrationNotes);
 
         var invalidEgyptianChoice = await client.PostAsJsonAsync("/api/v1/auth/register", new
         {
-            fullName = "Test Student Two", phone = "01099990003", password = TestApp.Pw, gradeId = grade,
-            egyptianFootballTeamId = internationalTeam, internationalFootballTeamId = internationalTeam
+            fullName = "Test Full Name Two", phone = "01099990003", password = TestApp.Pw, gradeId = grade,
+            egyptianFootballTeamId = internationalTeam, internationalFootballTeamId = internationalTeam,
+            nationalId = "30101010000002", fatherPhone = "01099990022", motherPhone = "01099990023",
+            confessionFather = "Father Mark", confessionChurch = "St Mark Church", isDeacon = false, outsideArea = false
         });
         Assert.Equal(HttpStatusCode.BadRequest, invalidEgyptianChoice.StatusCode);
 
         var nationalTeamId = db.FootballTeams.Single(team => team.Kind == "national_team").Id;
         var invalidNationalTeamChoice = await client.PostAsJsonAsync("/api/v1/auth/register", new
         {
-            fullName = "Test Student Three", phone = "01099990004", password = TestApp.Pw, gradeId = grade,
-            egyptianFootballTeamId = egyptianTeam, internationalFootballTeamId = nationalTeamId
+            fullName = "Test Full Name Three", phone = "01099990004", password = TestApp.Pw, gradeId = grade,
+            egyptianFootballTeamId = egyptianTeam, internationalFootballTeamId = nationalTeamId,
+            nationalId = "30101010000003", fatherPhone = "01099990032", motherPhone = "01099990033",
+            confessionFather = "Father Mark", confessionChurch = "St Mark Church", isDeacon = false, outsideArea = false
         });
         Assert.Equal(HttpStatusCode.BadRequest, invalidNationalTeamChoice.StatusCode);
     }

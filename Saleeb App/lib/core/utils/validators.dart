@@ -14,13 +14,15 @@ abstract final class Validators {
     return RegExp(r'^01[0125]\d{8}$').hasMatch(cleaned);
   }
 
-  /// Removes spaces/dashes and converts Arabic-Indic digits to ASCII.
+  /// Removes phone-number separators and converts Arabic numerals to ASCII.
   static String normalizePhone(String value) {
     final buffer = StringBuffer();
     for (final unit in value.runes) {
       final ch = String.fromCharCode(unit);
       if (unit >= 0x0660 && unit <= 0x0669) {
         buffer.write(unit - 0x0660);
+      } else if (unit >= 0x06F0 && unit <= 0x06F9) {
+        buffer.write(unit - 0x06F0);
       } else if (RegExp(r'[\s\-()+]').hasMatch(ch)) {
         continue;
       } else {
@@ -32,9 +34,24 @@ abstract final class Validators {
 
   static bool isDigits(String value) => _digitsOnly.hasMatch(value);
 
+  /// Converts Arabic-Indic and Eastern Arabic-Indic numerals to ASCII digits.
+  static String normalizeDigits(String value) => String.fromCharCodes(value.runes.map((unit) {
+    if (unit >= 0x0660 && unit <= 0x0669) return unit - 0x0660 + 0x30;
+    if (unit >= 0x06F0 && unit <= 0x06F9) return unit - 0x06F0 + 0x30;
+    return unit;
+  }));
+
+  static bool isValidNationalId(String value) =>
+      RegExp(r'^\d{14}$').hasMatch(normalizeDigits(value).trim());
+
   static bool isValidFullName(String value) {
     final parts = value.trim().split(RegExp(r'\s+'));
     return parts.length >= 2 && parts.every((p) => p.length >= 2);
+  }
+
+  static bool isValidFourPartName(String value) {
+    final parts = value.trim().split(RegExp(r'\s+'));
+    return parts.length == 4 && parts.every((p) => p.length >= 2);
   }
 
   /// Mirrors the server's `PasswordService.Validate`: at least

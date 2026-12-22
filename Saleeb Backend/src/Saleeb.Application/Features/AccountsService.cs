@@ -67,7 +67,7 @@ public sealed class AccountsService : ServiceBase, IAccountsService
         var famName = famId.HasValue ? await _db.Families.Where(f => f.Id == famId).Select(f => f.Name).FirstOrDefaultAsync(ct) ?? "" : "";
         var custom = await _store.GetCustomRolesAsync(ct);
         var row = new AccountRowDto(u.Id, u.Username ?? u.LegacyCode, u.FullName, u.Role, u.Status == "active", u.Email, u.Phone, famId, famName, groups.Select(g => g.Name).ToList(), u.MustChangePassword, u.JoinedAt, custom.Assignments.GetValueOrDefault(id.ToString()));
-        return new AccountDetailDto(row, u.DisplayName, u.Avatar, u.BirthDate, showNid ? u.NationalId : null, groups.Select(g => g.Id).ToList(), u.GuardianName, u.GuardianPhone, u.ConfessionFather, u.ConfessionChurch, u.IsDeacon, u.Bio, u.FatherPhone, u.MotherPhone, row.CustomRoleId, u.BioEn, u.ConfessionFatherEn, u.ConfessionChurchEn);
+        return new AccountDetailDto(row, u.DisplayName, u.Avatar, u.BirthDate, showNid ? u.NationalId : null, groups.Select(g => g.Id).ToList(), u.GuardianName, u.GuardianPhone, u.ConfessionFather, u.ConfessionChurch, u.IsDeacon, u.Bio, u.FatherPhone, u.MotherPhone, row.CustomRoleId, u.BioEn, u.ConfessionFatherEn, u.ConfessionChurchEn, u.WhatsAppPhone, u.OutsideArea, u.RegistrationNotes ?? u.Bio, new AccountAddressDto(u.AddressBuilding, u.AddressStreet, u.AddressBranchesFrom, u.AddressLandmark, u.AddressFloor, u.AddressApartment), u.ServiceClass, u.ServiceClassYear);
     }
 
     public async Task<ApiResult> Create(CreateAccountRequest r, CancellationToken ct)
@@ -80,6 +80,24 @@ public sealed class AccountsService : ServiceBase, IAccountsService
         if (await _db.Users.AnyAsync(u => u.Phone == phone, ct)) throw ApiException.Conflict("This phone number is already registered.", "duplicate_phone");
         if (!string.IsNullOrWhiteSpace(r.Email) && await _db.Users.AnyAsync(u => u.Email == r.Email, ct)) throw ApiException.Conflict("This email is already registered.", "duplicate_email");
         if (!string.IsNullOrWhiteSpace(r.AccountId) && await _db.Users.AnyAsync(u => u.Username == r.AccountId, ct)) throw ApiException.Conflict("This account id is already used.", "duplicate_account_id");
+        if (Roles.IsStaff(r.Role))
+        {
+            if (!NationalIdRules.IsValid(r.NationalId)) throw ApiException.Validation("nationalId", "National ID must be 14 digits.");
+            if (r.BirthDate is null || r.BirthDate.Value.Date > DateTime.UtcNow.Date) throw ApiException.Validation("birthDate", "Enter a valid date of birth.");
+            if (string.IsNullOrWhiteSpace(r.ConfessionFather)) throw ApiException.Validation("confessionFather", "Confession father is required.");
+            if (string.IsNullOrWhiteSpace(r.ConfessionChurch)) throw ApiException.Validation("confessionChurch", "Confession church is required.");
+            if (r.IsDeacon is null) throw ApiException.Validation("isDeacon", "Choose whether the account holder is a deacon.");
+            if (r.OutsideArea is null) throw ApiException.Validation("outsideArea", "Choose whether the account holder is outside the area.");
+            EnsureRequired(r.ServiceClass, "serviceClass", 160);
+            EnsureRequired(r.ServiceClassYear, "serviceClassYear", 80);
+            if (r.Address is null) throw ApiException.Validation("address", "Complete every address field.");
+            EnsureRequired(r.Address.Building, "address.building", 80);
+            EnsureRequired(r.Address.Street, "address.street", 160);
+            EnsureRequired(r.Address.BranchesFrom, "address.branchesFrom", 250);
+            EnsureRequired(r.Address.Landmark, "address.landmark", 250);
+            EnsureRequired(r.Address.Floor, "address.floor", 40);
+            EnsureRequired(r.Address.Apartment, "address.apartment", 40);
+        }
         var nationalId = await NationalIdRules.ResolveNewAsync(_db, r.NationalId, ct);
         var groupIds = (r.GroupIds ?? new()).Concat(r.GroupId.HasValue ? new[] { r.GroupId.Value } : Array.Empty<Guid>()).Distinct().ToList();
         if (r.Role == Roles.Student && groupIds.Count > 1) throw ApiException.Validation("groupIds", "A student belongs to exactly one group.");
@@ -96,8 +114,15 @@ public sealed class AccountsService : ServiceBase, IAccountsService
         var u = new User
         {
             GuardianName = r.Role == Roles.Student ? Clean(r.GuardianName) : null, GuardianPhone = r.Role == Roles.Student ? Clean(r.GuardianPhone) : null,
-            ConfessionFather = Clean(r.ConfessionFather), ConfessionFatherEn = Clean(r.ConfessionFatherEn), ConfessionChurch = Clean(r.ConfessionChurch), ConfessionChurchEn = Clean(r.ConfessionChurchEn), IsDeacon = r.IsDeacon ?? false, Bio = Clean(r.Bio), BioEn = Clean(r.BioEn),
+            ConfessionFather = Clean(r.ConfessionFather), ConfessionFatherEn = Clean(r.ConfessionFatherEn), ConfessionChurch = Clean(r.ConfessionChurch), ConfessionChurchEn = Clean(r.ConfessionChurchEn), IsDeacon = r.IsDeacon ?? false, OutsideArea = r.OutsideArea ?? false, Bio = Clean(r.Bio), BioEn = Clean(r.BioEn),
             FatherPhone = r.Role == Roles.Student ? Clean(r.FatherPhone) : null, MotherPhone = r.Role == Roles.Student ? Clean(r.MotherPhone) : null,
+            BirthDate = r.BirthDate,
+            WhatsAppPhone = Clean(r.WhatsAppPhone), RegistrationNotes = Clean(r.RegistrationNotes),
+            ServiceClass = Roles.IsStaff(r.Role) ? Clean(r.ServiceClass) : null,
+            ServiceClassYear = Roles.IsStaff(r.Role) ? Clean(r.ServiceClassYear) : null,
+            AddressBuilding = Clean(r.Address?.Building), AddressStreet = Clean(r.Address?.Street),
+            AddressBranchesFrom = Clean(r.Address?.BranchesFrom), AddressLandmark = Clean(r.Address?.Landmark),
+            AddressFloor = Clean(r.Address?.Floor), AddressApartment = Clean(r.Address?.Apartment),
             Role = r.Role, FullName = r.FullName.Trim(), DisplayName = r.FullName.Trim(), Phone = phone, NationalId = nationalId, Email = string.IsNullOrWhiteSpace(r.Email) ? null : r.Email.Trim(), Username = string.IsNullOrWhiteSpace(r.AccountId) ? null : r.AccountId.Trim(), PasswordHash = _pw.Hash(pass), MustChangePassword = true, Status = r.Active ? "active" : "inactive", CreatedBy = _a.UserId,
         };
         _db.Users.Add(u);
@@ -130,6 +155,20 @@ public sealed class AccountsService : ServiceBase, IAccountsService
         if (r.ConfessionFather != null) u.ConfessionFather = Clean(r.ConfessionFather); if (r.ConfessionFatherEn != null) u.ConfessionFatherEn = Clean(r.ConfessionFatherEn);
         if (r.ConfessionChurch != null) u.ConfessionChurch = Clean(r.ConfessionChurch); if (r.ConfessionChurchEn != null) u.ConfessionChurchEn = Clean(r.ConfessionChurchEn);
         if (r.Bio != null) u.Bio = Clean(r.Bio); if (r.BioEn != null) u.BioEn = Clean(r.BioEn); if (r.IsDeacon != null) u.IsDeacon = r.IsDeacon.Value;
+        if (r.OutsideArea != null) u.OutsideArea = r.OutsideArea.Value;
+        if (r.WhatsAppPhone != null) u.WhatsAppPhone = Clean(r.WhatsAppPhone);
+        if (r.RegistrationNotes != null) u.RegistrationNotes = Clean(r.RegistrationNotes);
+        if (Roles.IsStaff(u.Role))
+        {
+            if (r.ServiceClass != null) u.ServiceClass = Clean(r.ServiceClass);
+            if (r.ServiceClassYear != null) u.ServiceClassYear = Clean(r.ServiceClassYear);
+        }
+        if (r.Address != null)
+        {
+            u.AddressBuilding = Clean(r.Address.Building); u.AddressStreet = Clean(r.Address.Street);
+            u.AddressBranchesFrom = Clean(r.Address.BranchesFrom); u.AddressLandmark = Clean(r.Address.Landmark);
+            u.AddressFloor = Clean(r.Address.Floor); u.AddressApartment = Clean(r.Address.Apartment);
+        }
         if (u.Role == Roles.Student) { if (r.FatherPhone != null) u.FatherPhone = Clean(r.FatherPhone); if (r.MotherPhone != null) u.MotherPhone = Clean(r.MotherPhone); }
         if (u.Role == Roles.Student) { if (r.GuardianName != null) u.GuardianName = Clean(r.GuardianName); if (r.GuardianPhone != null) u.GuardianPhone = Clean(r.GuardianPhone); } // null = unchanged, "" = clear
         _db.AuditLogs.Add(new AuditLog { ActorId = _a.UserId, Action = "account.update", Entity = "User", EntityId = id.ToString() });
@@ -294,6 +333,12 @@ public sealed class AccountsService : ServiceBase, IAccountsService
 
 
     private static string? Clean(string? v) => string.IsNullOrWhiteSpace(v) ? null : v.Trim();
+
+    private static void EnsureRequired(string? value, string field, int maxLength)
+    {
+        if (string.IsNullOrWhiteSpace(value)) throw ApiException.Validation(field, "This field is required.");
+        if (value.Trim().Length > maxLength) throw ApiException.Validation(field, $"This field cannot exceed {maxLength} characters.");
+    }
 
     public static string Generate()
     {
