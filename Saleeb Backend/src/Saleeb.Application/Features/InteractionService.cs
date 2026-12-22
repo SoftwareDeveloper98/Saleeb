@@ -11,7 +11,7 @@ public sealed record ShareState(int Shares);
 public sealed record SavedDto(string Kind, Guid ContentId, DateTime SavedAt);
 public sealed record SaveState(bool Saved);
 public sealed record ReactionWrite(string? Reaction);
-public sealed record PredefinedWrite(Guid TemplateId);
+public sealed record PredefinedWrite(Guid TemplateId, Guid? MentionUserId = null);
 public sealed record CommentCategoryDto(Guid Id, Guid FamilyId, string NameAr, string NameEn, string Emoji, int DisplayOrder, bool IsActive, string AvailabilityScope);
 public sealed record CommentCategoryWrite(string? NameAr, string? NameEn, string? Emoji, bool IsActive = true, string AvailabilityScope = "both");
 public sealed record CommentTemplateDto(Guid Id, Guid FamilyId, Guid CategoryId, string TextAr, string TextEn, string Emoji, int DisplayOrder, bool IsActive);
@@ -45,7 +45,7 @@ public interface IInteractionService
     Task<ShareState> Share(Guid familyId, string kind, Guid contentId, CancellationToken ct);
     Task<List<SavedDto>> Saved(Guid familyId, string? kind, CancellationToken ct);
     Task<List<ChoicesDto>> Choices(Guid familyId, string kind, Guid contentId, CancellationToken ct);
-    Task<ApiResult> SubmitPredefined(Guid familyId, string kind, Guid contentId, Guid templateId, CancellationToken ct);
+    Task<ApiResult> SubmitPredefined(Guid familyId, string kind, Guid contentId, Guid templateId, Guid? mentionUserId, CancellationToken ct);
     Task<ApiResult> RemoveComment(Guid commentId, CancellationToken ct);
     Task<List<CommentCategoryDto>> Categories(Guid familyId, CancellationToken ct);
     Task<List<CommentTemplateDto>> Templates(Guid familyId, CancellationToken ct);
@@ -64,8 +64,8 @@ public sealed class InteractionService : ServiceBase, IInteractionService
     internal const string SettingsKey = "interaction.settings";
     internal const string DefaultKey = "interaction.publishDefault";
     private static readonly string[] Kinds = { "community", "reel" };
-    private readonly IAppDbContext _db; private readonly IAccessService _a; private readonly IClock _clock;
-    public InteractionService(IAppDbContext db, IAccessService a, IClock c) { _db = db; _a = a; _clock = c; }
+    private readonly IAppDbContext _db; private readonly IAccessService _a; private readonly IClock _clock; private readonly INotifier _notify;
+    public InteractionService(IAppDbContext db, IAccessService a, IClock c, INotifier notify) { _db = db; _a = a; _clock = c; _notify = notify; }
 
     private static bool B(JsonNode? n, bool d) => n is JsonValue v && v.TryGetValue<bool>(out var b) ? b : d;
     private static string S(JsonNode? n, string d = "") => n is JsonValue v && v.TryGetValue<string>(out var s) ? s : d;
@@ -285,15 +285,40 @@ public sealed class InteractionService : ServiceBase, IInteractionService
 
     public async Task<List<ChoicesDto>> Choices(Guid familyId, string kind, Guid contentId, CancellationToken ct) { await EnsureContent(familyId, kind, contentId, ct); return await ChoicesFor(familyId, kind, ct); }
 
-    public async Task<ApiResult> SubmitPredefined(Guid familyId, string kind, Guid contentId, Guid templateId, CancellationToken ct)
+    public async Task<ApiResult> SubmitPredefined(Guid familyId, string kind, Guid contentId, Guid templateId, Guid? mentionUserId, CancellationToken ct)
     {
         await EnsureContent(familyId, kind, contentId, ct); await GateAsync(familyId, kind, "comment", ct); var me = _a.UserId;
         var t = (await ChoicesFor(familyId, kind, ct)).SelectMany(c => c.Comments).FirstOrDefault(x => x.Id == templateId) ?? throw ApiException.Validation("templateId", "That comment is not offered right now.");
-        string Snap(string text) => string.Join(' ', new[] { text, t.Emoji }.Where(x => !string.IsNullOrWhiteSpace(x))).Trim();
+        string? mentionName = null;
+        if (mentionUserId is { } targetId)
+        {
+            var target = await _db.Users.Where(u => u.Id == targetId && u.Status == "active" && _db.FamilyMembers.Any(m => m.UserId == targetId && m.FamilyId == familyId))
+                .Select(u => new { Name = u.DisplayName ?? u.FullName }).FirstOrDefaultAsync(ct) ?? throw ApiException.NotFound("Friend");
+            var areFriends = await _db.Friendships.AnyAsync(f => f.Status == "accepted" &&
+                ((f.RequesterId == me && f.ReceiverId == targetId) || (f.RequesterId == targetId && f.ReceiverId == me)), ct);
+            if (!areFriends) throw ApiException.Validation("mentionUserId", "You can mention friends only.");
+            mentionName = target.Name;
+        }
+        string Snap(string text) => string.Join(' ', new[] { text, t.Emoji, mentionName == null ? null : $"@{mentionName}" }.Where(x => !string.IsNullOrWhiteSpace(x))).Trim();
         var ar = Snap(t.TextAr.Length > 0 ? t.TextAr : t.TextEn); var en = Snap(t.TextEn.Length > 0 ? t.TextEn : t.TextAr);
         var c = new PostComment { PostId = contentId, AuthorId = me, Text = en.Length > 0 ? en : ar, TextAr = ar, TextEn = en, PredefinedId = templateId, CreatedBy = me };
         _db.PostComments.Add(c); await _db.SaveChangesAsync(ct);
         var author = await _db.Users.Where(u => u.Id == me).Select(u => new { Name = u.DisplayName ?? u.FullName, u.Role }).FirstAsync(ct);
+        if (mentionUserId is { } notifiedUserId && mentionName != null)
+        {
+            var titleAr = "تم ذكرك في تعليق";
+            var titleEn = "You were mentioned in a comment";
+            await _notify.SendAsync(
+                notifiedUserId,
+                titleAr,
+                $"{author.Name} ذكرك في تعليق: {ar}",
+                "mention",
+                ct,
+                kind == "community" ? $"/shared/community/post/{contentId}" : $"/shared/reels/{contentId}",
+                titleEn,
+                $"{author.Name} mentioned you in a comment: {en}",
+                $"comment-mention:{c.Id}");
+        }
         return Created("", new CommentDto(c.Id, contentId, me, author.Name, null, c.Text, c.CreatedAt, true, ar, en, templateId, AuthorRole: author.Role));
     }
 

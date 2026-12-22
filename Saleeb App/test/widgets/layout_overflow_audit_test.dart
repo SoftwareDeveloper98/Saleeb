@@ -101,7 +101,7 @@ List<Widget> _widgets(Locale locale) {
   return [
     CategoryBannerSection(
       view: view,
-      currency: const ShopCurrency(nameAr: 'ستافرو', nameEn: 'Stafros'),
+      currency: const ShopCurrency(nameAr: 'استافرو', nameEn: 'Stavro'),
       onCta: (_) {},
     ),
     ShopOfferBanner(

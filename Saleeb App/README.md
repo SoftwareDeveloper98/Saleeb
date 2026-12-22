@@ -2,7 +2,7 @@
 
 > “My family” — A personal take on Osrety that gives students and servants a shared sense of belonging.
 
-One Flutter codebase (Android, iOS, Web/PWA) for the church-student platform: QR attendance, community feed, chat, reels, Bible, Agpeya, points (Stafro), challenges, lucky wheel, shop with QR coupons, events, notifications, liturgical seasons, two onboarding systems and a role-based web admin dashboard. Arabic (RTL) and English (LTR).
+One Flutter codebase (Android, iOS, Web/PWA) for the church-student platform: QR attendance, community feed, chat, reels, Bible, Agpeya, points (Stavro), challenges, lucky wheel, shop with QR coupons, events, notifications, liturgical seasons, two onboarding systems and a role-based web admin dashboard. Arabic (RTL) and English (LTR).
 
 > **The app runs on the ASP.NET Core backend** (`API_BASE_URL`, see `env/README.md` and `docs/API_INTEGRATION_STATUS.md`). There is no mock data layer: demo data is a backend seed. The server enforces permissions and child-safety rules; the on-device checks only shape the UI.
 

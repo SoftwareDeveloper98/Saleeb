@@ -16,14 +16,14 @@ public sealed class ProfileController : ControllerBase
     [HttpGet("me/profile"), ProducesResponseType(typeof(MyProfileDto), 200)]
     public async Task<MyProfileDto> Me(CancellationToken ct) => await _svc.Me(ct);
 
-    /// <summary>Edits my profile. Students cannot edit account data; they must contact their assigned servant.</summary>
+    /// <summary>Staff edit account fields here. Students edit only their own bio and hobbies through the dedicated bio route.</summary>
     [StudentAbility("self.edit_profile")]
     [HttpPut("me/profile"), ProducesResponseType(typeof(MyProfileDto), 200)]
     public async Task<MyProfileDto> UpdateMe(MyProfileWrite w, CancellationToken ct) => await _svc.UpdateMe(w, ct);
 
-    /// <summary>Updates only the student's own short bio; no other profile fields are writable from this route.</summary>
+    /// <summary>Updates a student's own selected bio statements and hobbies immediately; other account fields remain protected.</summary>
     [HttpPut("me/profile/bio")]
-    public async Task<IActionResult> UpdateStudentBio(StudentBioWrite w, CancellationToken ct) => (await _svc.UpdateStudentBio(w, ct)).ToActionResult();
+    public async Task<IActionResult> UpdateStudentProfile(StudentBioWrite w, CancellationToken ct) => (await _svc.UpdateStudentProfile(w, ct)).ToActionResult();
 
     /// <summary>A student submits a new profile picture for assigned-servant approval.</summary>
     [HttpPost("me/profile/avatar-request")]
@@ -58,7 +58,7 @@ public sealed class ProfileController : ControllerBase
     public async Task<IActionResult> Discard(Guid familyId, CancellationToken ct) => (await _svc.DiscardLayoutDraft(familyId, ct)).ToActionResult();
 }
 
-/// <summary>Friends between students of the same family.</summary>
+/// <summary>Friendships between active members of the same family.</summary>
 [ApiController, Route("api/v1/social"), Authorize, Produces("application/json")]
 public sealed class SocialController : ControllerBase
 {

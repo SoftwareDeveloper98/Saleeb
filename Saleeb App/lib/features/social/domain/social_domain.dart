@@ -3,7 +3,7 @@ import 'package:saleeb_app/core/people/person_info.dart';
 import 'package:saleeb_app/core/result/result.dart';
 import 'package:saleeb_app/features/auth/domain/entities/app_user.dart';
 import 'package:saleeb_app/features/community/domain/feed_domain.dart';
-import 'package:saleeb_app/features/my_account/domain/my_account_core.dart' show FriendRelation;
+import 'package:saleeb_app/features/my_account/domain/my_account_core.dart' show FriendRelation, Talent;
 
 /// Relation between the viewer and the profile owner.
 enum FriendStatus {
@@ -34,14 +34,16 @@ class SocialProfile extends Equatable {
     this.mutualCount = 0,
     this.relation = FriendRelation.notFriends,
     this.pendingAvatar,
+    this.talents = const [],
   });
 
-  /// Number of friends the viewer and the owner have in common (students only).
+  /// Number of friends the viewer and the owner have in common.
   final int mutualCount;
 
   /// Finer than [status]: also tells a rejected or cancelled request.
   final FriendRelation relation;
   final String? pendingAvatar;
+  final List<Talent> talents;
 
   final PersonInfo person;
   final String bio;
@@ -58,7 +60,7 @@ class SocialProfile extends Equatable {
   final bool canChat;
 
   @override
-  List<Object?> get props => [person, bio, status, friendCount, postCount, canViewMedia, photos, videos, posts, mutualCount, relation, pendingAvatar];
+  List<Object?> get props => [person, bio, status, friendCount, postCount, canViewMedia, photos, videos, posts, mutualCount, relation, pendingAvatar, talents];
 }
 
 class FriendRequest extends Equatable {
@@ -91,7 +93,8 @@ class AvatarReviewItem {
 }
 
 abstract interface class SocialRepository {
-  Future<Result<void>> updateStudentBio(AppUser viewer, List<String> phraseIds, {required bool isArabic});
+  /// Students may select their own bio statements and hobbies; no approval is required.
+  Future<Result<void>> updateStudentProfile(AppUser viewer, {required List<String> phraseIds, required List<String> talents, required bool isArabic});
   Future<Result<void>> requestAvatar(AppUser viewer, String avatar);
   Future<Result<List<AvatarReviewItem>>> pendingAvatars(AppUser viewer);
   Future<Result<void>> reviewAvatar(AppUser viewer, String studentId, {required bool approve});
@@ -110,9 +113,9 @@ abstract interface class SocialRepository {
 
   Future<Result<void>> unfriend(AppUser viewer, String userId);
 
-  /// Students the viewer may discover and befriend: SAME family only,
+  /// Active members the viewer may discover and befriend: same family only,
   /// excluding themself, matched by name.
-  Future<Result<List<PersonInfo>>> searchStudents(AppUser viewer, String query);
+  Future<Result<List<PersonInfo>>> searchFamilyMembers(AppUser viewer, String query);
 
   /// Friends in common with [userId]. Empty unless the viewer may see that profile.
   Future<Result<List<PersonInfo>>> mutualFriends(AppUser viewer, String userId);

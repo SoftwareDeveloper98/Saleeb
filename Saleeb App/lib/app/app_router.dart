@@ -21,6 +21,7 @@ import 'package:saleeb_app/features/community/presentation/widgets/feed_video_ti
 import 'package:saleeb_app/features/my_account/domain/my_account_repository.dart' show MyAccountView;
 import 'package:saleeb_app/features/my_account/presentation/edit_account_page.dart';
 import 'package:saleeb_app/features/my_account/presentation/my_account_page.dart';
+import 'package:saleeb_app/features/my_account/presentation/student_profile_preferences_page.dart';
 import 'package:saleeb_app/features/my_account/presentation/profile_layout_admin_page.dart';
 import 'package:saleeb_app/features/community/presentation/pages/community_management_page.dart';
 import 'package:saleeb_app/features/shop/presentation/admin/shop_workspace_page.dart';
@@ -363,6 +364,11 @@ abstract final class AppRouter {
         ),
         GoRoute(path: AppRoutes.bible, redirect: (_, _) => AppRoutes.bibleHome),
         GoRoute(path: AppRoutes.community, redirect: (_, _) => AppRoutes.feed),
+        GoRoute(
+          path: AppRoutes.studentProfilePreferences,
+          redirect: (context, _) => context.me.isStudent ? null : AppRoutes.servantHome,
+          builder: (_, _) => const StudentProfilePreferencesPage(),
+        ),
         GoRoute(
           path: AppRoutes.editProfile,
           redirect: (context, state) => context.me.isStudent ? AppRoutes.studentAccount : null,

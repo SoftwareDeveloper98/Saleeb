@@ -72,7 +72,7 @@ Per family and per mode (regular / hot) there is a free-spins-per-day number. Sp
 
 The student sees spins left (free / extra), and the next free-spin time. The authoritative count is computed from stored spins, not from local counters (🧭 backend: the same calculation server-side so every device agrees).
 
-## 7. Points-based extra spins (الاستفرون) ✅
+## 7. Points-based extra spins (استافرو) ✅
 
 Per family: enabled, points per spin, max extra per day, allowed in regular and/or hot mode; a campaign can override the price. `buyExtraSpin` validates mode, cost, daily cap and balance, deducts, grants one spin and records an `ExtraSpin` (user, family, wheel, campaign, points, spins, time, status, idempotency key). Retrying the same key returns the first purchase and never deducts twice; a failed save refunds the deduction; the balance never goes below zero; a granted extra spin is marked used by exactly one spin. Free spins are consumed before extra spins. The ledger doubles as the PointsTransaction record. 🧭 Backend: deduct + grant + record in one transaction.
 

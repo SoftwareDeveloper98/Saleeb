@@ -6318,7 +6318,7 @@ The predefined comments offered on this item (active categories of its scope wit
 
 ### `POST /api/v1/families/{familyId}/community/interaction/{kind}/{contentId}/comments/predefined`
 
-Posts a predefined comment (text is frozen at send time).
+Posts a predefined comment (text is frozen at send time). Students may optionally mention one accepted friend; the friend receives an in-app notification.
 
 - **Auth:** Bearer token
 - **Parameters:** `familyId` (path, guid, required), `kind` (path, string, required), `contentId` (path, guid, required)
@@ -6332,6 +6332,7 @@ Posts a predefined comment (text is frozen at send time).
 | Field | Type | Required | Notes |
 |---|---|---|---|
 | templateId | guid |  |  |
+| mentionUserId | guid \\| null |  | Optional; must be an accepted friend in the same family |
 
 **`CommentDto`**
 
@@ -8084,7 +8085,7 @@ My profile (name, bio, confession, talents, family/stage/group, friend count).
 
 ### `PUT /api/v1/me/profile`
 
-Edits my profile. For students the family's published layout decides which fields are editable.
+Staff can edit profile fields here. Students cannot edit protected account fields through this endpoint; they use `PUT /api/v1/me/profile/bio` for their own bio and hobbies.
 
 - **Auth:** Bearer token
 - **Request body** (`application/json`): `MyProfileWrite`
@@ -8128,6 +8129,15 @@ Edits my profile. For students the family's published layout decides which field
 
 </details>
 
+### `PUT /api/v1/me/profile/bio`
+
+Updates the authenticated student's own selected bio statements and hobbies immediately. There is no approval queue, and this endpoint cannot change other account fields.
+
+- **Auth:** Bearer token (student only)
+- **Request body** (`application/json`): `{ "phraseIds": ["reading", "music"], "isArabic": false, "talents": ["music", "football"] }`
+- **Validation:** Up to three distinct supported bio phrase IDs; up to 50 hobby values, each up to 80 characters; serialized hobby list up to 2,000 characters. Free-form bio text is not accepted.
+- **Responses:** `200`, `400`, `401`, `403`
+
 ### `GET /api/v1/users/{id}/profile`
 
 Someone's public profile (same family only; admin: anyone).
@@ -8153,6 +8163,9 @@ Someone's public profile (same family only; admin: anyone).
 | relation | string |  |  |
 | mutualCount | integer (int32) |  |  |
 | canChat | boolean |  |  |
+| bioEn | string \\| null |  | English bio when available |
+| pendingAvatar | string \\| null |  | Returned only for the authenticated user's own profile |
+| talents | array of string |  | Selected hobbies |
 
 </details>
 
@@ -9269,6 +9282,8 @@ Shop statistics (shop.analytics_view): product/offer/order counts, currency dist
 </details>
 
 ### `GET /api/v1/social/search`
+
+Finds active members in the caller's family (excluding the caller), across roles.
 
 - **Auth:** Bearer token
 - **Parameters:** `q` (query, string)

@@ -136,7 +136,7 @@ class _Board extends StatelessWidget {
                     ),
                     if (mine != null && next != null)
                       Text(
-                        'فاضل ${ar(next.points - mine.points + 1)} ستافرو',
+                        'فاضل ${ar(next.points - mine.points + 1)} استافرو',
                         style: AppText.caption,
                       ),
                   ],

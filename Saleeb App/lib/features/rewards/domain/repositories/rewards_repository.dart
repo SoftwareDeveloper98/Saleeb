@@ -25,7 +25,7 @@ abstract interface class RewardsRepository {
   /// Refused while a reward still uses the category.
   Future<Result<void>> deleteCategory(AppUser actor, String categoryId);
 
-  /// Spends Stafro. The reward is handed over by a servant at the meeting.
+  /// Spends Stavro. The reward is handed over by a servant at the meeting.
   Future<Result<RedeemReceipt>> redeem({
     required String studentId,
     required String rewardId,

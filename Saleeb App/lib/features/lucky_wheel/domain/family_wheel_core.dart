@@ -36,7 +36,7 @@ class ModeLimit {
   ModeLimit copyWith({bool? enabled, int? freePerDay}) => ModeLimit(enabled: enabled ?? this.enabled, freePerDay: freePerDay ?? this.freePerDay);
 }
 
-/// Extra spins bought with points (الاستفرون).
+/// Extra spins bought with points (استافرو).
 class PointsSpinRules {
   const PointsSpinRules({this.enabled = false, this.pointsPerSpin = 10, this.maxExtraPerDay = 3, this.allowRegular = true, this.allowHot = true});
 

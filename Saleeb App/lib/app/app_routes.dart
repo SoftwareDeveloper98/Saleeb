@@ -29,6 +29,7 @@ abstract final class AppRoutes {
   static const community = '/student/community';
   static const missed = '/student/missed';
   static const editProfile = '/student/edit-profile';
+  static const studentProfilePreferences = '/student/profile-preferences';
   static const rewardConfirm = '/student/shop/confirm';
   static const comingSoon = '/student/soon';
 

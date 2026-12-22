@@ -720,7 +720,7 @@ public class LegacyEngagementTests
         Assert.Equal(HttpStatusCode.OK, (await stu.GetAsync($"{E}/challenges?familyId={_t.FamA}")).StatusCode);
         Assert.Equal(HttpStatusCode.NotFound, (await stu.GetAsync($"{E}/challenges?familyId={_t.FamB}")).StatusCode);
 
-        // achievements list: threshold exposed as stafro, not yet unlocked
+        // achievements list: threshold exposed as Stavro, not yet unlocked
         var achievements = await (await stu.GetAsync($"{E}/achievements")).J();
         var aRow = achievements.EnumerateArray().First(x => x.GetProperty("id").GetGuid() == achId);
         Assert.Equal("نجم الأسبوع", aRow.GetProperty("title").GetString());

@@ -68,7 +68,7 @@ class WheelPrize {
   final String? image;
   final String category;
 
-  /// Points / stafro amount, voucher value, ... (meaning depends on category).
+  /// Points / Stavro amount, voucher value, ... (meaning depends on category).
   final int value;
 
   /// Remaining inventory; `null` means unlimited.

@@ -67,7 +67,7 @@ workspace and custom roles (`lib/core/permissions/`); the device mirror only sha
   personal data. `RemoteAttendanceRepository.recordByQr` forwards the server-signed token to
   `POST attendance/scan` and accepts only server-signed codes (a locally built unsigned payload is
   rejected with `InvalidQrFailure`).
-* The server verifies the signature and age, group scope, duplicates, the late threshold and Stafro
+* The server verifies the signature and age, group scope, duplicates, the late threshold and Stavro
   points; the client maps failures (for example `duplicate_attendance` -> `DuplicateAttendanceFailure`)
   and refreshes the session details after a scan.
 

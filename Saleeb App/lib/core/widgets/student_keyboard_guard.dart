@@ -1,8 +1,7 @@
 import 'package:flutter/material.dart';
 
-/// Prevents student sessions from focusing editable controls, so the software
-/// keyboard cannot open and typed text cannot be entered anywhere in the app.
-/// Touch interaction and semantic actions on non-editable controls still work.
+/// Prevents student sessions from focusing editable controls, including the
+/// selection-based bio and hobby editor. Staff and logged-out flows remain editable.
 class StudentKeyboardGuard extends StatefulWidget {
   const StudentKeyboardGuard({
     required this.isStudent,

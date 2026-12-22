@@ -68,7 +68,7 @@ class CurrencyIcon extends StatelessWidget {
   }
 }
 
-/// "icon 100 استفرون" in the family's own format.
+/// "icon 100 استافرو" in the family's own format.
 class CurrencyAmount extends StatelessWidget {
   const CurrencyAmount(this.currency, this.amount, {this.style, this.size = 18, this.signed = false, this.color, super.key});
 
@@ -146,7 +146,7 @@ class _FamilyCurrencyChipState extends State<FamilyCurrencyChip> {
 
   @override
   Widget build(BuildContext context) {
-    final c = _currency ?? const ShopCurrency(nameAr: 'ستافرو', nameEn: 'Stafro');
+    final c = _currency ?? const ShopCurrency(nameAr: 'استافرو', nameEn: 'Stavro');
     final style = (widget.large ? AppText.h2 : AppText.chip).copyWith(fontWeight: FontWeight.w800);
     final ar = context.l10n.isArabic;
     return Material(
