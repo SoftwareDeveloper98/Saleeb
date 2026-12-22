@@ -73,7 +73,7 @@ class _RegisterPageState extends State<RegisterPage> {
   Widget _teamLogo(FootballTeamOption team) {
     final baseUri = Uri.tryParse(AppConfig.apiBaseUrl);
     final logoUri = baseUri == null ? null : team.logoUri(baseUri);
-    final fallback = const Icon(Icons.sports_soccer_rounded, color: AppColors.wine);
+    final fallback = Icon(Icons.sports_soccer_rounded, color: AppColors.wine);
     return Container(
       width: 42,
       height: 42,
