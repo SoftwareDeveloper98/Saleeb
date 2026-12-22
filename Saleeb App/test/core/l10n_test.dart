@@ -20,7 +20,7 @@ void main() {
 
   test('every translation key used in lib/ exists', () {
     final used = RegExp(
-      r"'((?:common|mod|feed|report|block|media|reels|agpeya|chat|state|content|settings|about|profile|staff|shop|events|event|achievements|challenges|challenge|spin|bible|time|role|safety)\.[A-Za-z0-9_.]+)'",
+      r"'((?:common|mod|feed|report|block|media|reels|agpeya|chat|state|content|settings|about|profile|staff|shop|events|event|achievements|challenges|challenge|spin|bible|time|role|safety|community|input)\.[A-Za-z0-9_.]+)'",
     );
     final missing = <String>{};
     for (final f in Directory('lib').listSync(recursive: true).whereType<File>()) {

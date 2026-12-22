@@ -13,6 +13,7 @@ import 'package:saleeb_app/core/widgets/app_snack.dart';
 import 'package:saleeb_app/core/widgets/saleeb_buttons.dart';
 import 'package:saleeb_app/core/dialogs/app_dialogs.dart';
 import 'package:saleeb_app/core/widgets/saleeb_card.dart';
+import 'package:saleeb_app/core/widgets/student_text_entry.dart';
 import 'package:saleeb_app/core/widgets/user_avatar.dart';
 import 'package:saleeb_app/features/community/domain/feed_domain.dart';
 import 'package:saleeb_app/features/community/domain/interaction_core.dart' show ContentKind;
@@ -193,8 +194,6 @@ class PostCard extends StatelessWidget {
                 tooltip: l.t('common.more'),
                 onSelected: onMenu,
                 itemBuilder: (_) => [
-                  PopupMenuItem(value: 'share', child: Text(l.t('common.shareLink'))),
-                  PopupMenuItem(value: 'save', child: Text(l.t('comm.saveToggle'))),
                   if (post.canEdit) PopupMenuItem(value: 'edit', child: Text(l.t('common.edit'))),
                   if (post.canDelete) PopupMenuItem(value: 'delete', child: Text(l.t('common.delete'))),
                   if (!post.canEdit) PopupMenuItem(value: 'report', child: Text(l.t('report.action'))),
@@ -225,16 +224,37 @@ class PostCard extends StatelessWidget {
           Row(
             mainAxisAlignment: MainAxisAlignment.spaceAround,
             children: [
-              ReactionButton(myReaction: post.myReaction, onReact: onReact),
-              TextButton.icon(
-                onPressed: onOpen,
-                icon: Icon(Icons.mode_comment_outlined, size: 18, color: AppColors.textMuted),
-                label: Text(l.t('feed.comment'), style: AppText.chip.copyWith(color: AppColors.textMuted)),
+              StudentInteractionGate(
+                kind: ContentKind.community,
+                action: 'react',
+                child: ReactionButton(myReaction: post.myReaction, onReact: onReact),
               ),
-              TextButton.icon(
-                onPressed: () => onMenu('share'),
-                icon: Icon(Icons.share_outlined, size: 18, color: AppColors.textMuted),
-                label: Text(l.t('common.share'), style: AppText.chip.copyWith(color: AppColors.textMuted)),
+              StudentInteractionGate(
+                kind: ContentKind.community,
+                action: 'comment',
+                child: TextButton.icon(
+                  onPressed: onOpen,
+                  icon: Icon(Icons.mode_comment_outlined, size: 18, color: AppColors.textMuted),
+                  label: Text(l.t('feed.comment'), style: AppText.chip.copyWith(color: AppColors.textMuted)),
+                ),
+              ),
+              StudentInteractionGate(
+                kind: ContentKind.community,
+                action: 'share',
+                child: TextButton.icon(
+                  onPressed: () => onMenu('share'),
+                  icon: Icon(Icons.share_outlined, size: 18, color: AppColors.textMuted),
+                  label: Text(l.t('common.share'), style: AppText.chip.copyWith(color: AppColors.textMuted)),
+                ),
+              ),
+              StudentInteractionGate(
+                kind: ContentKind.community,
+                action: 'save',
+                child: IconButton(
+                  tooltip: l.t('common.save'),
+                  onPressed: () => onMenu('save'),
+                  icon: Icon(Icons.bookmark_border, size: 20, color: AppColors.textMuted),
+                ),
               ),
             ],
           ),
@@ -290,8 +310,11 @@ class _PostComposerState extends State<PostComposer> {
             minLines: 1,
             maxLines: 4,
             maxLength: 1000,
+            enableInteractiveSelection: studentTextSelectionEnabled(context),
+            contextMenuBuilder: studentPasteRestrictedContextMenu(context),
             decoration: InputDecoration(
               hintText: context.t('feed.composeHint'),
+              helperText: context.me.isStudent ? context.t('input.typeYourself') : null,
               border: InputBorder.none,
               counterText: '',
             ),

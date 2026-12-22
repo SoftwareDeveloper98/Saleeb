@@ -231,8 +231,22 @@ class _PolicyPanel extends StatelessWidget {
           return Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              SwitchListTile(contentPadding: EdgeInsets.zero, title: Text(context.t('content.policyRequired')), subtitle: Text(context.t('content.policyHint')), value: p.required, onChanged: canEdit ? (v) => set(p.copyWith(required: v)) : null),
-              if (p.required)
+              if (canEdit)
+                SwitchListTile(
+                  contentPadding: EdgeInsets.zero,
+                  title: Text(context.t('content.policyRequired')),
+                  subtitle: Text(context.t('content.policyHint')),
+                  value: p.required,
+                  onChanged: (v) => set(p.copyWith(required: v)),
+                )
+              else
+                ListTile(
+                  contentPadding: EdgeInsets.zero,
+                  title: Text(context.t('content.policyRequired')),
+                  subtitle: Text(context.t('content.policyHint')),
+                  trailing: Text(context.t(p.required ? 'season.enabled' : 'content.disabled')),
+                ),
+              if (p.required && canEdit)
                 Wrap(
                   spacing: 8,
                   children: [
@@ -240,9 +254,14 @@ class _PolicyPanel extends StatelessWidget {
                       FilterChip(
                         label: Text(context.t(r.labelKey)),
                         selected: p.chain.contains(r.id),
-                        onSelected: !canEdit ? null : (on) => set(p.copyWith(chain: [for (final x in _roles) if (x.id == r.id ? on : p.chain.contains(x.id)) x.id])),
+                        onSelected: (on) => set(p.copyWith(chain: [for (final x in _roles) if (x.id == r.id ? on : p.chain.contains(x.id)) x.id])),
                       ),
                   ],
+                )
+              else if (p.required)
+                Wrap(
+                  spacing: 8,
+                  children: [for (final r in _roles) if (p.chain.contains(r.id)) Pill(context.t(r.labelKey))],
                 ),
             ],
           );

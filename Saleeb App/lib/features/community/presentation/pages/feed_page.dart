@@ -28,7 +28,14 @@ class FeedPage extends StatelessWidget {
     final cubit = context.read<FeedCubit>();
     switch (action) {
       case 'share':
-        await copyLink(context, AppRoutes.post(post.id));
+        final result = await sl<InteractionRepository>().registerShare(context.me, ContentKind.community, post.id);
+        if (!context.mounted) return;
+        final failure = result.failureOrNull;
+        if (failure != null) {
+          showFailure(context, failure);
+        } else {
+          await copyLink(context, AppRoutes.post(post.id));
+        }
       case 'save':
         final r = await sl<InteractionRepository>().toggleSave(context.me, ContentKind.community, post.id);
         if (!context.mounted) return;
@@ -39,7 +46,7 @@ class FeedPage extends StatelessWidget {
           showAppSnack(context, context.t(r.valueOrNull == true ? 'comm.savedNow' : 'comm.unsavedNow'));
         }
       case 'edit':
-        final text = await editTextDialog(context, post.text);
+        final text = await editTextDialog(context, post.text, student: context.me.isStudent);
         if (text == null || !context.mounted) return;
         final f = await cubit.edit(post.id, text);
         if (f != null && context.mounted) showFailure(context, f);
@@ -135,12 +142,20 @@ class FeedPage extends StatelessWidget {
 
 Future<bool> confirmDialog(BuildContext context, String message) => AppDialogs.confirm(context, message: message);
 
-Future<String?> editTextDialog(BuildContext context, String initial) {
+Future<String?> editTextDialog(BuildContext context, String initial, {bool student = false}) {
   final controller = TextEditingController(text: initial);
   return showDialog<String>(
     context: context,
     builder: (ctx) => AlertDialog(
-      content: TextField(controller: controller, maxLines: 5, minLines: 1, maxLength: 1000),
+      content: TextField(
+        controller: controller,
+        maxLines: 5,
+        minLines: 1,
+        maxLength: 1000,
+        enableInteractiveSelection: !student,
+        contextMenuBuilder: student ? (_, _) => const SizedBox.shrink() : null,
+        decoration: InputDecoration(helperText: student ? ctx.t('input.typeYourself') : null),
+      ),
       actions: [
         TextButton(onPressed: () => Navigator.of(ctx).pop(), child: Text(ctx.t('common.cancel'))),
         TextButton(onPressed: () => Navigator.of(ctx).pop(controller.text), child: Text(ctx.t('common.save'))),

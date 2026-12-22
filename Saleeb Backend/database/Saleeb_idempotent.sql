@@ -3881,3 +3881,24 @@ END;
 COMMIT;
 GO
 
+BEGIN TRANSACTION;
+IF NOT EXISTS (
+    SELECT * FROM [__EFMigrationsHistory]
+    WHERE [MigrationId] = N'20261221120000_ContentShareContentLookup'
+)
+BEGIN
+    CREATE INDEX [IX_ContentShares_ContentId] ON [ContentShares] ([ContentId]);
+END;
+
+IF NOT EXISTS (
+    SELECT * FROM [__EFMigrationsHistory]
+    WHERE [MigrationId] = N'20261221120000_ContentShareContentLookup'
+)
+BEGIN
+    INSERT INTO [__EFMigrationsHistory] ([MigrationId], [ProductVersion])
+    VALUES (N'20261221120000_ContentShareContentLookup', N'10.0.16');
+END;
+
+COMMIT;
+GO
+

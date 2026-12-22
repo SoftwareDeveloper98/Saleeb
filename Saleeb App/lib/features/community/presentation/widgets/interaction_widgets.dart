@@ -1,11 +1,15 @@
+import 'dart:async';
+
 import 'package:flutter/material.dart';
 import 'package:saleeb_app/app/injection_container.dart';
 import 'package:saleeb_app/core/constants/app_colors.dart';
 import 'package:saleeb_app/core/l10n/l10n.dart';
+import 'package:saleeb_app/core/permissions/authorization_service.dart';
 import 'package:saleeb_app/core/routing/nav.dart';
 import 'package:saleeb_app/core/theme/app_text_theme.dart';
 import 'package:saleeb_app/core/widgets/app_snack.dart';
 import 'package:saleeb_app/core/widgets/saleeb_buttons.dart';
+import 'package:saleeb_app/features/auth/domain/entities/app_user.dart';
 import 'package:saleeb_app/features/community/domain/interaction_core.dart';
 import 'package:saleeb_app/features/community/domain/interaction_repository.dart';
 import 'package:saleeb_app/features/community/presentation/widgets/post_widgets.dart' show showFailure;
@@ -140,7 +144,7 @@ class _PredefinedCommentSheetState extends State<PredefinedCommentSheet> {
     final sel = _selected;
     return SafeArea(
       child: SizedBox(
-        height: MediaQuery.sizeOf(context).height * 0.9,
+        height: MediaQuery.sizeOf(context).height * 0.72,
         child: Padding(
           padding: const EdgeInsets.fromLTRB(16, 14, 16, 12),
           child: Column(
@@ -223,29 +227,34 @@ class StudentCommentBar extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return InkWell(
-      borderRadius: BorderRadius.circular(24),
-      onTap: () async {
-        if (await showPredefinedCommentSheet(context, kind, contentId)) onPosted();
-      },
-      child: Container(
-        padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
-        decoration: BoxDecoration(color: AppColors.white, borderRadius: BorderRadius.circular(24)),
-        child: Row(
-          children: [
-            Icon(Icons.chat_bubble_outline_rounded, color: AppColors.wine, size: 18),
-            const SizedBox(width: 10),
-            Expanded(child: Text(context.t('comm.chooseComment'), style: AppText.bodyMuted)),
-            Icon(Icons.keyboard_arrow_up_rounded, color: AppColors.wine),
-          ],
+    return StudentInteractionGate(
+      kind: kind,
+      action: 'comment',
+      child: InkWell(
+        borderRadius: BorderRadius.circular(24),
+        onTap: () async {
+          if (await showPredefinedCommentSheet(context, kind, contentId)) onPosted();
+        },
+        child: Container(
+          padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
+          decoration: BoxDecoration(color: AppColors.white, borderRadius: BorderRadius.circular(24)),
+          child: Row(
+            children: [
+              Icon(Icons.chat_bubble_outline_rounded, color: AppColors.wine, size: 18),
+              const SizedBox(width: 10),
+              Expanded(child: Text(context.t('comm.chooseComment'), style: AppText.bodyMuted)),
+              Icon(Icons.keyboard_arrow_up_rounded, color: AppColors.wine),
+            ],
+          ),
         ),
       ),
     );
   }
 }
 
-/// Shows [child] only when the viewer may publish [kind] right now (the
-/// repository answers from the same rule that guards the create call).
+/// Shows [child] only when the viewer may publish [kind] right now.
+/// Staff management permissions are resolved locally for presentation; the
+/// API independently validates the same operation on every create request.
 class PublishGate extends StatefulWidget {
   const PublishGate({required this.kind, required this.child, super.key});
 
@@ -258,12 +267,47 @@ class PublishGate extends StatefulWidget {
 
 class _PublishGateState extends State<PublishGate> {
   late Future<bool> _can;
+  late AuthorizationService _authorization;
+  late Timer _refreshTimer;
+  String? _userId;
+
+  Future<bool> _check() {
+    final me = context.me;
+    _userId = me.id;
+    if (me.isStudent) return sl<InteractionRepository>().canPublish(me, widget.kind);
+    final action = widget.kind == ContentKind.reel ? 'reels_create' : 'create';
+    return Future<bool>.value(
+      sl<AuthorizationService>().can(me, 'community', action, familyId: me.familyId),
+    );
+  }
 
   @override
   void initState() {
     super.initState();
-    final me = context.me;
-    _can = Future<bool>.delayed(Duration.zero, () => sl<InteractionRepository>().canPublish(me, widget.kind));
+    _authorization = sl<AuthorizationService>();
+    _authorization.addListener(_onPermissionUpdate);
+    _can = _check();
+    _refreshTimer = Timer.periodic(const Duration(seconds: 10), (_) {
+      if (mounted) setState(() => _can = _check());
+    });
+  }
+
+  void _onPermissionUpdate() {
+    if (!mounted) return;
+    setState(() => _can = _check());
+  }
+
+  @override
+  void didUpdateWidget(covariant PublishGate oldWidget) {
+    super.didUpdateWidget(oldWidget);
+    if (oldWidget.kind != widget.kind || _userId != context.me.id) _can = _check();
+  }
+
+  @override
+  void dispose() {
+    _refreshTimer.cancel();
+    _authorization.removeListener(_onPermissionUpdate);
+    super.dispose();
   }
 
   @override
@@ -271,4 +315,64 @@ class _PublishGateState extends State<PublishGate> {
     future: _can,
     builder: (context, snap) => snap.data == true ? widget.child : const SizedBox.shrink(),
   );
+}
+
+/// Student interaction switches control only the student actions the API gates.
+/// The settings read fails closed; staff are not subject to these family
+/// interaction switches and get their controls immediately.
+class StudentInteractionGate extends StatefulWidget {
+  const StudentInteractionGate({required this.kind, required this.action, required this.child, super.key});
+
+  final ContentKind kind;
+  final String action;
+  final Widget child;
+
+  @override
+  State<StudentInteractionGate> createState() => _StudentInteractionGateState();
+}
+
+class _StudentInteractionGateState extends State<StudentInteractionGate> {
+  late Future<bool> _allowed;
+  late Timer _refreshTimer;
+  String? _userId;
+
+  Future<bool> _check() async {
+    final viewer = context.me;
+    _userId = viewer.id;
+    if (!viewer.isStudent) return true;
+    final settings = await sl<InteractionRepository>().settings(viewer, familyId: viewer.familyId);
+    return settings.valueOrNull?.allows(widget.kind, widget.action) == true;
+  }
+
+  @override
+  void initState() {
+    super.initState();
+    _allowed = _check();
+    _refreshTimer = Timer.periodic(const Duration(seconds: 10), (_) {
+      if (mounted && context.me.isStudent) setState(() => _allowed = _check());
+    });
+  }
+
+  @override
+  void didUpdateWidget(covariant StudentInteractionGate oldWidget) {
+    super.didUpdateWidget(oldWidget);
+    if (oldWidget.kind != widget.kind || oldWidget.action != widget.action || _userId != context.me.id) {
+      _allowed = _check();
+    }
+  }
+
+  @override
+  void dispose() {
+    _refreshTimer.cancel();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    if (!context.me.isStudent) return widget.child;
+    return FutureBuilder<bool>(
+      future: _allowed,
+      builder: (context, snapshot) => snapshot.data == true ? widget.child : const SizedBox.shrink(),
+    );
+  }
 }

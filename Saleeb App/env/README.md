@@ -1,14 +1,14 @@
 # Environment files
 
-Every file is passed to Flutter with `--dart-define-from-file`. They hold **only non-secret settings** (flavor, URLs). Never put passwords, keys or tokens in them. The app has one flavor, **production**; these files only choose which API it talks to.
+Every `*.json` file below is a JSON object passed to Flutter with `--dart-define-from-file` (Flutter does not parse shell-style `.env` assignments). They hold **only non-secret settings** (flavor, URLs). Never put passwords, keys or tokens in them. The app has one flavor, **production**; these files only choose which API it talks to.
 
 | File | API | Device |
 |---|---|---|
-| `production.emulator.env` | API on this PC (`:5299`, SQL Server `.` → `OsretSaleeb`) | Android emulator (`10.0.2.2`) |
-| `production.local.env` | same as above (kept for existing run configurations) | Android emulator |
+| `production.emulator.json` | API on this PC (`:5299`, SQL Server `.` → `OsretSaleeb`) | Android emulator (`10.0.2.2`) |
+| `production.local.json` | same as above (kept for existing run configurations) | Android emulator |
 | `production.localhost.json` | API on this PC (`:5299`) | Chrome / Web on `http://localhost:8080` |
-| `production.device.env` | API on this PC over the LAN (`--urls http://0.0.0.0:5299`) | real phone (same Wi-Fi) |
-| `production.release.env` | deployed API (Hostinger, https) | release build |
+| `production.device.json` | API on this PC over the LAN (`--urls http://0.0.0.0:5299`) | real phone (same Wi-Fi) |
+| `production.release.json` | deployed API (Hostinger, https) | release build |
 | `production.json` | template: replace the host in `API_BASE_URL` | deployed build |
 
 Keys: `APP_FLAVOR` (always `production`), `API_BASE_URL` (ends with `/api/v1/`), `WEB_BASE_URL`, `WEB_HOST`.
@@ -49,9 +49,9 @@ Requirements: SQL Server (Developer/Express) installed as the **default instance
 ## 2. Run the app
 VS Code: `.vscode/launch.json` contains the configurations (source copy: `env/vscode-launch.json`). Android Studio: shared run configurations in `.idea/runConfigurations/` ("Production Web - local SQL Server (8080)", "Production Android Emulator - local SQL Server"). Or from a terminal:
 ```cmd
-flutter run -t lib/main_production.dart --dart-define-from-file=env/production.emulator.env
+flutter run -t lib/main_production.dart --dart-define-from-file=env/production.emulator.json
 flutter run -d chrome --web-port 8080 -t lib/main_production.dart --dart-define-from-file=env/production.localhost.json
-flutter run -t lib/main_production.dart --dart-define-from-file=env/production.device.env
+flutter run -t lib/main_production.dart --dart-define-from-file=env/production.device.json
 ```
 Plain `flutter run` (default `main.dart`, also production) without a `--dart-define-from-file` stops at startup with `API_BASE_URL is required` (the log shows `[ENV] flavor=production api=(none)`). On start the console prints `[ENV] flavor=production api=...` and then `[API] .../health/ready -> 200 Healthy`; `unreachable` means the API is not running, the URL/IP is wrong or the port is blocked.
 
@@ -70,7 +70,7 @@ flutter build web --release -t lib/main_production.dart --dart-define-from-file=
 python -m http.server 8080 --directory build\web
 ```
 
-Open `http://localhost:8080` (keep port 8080: it is the only CORS origin the local API allows). Python's static server has no SPA rewrite, so refresh deep links from the root URL. For a real release build against a deployed API, use `env/production.release.env` with an `https://` `API_BASE_URL`; on a public server keep `Seed__DemoData` off.
+Open `http://localhost:8080` (keep port 8080: it is the only CORS origin the local API allows). Python's static server has no SPA rewrite, so refresh deep links from the root URL. For a real release build against a deployed API, set the real API and web domains in `env/production.release.json`, then run the fail-closed checks in [docs/RELEASE_READINESS.md](../docs/RELEASE_READINESS.md). Do not build for publication while that file or the platform association metadata contains placeholders. On a public server keep `Seed__DemoData` off.
 
 ## 4. Current status (read this)
 - **There is no mock layer.** Every repository registered in `lib/app/injection_container.dart` is a `Remote*` implementation that talks to this API; a failed call shows a `Failure` state instead of local data.

@@ -2,6 +2,7 @@ import 'package:dio/dio.dart';
 import 'package:saleeb_app/core/error/failures.dart';
 import 'package:saleeb_app/core/network/api_error.dart';
 import 'package:saleeb_app/core/result/result.dart';
+import 'package:saleeb_app/core/performance/request_deduper.dart';
 import 'package:saleeb_app/features/home/domain/entities/student_home.dart';
 import 'package:saleeb_app/features/home/domain/repositories/home_repository.dart';
 
@@ -12,18 +13,30 @@ import 'package:saleeb_app/features/home/domain/repositories/home_repository.dar
 /// announcement or trip source, so those stay empty here (the screen shows its
 /// "no verse today" state) instead of being filled with sample text.
 class RemoteHomeRepository implements HomeRepository {
-  RemoteHomeRepository(this._dio, {required this._familyId, required this._displayName});
+  RemoteHomeRepository(
+    this._dio, {
+    required this._familyId,
+    required this._displayName,
+    RequestDeduper? deduper,
+  }) : _deduper = deduper;
 
   final Dio _dio;
   final String? Function() _familyId;
   final String Function() _displayName;
+  final RequestDeduper? _deduper;
 
   @override
   Future<Result<StudentHomeData>> getStudentHome(String studentId) async {
     final fam = _familyId();
     if (fam == null) return const Result.err(NotFoundFailure('family'));
+    final deduper = _deduper;
+    if (deduper == null) return _load(fam);
+    return deduper.run('home.me.$fam.$studentId', () => _load(fam));
+  }
+
+  Future<Result<StudentHomeData>> _load(String familyId) async {
     try {
-      final d = (await _dio.get<Map<String, dynamic>>('families/$fam/home/me')).data!;
+      final d = (await _dio.get<Map<String, dynamic>>('families/$familyId/home/me')).data!;
       final events = (d['upcomingEvents'] as List? ?? const []);
       final first = events.isEmpty ? null : (events.first as Map).cast<String, dynamic>();
       return Result.ok(StudentHomeData(

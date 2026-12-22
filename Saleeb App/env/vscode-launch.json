@@ -18,7 +18,7 @@
       "type": "dart",
       "program": "lib/main_production.dart",
       "args": [
-        "--dart-define-from-file=env/production.emulator.env"
+        "--dart-define-from-file=env/production.emulator.json"
       ]
     },
     {
@@ -27,7 +27,7 @@
       "type": "dart",
       "program": "lib/main_production.dart",
       "args": [
-        "--dart-define-from-file=env/production.device.env"
+        "--dart-define-from-file=env/production.device.json"
       ]
     },
     {
@@ -37,7 +37,7 @@
       "flutterMode": "release",
       "program": "lib/main_production.dart",
       "args": [
-        "--dart-define-from-file=env/production.release.env"
+        "--dart-define-from-file=env/production.release.json"
       ]
     }
   ]

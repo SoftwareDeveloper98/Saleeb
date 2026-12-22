@@ -1,8 +1,8 @@
 import 'dart:convert';
 
-/// Makes log payloads safe to print: credentials and tokens are replaced with
-/// [mask] and long values are truncated (1000 characters by default, like the
-/// template's logging interceptor).
+/// Makes log payloads safer to print: credentials, tokens and signed QR
+/// payloads are replaced with [mask], and long values are truncated (1000
+/// characters by default, like the template's logging interceptor).
 abstract final class LogRedactor {
   LogRedactor._();
 
@@ -23,6 +23,8 @@ abstract final class LogRedactor {
     'refreshtoken',
     'accesstoken',
     'idtoken',
+    'qrpayload',
+    'qrtoken',
     'token',
     'secret',
     'clientsecret',
@@ -186,7 +188,7 @@ abstract final class LogRedactor {
     safe = safe.replaceAllMapped(
       RegExp(
         r'''("(?:password|currentPassword|newPassword|confirmPassword|'''
-        r'''temporaryPassword|refreshToken|accessToken|idToken|token|'''
+        r'''temporaryPassword|refreshToken|accessToken|idToken|qrPayload|qrToken|token|'''
         r'''secret|clientSecret|apiKey|authorization|cookie|setCookie|'''
         r'''proxyAuthorization|xApiKey|nationalId|email|phone|phoneNumber|'''
         r'''mobile|mobilePhone)"\s*:\s*)"[^"]*"''',

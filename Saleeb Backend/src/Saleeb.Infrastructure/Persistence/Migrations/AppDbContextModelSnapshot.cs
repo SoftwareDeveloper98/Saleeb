@@ -1438,6 +1438,8 @@ namespace Saleeb.Infrastructure.Persistence.Migrations
 
                     b.HasIndex("Kind", "ContentId");
 
+                    b.HasIndex("ContentId");
+
                     b.ToTable("ContentShares");
                 });
 

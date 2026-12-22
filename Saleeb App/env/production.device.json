@@ -1,0 +1,6 @@
+{
+  "APP_FLAVOR": "production",
+  "API_BASE_URL": "http://192.168.1.50:5299/api/v1/",
+  "WEB_BASE_URL": "https://saleeb.app",
+  "WEB_HOST": "saleeb.app"
+}

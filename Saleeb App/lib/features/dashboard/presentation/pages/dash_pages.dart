@@ -105,7 +105,6 @@ class DashOverviewPage extends StatelessWidget {
     return _Load<DashboardSummary>(
       load: () => sl<DashboardRepository>().summary(me),
       builder: (context, s) {
-        final isAdmin = me.role == UserRole.admin;
         final season = context.watch<SeasonCubit>().state;
         final chart = [for (final x in s.sessions.take(6).toList().reversed) MapEntry('${x.at.day}/${x.at.month}', (x.rate * 100).round())];
         return _Page(
@@ -114,14 +113,14 @@ class DashOverviewPage extends StatelessWidget {
           children: [
             AutoGrid(
               children: [
-                StatCard(icon: Icons.groups_outlined, label: context.t(me.role == UserRole.servant ? 'dash.s.myStudents' : 'dash.s.students'), value: ar(s.students), onTap: () => context.go(DashRoutes.users)),
-                if (s.servants != null) StatCard(icon: Icons.volunteer_activism_outlined, label: context.t('dash.s.servants'), value: ar(s.servants!)),
-                if (s.families != null) StatCard(icon: Icons.family_restroom, label: context.t('dash.s.families'), value: ar(s.families!), onTap: () => context.go(DashRoutes.families)),
-                if (s.classes != null) StatCard(icon: Icons.class_outlined, label: context.t('dash.s.classes'), value: ar(s.classes!), onTap: () => context.go(DashRoutes.classes)),
-                StatCard(icon: Icons.fact_check_outlined, label: context.t('dash.s.attendance'), value: _pct(s.attendanceRate), onTap: Rbac.has(me, Permission.viewAttendanceReports) ? () => context.go(DashRoutes.attendance) : null),
+                if (Rbac.has(me, Permission.viewStudents)) StatCard(icon: Icons.groups_outlined, label: context.t(me.role == UserRole.servant ? 'dash.s.myStudents' : 'dash.s.students'), value: ar(s.students), onTap: () => context.go(DashRoutes.users)),
+                if (s.servants != null && Rbac.has(me, Permission.manageStaff)) StatCard(icon: Icons.volunteer_activism_outlined, label: context.t('dash.s.servants'), value: ar(s.servants!)),
+                if (s.families != null && Rbac.has(me, Permission.manageFamilyMembers)) StatCard(icon: Icons.family_restroom, label: context.t('dash.s.families'), value: ar(s.families!), onTap: () => context.go(DashRoutes.families)),
+                if (s.classes != null && Rbac.has(me, Permission.manageClasses)) StatCard(icon: Icons.class_outlined, label: context.t('dash.s.classes'), value: ar(s.classes!), onTap: () => context.go(DashRoutes.classes)),
+                if (Rbac.has(me, Permission.viewAttendanceReports)) StatCard(icon: Icons.fact_check_outlined, label: context.t('dash.s.attendance'), value: _pct(s.attendanceRate), onTap: () => context.go(DashRoutes.attendance)),
                 StatCard(icon: Icons.stars_rounded, label: context.t('dash.s.points'), value: ar(s.pointsTotal)),
-                if (isAdmin) _WheelStat(),
-                if (isAdmin) StatCard(icon: Icons.palette_outlined, label: context.t('dash.s.season'), value: season.season == null ? '—' : (context.isArabic ? season.season!.nameAr : season.season!.nameEn), onTap: () => context.go(DashRoutes.seasons)),
+                if (Rbac.has(me, Permission.manageWheel)) _WheelStat(),
+                if (Rbac.has(me, Permission.manageSeasons)) StatCard(icon: Icons.palette_outlined, label: context.t('dash.s.season'), value: season.season == null ? '—' : (context.isArabic ? season.season!.nameAr : season.season!.nameEn), onTap: () => context.go(DashRoutes.seasons)),
               ],
             ),
             const SizedBox(height: 16),
@@ -143,10 +142,11 @@ class DashOverviewPage extends StatelessWidget {
                   const SizedBox(height: 12),
                   Panel(title: context.t('dash.p.top'), child: BarList(entries: s.topStudents, maxRows: 5)),
                   const SizedBox(height: 12),
-                  Panel(
-                    title: context.t('dash.p.recent'),
-                    child: Column(children: [for (final p in s.recentStudents) ListTile(dense: true, contentPadding: EdgeInsets.zero, leading: const Icon(Icons.person_add_alt_1_outlined), title: Text(p.name), subtitle: Text(p.subtitle), onTap: Rbac.has(me, Permission.viewStudents) ? () => context.push(AppRoutes.staffStudent(p.id)) : null)]),
-                  ),
+                  if (Rbac.has(me, Permission.viewStudents))
+                    Panel(
+                      title: context.t('dash.p.recent'),
+                      child: Column(children: [for (final p in s.recentStudents) ListTile(dense: true, contentPadding: EdgeInsets.zero, leading: const Icon(Icons.person_add_alt_1_outlined), title: Text(p.name), subtitle: Text(p.subtitle), onTap: () => context.push(AppRoutes.staffStudent(p.id)))]),
+                    ),
                 ];
                 return wide
                     ? Row(crossAxisAlignment: CrossAxisAlignment.start, children: [Expanded(flex: 3, child: Column(children: left)), const SizedBox(width: 12), Expanded(flex: 2, child: Column(children: right))])
@@ -545,15 +545,17 @@ class DashAppSettingsPage extends StatelessWidget {
     final me = context.me;
     final wheelRepo = sl<WheelRepository>();
     final seasons = context.watch<SeasonCubit>();
+    final canManageWheel = Rbac.has(me, Permission.manageWheel);
+    final canManageSeasons = Rbac.has(me, Permission.manageSeasons);
     return _Page(
       title: context.t('dash.m.app'),
       subtitle: context.t('dash.appHint'),
       children: [
-        Panel(
+        if (canManageWheel || canManageSeasons) Panel(
           title: context.t('dash.features'),
           child: Column(
             children: [
-              _Load<WheelSettings>(
+              if (canManageWheel) _Load<WheelSettings>(
                 load: wheelRepo.settings,
                 builder: (context, ws) => StatefulBuilder(
                   builder: (context, set) => SwitchListTile(
@@ -574,19 +576,19 @@ class DashAppSettingsPage extends StatelessWidget {
                   ),
                 ),
               ),
-              SwitchListTile(
+              if (canManageSeasons) SwitchListTile(
                 contentPadding: EdgeInsets.zero,
                 title: Text(context.t('season.auto')),
                 subtitle: Text(context.t('season.autoHint')),
                 value: seasons.state.catalog.settings.autoEnabled,
-                onChanged: Rbac.has(me, Permission.manageSeasons) ? (v) async => seasons.setAuto(me, v) : null,
+                onChanged: (v) async => seasons.setAuto(me, v),
               ),
-              SwitchListTile(
+              if (canManageSeasons) SwitchListTile(
                 contentPadding: EdgeInsets.zero,
                 title: Text(context.t('season.effects')),
                 subtitle: Text(context.t('season.effectsHint')),
                 value: seasons.state.catalog.settings.effectsEnabled,
-                onChanged: Rbac.has(me, Permission.manageSeasons) ? (v) async => seasons.saveSettings(me, seasons.state.catalog.settings.copyWith(effectsEnabled: v)) : null,
+                onChanged: (v) async => seasons.saveSettings(me, seasons.state.catalog.settings.copyWith(effectsEnabled: v)),
               ),
             ],
           ),

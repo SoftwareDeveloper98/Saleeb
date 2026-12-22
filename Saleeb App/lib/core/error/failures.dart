@@ -36,6 +36,13 @@ final class UnauthorizedFailure extends Failure {
   const UnauthorizedFailure();
 }
 
+/// The server explicitly denied an interaction because it is disabled by
+/// family policy. This remains an authorization failure; it is only surfaced
+/// with a more helpful localized explanation.
+final class InteractionDisabledFailure extends Failure {
+  const InteractionDisabledFailure();
+}
+
 /// A requested resource does not exist.
 final class NotFoundFailure extends Failure {
   const NotFoundFailure([this.what]);

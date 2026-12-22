@@ -14,6 +14,7 @@ import 'package:saleeb_app/core/theme/app_text_theme.dart';
 import 'package:saleeb_app/core/widgets/animations.dart';
 import 'package:saleeb_app/core/widgets/app_snack.dart';
 import 'package:saleeb_app/core/widgets/saleeb_buttons.dart';
+import 'package:saleeb_app/core/widgets/student_text_entry.dart';
 import 'package:saleeb_app/core/widgets/saleeb_card.dart';
 import 'package:saleeb_app/core/widgets/saleeb_header.dart';
 import 'package:saleeb_app/core/widgets/user_avatar.dart';
@@ -416,8 +417,11 @@ class _ChatRoomPageState extends State<ChatRoomPage> {
                       controller: _text,
                       maxLength: 500,
                       onSubmitted: (_) => _send(),
+                      enableInteractiveSelection: studentTextSelectionEnabled(context),
+                      contextMenuBuilder: studentPasteRestrictedContextMenu(context),
                       decoration: InputDecoration(
                         hintText: context.t('chat.typeMessage'),
+                        helperText: context.me.isStudent ? context.t('input.typeYourself') : null,
                         counterText: '',
                         filled: true,
                         fillColor: AppColors.white,

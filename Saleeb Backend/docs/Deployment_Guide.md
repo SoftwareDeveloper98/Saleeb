@@ -68,7 +68,7 @@ ASP.NET maps `Section__Key` to `Section:Key`. Arrays use an index (`Cors__Allowe
 
 ## 4. Database & migrations
 
-The model is shipped as 24 EF Core migrations (`src/Saleeb.Infrastructure/Persistence/Migrations`, latest `20261219040535_LegacyEngagement`) plus an idempotent script (`database/Saleeb_idempotent.sql`, all migrations). `database/001_InitialCreate.sql` is kept only as the original baseline.
+The model is shipped as 25 EF Core migrations (`src/Saleeb.Infrastructure/Persistence/Migrations`, latest `20261221120000_ContentShareContentLookup`) plus an idempotent script (`database/Saleeb_idempotent.sql`, all migrations). The latest migration adds a `ContentId` lookup index used by content-share count queries. `database/001_InitialCreate.sql` is kept only as the original baseline.
 
 * **Auto (Development / local production preview):** `Database__ApplyMigrationsOnStartup=true`.
 * **Manual with the EF tool (Production):**

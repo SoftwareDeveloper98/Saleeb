@@ -8,9 +8,9 @@ This guide describes how `Saleeb App` (`saleeb_app`) talks to the ASP.NET Core A
 
 | Environment | Command / profile |
 |---|---|
-| Local API (Visual Studio F5 / `dotnet run`), Android emulator | `flutter run -t lib/main_production.dart --dart-define-from-file=env/production.emulator.env` (`http://10.0.2.2:5299/api/v1/`) |
+| Local API (Visual Studio F5 / `dotnet run`), Android emulator | `flutter run -t lib/main_production.dart --dart-define-from-file=env/production.emulator.json` (`http://10.0.2.2:5299/api/v1/`) |
 | Local API, Chrome | `flutter run -d chrome --web-port 8080 -t lib/main_production.dart --dart-define-from-file=env/production.localhost.json` (`http://localhost:5299/api/v1/`) |
-| Local API (`--urls http://0.0.0.0:5299`), real phone | `flutter run -t lib/main_production.dart --dart-define-from-file=env/production.device.env` (`http://<PC-LAN-IP>:5299/api/v1/`) |
+| Local API (`--urls http://0.0.0.0:5299`), real phone | `flutter run -t lib/main_production.dart --dart-define-from-file=env/production.device.json` (`http://<PC-LAN-IP>:5299/api/v1/`) |
 | **Production** | `flutter build apk --release -t lib/main_production.dart --dart-define=API_BASE_URL=https://api.example.com/api/v1/` |
 
 Always end the base URL with `/` so Dio joins relative paths correctly (`auth/login`, `families/{id}`…). Use a real HTTPS host for deployed builds. The app has one flavor (production); the former testing flavor was removed. The `USE_MOCK_DATA=false` entries still present in `Saleeb App/env/*.env` are historical and ignored by the app. The server must list the web origin in `Cors__AllowedOrigins` for the Flutter **Web/PWA** build (mobile apps are not subject to CORS).

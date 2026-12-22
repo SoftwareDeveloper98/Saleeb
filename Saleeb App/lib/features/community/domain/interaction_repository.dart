@@ -68,6 +68,9 @@ abstract interface class InteractionRepository {
   Future<Result<InteractionSettings>> settings(AppUser viewer, {String? familyId});
   Future<Result<void>> saveSettings(AppUser actor, InteractionSettings settings);
 
+  /// Records the caller's share before the app opens/copies the share link.
+  Future<Result<void>> registerShare(AppUser viewer, ContentKind kind, String contentId);
+
   /// The reactions [viewer] may pick on [kind] (active ones, in order).
   Future<Result<List<ReactionDef>>> reactionCatalog(AppUser viewer, ContentKind kind);
 

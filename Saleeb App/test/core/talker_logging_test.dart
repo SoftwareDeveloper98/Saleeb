@@ -19,6 +19,7 @@ void main() {
     provider.log(
       app_log.LogLevel.info,
       '{"password":"private-pass", "accessToken":"private-token", '
+      '"qrPayload":"private-qr-payload", '
       '"nationalId":"12345678901234", "email":"person@example.test", '
       '"phone":"01012345678"}',
     );
@@ -26,6 +27,7 @@ void main() {
     final history = TalkerService.instance.history.text();
     expect(history, isNot(contains('private-pass')));
     expect(history, isNot(contains('private-token')));
+    expect(history, isNot(contains('private-qr-payload')));
     expect(history, isNot(contains('12345678901234')));
     expect(history, isNot(contains('person@example.test')));
     expect(history, isNot(contains('01012345678')));

@@ -150,6 +150,11 @@ Widget failureView(BuildContext context, Failure? f, VoidCallback onRetry) {
       'state.unauthorized',
       'state.unauthorizedMsg',
     ),
+    InteractionDisabledFailure() => (
+      Icons.lock_outline_rounded,
+      'state.unauthorized',
+      'community.interactionDisabled',
+    ),
     NotFoundFailure() => (
       Icons.search_off_rounded,
       'state.notFound',
@@ -171,7 +176,7 @@ Widget failureView(BuildContext context, Failure? f, VoidCallback onRetry) {
     icon: icon,
     title: context.t(titleKey),
     message: context.t(msgKey),
-    actionLabel: f is UnauthorizedFailure || f is ApiUnsupportedFailure ? null : context.t('common.retry'),
-    onAction: f is UnauthorizedFailure || f is ApiUnsupportedFailure ? null : onRetry,
+    actionLabel: f is UnauthorizedFailure || f is InteractionDisabledFailure || f is ApiUnsupportedFailure ? null : context.t('common.retry'),
+    onAction: f is UnauthorizedFailure || f is InteractionDisabledFailure || f is ApiUnsupportedFailure ? null : onRetry,
   );
 }

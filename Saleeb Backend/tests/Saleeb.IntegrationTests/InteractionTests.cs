@@ -106,11 +106,17 @@ public class InteractionTests
         var (sid, phone) = _t.NewUser(Roles.Student, _t.FamA, _t.GroupA1);
         var sec = await _t.ClientAsync(_t.SecA); var stu = await _t.ClientAsync(phone: phone);
         Assert.Equal(HttpStatusCode.Forbidden, (await stu.GetAsync($"{C}/publish-state")).StatusCode);
+        var ownState = await (await stu.GetAsync($"{C}/publish-self")).J();
+        Assert.False(ownState.GetProperty("community").GetBoolean());
+        Assert.False(ownState.GetProperty("reels").GetBoolean());
         Assert.Equal(HttpStatusCode.Forbidden, (await stu.PostAsJsonAsync($"{C}/posts", new { text = "x" })).StatusCode);
         // family default: yes for community -> the student may post
         var before = await (await sec.GetAsync($"{C}/publish-default")).J();
         Assert.Equal(HttpStatusCode.NoContent, (await sec.PutAsJsonAsync($"{C}/publish-default", new { community = true })).StatusCode);
         Assert.Equal(HttpStatusCode.Created, (await stu.PostAsJsonAsync($"{C}/posts", new { text = "allowed by default" })).StatusCode);
+        ownState = await (await stu.GetAsync($"{C}/publish-self")).J();
+        Assert.True(ownState.GetProperty("community").GetBoolean());
+        Assert.False(ownState.GetProperty("reels").GetBoolean());
         var state = (await (await sec.GetAsync($"{C}/publish-state")).J()).EnumerateArray().First(x => x.GetProperty("studentId").GetGuid() == sid);
         Assert.True(state.GetProperty("community").GetBoolean()); Assert.False(state.GetProperty("reels").GetBoolean()); Assert.False(state.GetProperty("explicit").GetBoolean());
         // an own "no" beats the default; only the touched switch changes
@@ -151,6 +157,16 @@ public class InteractionTests
         var photoResponse = await student.PostAsJsonAsync($"{C}/posts", new { text = "Photo reel", mediaUrl = "https://cdn.test/a.jpg", kind = "photo" });
         Assert.Equal(HttpStatusCode.Created, photoResponse.StatusCode);
         var photoId = (await photoResponse.J()).GetProperty("id").GetGuid();
+
+        // Sharing is a separate family switch from publishing. Preserve the
+        // server-side 403 and return a stable machine-readable reason to clients.
+        await sec.PutAsJsonAsync($"{C}/interaction/settings", new { reelsShare = false });
+        var disabledShare = await student.PostAsync($"{C}/interaction/reel/{videoId}/share", null);
+        Assert.Equal(HttpStatusCode.Forbidden, disabledShare.StatusCode);
+        Assert.Equal("interaction_disabled", (await disabledShare.J()).GetProperty("code").GetString());
+        await sec.PutAsJsonAsync($"{C}/interaction/settings", new { reelsShare = true });
+        Assert.Equal(HttpStatusCode.OK, (await student.PostAsync($"{C}/interaction/reel/{videoId}/share", null)).StatusCode);
+
         Assert.Equal(HttpStatusCode.Forbidden, (await student.PostAsJsonAsync($"{C}/posts", new { text = "community text" })).StatusCode);
 
         // The `reel` alias returns both supported media kinds on one DB-paged stream,

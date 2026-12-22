@@ -155,7 +155,10 @@ class _IntroAudiencePageState extends State<IntroAudiencePage> {
                       runSpacing: 4,
                       children: [
                         for (final r in _audienceRoles)
-                          FilterChip(label: Text(context.t('content.only.$r')), selected: c.roles.contains(r), onSelected: !canTarget ? null : (on) => _save(cfg, c.copyWith(roles: on ? [...c.roles, r] : [...c.roles]..remove(r)))),
+                          if (canTarget)
+                            FilterChip(label: Text(context.t('content.only.$r')), selected: c.roles.contains(r), onSelected: (on) => _save(cfg, c.copyWith(roles: on ? [...c.roles, r] : [...c.roles]..remove(r))))
+                          else if (c.roles.contains(r))
+                            Pill(context.t('content.only.$r')),
                       ],
                     ),
                     if (groups.isNotEmpty) ...[
@@ -165,7 +168,10 @@ class _IntroAudiencePageState extends State<IntroAudiencePage> {
                         runSpacing: 4,
                         children: [
                           for (final g in groups)
-                            FilterChip(label: Text(g.name), selected: c.groupIds.contains(g.id), onSelected: !canTarget ? null : (on) => _save(cfg, c.copyWith(groupIds: on ? [...c.groupIds, g.id] : [...c.groupIds]..remove(g.id)))),
+                            if (canTarget)
+                              FilterChip(label: Text(g.name), selected: c.groupIds.contains(g.id), onSelected: (on) => _save(cfg, c.copyWith(groupIds: on ? [...c.groupIds, g.id] : [...c.groupIds]..remove(g.id))))
+                            else if (c.groupIds.contains(g.id))
+                              Pill(g.name),
                         ],
                       ),
                     ],
