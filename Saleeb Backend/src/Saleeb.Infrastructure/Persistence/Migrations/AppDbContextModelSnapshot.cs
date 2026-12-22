@@ -2631,6 +2631,10 @@ namespace Saleeb.Infrastructure.Persistence.Migrations
                     b.Property<string>("BodyEn")
                         .HasColumnType("nvarchar(max)");
 
+                    b.Property<string>("DeduplicationKey")
+                        .HasMaxLength(160)
+                        .HasColumnType("nvarchar(160)");
+
                     b.Property<DateTime>("CreatedAt")
                         .HasColumnType("datetime2");
 
@@ -2673,6 +2677,10 @@ namespace Saleeb.Infrastructure.Persistence.Migrations
                     b.HasKey("Id");
 
                     b.HasIndex("UserId", "CreatedAt");
+
+                    b.HasIndex("UserId", "DeduplicationKey")
+                        .IsUnique()
+                        .HasFilter("[DeduplicationKey] IS NOT NULL");
 
                     b.ToTable("Notifications");
                 });
@@ -4110,6 +4118,63 @@ namespace Saleeb.Infrastructure.Persistence.Migrations
                     b.ToTable("TourProgress");
                 });
 
+            modelBuilder.Entity("Saleeb.Domain.FootballTeam", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("uniqueidentifier");
+
+                    b.Property<int?>("ApiFootballTeamId")
+                        .HasColumnType("int");
+
+                    b.Property<string>("Category")
+                        .IsRequired()
+                        .HasMaxLength(24)
+                        .HasColumnType("nvarchar(24)");
+
+                    b.Property<string>("Country")
+                        .IsRequired()
+                        .HasMaxLength(120)
+                        .HasColumnType("nvarchar(120)");
+
+                    b.Property<DateTime>("CreatedAt")
+                        .HasColumnType("datetime2");
+
+                    b.Property<Guid?>("CreatedBy")
+                        .HasColumnType("uniqueidentifier");
+
+                    b.Property<bool>("IsDeleted")
+                        .HasColumnType("bit");
+
+                    b.Property<string>("Kind")
+                        .IsRequired()
+                        .HasMaxLength(24)
+                        .HasColumnType("nvarchar(24)");
+
+                    b.Property<string>("Name")
+                        .IsRequired()
+                        .HasMaxLength(200)
+                        .HasColumnType("nvarchar(200)");
+
+                    b.Property<DateTime?>("UpdatedAt")
+                        .HasColumnType("datetime2");
+
+                    b.Property<Guid?>("UpdatedBy")
+                        .HasColumnType("uniqueidentifier");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("ApiFootballTeamId")
+                        .IsUnique()
+                        .HasFilter("[ApiFootballTeamId] IS NOT NULL");
+
+                    b.HasIndex("Category", "Country", "Name");
+
+                    b.HasIndex("Category", "Name");
+
+                    b.ToTable("FootballTeams");
+                });
+
             modelBuilder.Entity("Saleeb.Domain.User", b =>
                 {
                     b.Property<Guid>("Id")
@@ -4169,6 +4234,12 @@ namespace Saleeb.Infrastructure.Persistence.Migrations
 
                     b.Property<string>("FatherPhone")
                         .HasColumnType("nvarchar(max)");
+
+                    b.Property<Guid?>("EgyptianFootballTeamId")
+                        .HasColumnType("uniqueidentifier");
+
+                    b.Property<Guid?>("InternationalFootballTeamId")
+                        .HasColumnType("uniqueidentifier");
 
                     b.Property<string>("FullName")
                         .IsRequired()
@@ -4241,6 +4312,10 @@ namespace Saleeb.Infrastructure.Persistence.Migrations
                         .HasColumnType("nvarchar(64)");
 
                     b.HasKey("Id");
+
+                    b.HasIndex("EgyptianFootballTeamId");
+
+                    b.HasIndex("InternationalFootballTeamId");
 
                     b.HasIndex("Email")
                         .IsUnique()
@@ -4815,6 +4890,19 @@ namespace Saleeb.Infrastructure.Persistence.Migrations
                         .HasForeignKey("FamilyId")
                         .OnDelete(DeleteBehavior.Restrict)
                         .IsRequired();
+                });
+
+            modelBuilder.Entity("Saleeb.Domain.User", b =>
+                {
+                    b.HasOne("Saleeb.Domain.FootballTeam", null)
+                        .WithMany()
+                        .HasForeignKey("EgyptianFootballTeamId")
+                        .OnDelete(DeleteBehavior.Restrict);
+
+                    b.HasOne("Saleeb.Domain.FootballTeam", null)
+                        .WithMany()
+                        .HasForeignKey("InternationalFootballTeamId")
+                        .OnDelete(DeleteBehavior.Restrict);
                 });
 
             modelBuilder.Entity("Saleeb.Domain.FamilyMember", b =>

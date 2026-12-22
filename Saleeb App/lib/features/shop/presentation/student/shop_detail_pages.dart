@@ -390,7 +390,7 @@ class TxTile extends StatelessWidget {
           crossAxisAlignment: CrossAxisAlignment.end,
           children: [
             CurrencyAmount(currency, tx.amount, signed: true, size: 16, style: AppText.chip.copyWith(fontWeight: FontWeight.w800), color: plus ? const Color(0xFF2E7D32) : AppColors.danger),
-            Text('→ ${context.l10n.number(tx.newBalance)}', style: AppText.caption),
+            Text('${context.l10n.inlineArrow} ${context.l10n.number(tx.newBalance)}', style: AppText.caption),
           ],
         ),
       ),

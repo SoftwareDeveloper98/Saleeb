@@ -136,7 +136,11 @@ public sealed class NotificationsController : ControllerBase
     public async Task<IActionResult> RegisterToken(DeviceTokenWrite w, CancellationToken ct) => (await _svc.RegisterToken(w, ct)).ToActionResult();
 
 
-    /// <summary>Unregisters a push token (e.g. on logout).</summary>
+    /// <summary>Unregisters a push token using a JSON body so tokens do not appear in URLs or access logs.</summary>
+    [HttpPost("device-token/remove")]
+    public async Task<IActionResult> RemoveToken(DeviceTokenDeleteWrite w, CancellationToken ct) => (await _svc.RemoveToken(w.Token, ct)).ToActionResult();
+
+    /// <summary>Legacy query-string removal endpoint; prefer POST device-token/remove to avoid putting tokens in URLs.</summary>
     [HttpDelete("device-token")]
-    public async Task<IActionResult> RemoveToken([FromQuery, Required] string token, CancellationToken ct) => (await _svc.RemoveToken(token, ct)).ToActionResult();
+    public async Task<IActionResult> RemoveTokenLegacy([FromQuery, Required] string token, CancellationToken ct) => (await _svc.RemoveToken(token, ct)).ToActionResult();
 }

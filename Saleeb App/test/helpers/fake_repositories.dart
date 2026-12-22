@@ -4,6 +4,7 @@ import 'package:saleeb_app/features/attendance/domain/entities/attendance_entiti
 import 'package:saleeb_app/features/attendance/domain/entities/qr_payload.dart';
 import 'package:saleeb_app/features/attendance/domain/repositories/attendance_repository.dart';
 import 'package:saleeb_app/features/auth/domain/entities/app_user.dart';
+import 'package:saleeb_app/features/auth/domain/entities/football_team_option.dart';
 import 'package:saleeb_app/features/auth/domain/repositories/auth_repository.dart';
 
 const Result<void> okVoid = Ok<void>(null);
@@ -79,6 +80,8 @@ class FakeAuthRepository implements AuthRepository {
     required String phone,
     required String password,
     required String gradeId,
+    required String egyptianFootballTeamId,
+    required String internationalFootballTeamId,
   }) {
     calls.add('register:$phone');
     return registerHandler?.call(fullName, phone, password, gradeId) ??
@@ -96,6 +99,12 @@ class FakeAuthRepository implements AuthRepository {
     calls.add('getGrades');
     return gradesHandler?.call() ??
         Future.value(const Ok<List<GradeOption>>([]));
+  }
+
+  @override
+  Future<Result<List<FootballTeamOption>>> getFootballTeams(String category) {
+    calls.add('getFootballTeams:$category');
+    return Future.value(const Ok<List<FootballTeamOption>>([]));
   }
 
   @override

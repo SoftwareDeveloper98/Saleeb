@@ -1,5 +1,6 @@
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
+import 'package:saleeb_app/core/widgets/directional_icon.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:go_router/go_router.dart';
 import 'package:saleeb_app/app/app_routes.dart';
@@ -11,6 +12,7 @@ import 'package:saleeb_app/core/l10n/l10n.dart';
 import 'package:saleeb_app/core/routing/deep_links.dart';
 import 'package:saleeb_app/core/routing/nav.dart';
 import 'package:saleeb_app/core/storage/local_storage.dart';
+import 'package:saleeb_app/core/push/push_service.dart';
 import 'package:saleeb_app/core/theme/app_text_theme.dart';
 import 'package:saleeb_app/core/widgets/animations.dart';
 import 'package:saleeb_app/core/widgets/saleeb_buttons.dart';
@@ -125,7 +127,7 @@ class _SettingsPageState extends State<SettingsPage> {
                 Icon(Icons.badge_outlined, color: AppColors.wine),
                 const SizedBox(width: 12),
                 Expanded(child: Text(context.t('prof.myInfo'), style: AppText.h3)),
-                const Icon(Icons.chevron_right),
+                const DirectionalIcon(Icons.chevron_right),
               ],
             ),
           ),
@@ -178,9 +180,18 @@ class _SettingsPageState extends State<SettingsPage> {
                     },
                   ),
                 const SizedBox(height: 4),
-                Text(
-                  context.t('settings.pushUnavailable'),
-                  style: AppText.body.copyWith(color: AppColors.textMuted),
+                TextButton.icon(
+                  onPressed: () async {
+                    final enabled = await sl<PushService>().requestPermission();
+                    if (!mounted) return;
+                    ScaffoldMessenger.of(context).showSnackBar(
+                      SnackBar(content: Text(context.t(
+                        enabled ? 'settings.pushOn' : 'settings.pushUnavailable',
+                      ))),
+                    );
+                  },
+                  icon: const Icon(Icons.notifications_active_outlined),
+                  label: Text(context.t('settings.enablePush')),
                 ),
               ],
             ),
@@ -206,7 +217,7 @@ class _SettingsPageState extends State<SettingsPage> {
                 Icon(Icons.tour_outlined, color: AppColors.wine),
                 const SizedBox(width: 12),
                 Expanded(child: Text(context.t('tour.replayTitle'), style: AppText.h3)),
-                const Icon(Icons.chevron_right),
+                const DirectionalIcon(Icons.chevron_right),
               ],
             ),
           ),
@@ -224,7 +235,7 @@ class _SettingsPageState extends State<SettingsPage> {
                       style: AppText.h3,
                     ),
                   ),
-                  const Icon(Icons.chevron_right),
+                  const DirectionalIcon(Icons.chevron_right),
                 ],
               ),
             ),
@@ -236,7 +247,7 @@ class _SettingsPageState extends State<SettingsPage> {
                 Icon(Icons.info_outline, color: AppColors.wine),
                 const SizedBox(width: 12),
                 Expanded(child: Text(context.t('settings.about'), style: AppText.h3)),
-                const Icon(Icons.chevron_right),
+                const DirectionalIcon(Icons.chevron_right),
               ],
             ),
           ),

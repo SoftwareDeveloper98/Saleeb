@@ -14,6 +14,7 @@
   <ItemGroup>
     <!-- SQL Server is the production/testing provider; SQLite is kept for the in-process integration tests.
          EF Core 10.0.16 matches Application.csproj; Design stays private (CLI tooling only). -->
+    <PackageReference Include="FirebaseAdmin" Version="3.7.1" />
     <PackageReference Include="Microsoft.EntityFrameworkCore.SqlServer" Version="10.0.16" />
     <PackageReference Include="Microsoft.EntityFrameworkCore.Sqlite" Version="10.0.16" />
     <PackageReference Include="Microsoft.EntityFrameworkCore.Design" Version="10.0.16">
@@ -23,6 +24,7 @@
     <PackageReference Include="Microsoft.Extensions.Identity.Core" Version="10.0.16" />
     <PackageReference Include="Microsoft.Extensions.Configuration.Abstractions" Version="10.0.16" />
     <PackageReference Include="Microsoft.Extensions.Configuration.Binder" Version="10.0.16" />
+    <PackageReference Include="Microsoft.Extensions.Http" Version="10.0.16" />
     <PackageReference Include="Microsoft.Extensions.Diagnostics.HealthChecks.EntityFrameworkCore" Version="10.0.16" />
     <!-- pins a patched version of a transitive package that carries a known vulnerability -->
     <PackageReference Include="Microsoft.Bcl.Cryptography" Version="10.0.16" />

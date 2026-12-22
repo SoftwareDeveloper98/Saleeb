@@ -5,12 +5,15 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:go_router/go_router.dart';
 import 'package:flutter_localizations/flutter_localizations.dart';
 import 'package:saleeb_app/app/app_router.dart';
+import 'package:saleeb_app/app/app_routes.dart';
 import 'package:saleeb_app/app/injection_container.dart';
 import 'package:saleeb_app/core/constants/app_colors.dart';
 import 'package:saleeb_app/core/constants/app_strings.dart';
 import 'package:saleeb_app/core/l10n/l10n.dart';
 import 'package:saleeb_app/core/layout/responsive.dart';
 import 'package:saleeb_app/core/logging/logger_service.dart';
+import 'package:saleeb_app/core/push/push_service.dart';
+import 'package:saleeb_app/core/routing/deep_links.dart';
 import 'package:saleeb_app/core/theme/app_theme.dart';
 import 'package:saleeb_app/core/widgets/app_error_boundary.dart';
 import 'package:saleeb_app/core/widgets/student_keyboard_guard.dart';
@@ -45,14 +48,53 @@ class _SaleebAppState extends State<SaleebApp> with WidgetsBindingObserver {
     super.initState();
     WidgetsBinding.instance.addObserver(this);
     sl<HotCampaignScheduler>().start();
+    sl<PushService>()
+      ..onOpenLink = _openPushLink
+      ..onForegroundMessage = _showForegroundPush;
     _router.routerDelegate.addListener(_checkTours);
     _authSub = _auth.stream.listen((s) {
       if (s.user == null) {
         _tours.reset();
       } else {
+        unawaited(sl<PushService>().startSession(s.user!.id));
         _checkTours();
       }
     });
+  }
+
+  void _openPushLink(String rawLink) {
+    final user = _auth.state.user;
+    if (user == null) return;
+    if (rawLink.isEmpty) {
+      _router.go(user.isStudent ? AppRoutes.studentNotifications : AppRoutes.servantNotifications);
+      return;
+    }
+    final uri = Uri.tryParse(rawLink);
+    if (uri == null || _auth.state.user == null) return;
+    if (uri.hasAuthority && uri.scheme.isEmpty) return;
+    if ((uri.scheme == 'http' || uri.scheme == 'https') &&
+        uri.host != Uri.tryParse(DeepLinks.webBase)?.host) return;
+    final path = DeepLinks.toPath(rawLink);
+    if (path == null || !path.startsWith('/') || path.startsWith('//')) return;
+    _router.go(path);
+  }
+
+  void _showForegroundPush(String title, String body, String? link) {
+    if (_auth.state.user == null) return;
+    sl<NotificationsBloc>().add(const NotificationsRefreshed());
+    final navigatorContext = _router.routerDelegate.navigatorKey.currentContext;
+    if (navigatorContext == null || (!mounted) || (title.isEmpty && body.isEmpty)) return;
+    ScaffoldMessenger.maybeOf(navigatorContext)?.showSnackBar(
+      SnackBar(
+        content: Text([title, body].where((part) => part.isNotEmpty).join('\n')),
+        action: link == null || link.isEmpty
+            ? null
+            : SnackBarAction(
+                label: AppLocalizations.of(navigatorContext).t('common.open'),
+                onPressed: () => _openPushLink(link),
+              ),
+      ),
+    );
   }
 
   /// Asks the in-app onboarding whether something should be shown for the
@@ -71,7 +113,11 @@ class _SaleebAppState extends State<SaleebApp> with WidgetsBindingObserver {
   @override
   void didChangeAppLifecycleState(AppLifecycleState state) {
     sl<LoggerService>().debug('[LIFE] AppLifecycleState: ${state.name}');
-    if (state == AppLifecycleState.resumed) _season.refresh();
+    if (state == AppLifecycleState.resumed) {
+      _season.refresh();
+      final user = _auth.state.user;
+      if (user != null) unawaited(sl<PushService>().startSession(user.id));
+    }
   }
 
   @override
@@ -80,6 +126,9 @@ class _SaleebAppState extends State<SaleebApp> with WidgetsBindingObserver {
   @override
   void dispose() {
     _router.routerDelegate.removeListener(_checkTours);
+    sl<PushService>()
+      ..onOpenLink = null
+      ..onForegroundMessage = null;
     _authSub?.cancel();
     sl<HotCampaignScheduler>().stop();
     WidgetsBinding.instance.removeObserver(this);

@@ -34,6 +34,8 @@ public abstract class BaseEntity
 // ---------------------------------------------------------------- identity & organisation
 public class User : BaseEntity
 {
+    public Guid? EgyptianFootballTeamId { get; set; }
+    public Guid? InternationalFootballTeamId { get; set; }
     public string Role { get; set; } = Roles.Student;
     public string FullName { get; set; } = "";
     public string? DisplayName { get; set; }
@@ -64,6 +66,18 @@ public class User : BaseEntity
     public int CredentialVersion { get; set; } = 1;
     public int FailedLogins { get; set; }
     public DateTime? LockedUntil { get; set; }
+}
+
+public class FootballTeam : BaseEntity
+{
+    /// <summary>egyptian or international; national teams are international choices.</summary>
+    public string Category { get; set; } = "international";
+    /// <summary>club or national_team.</summary>
+    public string Kind { get; set; } = "club";
+    public string Name { get; set; } = "";
+    public string Country { get; set; } = "";
+    /// <summary>API-Football team id, learned from fixture feeds; nullable for teams not seen yet.</summary>
+    public int? ApiFootballTeamId { get; set; }
 }
 
 public class Church : BaseEntity { public string Name { get; set; } = ""; public string? NameEn { get; set; } public string? Code { get; set; } }
@@ -420,7 +434,7 @@ public class FamilyEvent : BaseEntity
 }
 public class EventRegistration : BaseEntity { public Guid EventId { get; set; } public Guid UserId { get; set; } public bool Attended { get; set; } public DateTime? AttendedAt { get; set; } }
 
-public class Notification : BaseEntity { public Guid UserId { get; set; } public string Title { get; set; } = ""; public string? TitleEn { get; set; } public string Body { get; set; } = ""; public string? BodyEn { get; set; } public string Type { get; set; } = "general"; public string? Link { get; set; } public DateTime? ReadAt { get; set; } }
+public class Notification : BaseEntity { public Guid UserId { get; set; } public string Title { get; set; } = ""; public string? TitleEn { get; set; } public string Body { get; set; } = ""; public string? BodyEn { get; set; } public string Type { get; set; } = "general"; public string? Link { get; set; } public string? DeduplicationKey { get; set; } public DateTime? ReadAt { get; set; } }
 public class DeviceToken : BaseEntity { public Guid UserId { get; set; } public string Platform { get; set; } = "android"; public string Token { get; set; } = ""; public bool Enabled { get; set; } = true; public DateTime LastSeenAt { get; set; } = DateTime.UtcNow; }
 
 public class HomeConfig : BaseEntity

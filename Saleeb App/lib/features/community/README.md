@@ -187,7 +187,7 @@ Dashboard `/dash/community` and phone `/staff/community` → tab **Student publi
 - Reactions catalog per family (`InteractionSettings.reactions`): like, love, happy, laugh, sad, angry, pray, clap; each can be switched off, with name and emoji. One row per (content, user) in `InteractionStore`, so a duplicate is impossible; picking the same reaction again removes it; picking another changes it. Counts are computed from the rows.
 - Per family and per kind (Community / Reels) managers can switch off react, share, save and comment **for students** (`community.manage_settings`).
 - Save/unsave is one store for both kinds; **Saved** (`/shared/saved`, entry in More and on the Reels page) has two tabs, posts and Reels. Only the caller's own rows are read, and items no longer visible are dropped.
-- **Share** copies the deep link (works on web and phone). A native share sheet needs the `share_plus` package, which is **not** added yet.
+- **Share** copies the deep link (works on web and phone). The native `share_plus` dependency is present, but a native share sheet is not wired into the community actions yet.
 
 ### 11.4 Controlled comments for students
 

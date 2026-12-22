@@ -16,7 +16,7 @@
 * **No backend.** Mock "security" is not security. The Production flavor has no data source until the .NET API exists.
 * **Sprint 1 screens** (home, login, attendance, shop list, profile) still contain hardcoded Arabic text; new screens, navigation, settings and errors use the translation tables.
 * **Video:** demo URLs from Flutter's public sample assets; real uploads need storage/transcoding. Upload is simulated.
-* **Push:** `PushService` is a no-op seam. FCM/APNs needs a Firebase project, `firebase_messaging` and a server.
+* **Push:** Android/iOS FCM client lifecycle and .NET Firebase Admin sender are integrated. Delivery still requires project/app registration, APNs credentials, and secret-managed server credentials; see `docs/FCM_SETUP.md`. Web push and durable delivery retries are not implemented.
 * **Share:** copies the link (no share plugin).
 * **Bible/Agpeya text:** not bundled; see README and `assets/content/LICENSES.md`.
 * **Reference art** in `assets/images/saleeb` was cropped from the supplied screenshots; replace with original artwork before release.

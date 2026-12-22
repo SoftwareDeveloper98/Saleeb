@@ -6,6 +6,7 @@ import 'package:saleeb_app/core/constants/app_colors.dart';
 import 'package:saleeb_app/core/l10n/l10n.dart';
 import 'package:saleeb_app/core/theme/app_text_theme.dart';
 import 'package:saleeb_app/core/widgets/app_image.dart';
+import 'package:saleeb_app/core/widgets/directional_icon.dart';
 import 'package:saleeb_app/features/shop/domain/shop_core.dart';
 import 'package:saleeb_app/features/shop/presentation/student/shop_page.dart';
 
@@ -212,15 +213,14 @@ class _Arrow extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    // The chevron mirrors in RTL so "start" always points toward the previous card.
-    final flip = Directionality.of(context) == TextDirection.rtl;
+    // The directional icon keeps the logical previous/next meaning in RTL.
     return Material(
       color: Colors.black45,
       shape: const CircleBorder(),
       child: InkWell(
         customBorder: const CircleBorder(),
         onTap: onTap,
-        child: Padding(padding: const EdgeInsets.all(6), child: Transform.flip(flipX: flip, child: Icon(icon, color: Colors.white, size: 22))),
+        child: Padding(padding: const EdgeInsets.all(6), child: DirectionalIcon(icon, color: Colors.white, size: 22)),
       ),
     );
   }

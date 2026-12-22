@@ -21,3 +21,4 @@ public sealed record NotificationDto(Guid Id, string Title, string Body, string 
 public sealed record UnreadDto(int Unread);
 
 public sealed record DeviceTokenWrite([Required, StringLength(512, MinimumLength = 10)] string Token, [Required] string Platform);
+public sealed record DeviceTokenDeleteWrite([Required, StringLength(512, MinimumLength = 10)] string Token);

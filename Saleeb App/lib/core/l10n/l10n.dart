@@ -36,6 +36,9 @@ class AppLocalizations {
 
   bool get isArabic => locale.languageCode == 'ar';
 
+  /// Inline next/transition arrow with the correct visual direction.
+  String get inlineArrow => isArabic ? '←' : '→';
+
   TextDirection get direction =>
       isArabic ? TextDirection.rtl : TextDirection.ltr;
 
@@ -44,22 +47,38 @@ class AppLocalizations {
     final secondary = isArabic ? enStrings : arStrings;
     var text = primary[key] ?? secondary[key] ?? key;
     if (args != null) {
-      args.forEach((k, v) => text = text.replaceAll('{$k}', '$v'));
+      args.forEach((k, v) {
+        final rendered = v is num
+            ? number(v)
+            : localizeDigits('$v', locale: locale);
+        text = text.replaceAll('{$k}', rendered);
+      });
     }
-    return text;
+    return localizeDigits(text, locale: locale);
   }
 
-  /// Locale-aware integer: `1,250` / `١٬٢٥٠`.
-  String number(num value) => NumberFormat.decimalPattern(locale.toString())
-      .format(value);
+  /// Locale-aware number: `1,250` / `١٬٢٥٠`.
+  String number(num value) => localizeDigits(
+    NumberFormat.decimalPattern(locale.toString()).format(value),
+    locale: locale,
+  );
 
   /// `Dec 12, 2026` / `١٢ ديسمبر ٢٠٢٦`.
-  String date(DateTime d) => DateFormat.yMMMd(locale.toString()).format(d);
+  String date(DateTime d) => localizeDigits(
+    DateFormat.yMMMd(locale.toString()).format(d),
+    locale: locale,
+  );
 
   /// `Friday, Dec 12` / `الجمعة ١٢ ديسمبر`.
-  String dayMonth(DateTime d) => DateFormat.MMMEd(locale.toString()).format(d);
+  String dayMonth(DateTime d) => localizeDigits(
+    DateFormat.MMMEd(locale.toString()).format(d),
+    locale: locale,
+  );
 
-  String time(DateTime d) => DateFormat.jm(locale.toString()).format(d);
+  String time(DateTime d) => localizeDigits(
+    DateFormat.jm(locale.toString()).format(d),
+    locale: locale,
+  );
 
   String dateTime(DateTime d) => '${date(d)} · ${time(d)}';
 
@@ -110,8 +129,31 @@ String tr(String key, [Map<String, Object?>? args]) =>
     AppLocalizations(AppLocales.current).t(key, args);
 
 /// Picks [en] for English when it has content, otherwise falls back to [ar].
-String localizedText(String ar, String en) =>
-    !AppLocales.isArabic && en.trim().isNotEmpty ? en : ar;
+String localizedText(String ar, String en) => localizeDigits(
+  !AppLocales.isArabic && en.trim().isNotEmpty ? en : ar,
+);
+
+/// Normalizes decimal digits in display text to the active locale's script.
+/// Arabic uses Arabic-Indic digits; English uses Latin digits. Other text and
+/// punctuation are preserved exactly.
+String localizeDigits(String value, {Locale? locale}) {
+  final arabic = (locale ?? AppLocales.current).languageCode == 'ar';
+  final out = StringBuffer();
+  for (final rune in value.runes) {
+    final digit = switch (rune) {
+      >= 0x0030 && <= 0x0039 => rune - 0x0030,
+      >= 0x0660 && <= 0x0669 => rune - 0x0660,
+      >= 0x06F0 && <= 0x06F9 => rune - 0x06F0,
+      _ => null,
+    };
+    if (digit == null) {
+      out.writeCharCode(rune);
+    } else {
+      out.writeCharCode((arabic ? 0x0660 : 0x0030) + digit);
+    }
+  }
+  return out.toString();
+}
 
 /// Holds the selected language and persists it.
 class LocaleCubit extends Cubit<Locale> {

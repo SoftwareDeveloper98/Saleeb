@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:saleeb_app/core/widgets/directional_icon.dart';
 import 'package:saleeb_app/features/auth/domain/entities/app_user.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:go_router/go_router.dart';
@@ -73,7 +74,7 @@ class StaffToolsPage extends StatelessWidget {
                               Icon(e.$1, color: AppColors.wine),
                               const SizedBox(width: 12),
                               Expanded(child: Text(context.t(e.$2), style: AppText.h3)),
-                              const Icon(Icons.chevron_right),
+                              const DirectionalIcon(Icons.chevron_right),
                             ],
                           ),
                         ),

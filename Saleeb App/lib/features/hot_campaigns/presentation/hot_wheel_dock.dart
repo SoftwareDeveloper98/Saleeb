@@ -1,6 +1,7 @@
 import 'dart:math' as math;
 
 import 'package:flutter/material.dart';
+import 'package:saleeb_app/core/widgets/directional_icon.dart';
 import 'package:saleeb_app/core/widgets/floating_draggable.dart';
 import 'package:saleeb_app/features/hot_campaigns/domain/hot_campaign_models.dart';
 import 'package:saleeb_app/features/hot_campaigns/presentation/hot_look.dart';
@@ -269,7 +270,7 @@ class _HotWheelDockState extends State<HotWheelDock> with TickerProviderStateMix
                   width: 22,
                   height: 22,
                   decoration: BoxDecoration(shape: BoxShape.circle, color: Colors.black.withValues(alpha: 0.35)),
-                  child: Icon(chevron, size: 18, color: Colors.white),
+                  child: DirectionalIcon(chevron, size: 18, color: Colors.white),
                 ),
               ),
             ),

@@ -1,8 +1,8 @@
 import 'package:saleeb_app/core/result/result.dart';
 import 'package:saleeb_app/features/notifications/domain/entities/app_notification.dart';
 
-/// Notifications contract. Prepared for Firebase Cloud Messaging: a future
-/// implementation merges pushed messages into the same list.
+/// In-app inbox contract. FCM is a separate delivery/refresh channel; the
+/// backend inbox remains the source of truth for notification content.
 abstract interface class NotificationsRepository {
   Future<Result<List<AppNotification>>> getNotifications({
     required String userId,

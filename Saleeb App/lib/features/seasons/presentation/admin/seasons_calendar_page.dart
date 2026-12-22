@@ -130,7 +130,7 @@ class _SeasonsCalendarPageState extends State<SeasonsCalendarPage> {
                       ListTile(
                         dense: true,
                         title: Text(seasonName(context, r.season), style: AppText.body),
-                        subtitle: Text('${fmtDay(r.start)} → ${fmtDay(r.end)}', style: AppText.caption),
+                        subtitle: Text('${fmtDay(r.start)} ${context.l10n.inlineArrow} ${fmtDay(r.end)}', style: AppText.caption),
                         trailing: const Icon(Icons.science_outlined, size: 18),
                         onTap: () => cubit.simulate(r.start),
                       ),
@@ -305,7 +305,7 @@ class _SeasonFormState extends State<_SeasonForm> {
               for (final y in _years.entries)
                 ListTile(
                   contentPadding: EdgeInsets.zero,
-                  title: Text('${ar(y.key)}: ${fmtDay(y.value.start)} → ${fmtDay(y.value.end)}'),
+                  title: Text('${ar(y.key)}: ${fmtDay(y.value.start)} ${context.l10n.inlineArrow} ${fmtDay(y.value.end)}'),
                   trailing: IconButton(icon: const Icon(Icons.close), onPressed: () => setState(() => _years = {..._years}..remove(y.key))),
                 ),
               TextButton.icon(onPressed: _addYear, icon: const Icon(Icons.add), label: Text(context.t('season.addYearOverride'))),

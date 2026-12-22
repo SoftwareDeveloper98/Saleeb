@@ -4,20 +4,8 @@ import 'package:saleeb_app/core/l10n/l10n.dart';
 ///
 /// Arabic shows Arabic-Indic digits (the references show ٢٥٠, ٦ مساءً); English
 /// keeps Latin digits and English names.
-const _arabicDigits = ['٠', '١', '٢', '٣', '٤', '٥', '٦', '٧', '٨', '٩'];
-
 /// `250` -> `٢٥٠` in Arabic; `250` stays `250` in English.
-String ar(Object? value) {
-  final text = '$value';
-  if (!AppLocales.isArabic) return text;
-  final out = StringBuffer();
-  for (final unit in text.runes) {
-    final ch = String.fromCharCode(unit);
-    final digit = int.tryParse(ch);
-    out.write(digit == null ? ch : _arabicDigits[digit]);
-  }
-  return out.toString();
-}
+String ar(Object? value) => localizeDigits('$value');
 
 /// Converts Arabic-Indic/Persian digits to ASCII (`٢٥` -> `25`), for inputs.
 String toAsciiDigits(String value) {

@@ -1,6 +1,7 @@
 import 'dart:io' show File;
 
 import 'package:flutter/material.dart';
+import 'package:saleeb_app/core/widgets/directional_icon.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:go_router/go_router.dart';
 import 'package:saleeb_app/app/app_routes.dart';
@@ -132,7 +133,7 @@ class _ReelsPageState extends State<ReelsPage> {
                   if (!widget.asTab)
                     IconButton(
                       onPressed: context.backOrHome,
-                      icon: const Icon(Icons.arrow_back_rounded, color: Colors.white),
+                      icon: const DirectionalIcon(Icons.arrow_back_rounded, color: Colors.white),
                     ),
                   const Spacer(),
                   PublishGate(

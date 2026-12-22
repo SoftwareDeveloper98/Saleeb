@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:saleeb_app/core/widgets/directional_icon.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:go_router/go_router.dart';
@@ -649,6 +650,9 @@ class BibleChapterPage extends StatelessWidget {
   Widget build(BuildContext context) {
     return _BibleScope(
       providers: [
+        BlocProvider<BibleHomeCubit>(
+          create: (c) => BibleHomeCubit(userId: c.me.id, repo: _repo)..load(),
+        ),
         BlocProvider<ChapterCubit>(
           create: (c) => ChapterCubit(
             userId: c.me.id,
@@ -679,6 +683,100 @@ class BibleChapterPage extends StatelessWidget {
         ),
       ),
     );
+  }
+}
+
+Future<void> _pickBibleChapter(
+  BuildContext context, {
+  required String currentBook,
+  required int currentChapter,
+}) async {
+  final home = await _repo.home(context.me.id);
+  if (!context.mounted) return;
+  final books = home.valueOrNull?.books ?? const <BibleBook>[];
+  if (books.isEmpty) return;
+  final ordered = [...books]
+    ..sort((a, b) => a.order.compareTo(b.order));
+  var selectedBook = ordered.any((b) => b.code == currentBook)
+      ? currentBook
+      : ordered.first.code;
+  var selectedChapter = currentChapter;
+  final destination = await showModalBottomSheet<(String, int)>(
+    context: context,
+    showDragHandle: true,
+    isScrollControlled: true,
+    builder: (sheetContext) => StatefulBuilder(
+      builder: (context, setSheetState) {
+        final book = ordered.firstWhere((b) => b.code == selectedBook);
+        if (selectedChapter > book.chapters) selectedChapter = 1;
+        return SafeArea(
+          child: Padding(
+            padding: const EdgeInsets.fromLTRB(20, 0, 20, 20),
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                Text(context.t('bible.jumpTo'), style: AppText.h3),
+                const SizedBox(height: 12),
+                DropdownButtonFormField<String>(
+                  key: ValueKey('book-$selectedBook'),
+                  initialValue: selectedBook,
+                  isExpanded: true,
+                  decoration: InputDecoration(
+                    labelText: context.t('bible.book'),
+                    border: const OutlineInputBorder(),
+                  ),
+                  items: [
+                    for (final b in ordered)
+                      DropdownMenuItem(
+                        value: b.code,
+                        child: Text(b.name(context.isArabic)),
+                      ),
+                  ],
+                  onChanged: (value) {
+                    if (value == null) return;
+                    setSheetState(() {
+                      selectedBook = value;
+                      selectedChapter = 1;
+                    });
+                  },
+                ),
+                const SizedBox(height: 12),
+                DropdownButtonFormField<int>(
+                  key: ValueKey(selectedBook),
+                  initialValue: selectedChapter,
+                  decoration: InputDecoration(
+                    labelText: context.t('bible.chapter'),
+                    border: const OutlineInputBorder(),
+                  ),
+                  items: [
+                    for (var n = 1; n <= book.chapters; n++)
+                      DropdownMenuItem(
+                        value: n,
+                        child: Text(context.l10n.number(n)),
+                      ),
+                  ],
+                  onChanged: (value) {
+                    if (value != null) setSheetState(() => selectedChapter = value);
+                  },
+                ),
+                const SizedBox(height: 16),
+                FilledButton.icon(
+                  onPressed: () => Navigator.of(
+                    sheetContext,
+                  ).pop((selectedBook, selectedChapter)),
+                  icon: const Icon(Icons.menu_book_outlined),
+                  label: Text(context.t('bible.openChapter')),
+                ),
+              ],
+            ),
+          ),
+        );
+      },
+    ),
+  );
+  if (destination != null && context.mounted) {
+    context.pushReplacement(AppRoutes.bibleChapter(destination.$1, destination.$2));
   }
 }
 
@@ -834,6 +932,20 @@ class _ChapterReaderState extends State<_ChapterReader> {
     final ar = context.isArabic;
     final sorted = _selected.toList()..sort();
     final single = sorted.length == 1 ? sorted.first : null;
+    final books =
+        context.watch<BibleHomeCubit>().state.data?.books ?? [ch.book];
+    final previousChapter = adjacentBibleChapter(
+      books: books,
+      bookCode: widget.code,
+      chapter: widget.chapter,
+      delta: -1,
+    );
+    final nextChapter = adjacentBibleChapter(
+      books: books,
+      bookCode: widget.code,
+      chapter: widget.chapter,
+      delta: 1,
+    );
     final selectedColors = {for (final v in sorted) widget.data.highlights[v]};
     return PopScope(
       canPop: _selected.isEmpty,
@@ -862,11 +974,26 @@ class _ChapterReaderState extends State<_ChapterReader> {
                           crossAxisAlignment: CrossAxisAlignment.stretch,
                           children: [
                             Padding(
-                              padding: const EdgeInsets.fromLTRB(4, 8, 4, 8),
-                              child: Text(
-                                ch.book.name(ar),
-                                style: AppText.h1.copyWith(color: p.text),
-                                textAlign: TextAlign.center,
+                              padding: const EdgeInsets.fromLTRB(4, 4, 4, 8),
+                              child: TextButton.icon(
+                                onPressed: () => _pickBibleChapter(
+                                  context,
+                                  currentBook: widget.code,
+                                  currentChapter: widget.chapter,
+                                ),
+                                icon: Icon(
+                                  Icons.menu_book_outlined,
+                                  color: p.accent,
+                                ),
+                                label: Flexible(
+                                  child: Text(
+                                    '${ch.book.name(ar)} · ${context.t('bible.chapterTitle', {'n': context.l10n.number(widget.chapter)})}',
+                                    style: AppText.h1.copyWith(color: p.text),
+                                    textAlign: TextAlign.center,
+                                    maxLines: 2,
+                                    overflow: TextOverflow.ellipsis,
+                                  ),
+                                ),
                               ),
                             ),
                             // Scripture is Arabic: always right-to-left, whatever the app language.
@@ -934,30 +1061,30 @@ class _ChapterReaderState extends State<_ChapterReader> {
                     mainAxisAlignment: MainAxisAlignment.spaceBetween,
                     children: [
                       TextButton.icon(
-                        onPressed: widget.chapter > 1
-                            ? () => context.pushReplacement(
+                        onPressed: previousChapter == null
+                            ? null
+                            : () => context.pushReplacement(
                                 AppRoutes.bibleChapter(
-                                  widget.code,
-                                  widget.chapter - 1,
+                                  previousChapter.bookCode,
+                                  previousChapter.chapter,
                                 ),
-                              )
-                            : null,
-                        icon: Icon(
-                          ar ? Icons.chevron_right : Icons.chevron_left,
+                              ),
+                        icon: DirectionalIcon(
+                          Icons.chevron_left,
                         ),
                         label: Text(context.t('bible.prev')),
                       ),
                       TextButton.icon(
-                        onPressed: widget.chapter < ch.book.chapters
-                            ? () => context.pushReplacement(
+                        onPressed: nextChapter == null
+                            ? null
+                            : () => context.pushReplacement(
                                 AppRoutes.bibleChapter(
-                                  widget.code,
-                                  widget.chapter + 1,
+                                  nextChapter.bookCode,
+                                  nextChapter.chapter,
                                 ),
-                              )
-                            : null,
-                        icon: Icon(
-                          ar ? Icons.chevron_left : Icons.chevron_right,
+                              ),
+                        icon: DirectionalIcon(
+                          Icons.chevron_right,
                         ),
                         label: Text(context.t('bible.next')),
                       ),
@@ -1269,7 +1396,7 @@ class _BibleSearchPageState extends State<BibleSearchPage> {
                       suffixIcon: IconButton(
                         tooltip: context.t('bible.search'),
                         onPressed: () => _cubit.search(_input.text),
-                        icon: Icon(Icons.arrow_forward, color: AppColors.gold),
+                        icon: DirectionalIcon(Icons.arrow_forward, color: AppColors.gold),
                       ),
                       filled: true,
                       fillColor: p.dark ? p.surface : AppColors.white,

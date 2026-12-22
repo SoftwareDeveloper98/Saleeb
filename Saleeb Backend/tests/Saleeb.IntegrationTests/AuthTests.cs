@@ -1,6 +1,12 @@
 using System.Net;
 using System.Net.Http.Json;
+using System.Text.Json;
 using Saleeb.Domain;
+using Saleeb.Application.Abstractions;
+using Saleeb.Application.Features;
+using Saleeb.Infrastructure.Persistence;
+using Microsoft.Extensions.Logging;
+using Microsoft.Extensions.DependencyInjection;
 
 namespace Saleeb.IntegrationTests;
 
@@ -8,6 +14,94 @@ namespace Saleeb.IntegrationTests;
 public class AuthTests
 {
     private readonly TestApp _t; public AuthTests(TestApp t) => _t = t;
+
+    [Fact] public async Task Registration_team_catalogs_are_public_and_searchable()
+    {
+        var client = _t.Anonymous();
+        var egyptian = await client.GetFromJsonAsync<JsonElement[]>("/api/v1/auth/teams?category=egyptian");
+        var international = await client.GetFromJsonAsync<JsonElement[]>("/api/v1/auth/teams?category=international");
+        var searched = await client.GetFromJsonAsync<JsonElement[]>("/api/v1/auth/teams?category=egyptian&search=Ahly");
+        Assert.NotNull(egyptian); Assert.NotNull(international); Assert.NotNull(searched);
+        Assert.Contains(egyptian!, team => team.GetProperty("name").GetString() == "Al Ahly");
+        Assert.True(international!.Length > 1000);
+        Assert.Contains(international, team => team.GetProperty("kind").GetString() == "national_team");
+        Assert.Contains(searched!, team => team.GetProperty("name").GetString() == "Al Ahly");
+    }
+
+    [Fact] public async Task Registration_requires_valid_choices_from_both_football_catalogs()
+    {
+        var client = _t.Anonymous();
+        var grade = (await client.GetFromJsonAsync<JsonElement[]>("/api/v1/auth/grades"))!.First().GetProperty("id").GetGuid();
+        var egyptianTeam = (await client.GetFromJsonAsync<JsonElement[]>("/api/v1/auth/teams?category=egyptian"))!.First().GetProperty("id").GetGuid();
+        var internationalTeam = (await client.GetFromJsonAsync<JsonElement[]>("/api/v1/auth/teams?category=international"))!.First().GetProperty("id").GetGuid();
+        var missing = await client.PostAsJsonAsync("/api/v1/auth/register", new { fullName = "Test Student", phone = "01099990001", password = TestApp.Pw, gradeId = grade });
+        Assert.Equal(HttpStatusCode.BadRequest, missing.StatusCode);
+
+        var registered = await client.PostAsJsonAsync("/api/v1/auth/register", new
+        {
+            fullName = "Test Student", phone = "01099990002", password = TestApp.Pw, gradeId = grade,
+            egyptianFootballTeamId = egyptianTeam, internationalFootballTeamId = internationalTeam
+        });
+        Assert.Equal(HttpStatusCode.Created, registered.StatusCode);
+        using var scope = _t.Factory.Services.CreateScope();
+        var db = scope.ServiceProvider.GetRequiredService<AppDbContext>();
+        var created = db.Users.Single(user => user.Phone == "01099990002");
+        Assert.Equal(egyptianTeam, created.EgyptianFootballTeamId);
+        Assert.Equal(internationalTeam, created.InternationalFootballTeamId);
+
+        var invalidEgyptianChoice = await client.PostAsJsonAsync("/api/v1/auth/register", new
+        {
+            fullName = "Test Student Two", phone = "01099990003", password = TestApp.Pw, gradeId = grade,
+            egyptianFootballTeamId = internationalTeam, internationalFootballTeamId = internationalTeam
+        });
+        Assert.Equal(HttpStatusCode.BadRequest, invalidEgyptianChoice.StatusCode);
+    }
+
+    [Fact] public async Task Final_team_results_notify_winners_losers_and_draws_once()
+    {
+        using var scope = _t.Factory.Services.CreateScope();
+        var db = scope.ServiceProvider.GetRequiredService<AppDbContext>();
+        var ahly = db.FootballTeams.Single(team => team.Category == "egyptian" && team.Name == "Al Ahly");
+        var zamalek = db.FootballTeams.Single(team => team.Category == "egyptian" && team.Name == "Zamalek");
+        var international = db.FootballTeams.First(team => team.Category == "international");
+        var (winnerUserId, _) = _t.NewUser(Roles.Student);
+        var (loserUserId, _) = _t.NewUser(Roles.Student);
+        var winnerUser = db.Users.Single(user => user.Id == winnerUserId);
+        winnerUser.EgyptianFootballTeamId = ahly.Id;
+        winnerUser.InternationalFootballTeamId = international.Id;
+        var loserUser = db.Users.Single(user => user.Id == loserUserId);
+        loserUser.EgyptianFootballTeamId = zamalek.Id;
+        loserUser.InternationalFootballTeamId = international.Id;
+        await db.SaveChangesAsync();
+
+        var provider = new FakeFootballResultsProvider(
+        [
+            new FootballResultFixture(711001, DateTime.UtcNow, "FT", "Egypt",
+                new FootballResultTeam(91001, "Al Ahly", true), new FootballResultTeam(91002, "Zamalek", false), 2, 1, null, null),
+            new FootballResultFixture(711002, DateTime.UtcNow, "FT", "Egypt",
+                new FootballResultTeam(91001, "Al Ahly", null), new FootballResultTeam(91002, "Zamalek", null), 0, 0, null, null),
+        ]);
+        var dispatcher = new FootballResultNotificationDispatcher(
+            db, provider, scope.ServiceProvider.GetRequiredService<INotifier>(),
+            scope.ServiceProvider.GetRequiredService<ILogger<FootballResultNotificationDispatcher>>());
+
+        Assert.Equal(4, (await dispatcher.DispatchDateAsync(DateOnly.FromDateTime(DateTime.UtcNow), CancellationToken.None)).NotificationCount);
+        Assert.Equal(0, (await dispatcher.DispatchDateAsync(DateOnly.FromDateTime(DateTime.UtcNow), CancellationToken.None)).NotificationCount);
+        var notifications = db.Notifications.Where(notification => notification.Type == "footballResult" &&
+            (notification.UserId == winnerUserId || notification.UserId == loserUserId)).ToList();
+        Assert.Equal(4, notifications.Count);
+        Assert.Contains(notifications, item => item.UserId == winnerUserId && item.Body.Contains("فاز") && item.Body.Contains("٢-١"));
+        Assert.Contains(notifications, item => item.UserId == loserUserId && item.Body.Contains("خسر") && item.Body.Contains("١-٢") && item.BodyEn!.Contains("1-2"));
+        Assert.Equal(2, notifications.Count(item => item.Body.Contains("تعادل")));
+        Assert.Equal(4, notifications.Select(item => (item.UserId, item.DeduplicationKey)).Distinct().Count());
+    }
+
+    private sealed class FakeFootballResultsProvider(IReadOnlyList<FootballResultFixture> fixtures) : IFootballResultsProvider
+    {
+        public bool IsConfigured => true;
+        public Task<FootballResultsSnapshot> GetFixturesForDateAsync(DateOnly date, CancellationToken ct) =>
+            Task.FromResult(new FootballResultsSnapshot(fixtures, 90, 1));
+    }
 
     [Fact] public async Task Login_ok_returns_tokens_and_user()
     {

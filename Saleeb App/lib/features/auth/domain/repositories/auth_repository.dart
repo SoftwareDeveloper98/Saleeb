@@ -1,5 +1,6 @@
 import 'package:saleeb_app/core/result/result.dart';
 import 'package:saleeb_app/features/auth/domain/entities/app_user.dart';
+import 'package:saleeb_app/features/auth/domain/entities/football_team_option.dart';
 
 /// Authentication contract.
 ///
@@ -29,11 +30,15 @@ abstract interface class AuthRepository {
     required String phone,
     required String password,
     required String gradeId,
+    required String egyptianFootballTeamId,
+    required String internationalFootballTeamId,
   });
 
   Future<Result<void>> logOut();
 
   Future<Result<List<GradeOption>>> getGrades();
+
+  Future<Result<List<FootballTeamOption>>> getFootballTeams(String category);
 
   /// Re-reads the user (after a profile edit).
   Future<Result<AppUser>> refreshUser(String userId);

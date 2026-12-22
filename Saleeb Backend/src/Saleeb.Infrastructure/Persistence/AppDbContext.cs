@@ -11,6 +11,7 @@ public class AppDbContext : DbContext, IAppDbContext
     public AppDbContext(DbContextOptions<AppDbContext> o, ICurrentUser? currentUser = null) : base(o) { _currentUser = currentUser; }
 
     public DbSet<User> Users => Set<User>();
+    public DbSet<FootballTeam> FootballTeams => Set<FootballTeam>();
     public DbSet<Church> Churches => Set<Church>();
     public DbSet<Family> Families => Set<Family>();
     public DbSet<FamilyMember> FamilyMembers => Set<FamilyMember>();
@@ -125,6 +126,21 @@ public class AppDbContext : DbContext, IAppDbContext
             e.HasIndex(x => new { x.Role, x.Status });
             e.HasIndex(x => x.LegacyCode);
             e.ToTable(t => t.HasCheckConstraint("CK_Users_Role", "[Role] IN ('admin','secretary','assistant_secretary','servant','student')"));
+        });
+        b.Entity<FootballTeam>(e =>
+        {
+            e.Property(x => x.Category).HasMaxLength(24).IsRequired();
+            e.Property(x => x.Kind).HasMaxLength(24).IsRequired();
+            e.Property(x => x.Name).HasMaxLength(200).IsRequired();
+            e.Property(x => x.Country).HasMaxLength(120).IsRequired();
+            e.HasIndex(x => x.ApiFootballTeamId).IsUnique().HasFilter("[ApiFootballTeamId] IS NOT NULL");
+            e.HasIndex(x => new { x.Category, x.Name });
+            e.HasIndex(x => new { x.Category, x.Country, x.Name });
+        });
+        b.Entity<User>(e =>
+        {
+            e.HasOne<FootballTeam>().WithMany().HasForeignKey(x => x.EgyptianFootballTeamId).OnDelete(DeleteBehavior.Restrict);
+            e.HasOne<FootballTeam>().WithMany().HasForeignKey(x => x.InternationalFootballTeamId).OnDelete(DeleteBehavior.Restrict);
         });
         b.Entity<Church>(e => { e.Property(x => x.Name).HasMaxLength(200); e.Property(x => x.NameEn).HasMaxLength(200); e.Property(x => x.Code).HasMaxLength(40); });
         b.Entity<Family>(e =>
@@ -287,7 +303,7 @@ public class AppDbContext : DbContext, IAppDbContext
 
         b.Entity<FamilyEvent>(e => { e.Property(x => x.Title).HasMaxLength(200); e.Property(x => x.TitleEn).HasMaxLength(200); e.Property(x => x.DescriptionEn).HasMaxLength(2000); e.Property(x => x.Location).HasMaxLength(300); e.Property(x => x.LocationEn).HasMaxLength(300); e.Property(x => x.Image).HasMaxLength(500); e.HasOne<Family>().WithMany().HasForeignKey(x => x.FamilyId).OnDelete(DeleteBehavior.Restrict); e.HasIndex(x => new { x.FamilyId, x.StartsAt }); });
         b.Entity<EventRegistration>(e => { e.HasOne<FamilyEvent>().WithMany().HasForeignKey(x => x.EventId).OnDelete(DeleteBehavior.Restrict); e.HasOne<User>().WithMany().HasForeignKey(x => x.UserId).OnDelete(DeleteBehavior.Restrict); e.HasIndex(x => new { x.EventId, x.UserId }).IsUnique().HasFilter("[IsDeleted] = 0"); });
-        b.Entity<Notification>(e => { e.Property(x => x.Title).HasMaxLength(200); e.Property(x => x.TitleEn).HasMaxLength(200); e.Property(x => x.Type).HasMaxLength(32); e.Property(x => x.Link).HasMaxLength(300); e.HasOne<User>().WithMany().HasForeignKey(x => x.UserId).OnDelete(DeleteBehavior.Cascade); e.HasIndex(x => new { x.UserId, x.CreatedAt }); });
+        b.Entity<Notification>(e => { e.Property(x => x.Title).HasMaxLength(200); e.Property(x => x.TitleEn).HasMaxLength(200); e.Property(x => x.Type).HasMaxLength(32); e.Property(x => x.Link).HasMaxLength(300); e.Property(x => x.DeduplicationKey).HasMaxLength(160); e.HasOne<User>().WithMany().HasForeignKey(x => x.UserId).OnDelete(DeleteBehavior.Cascade); e.HasIndex(x => new { x.UserId, x.CreatedAt }); e.HasIndex(x => new { x.UserId, x.DeduplicationKey }).IsUnique().HasFilter("[DeduplicationKey] IS NOT NULL"); });
         b.Entity<DeviceToken>(e => { e.Property(x => x.Platform).HasMaxLength(10); e.Property(x => x.Token).HasMaxLength(512); e.HasOne<User>().WithMany().HasForeignKey(x => x.UserId).OnDelete(DeleteBehavior.Cascade); e.HasIndex(x => x.Token); });
         b.Entity<HomeConfig>(e => { e.Property(x => x.Status).HasMaxLength(16); e.HasOne<Family>().WithMany().HasForeignKey(x => x.FamilyId).OnDelete(DeleteBehavior.Restrict); e.HasIndex(x => new { x.FamilyId, x.Status }).IsUnique().HasFilter("[IsDeleted] = 0"); });
         b.Entity<Friendship>(e => { e.Property(x => x.Status).HasMaxLength(16); e.HasOne<User>().WithMany().HasForeignKey(x => x.RequesterId).OnDelete(DeleteBehavior.Restrict); e.HasOne<User>().WithMany().HasForeignKey(x => x.ReceiverId).OnDelete(DeleteBehavior.Restrict); e.HasIndex(x => new { x.RequesterId, x.ReceiverId }); e.HasIndex(x => new { x.ReceiverId, x.Status }); });

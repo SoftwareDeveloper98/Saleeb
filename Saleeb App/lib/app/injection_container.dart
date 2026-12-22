@@ -95,6 +95,7 @@ import 'package:saleeb_app/core/assets/shipped_json.dart';
 import 'package:saleeb_app/core/l10n/l10n.dart';
 import 'package:saleeb_app/core/network/dio_client.dart';
 import 'package:saleeb_app/core/push/push_service.dart';
+import 'package:saleeb_app/core/push/firebase_push_service.dart';
 import 'package:saleeb_app/core/network/token_store.dart';
 import 'package:saleeb_app/core/storage/local_storage.dart';
 import 'package:saleeb_app/features/attendance/domain/repositories/attendance_repository.dart';
@@ -145,7 +146,9 @@ Future<void> configureDependencies({
     ..registerSingleton<TokenStore>(
       await SecureTokenStore().load(),
     )
-    ..registerSingleton<PushService>(NoopPushService())
+    ..registerLazySingleton<PushService>(
+      () => FirebasePushService(sl<Dio>(), sl<LoggerService>()),
+    )
     ..registerLazySingleton<LocaleCubit>(() => LocaleCubit(sl()))
     ..registerLazySingleton<DashboardRepository>(() => RemoteDashboardRepository(sl<Dio>()))
     ..registerLazySingleton<DialogThemeManager>(() => DialogThemeManager(sl<LocalStorage>()))
@@ -214,6 +217,7 @@ Future<void> configureDependencies({
       s.register('HomeConfig', () => sl<HomeConfigCubit>().clear());
       s.register('ShopCurrency', FamilyCurrencyChip.invalidate);
       s.register('ImageCache', AppImage.clearCaches);
+      s.register('Push', () => sl<PushService>().stopSession());
       return s;
     })
     ..registerLazySingleton<MediaStorage>(() => LocalMediaStorage(sl<LocalStorage>()))
@@ -367,6 +371,7 @@ void _registerUseCases() {
     ..registerLazySingleton(() => RegisterStudent(sl()))
     ..registerLazySingleton(() => LogOut(sl()))
     ..registerLazySingleton(() => GetGrades(sl()))
+    ..registerLazySingleton(() => GetFootballTeams(sl()))
     ..registerLazySingleton(() => RefreshUser(sl()))
     // attendance
     ..registerLazySingleton(() => GetStudentQr(sl()))

@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:saleeb_app/core/widgets/directional_icon.dart';
 import 'package:go_router/go_router.dart';
 import 'package:saleeb_app/app/app_routes.dart';
 import 'package:saleeb_app/app/injection_container.dart';
@@ -100,7 +101,7 @@ class _UserDetailsPageState extends State<UserDetailsPage> {
           )
         : _content(_d!);
     if (widget.self) return SaleebPage(title: title, onBack: context.backOrHome, child: body);
-    return widget.embedded ? Column(crossAxisAlignment: CrossAxisAlignment.start, children: [Row(children: [IconButton(onPressed: () => context.canPop() ? context.pop() : context.go('/dash/accounts'), icon: const Icon(Icons.arrow_back)), Text(title, style: AppText.h1)]), Expanded(child: body)]) : ManagementFrame(title: title, embedded: false, child: body);
+    return widget.embedded ? Column(crossAxisAlignment: CrossAxisAlignment.start, children: [Row(children: [IconButton(onPressed: () => context.canPop() ? context.pop() : context.go('/dash/accounts'), icon: const DirectionalIcon(Icons.arrow_back)), Text(title, style: AppText.h1)]), Expanded(child: body)]) : ManagementFrame(title: title, embedded: false, child: body);
   }
 
   Widget _row(String label, String value, {bool copy = true, bool ltr = false}) => Padding(
@@ -121,7 +122,7 @@ class _UserDetailsPageState extends State<UserDetailsPage> {
     child: Padding(padding: const EdgeInsets.all(14), child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [Text(context.t(titleKey), style: AppText.h3), const SizedBox(height: 6), ...children])),
   );
 
-  String _date(DateTime? d) => d == null ? '' : '${d.day.toString().padLeft(2, '0')}/${d.month.toString().padLeft(2, '0')}/${d.year}';
+  String _date(DateTime? d) => d == null ? '' : context.l10n.date(d);
 
   Widget _content(UserDetails d) {
     final p = d.profile;

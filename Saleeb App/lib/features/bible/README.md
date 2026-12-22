@@ -4,11 +4,11 @@
 
 ## 1. Overview
 
-Reader for the Van Dyck Arabic Bible with search, bookmarks and reading progress. The public-domain text (eBible.org `arb-vd`) is bundled in `assets/content/bible/`; if a book file is missing the app shows an honest 'content not installed' state. Source and rights: `assets/content/LICENSES.md`.
+Offline reader for the Smith & Van Dyck Arabic Bible. The public-domain eBible.org `arb-vd` text is bundled as 66 book files in `assets/content/bible/`; a missing book is reported as unavailable rather than filled with invented text. Source and rights: `assets/content/LICENSES.md`.
 
-**Implemented:** books/chapters, one verse per block (RTL, numbered), multi-select (tap/long-press toggles; copy in verse order with numbers + reference; highlight all selected; Esc/back/✕ clears), 5 highlight colours, save/unsave a single verse, independent light/dark Bible theme (persisted, Bible screens only), saved-verses list, persisted font size (A−/A+/reset), word / phrase / reference search (`يوحنا 3:16`, capped at 200 hits, no whole-Bible memory retention), jump-to-verse (`?v=`), prev/next chapter, "continue reading" position (no progress bars/percentages — reading progress was removed).  
+**Implemented:** books and chapters; verse-numbered RTL reading; multi-verse selection, copy and five highlight colours; per-user bookmarks; persisted reader font size and independent light/dark palette; word, phrase and Arabic/English reference search (capped at 200 hits); direct book/chapter picker; prev/next chapter navigation across book boundaries; verse deep links; and a saved resume verse. No commentary/tafsir content is included.
 **Storage keys (LocalStorage, per user):** `bible_bm_<u>`, `bible_hl_<u>` (`BOOK:ch:v -> colour`), `bible_prefs_<u>` (font size + dark), `bible_prog_<u>` (resume position only).  
-**Not implemented:** native share sheet (no `share_plus` dependency; copy is provided), audio, backend sync (🧭).
+**Not implemented:** a Bible-specific share sheet, audio, backend sync (🧭). Copying selected verse text is available.
 
 ## 2. User flow
 

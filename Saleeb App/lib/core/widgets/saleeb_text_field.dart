@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:saleeb_app/core/constants/app_colors.dart';
+import 'package:saleeb_app/core/l10n/l10n.dart';
 import 'package:saleeb_app/core/theme/app_text_theme.dart';
 
 /// Rounded white input with the leading icon on the start side (RTL: right).
@@ -161,44 +162,72 @@ class SelectField extends StatelessWidget {
   }
 }
 
-/// Bottom sheet list picker; returns the chosen id.
+/// Searchable bottom-sheet picker; returns the chosen id.
 Future<String?> showOptionPicker(
   BuildContext context, {
   required String title,
   required List<({String id, String label})> options,
   String? selectedId,
 }) {
+  final search = TextEditingController();
   return showModalBottomSheet<String>(
     context: context,
+    isScrollControlled: true,
     backgroundColor: AppColors.ivory,
     shape: const RoundedRectangleBorder(
       borderRadius: BorderRadius.vertical(top: Radius.circular(26)),
     ),
-    builder: (sheetContext) => SafeArea(
-      child: Column(
-        mainAxisSize: MainAxisSize.min,
-        children: [
-          const SizedBox(height: 14),
-          Text(title, style: AppText.h2),
-          const SizedBox(height: 6),
-          Flexible(
-            child: ListView(
-              shrinkWrap: true,
-              children: [
-                for (final option in options)
-                  ListTile(
-                    title: Text(option.label, style: AppText.body),
-                    trailing: option.id == selectedId
-                        ? Icon(Icons.check_circle, color: AppColors.wine)
-                        : null,
-                    onTap: () => Navigator.of(sheetContext).pop(option.id),
+    builder: (sheetContext) => StatefulBuilder(
+      builder: (context, setSheetState) {
+        final needle = search.text.trim().toLowerCase();
+        final filtered = needle.isEmpty
+            ? options
+            : options.where((option) => option.label.toLowerCase().contains(needle)).toList();
+        return SafeArea(
+          child: SizedBox(
+            height: MediaQuery.sizeOf(context).height * 0.78,
+            child: Padding(
+              padding: const EdgeInsetsDirectional.fromSTEB(16, 14, 16, 8),
+              child: Column(
+                children: [
+                  Text(title, style: AppText.h2),
+                  const SizedBox(height: 12),
+                  TextField(
+                    controller: search,
+                    onChanged: (_) => setSheetState(() {}),
+                    decoration: InputDecoration(
+                      hintText: context.t('common.search'),
+                      prefixIcon: const Icon(Icons.search_rounded),
+                      filled: true,
+                      fillColor: Colors.white,
+                      border: OutlineInputBorder(borderRadius: BorderRadius.circular(16), borderSide: BorderSide.none),
+                      contentPadding: const EdgeInsets.symmetric(vertical: 12),
+                    ),
                   ),
-              ],
+                  const SizedBox(height: 8),
+                  Expanded(
+                    child: filtered.isEmpty
+                        ? Center(child: Text(context.t('state.empty'), style: AppText.bodyMuted))
+                        : ListView.builder(
+                            itemCount: filtered.length,
+                            itemBuilder: (context, index) {
+                              final option = filtered[index];
+                              return ListTile(
+                                title: Text(option.label, style: AppText.body),
+                                trailing: option.id == selectedId
+                                    ? Icon(Icons.check_circle, color: AppColors.wine)
+                                    : null,
+                                onTap: () => Navigator.of(sheetContext).pop(option.id),
+                              );
+                            },
+                          ),
+                  ),
+                ],
+              ),
             ),
           ),
-          const SizedBox(height: 8),
-        ],
-      ),
+        );
+      },
     ),
-  );
+  ).whenComplete(search.dispose);
 }

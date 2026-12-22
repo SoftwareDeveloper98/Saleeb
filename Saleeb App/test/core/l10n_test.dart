@@ -1,6 +1,9 @@
 import 'dart:io';
 
+import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:saleeb_app/core/l10n/l10n.dart';
+import 'package:saleeb_app/features/notifications/domain/entities/app_notification.dart';
 import 'package:saleeb_app/core/l10n/translations_ar.dart';
 import 'package:saleeb_app/core/l10n/translations_en.dart';
 
@@ -16,6 +19,39 @@ void main() {
       final e = ph.allMatches(enStrings[k]!).map((m) => m.group(1)).toSet();
       expect(a, e, reason: k);
     }
+  });
+
+  test('inline arrows follow the reading direction', () {
+    expect(const AppLocalizations(Locale('ar')).inlineArrow, '←');
+    expect(const AppLocalizations(Locale('en')).inlineArrow, '→');
+  });
+
+  test('number formatting uses Arabic-Indic digits only in Arabic', () {
+    expect(const AppLocalizations(Locale('ar')).number(25), '٢٥');
+    expect(const AppLocalizations(Locale('en')).number(25), '25');
+  });
+
+  test('translation placeholders receive locale-aware digits', () {
+    expect(const AppLocalizations(Locale('ar')).t('time.minutesAgo', {'n': 2}), contains('٢'));
+    expect(const AppLocalizations(Locale('en')).t('time.minutesAgo', {'n': 2}), contains('2'));
+  });
+
+  test('notification content digits follow the active app language', () {
+    final notification = AppNotification(
+      id: 'score',
+      category: NotificationCategory.footballResult,
+      title: 'نتيجة المباراة',
+      body: 'فاز الفريق بنتيجة 2-1',
+      titleEn: 'Match result',
+      bodyEn: 'Your team won 2-1',
+      createdAt: DateTime.utc(2026, 12, 21),
+      isRead: false,
+    );
+    AppLocales.current = AppLocales.ar;
+    expect(notification.displayBody, 'فاز الفريق بنتيجة ٢-١');
+    AppLocales.current = AppLocales.en;
+    expect(notification.displayBody, 'Your team won 2-1');
+    AppLocales.current = AppLocales.ar;
   });
 
   test('every translation key used in lib/ exists', () {

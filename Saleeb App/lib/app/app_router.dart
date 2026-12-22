@@ -199,7 +199,8 @@ abstract final class AppRouter {
             create: (_) => RegisterCubit(
               register: sl<RegisterStudent>(),
               getGrades: sl<GetGrades>(),
-            )..loadGrades(),
+              getFootballTeams: sl<GetFootballTeams>(),
+            )..loadRegistrationOptions(),
             child: const RegisterPage(),
           ),
         ),

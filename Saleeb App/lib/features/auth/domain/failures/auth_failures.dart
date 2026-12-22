@@ -24,6 +24,10 @@ final class MissingGradeFailure extends AuthFailure {
   const MissingGradeFailure();
 }
 
+final class MissingFootballTeamFailure extends AuthFailure {
+  const MissingFootballTeamFailure();
+}
+
 final class InvalidCredentialsFailure extends AuthFailure {
   const InvalidCredentialsFailure();
 }

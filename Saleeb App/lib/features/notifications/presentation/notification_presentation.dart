@@ -14,6 +14,7 @@ extension NotificationCategoryUi on NotificationCategory {
     NotificationCategory.competition => Icons.emoji_events_outlined,
     NotificationCategory.points => Icons.stars_rounded,
     NotificationCategory.achievement => Icons.military_tech_outlined,
+    NotificationCategory.footballResult => Icons.sports_soccer_rounded,
     NotificationCategory.announcement => Icons.campaign_outlined,
   };
 
@@ -24,7 +25,8 @@ extension NotificationCategoryUi on NotificationCategory {
     NotificationCategory.birthday => AppColors.wine,
     NotificationCategory.points ||
     NotificationCategory.achievement => AppColors.warning,
-    NotificationCategory.competition => AppColors.purple,
+    NotificationCategory.competition ||
+    NotificationCategory.footballResult => AppColors.purple,
     _ => AppColors.wine,
   };
 }

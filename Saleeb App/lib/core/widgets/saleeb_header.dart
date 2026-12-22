@@ -6,6 +6,7 @@ import 'package:saleeb_app/core/theme/app_text_theme.dart';
 import 'package:saleeb_app/core/widgets/animations.dart';
 import 'package:saleeb_app/core/widgets/app_background.dart';
 import 'package:saleeb_app/core/widgets/app_image.dart';
+import 'package:saleeb_app/core/widgets/directional_icon.dart';
 import 'package:saleeb_app/core/widgets/gold_pill.dart';
 
 /// The curved wine top bar with the logo, title pill and optional subtitle that
@@ -119,7 +120,7 @@ class _RoundIconButton extends StatelessWidget {
         onTap: onTap,
         child: Padding(
           padding: const EdgeInsets.all(8),
-          child: Icon(icon, color: AppColors.wine, size: 22),
+          child: DirectionalIcon(icon, color: AppColors.wine, size: 22),
         ),
       ),
     );

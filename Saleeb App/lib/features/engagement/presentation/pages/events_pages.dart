@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:saleeb_app/core/widgets/directional_icon.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:go_router/go_router.dart';
 import 'package:saleeb_app/app/app_routes.dart';
@@ -162,7 +163,7 @@ class EventsPage extends StatelessWidget {
                               icon: const Icon(Icons.delete_outline),
                             ),
                           ] else
-                            const Icon(Icons.chevron_right),
+                            const DirectionalIcon(Icons.chevron_right),
                         ],
                       ),
                     ),

@@ -1,6 +1,7 @@
 import 'dart:math' as math;
 
 import 'package:flutter/material.dart';
+import 'package:saleeb_app/core/widgets/directional_icon.dart';
 import 'package:saleeb_app/core/constants/app_colors.dart';
 import 'package:saleeb_app/core/l10n/l10n.dart';
 import 'package:saleeb_app/core/theme/app_text_theme.dart';
@@ -366,8 +367,8 @@ class _PagedTableState<T> extends State<PagedTable<T>> {
                 _page = 0;
               }),
             ),
-            IconButton(onPressed: _page > 0 ? () => setState(() => _page--) : null, icon: const Icon(Icons.chevron_left)),
-            IconButton(onPressed: _page < pages - 1 ? () => setState(() => _page++) : null, icon: const Icon(Icons.chevron_right)),
+            IconButton(onPressed: _page > 0 ? () => setState(() => _page--) : null, icon: const DirectionalIcon(Icons.chevron_left)),
+            IconButton(onPressed: _page < pages - 1 ? () => setState(() => _page++) : null, icon: const DirectionalIcon(Icons.chevron_right)),
           ],
         ),
       ],

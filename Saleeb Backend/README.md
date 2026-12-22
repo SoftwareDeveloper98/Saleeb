@@ -127,7 +127,7 @@ The layering, sealed types, XML-doc rationale, architecture tests and observabil
 
 ## 11. Not included / external
 * No Bible or Agpeya text is bundled; the endpoints return empty/`hasText:false`/`404` until data is imported or configured (`docs/SCRIPTURE.md`).
-* Push delivery (FCM/APNs) and SMS/email are external services: device tokens and notification rows are stored, delivery is a logging stub (`IPushSender`); temporary passwords are shown once to the admin.
+* FCM push delivery is implemented but requires Firebase project/app configuration and secret-managed sender credentials; delivery is best-effort without a durable retry outbox. SMS/email remain unconfigured; temporary passwords are shown once to the admin.
 * Media is stored on local disk (`Storage:Path`) and served from `/media`; mount a persistent volume and back it up or move to object storage.
 * Flutter: `saleeb_app` is already wired to this API with **no mock layer** (`API_BASE_URL` only; old `USE_MOCK_DATA` keys in its env files are ignored). Operations with no server counterpart return `ApiUnsupportedFailure` and are listed in `Saleeb App/docs/API_INTEGRATION_STATUS.md`; the app's Bible/Agpeya readers use bundled/imported asset packs rather than the `/api/v1/bible` + `/api/v1/agpeya` endpoints. See `docs/Flutter_Integration_Guide.md`.
 

@@ -1,6 +1,7 @@
 import 'dart:math' as math;
 
 import 'package:flutter/material.dart';
+import 'package:saleeb_app/core/widgets/directional_icon.dart';
 import 'package:go_router/go_router.dart';
 import 'package:saleeb_app/core/dialogs/app_dialogs.dart';
 import 'package:saleeb_app/app/injection_container.dart';
@@ -222,7 +223,7 @@ class _WheelCard extends StatelessWidget {
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            Text('${context.t('wheel.a.prizesCount', {'n': wheel.prizes.length})} · ${wheel.start == null ? '—' : context.l10n.dayMonth(wheel.start!)} → ${wheel.end == null ? '∞' : context.l10n.dayMonth(wheel.end!)}', style: AppText.caption),
+            Text('${context.t('wheel.a.prizesCount', {'n': wheel.prizes.length})} · ${wheel.start == null ? '—' : context.l10n.dayMonth(wheel.start!)} ${context.l10n.inlineArrow} ${wheel.end == null ? '∞' : context.l10n.dayMonth(wheel.end!)}', style: AppText.caption),
             const SizedBox(height: 8),
             _PrizeManager(wheel: wheel, report: report, onChanged: onPrizes),
             const SizedBox(height: 10),
@@ -311,7 +312,7 @@ class _WheelEditorPageState extends State<WheelEditorPage> with SingleTickerProv
       children: [
         Row(
           children: [
-            IconButton(onPressed: () => context.go(LwRoutes.section(w.familyId, 'wheel')), icon: const Icon(Icons.arrow_back)),
+            IconButton(onPressed: () => context.go(LwRoutes.section(w.familyId, 'wheel')), icon: const DirectionalIcon(Icons.arrow_back)),
             Expanded(child: Text(_name(context, w), style: AppText.h2, maxLines: 1, overflow: TextOverflow.ellipsis)),
             if (_dirty) Pill(context.t('wheel.a.unsaved'), color: AppColors.gold),
             const SizedBox(width: 8),

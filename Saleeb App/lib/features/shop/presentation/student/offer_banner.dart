@@ -242,7 +242,7 @@ class _OfferCard extends StatelessWidget {
                             OfferCountdown(end: o.end!, onDone: onDone, style: AppText.h3.copyWith(color: Colors.white, fontWeight: FontWeight.w800)),
                           ],
                         ),
-                        Text('${ShopTime.hhmm(o.start!)} – ${ShopTime.hhmm(o.end!)}', style: AppText.caption.copyWith(color: Colors.white70)),
+                        Text(localizeDigits('${ShopTime.hhmm(o.start!)} – ${ShopTime.hhmm(o.end!)}'), style: AppText.caption.copyWith(color: Colors.white70)),
                       ] else
                         // Offer ends silently: onDone still fires through a hidden countdown.
                         Offstage(child: OfferCountdown(end: o.end!, onDone: onDone)),

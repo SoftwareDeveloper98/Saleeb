@@ -11,13 +11,14 @@ import 'package:saleeb_app/core/permissions/permission_catalog.dart';
 import 'package:saleeb_app/core/permissions/permission_grants.dart';
 import 'package:saleeb_app/core/routing/nav.dart';
 import 'package:saleeb_app/core/theme/app_text_theme.dart';
+import 'package:saleeb_app/core/widgets/directional_icon.dart';
 import 'package:saleeb_app/features/auth/domain/entities/app_user.dart';
 import 'package:saleeb_app/features/permissions/presentation/permission_editor_page.dart';
 
 String accStamp(DateTime t) {
   final l = t.toLocal();
-  String two(int n) => n.toString().padLeft(2, '0');
-  return '${l.year}-${two(l.month)}-${two(l.day)} ${two(l.hour)}:${two(l.minute)}';
+  String two(int n) => localizeDigits(n.toString().padLeft(2, '0'));
+  return '${localizeDigits(l.year.toString())}-${two(l.month)}-${two(l.day)} ${two(l.hour)}:${two(l.minute)}';
 }
 
 String accFamilyName(String id) {
@@ -199,7 +200,9 @@ class _PeopleTab extends StatelessWidget {
                     leading: CircleAvatar(child: Text(p.fullName.isEmpty ? '?' : p.fullName.characters.first)),
                     title: Text(p.fullName),
                     subtitle: Text(d.allowed ? '${context.t(p.role.labelKey)} · ${context.t('acc.direct', {'n': direct})}' : '${context.t(p.role.labelKey)} · ${context.t(d.reason)}'),
-                    trailing: Icon(d.allowed ? Icons.chevron_right : Icons.lock_outline),
+                    trailing: d.allowed
+                        ? const DirectionalIcon(Icons.chevron_right)
+                        : const Icon(Icons.lock_outline),
                     onTap: d.allowed ? () => Navigator.of(context).push(MaterialPageRoute<void>(builder: (_) => PermissionEditorPage(targetId: p.id))) : null,
                   );
                 },
@@ -537,7 +540,7 @@ class _AuditTab extends StatelessWidget {
             _ => Icons.edit_note,
           }),
           title: Text('${context.t('acc.act.${a.action}')} · ${d == null ? a.permissionKey : (context.isArabic ? d.nameAr : d.nameEn)}'),
-          subtitle: Text('${who(a.actorId)}${target.isEmpty ? '' : ' → $target'} · ${a.previous.isEmpty ? '' : '${a.previous} → '}${a.next}${a.reason.isEmpty ? '' : ' · ${a.reason}'}'),
+          subtitle: Text('${who(a.actorId)}${target.isEmpty ? '' : ' ${context.l10n.inlineArrow} $target'} · ${a.previous.isEmpty ? '' : '${a.previous} ${context.l10n.inlineArrow} '}${a.next}${a.reason.isEmpty ? '' : ' · ${a.reason}'}'),
           trailing: Text(accStamp(a.at), style: AppText.caption),
         );
       },

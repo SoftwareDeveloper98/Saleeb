@@ -63,8 +63,10 @@ ASP.NET maps `Section__Key` to `Section:Key`. Arrays use an index (`Cors__Allowe
 | `Scripture__ImporterUserId` | no | GUID of the only account allowed to import Bible chapters (empty → administrators) |
 | `Scripture__Books__{CODE}__*` | no | Optional book display metadata (`NameAr`, `NameEn`, `Order`, `IsOldTestament`) |
 | `Agpeya__Hours__{hourId}__*` | no | Agpeya prayer text (`Source`, `Sections__N__Title`, `Sections__N__Paragraphs__M`). Nothing is bundled; unconfigured hours return `hasText=false` / `404` |
+| `Firebase__ProjectId` | for FCM | Firebase project matching the registered Android/iOS clients |
+| `Firebase__ServiceAccountJson` | outside Google Cloud | Service-account JSON injected through a secret manager. Omit on Google Cloud when using the runtime identity / Application Default Credentials |
 
-**Not included / external services you must decide on:** push notifications (FCM/APNs) — the API stores device tokens and creates notifications, but delivery goes through `IPushSender`, which only logs until you register a provider implementation with your Firebase/APNs credentials; SMS/email (none are sent: temporary passwords are shown once to the admin who creates/resets an account); object storage/CDN (files go to local disk; mount a volume or put nginx/CDN in front of `/media`).
+FCM delivery is implemented by the backend, but remains disabled until the Firebase project and sender credentials are configured. See [`../../Saleeb App/docs/FCM_SETUP.md`](../../Saleeb%20App/docs/FCM_SETUP.md) for client app setup and end-to-end release checks. Provider failures are logged and isolated from the committed notification inbox; pushes are best-effort and do not have a durable retry outbox. The birthday worker creates one bilingual inbox greeting per active account on its birthday (using the `User.BirthDate` calendar date in `Africa/Cairo`, with February 29 birthdays observed on February 28 in non-leap years); FCM delivery depends on the same configuration. Run one API replica while using the current scheduler. SMS/email (none are sent: temporary passwords are shown once to the admin who creates/resets an account); object storage/CDN (files go to local disk; mount a volume or put nginx/CDN in front of `/media`).
 
 ## 4. Database & migrations
 
@@ -152,3 +154,11 @@ The publish output includes `appsettings*.json` (placeholders only) and `Saleeb.
 - [ ] First admin logged in, password changed, `Seed__Admin*` removed from the environment
 - [ ] Backups scheduled and a restore tested
 - [ ] Flutter built with the right `API_BASE_URL` (the app has no mock mode; see `Flutter_Integration_Guide.md`) §8
+
+## Team match-result notifications
+
+The Flutter app never calls API-Football directly. The backend-owned `FootballTeams` catalog remains the registration source; the result worker learns API-Football team IDs from fixture responses when provider team names match catalog entries. It requests the global Cairo-date fixtures feed every 30 minutes from 07:00 until 03:00 Cairo time (exclusive), processes final (`FT`, `AET`, `PEN`) scores, and creates one bilingual in-app notification plus an FCM push for every active account that selected either side. Draws are notified too. A per-user deduplication key prevents repeat notifications when the same final fixture appears in later polls.
+
+Configure the provider key as a backend-only secret, for example `SportsResults__ApiFootball__ApiKey`; never put it in Flutter configuration or commit it. Without the key, the worker stays disabled and makes no provider requests. Configure Firebase Admin credentials separately for push delivery; inbox notifications are still persisted if Firebase is not configured.
+
+The worker uses one bulk date request per poll and follows at most one additional response page. The 30-minute schedule spans 20 hours (about 40 polls/day, or at most 80 requests when every poll has two pages), leaving headroom under a 100-request daily plan. API-Football reports pagination and may return more than two pages for a busy date; in that case the backend logs the incomplete-page condition rather than spending unbounded free-tier quota. Coverage also depends on API-Football having the competition/fixture in its feed and the provider team name resolving to a catalog team.

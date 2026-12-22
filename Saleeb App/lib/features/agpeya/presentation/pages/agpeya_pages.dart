@@ -1,6 +1,7 @@
 import 'dart:async';
 
 import 'package:flutter/material.dart';
+import 'package:saleeb_app/core/widgets/directional_icon.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:go_router/go_router.dart';
 import 'package:saleeb_app/app/app_routes.dart';
@@ -11,11 +12,13 @@ import 'package:saleeb_app/core/error/failures.dart';
 import 'package:saleeb_app/core/l10n/l10n.dart';
 import 'package:saleeb_app/core/result/result.dart';
 import 'package:saleeb_app/core/routing/nav.dart';
+import 'package:saleeb_app/core/storage/local_storage.dart';
 import 'package:saleeb_app/core/theme/app_text_theme.dart';
 import 'package:saleeb_app/core/widgets/app_background.dart';
 import 'package:saleeb_app/core/widgets/saleeb_card.dart';
 import 'package:saleeb_app/core/widgets/saleeb_header.dart';
 import 'package:saleeb_app/features/agpeya/domain/agpeya_domain.dart';
+import 'package:saleeb_app/features/agpeya/presentation/cubit/agpeya_reading_cubit.dart';
 
 /// Source of "now" for the smart header (UTC). Tests replace it.
 DateTime Function() agpeyaNow = () => DateTime.now().toUtc();
@@ -407,8 +410,8 @@ class _SuggestedHeader extends StatelessWidget {
                 ],
               ),
             ),
-            Icon(
-              context.isArabic ? Icons.chevron_left : Icons.chevron_right,
+            DirectionalIcon(
+              Icons.chevron_right,
               color: AppColors.wine,
             ),
           ],
@@ -515,6 +518,9 @@ class AgpeyaHourPage extends StatelessWidget {
         ),
         BlocProvider<PrayerCubit>(
           create: (_) => PrayerCubit(sl<AgpeyaRepository>(), hourId)..load(),
+        ),
+        BlocProvider<AgpeyaReadingCubit>(
+          create: (_) => AgpeyaReadingCubit(storage: sl<LocalStorage>()),
         ),
       ],
       child: _Reader(hourId: hourId, key: ValueKey(hourId)),
@@ -670,6 +676,7 @@ class _ReaderState extends State<_Reader> {
               onBack: () => context.canPop()
                   ? context.pop()
                   : context.go(AppRoutes.agpeya),
+              trailing: const _PrayerFontControls(),
             ),
             if (hours.isNotEmpty)
               _Centered(
@@ -738,11 +745,61 @@ class _ReaderState extends State<_Reader> {
 }
 
 /// Compact top bar in the app's wine style (the full curved header would eat the screen).
+class _PrayerFontControls extends StatelessWidget {
+  const _PrayerFontControls();
+
+  @override
+  Widget build(BuildContext context) =>
+      BlocBuilder<AgpeyaReadingCubit, double>(
+        builder: (context, size) {
+          final cubit = context.read<AgpeyaReadingCubit>();
+          return Row(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              IconButton(
+                tooltip: context.t('agpeya.fontDecrease'),
+                visualDensity: VisualDensity.compact,
+                constraints: const BoxConstraints.tightFor(
+                  width: 40,
+                  height: 40,
+                ),
+                onPressed: size > AgpeyaReadingCubit.minFontSize
+                    ? cubit.decrease
+                    : null,
+                icon: const Icon(
+                  Icons.text_decrease,
+                  color: AppColors.gold,
+                  size: 21,
+                ),
+              ),
+              IconButton(
+                tooltip: context.t('agpeya.fontIncrease'),
+                visualDensity: VisualDensity.compact,
+                constraints: const BoxConstraints.tightFor(
+                  width: 40,
+                  height: 40,
+                ),
+                onPressed: size < AgpeyaReadingCubit.maxFontSize
+                    ? cubit.increase
+                    : null,
+                icon: const Icon(
+                  Icons.text_increase,
+                  color: AppColors.gold,
+                  size: 21,
+                ),
+              ),
+            ],
+          );
+        },
+      );
+}
+
 class _TopBar extends StatelessWidget {
-  const _TopBar({required this.title, required this.onBack});
+  const _TopBar({required this.title, required this.onBack, this.trailing});
 
   final String title;
   final VoidCallback onBack;
+  final Widget? trailing;
 
   @override
   Widget build(BuildContext context) {
@@ -767,7 +824,7 @@ class _TopBar extends StatelessWidget {
               onTap: onBack,
               child: Padding(
                 padding: const EdgeInsets.all(8),
-                child: Icon(
+                child: DirectionalIcon(
                   Icons.arrow_back_rounded,
                   color: AppColors.wine,
                   size: 22,
@@ -784,7 +841,13 @@ class _TopBar extends StatelessWidget {
               style: AppText.h2.copyWith(color: AppColors.white),
             ),
           ),
-          const SizedBox(width: 52),
+          SizedBox(
+            width: 88,
+            child: Align(
+              alignment: AlignmentDirectional.centerEnd,
+              child: trailing ?? const SizedBox(width: 52),
+            ),
+          ),
         ],
       ),
     );
@@ -812,12 +875,12 @@ class _PrayerArrows extends StatelessWidget {
         Expanded(
           child: TextButton.icon(
             onPressed: tap,
-            icon: leading ? Icon(icon) : const SizedBox.shrink(),
+            icon: leading ? DirectionalIcon(icon) : const SizedBox.shrink(),
             label: Row(
               mainAxisSize: MainAxisSize.min,
               children: [
                 Flexible(child: Text(label, overflow: TextOverflow.ellipsis)),
-                if (!leading) Icon(icon),
+                if (!leading) DirectionalIcon(icon),
               ],
             ),
             style: TextButton.styleFrom(
@@ -837,13 +900,13 @@ class _PrayerArrows extends StatelessWidget {
           children: [
             btn(
               context.t('agpeya.prevPrayer'),
-              ar ? Icons.chevron_right : Icons.chevron_left,
+              Icons.chevron_left,
               true,
               hasPrevious ? onPrevious : null,
             ),
             btn(
               context.t('agpeya.nextPrayer'),
-              ar ? Icons.chevron_left : Icons.chevron_right,
+              Icons.chevron_right,
               false,
               hasNext ? onNext : null,
             ),
@@ -1258,7 +1321,7 @@ class _EndOfHour extends StatelessWidget {
               child: _NavButton(
                 label: context.t('agpeya.prevHour'),
                 hourName: previous?.name(ar),
-                icon: ar ? Icons.chevron_right : Icons.chevron_left,
+                icon: Icons.chevron_left,
                 leading: true,
                 onTap: previous == null ? null : () => onGo(previous!.id),
               ),
@@ -1267,7 +1330,7 @@ class _EndOfHour extends StatelessWidget {
               child: _NavButton(
                 label: context.t('agpeya.nextHour'),
                 hourName: next?.name(ar),
-                icon: ar ? Icons.chevron_left : Icons.chevron_right,
+                icon: Icons.chevron_right,
                 leading: false,
                 onTap: next == null ? null : () => onGo(next!.id),
               ),
@@ -1288,6 +1351,7 @@ class _SectionCard extends StatelessWidget {
   Widget build(BuildContext context) {
     final s = section;
     final arabicUi = context.isArabic;
+    final fontSize = context.select<AgpeyaReadingCubit, double>((c) => c.state);
     final paragraphs = s.textFor(arabicUi);
     if (paragraphs == null) return const SizedBox.shrink(); // fragment the source has no text for in this language
     final rtl = s.isRtlFor(arabicUi);
@@ -1317,7 +1381,7 @@ class _SectionCard extends StatelessWidget {
                   textAlign: TextAlign.start,
                   style: AppText.body.copyWith(
                     height: rtl ? 2.0 : 1.7,
-                    fontSize: rtl ? 20 : 17,
+                    fontSize: rtl ? fontSize : fontSize * 0.85,
                     color: AppColors.textDark,
                   ),
                 ),

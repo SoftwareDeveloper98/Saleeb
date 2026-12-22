@@ -8,6 +8,7 @@ namespace Saleeb.Application.Abstractions;
 public interface IAppDbContext
 {
     DbSet<User> Users { get; }
+    DbSet<FootballTeam> FootballTeams { get; }
     DbSet<Church> Churches { get; }
     DbSet<Family> Families { get; }
     DbSet<FamilyMember> FamilyMembers { get; }

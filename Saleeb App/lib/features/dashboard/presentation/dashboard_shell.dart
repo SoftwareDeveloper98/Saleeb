@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:saleeb_app/core/widgets/directional_icon.dart';
 import 'package:saleeb_app/core/permissions/authorization_service.dart';
 import 'package:saleeb_app/app/injection_container.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
@@ -262,7 +263,7 @@ class _TopBar extends StatelessWidget {
             child: Row(
               children: [
                 for (final (i, c) in crumbs.indexed) ...[
-                  if (i > 0) Padding(padding: const EdgeInsets.symmetric(horizontal: 4), child: Icon(Icons.chevron_right, size: 16, color: AppColors.textMuted)),
+                  if (i > 0) Padding(padding: const EdgeInsets.symmetric(horizontal: 4), child: DirectionalIcon(Icons.chevron_right, size: 16, color: AppColors.textMuted)),
                   Flexible(child: Text(c, style: i == crumbs.length - 1 ? AppText.h3 : AppText.caption, maxLines: 1, overflow: TextOverflow.ellipsis)),
                 ],
               ],
@@ -316,7 +317,7 @@ class _ModuleSearch extends SearchDelegate<void> {
   List<Widget>? buildActions(BuildContext context) => [IconButton(icon: const Icon(Icons.clear), onPressed: () => query = '')];
 
   @override
-  Widget? buildLeading(BuildContext context) => IconButton(icon: const Icon(Icons.arrow_back), onPressed: () => close(context, null));
+  Widget? buildLeading(BuildContext context) => IconButton(icon: const DirectionalIcon(Icons.arrow_back), onPressed: () => close(context, null));
 
   @override
   Widget buildResults(BuildContext context) => buildSuggestions(context);

@@ -3,6 +3,7 @@ import 'package:saleeb_app/core/result/result.dart';
 import 'package:saleeb_app/core/usecase/usecase.dart';
 import 'package:saleeb_app/core/utils/validators.dart';
 import 'package:saleeb_app/features/auth/domain/entities/app_user.dart';
+import 'package:saleeb_app/features/auth/domain/entities/football_team_option.dart';
 import 'package:saleeb_app/features/auth/domain/failures/auth_failures.dart';
 import 'package:saleeb_app/features/auth/domain/repositories/auth_repository.dart';
 
@@ -62,11 +63,16 @@ class RegisterStudent implements UseCase<AppUser, RegisterParams> {
     if (params.gradeId.isEmpty) {
       return const Result.err(MissingGradeFailure());
     }
+    if (params.egyptianFootballTeamId.isEmpty || params.internationalFootballTeamId.isEmpty) {
+      return const Result.err(MissingFootballTeamFailure());
+    }
     return _repository.register(
       fullName: params.fullName.trim(),
       phone: phone,
       password: params.password,
       gradeId: params.gradeId,
+      egyptianFootballTeamId: params.egyptianFootballTeamId,
+      internationalFootballTeamId: params.internationalFootballTeamId,
     );
   }
 }
@@ -77,15 +83,19 @@ class RegisterParams extends Equatable {
     required this.phone,
     required this.password,
     required this.gradeId,
+    required this.egyptianFootballTeamId,
+    required this.internationalFootballTeamId,
   });
 
   final String fullName;
   final String phone;
   final String password;
   final String gradeId;
+  final String egyptianFootballTeamId;
+  final String internationalFootballTeamId;
 
   @override
-  List<Object?> get props => [fullName, phone, password, gradeId];
+  List<Object?> get props => [fullName, phone, password, gradeId, egyptianFootballTeamId, internationalFootballTeamId];
 }
 
 class LogOut implements UseCase<void, NoParams> {
@@ -105,6 +115,15 @@ class GetGrades implements UseCase<List<GradeOption>, NoParams> {
   @override
   Future<Result<List<GradeOption>>> call(NoParams params) =>
       _repository.getGrades();
+}
+
+class GetFootballTeams implements UseCase<List<FootballTeamOption>, String> {
+  const GetFootballTeams(this._repository);
+
+  final AuthRepository _repository;
+
+  @override
+  Future<Result<List<FootballTeamOption>>> call(String category) => _repository.getFootballTeams(category);
 }
 
 class RefreshUser implements UseCase<AppUser, String> {

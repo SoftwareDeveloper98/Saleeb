@@ -16,6 +16,7 @@ import 'package:saleeb_app/core/widgets/saleeb_buttons.dart';
 import 'package:saleeb_app/core/widgets/saleeb_card.dart';
 import 'package:saleeb_app/core/widgets/saleeb_text_field.dart';
 import 'package:saleeb_app/core/widgets/stafro_chip.dart';
+import 'package:saleeb_app/features/auth/domain/entities/football_team_option.dart';
 import 'package:saleeb_app/features/auth/presentation/auth_failure_message.dart';
 import 'package:saleeb_app/features/auth/presentation/bloc/auth_bloc.dart';
 import 'package:saleeb_app/features/auth/presentation/cubit/register_cubit.dart';
@@ -34,7 +35,11 @@ class _RegisterPageState extends State<RegisterPage> {
   final _password = TextEditingController();
   final _confirm = TextEditingController();
   String? _gradeId;
+  String? _egyptianTeamId;
+  String? _internationalTeamId;
   bool _gradeError = false;
+  bool _egyptianTeamError = false;
+  bool _internationalTeamError = false;
 
   @override
   void dispose() {
@@ -60,19 +65,52 @@ class _RegisterPageState extends State<RegisterPage> {
     }
   }
 
+  String _teamLabel(FootballTeamOption team) {
+    if (team.kind == 'national_team') {
+      final qualifier = context.t('auth.nationalTeam');
+      return '${team.name} · $qualifier';
+    }
+    return '${team.name} · ${team.country}';
+  }
+
+  Future<void> _pickTeam({required String title, required List<FootballTeamOption> teams, required bool egyptian}) async {
+    final id = await showOptionPicker(
+      context,
+      title: title,
+      selectedId: egyptian ? _egyptianTeamId : _internationalTeamId,
+      options: [for (final team in teams) (id: team.id, label: _teamLabel(team))],
+    );
+    if (id == null) return;
+    setState(() {
+      if (egyptian) {
+        _egyptianTeamId = id;
+        _egyptianTeamError = false;
+      } else {
+        _internationalTeamId = id;
+        _internationalTeamError = false;
+      }
+    });
+  }
+
   void _submit() {
     final valid = _formKey.currentState?.validate() ?? false;
-    setState(() => _gradeError = _gradeId == null);
+    setState(() {
+      _gradeError = _gradeId == null;
+      _egyptianTeamError = _egyptianTeamId == null;
+      _internationalTeamError = _internationalTeamId == null;
+    });
     if (_password.text != _confirm.text) {
       AppDialogs.warning(context, message: context.t('auth.err.mismatch'));
       return;
     }
-    if (!valid || _gradeId == null) return;
+    if (!valid || _gradeId == null || _egyptianTeamId == null || _internationalTeamId == null) return;
     context.read<RegisterCubit>().submit(
       fullName: _name.text,
       phone: _phone.text,
       password: _password.text,
       gradeId: _gradeId!,
+      egyptianFootballTeamId: _egyptianTeamId!,
+      internationalFootballTeamId: _internationalTeamId!,
     );
   }
 
@@ -97,6 +135,14 @@ class _RegisterPageState extends State<RegisterPage> {
         final gradeName = state.grades
             .where((g) => g.id == _gradeId)
             .map((g) => g.name)
+            .firstOrNull;
+        final egyptianTeamName = state.egyptianTeams
+            .where((team) => team.id == _egyptianTeamId)
+            .map((team) => team.name)
+            .firstOrNull;
+        final internationalTeamName = state.internationalTeams
+            .where((team) => team.id == _internationalTeamId)
+            .map(_teamLabel)
             .firstOrNull;
         return Scaffold(
           backgroundColor: AppColors.cream,
@@ -206,6 +252,22 @@ class _RegisterPageState extends State<RegisterPage> {
                                 ? context.t('auth.err.grade')
                                 : null,
                             onTap: () => _pickGrade(state),
+                          ),
+                          const SizedBox(height: 12),
+                          SelectField(
+                            label: context.t('auth.egyptianFootballTeam'),
+                            icon: Icons.sports_soccer_rounded,
+                            value: egyptianTeamName,
+                            errorText: _egyptianTeamError ? context.t('auth.err.footballTeam') : null,
+                            onTap: () => _pickTeam(title: context.t('auth.egyptianFootballTeam'), teams: state.egyptianTeams, egyptian: true),
+                          ),
+                          const SizedBox(height: 12),
+                          SelectField(
+                            label: context.t('auth.internationalFootballTeam'),
+                            icon: Icons.sports_soccer_rounded,
+                            value: internationalTeamName,
+                            errorText: _internationalTeamError ? context.t('auth.err.footballTeam') : null,
+                            onTap: () => _pickTeam(title: context.t('auth.internationalFootballTeam'), teams: state.internationalTeams, egyptian: false),
                           ),
                           const SizedBox(height: 20),
                           PrimaryButton(

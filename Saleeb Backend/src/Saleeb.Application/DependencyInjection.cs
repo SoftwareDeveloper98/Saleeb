@@ -14,6 +14,8 @@ public static class DependencyInjection
         s.AddScoped<IAccessService, AccessService>();
         s.AddScoped<IPointsService, PointsService>();
         s.AddScoped<INotifier, Notifier>();
+        s.AddScoped<BirthdayNotificationDispatcher>();
+        s.AddScoped<FootballResultNotificationDispatcher>();
         s.AddMemoryCache();
         s.AddScoped<IAuthStateCache, AuthStateCache>();
         s.AddScoped<IBrandingService, BrandingService>();

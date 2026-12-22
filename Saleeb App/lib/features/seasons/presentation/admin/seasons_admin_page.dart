@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:saleeb_app/core/widgets/directional_icon.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:go_router/go_router.dart';
 import 'package:saleeb_app/app/app_routes.dart';
@@ -52,7 +53,7 @@ class SeasonsAdminPage extends StatelessWidget {
                       style: AppText.bodyMuted,
                     ),
                     if (real.span != null)
-                      Text('${fmtDay(real.span!.start)} → ${fmtDay(real.span!.end)}', style: AppText.bodyMuted),
+                      Text('${fmtDay(real.span!.start)} ${context.l10n.inlineArrow} ${fmtDay(real.span!.end)}', style: AppText.bodyMuted),
                     if (s.isSimulating || s.isPreviewing) ...[
                       const SizedBox(height: 8),
                       Text(context.t('season.testingActive'), style: AppText.body.copyWith(color: AppColors.danger)),
@@ -132,7 +133,7 @@ class _NavTile extends StatelessWidget {
   Widget build(BuildContext context) => SaleebCard(
     margin: const EdgeInsets.only(bottom: 10),
     onTap: onTap,
-    child: Row(children: [Icon(icon, color: AppColors.wine), const SizedBox(width: 12), Expanded(child: Text(title, style: AppText.h3)), const Icon(Icons.chevron_right)]),
+    child: Row(children: [Icon(icon, color: AppColors.wine), const SizedBox(width: 12), Expanded(child: Text(title, style: AppText.h3)), const DirectionalIcon(Icons.chevron_right)]),
   );
 }
 
@@ -302,7 +303,7 @@ class _SchedulesCard extends StatelessWidget {
             ListTile(
               contentPadding: EdgeInsets.zero,
               title: Text(seasonName(context, seasons.firstWhere((e) => e.id == sc.seasonId, orElse: () => seasons.first)), style: AppText.body),
-              subtitle: Text('${fmtDay(sc.start)} → ${fmtDay(sc.end)}', style: AppText.caption),
+              subtitle: Text('${fmtDay(sc.start)} ${context.l10n.inlineArrow} ${fmtDay(sc.end)}', style: AppText.caption),
               trailing: IconButton(
                 icon: const Icon(Icons.delete_outline),
                 onPressed: () async {

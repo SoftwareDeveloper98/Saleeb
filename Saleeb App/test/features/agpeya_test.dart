@@ -8,11 +8,13 @@ import 'package:saleeb_app/core/widgets/saleeb_card.dart';
 import 'package:flutter_localizations/flutter_localizations.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:saleeb_app/core/l10n/l10n.dart';
+import 'package:saleeb_app/core/storage/local_storage.dart';
 import 'package:saleeb_app/app/injection_container.dart';
 import 'package:saleeb_app/core/error/failures.dart';
 import 'package:saleeb_app/features/agpeya/data/asset_agpeya_repository.dart';
 import 'package:saleeb_app/features/agpeya/domain/agpeya_domain.dart';
 import 'package:saleeb_app/features/agpeya/presentation/pages/agpeya_pages.dart';
+import 'package:shared_preferences/shared_preferences.dart';
 
 /// Synthetic bundle: the prayer text in these tests is NOT liturgical text,
 /// only placeholders to exercise the loader and the reader.
@@ -181,6 +183,8 @@ void main() {
   group('screens', () {
     setUp(() async {
       await sl.reset();
+      SharedPreferences.setMockInitialValues({});
+      sl.registerSingleton<LocalStorage>(LocalStorage(await SharedPreferences.getInstance()));
       sl.registerSingleton<AgpeyaRepository>(AssetAgpeyaRepository(bundle: _Bundle(_files(withText: true))));
     });
 
@@ -329,6 +333,8 @@ void main() {
   group('screens: language, one dropdown, layout on phone / tablet / desktop', () {
     setUp(() async {
       await sl.reset();
+      SharedPreferences.setMockInitialValues({});
+      sl.registerSingleton<LocalStorage>(LocalStorage(await SharedPreferences.getInstance()));
       sl.registerSingleton<AgpeyaRepository>(AssetAgpeyaRepository(bundle: _Bundle(_diskFiles())));
       agpeyaNow = () => _utc(2026, 12, 14, 10, 0); // 12:00 Cairo -> sext
     });
@@ -344,6 +350,20 @@ void main() {
       localizationsDelegates: [AppLocalizations.delegate, ...GlobalMaterialLocalizations.delegates],
       home: home,
     );
+
+    testWidgets('reader text size controls update the prayer text', (tester) async {
+      await tester.pumpWidget(app(const AgpeyaHourPage(hourId: 'midnight'), AppLocales.ar));
+      await tester.pumpAndSettle();
+      final text = find.byType(SelectableText).first;
+      expect(tester.widget<SelectableText>(text).style?.fontSize, 20);
+      await tester.tap(find.byTooltip('تكبير خط الصلاة'));
+      await tester.pumpAndSettle();
+      expect(tester.widget<SelectableText>(text).style?.fontSize, 22);
+      await tester.tap(find.byTooltip('تصغير خط الصلاة'));
+      await tester.pumpAndSettle();
+      expect(tester.widget<SelectableText>(text).style?.fontSize, 20);
+      expect(tester.takeException(), isNull);
+    });
 
     final anyDropdown = find.byWidgetPredicate((w) => w is DropdownButton);
     final latin = RegExp('[A-Za-z]{3,}');
