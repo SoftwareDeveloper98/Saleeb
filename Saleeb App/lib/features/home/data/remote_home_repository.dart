@@ -17,8 +17,8 @@ class RemoteHomeRepository implements HomeRepository {
     this._dio, {
     required this._familyId,
     required this._displayName,
-    RequestDeduper? deduper,
-  }) : _deduper = deduper;
+    this._deduper,
+  });
 
   final Dio _dio;
   final String? Function() _familyId;

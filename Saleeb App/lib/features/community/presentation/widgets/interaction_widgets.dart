@@ -9,7 +9,6 @@ import 'package:saleeb_app/core/routing/nav.dart';
 import 'package:saleeb_app/core/theme/app_text_theme.dart';
 import 'package:saleeb_app/core/widgets/app_snack.dart';
 import 'package:saleeb_app/core/widgets/saleeb_buttons.dart';
-import 'package:saleeb_app/features/auth/domain/entities/app_user.dart';
 import 'package:saleeb_app/features/community/domain/interaction_core.dart';
 import 'package:saleeb_app/features/community/domain/interaction_repository.dart';
 import 'package:saleeb_app/features/community/presentation/widgets/post_widgets.dart' show showFailure;
