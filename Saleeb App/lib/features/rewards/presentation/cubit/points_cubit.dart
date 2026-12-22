@@ -12,7 +12,7 @@ class PointsState extends Equatable {
   List<Object?> get props => [balance, loaded];
 }
 
-/// App-scoped Stafro balance of the signed-in student.
+/// App-scoped Stavro balance of the signed-in student.
 class PointsCubit extends Cubit<PointsState> {
   PointsCubit(this._getBalance) : super(const PointsState());
 

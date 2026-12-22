@@ -26183,6 +26183,11 @@
           "templateId": {
             "type": "string",
             "format": "uuid"
+          },
+          "mentionUserId": {
+            "type": "string",
+            "format": "uuid",
+            "nullable": true
           }
         },
         "additionalProperties": false
@@ -26352,6 +26357,21 @@
           },
           "canChat": {
             "type": "boolean"
+          },
+          "bioEn": {
+            "type": "string",
+            "nullable": true
+          },
+          "pendingAvatar": {
+            "type": "string",
+            "nullable": true
+          },
+          "talents": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            },
+            "nullable": true
           }
         },
         "additionalProperties": false

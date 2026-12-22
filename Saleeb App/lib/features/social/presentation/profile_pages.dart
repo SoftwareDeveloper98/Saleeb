@@ -42,59 +42,6 @@ class SocialProfilePage extends StatefulWidget {
   State<SocialProfilePage> createState() => _SocialProfilePageState();
 }
 
-const _bioPhrases = <String, String>{
-  'learning': 'social.bioPhrase.learning',
-  'helping': 'social.bioPhrase.helping',
-  'reading': 'social.bioPhrase.reading',
-  'art': 'social.bioPhrase.art',
-  'music': 'social.bioPhrase.music',
-  'sports': 'social.bioPhrase.sports',
-  'creating': 'social.bioPhrase.creating',
-  'friends': 'social.bioPhrase.friends',
-  'difference': 'social.bioPhrase.difference',
-  'nature': 'social.bioPhrase.nature',
-  'animals': 'social.bioPhrase.animals',
-  'puzzles': 'social.bioPhrase.puzzles',
-  'science': 'social.bioPhrase.science',
-  'building': 'social.bioPhrase.building',
-  'stories': 'social.bioPhrase.stories',
-  'photography': 'social.bioPhrase.photography',
-  'dancing': 'social.bioPhrase.dancing',
-  'football': 'social.bioPhrase.football',
-  'swimming': 'social.bioPhrase.swimming',
-  'cooking': 'social.bioPhrase.cooking',
-  'crafts': 'social.bioPhrase.crafts',
-  'languages': 'social.bioPhrase.languages',
-  'plants': 'social.bioPhrase.plants',
-  'home': 'social.bioPhrase.home',
-  'teamwork': 'social.bioPhrase.teamwork',
-  'kind': 'social.bioPhrase.kind',
-  'best': 'social.bioPhrase.best',
-  'meeting': 'social.bioPhrase.meeting',
-  'smiles': 'social.bioPhrase.smiles',
-  'family': 'social.bioPhrase.family',
-  'history': 'social.bioPhrase.history',
-  'brainGames': 'social.bioPhrase.brainGames',
-  'basketball': 'social.bioPhrase.basketball',
-  'running': 'social.bioPhrase.running',
-  'exploring': 'social.bioPhrase.exploring',
-  'technology': 'social.bioPhrase.technology',
-  'design': 'social.bioPhrase.design',
-  'singingTogether': 'social.bioPhrase.singingTogether',
-  'instruments': 'social.bioPhrase.instruments',
-  'performance': 'social.bioPhrase.performance',
-  'sharing': 'social.bioPhrase.sharing',
-  'community': 'social.bioPhrase.community',
-  'care': 'social.bioPhrase.care',
-  'reflection': 'social.bioPhrase.reflection',
-  'goals': 'social.bioPhrase.goals',
-  'resilience': 'social.bioPhrase.resilience',
-  'celebration': 'social.bioPhrase.celebration',
-  'bible': 'social.bioPhrase.bible',
-  'curious': 'social.bioPhrase.curious',
-  'everyday': 'social.bioPhrase.everyday',
-};
-
 class _SocialProfilePageState extends State<SocialProfilePage> {
   final SocialRepository _repo = sl<SocialRepository>();
   SocialProfile? _profile;
@@ -134,19 +81,9 @@ class _SocialProfilePageState extends State<SocialProfilePage> {
     await _load();
   }
 
-  Future<void> _editStudentBio(SocialProfile p) async {
-    final current = p.bio.split('\n').toSet();
-    final initial = _bioPhrases.entries.where((entry) => current.contains(context.t(entry.value))).map((entry) => entry.key).toSet();
-    final bio = await showModalBottomSheet<String>(
-      context: context,
-      isScrollControlled: true,
-      backgroundColor: AppColors.ivory,
-      showDragHandle: true,
-      builder: (_) => _StudentBioBuilder(initialSelection: initial),
-    );
-    if (bio == null || !mounted) return;
-    final phraseIds = [for (final id in _bioPhrases.keys) if (bio.split('\n').contains(context.t(_bioPhrases[id]!))) id];
-    await _act(() => _repo.updateStudentBio(context.me, phraseIds, isArabic: context.isArabic));
+  Future<void> _editStudentProfile() async {
+    await context.push(AppRoutes.studentProfilePreferences);
+    if (mounted) await _load();
   }
 
   Future<void> _requestAvatar() async {
@@ -275,6 +212,30 @@ class _SocialProfilePageState extends State<SocialProfilePage> {
           ],
         ),
         if (p.bio.isNotEmpty) Padding(padding: const EdgeInsets.only(top: 4), child: Text(p.bio, style: AppText.body)),
+        if (p.talents.isNotEmpty)
+          Padding(
+            padding: const EdgeInsets.only(top: 8),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(l.t('acct.s.talents'), style: AppText.caption),
+                const SizedBox(height: 4),
+                Wrap(
+                  spacing: 6,
+                  runSpacing: 6,
+                  children: [
+                    for (final talent in p.talents)
+                      Chip(
+                        label: Text(talent.label(l.isArabic), style: AppText.chip),
+                        backgroundColor: AppColors.goldSoft,
+                        side: BorderSide(color: AppColors.gold.withValues(alpha: 0.6)),
+                        visualDensity: VisualDensity.compact,
+                      ),
+                  ],
+                ),
+              ],
+            ),
+          ),
         if (p.status != FriendStatus.self && p.person.isStudent)
           Padding(
             padding: const EdgeInsets.only(top: 6),
@@ -333,7 +294,7 @@ class _SocialProfilePageState extends State<SocialProfilePage> {
             ),
             if (me.isStudent) ...[
               const SizedBox(height: 8),
-              SecondaryButton(label: t('social.buildBio'), onPressed: _busy ? null : () => _editStudentBio(p)),
+              SecondaryButton(label: t('acct.editBioHobbies'), onPressed: _busy ? null : _editStudentProfile),
               const SizedBox(height: 8),
               if ((p.pendingAvatar ?? '').isNotEmpty)
                 Container(
@@ -497,74 +458,6 @@ class _CaptionDialogState extends State<_CaptionDialog> {
   );
 }
 
-class _StudentBioBuilder extends StatefulWidget {
-  const _StudentBioBuilder({required this.initialSelection});
-
-  final Set<String> initialSelection;
-
-  @override
-  State<_StudentBioBuilder> createState() => _StudentBioBuilderState();
-}
-
-class _StudentBioBuilderState extends State<_StudentBioBuilder> {
-  late final Set<String> _selected = {...widget.initialSelection};
-
-  String _bio(BuildContext context) => [for (final entry in _bioPhrases.entries) if (_selected.contains(entry.key)) context.t(entry.value)].join('\n');
-
-  @override
-  Widget build(BuildContext context) {
-    final bio = _bio(context);
-    return SafeArea(
-      child: SingleChildScrollView(
-        padding: const EdgeInsets.fromLTRB(18, 4, 18, 20),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.stretch,
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            Text(context.t('social.bioBuilderTitle'), style: AppText.h2),
-            const SizedBox(height: 6),
-            Text(context.t('social.bioBuilderHint'), style: AppText.bodyMuted),
-            const SizedBox(height: 14),
-            Wrap(
-              spacing: 8,
-              runSpacing: 8,
-              children: [
-                for (final entry in _bioPhrases.entries)
-                  ChoiceChip(
-                    label: Text(context.t(entry.value)),
-                    selected: _selected.contains(entry.key),
-                    onSelected: (selected) => setState(() {
-                      if (selected && _selected.length >= 3) return;
-                      if (selected) {
-                        _selected.add(entry.key);
-                      } else {
-                        _selected.remove(entry.key);
-                      }
-                    }),
-                  ),
-              ],
-            ),
-            const SizedBox(height: 14),
-            Container(
-              padding: const EdgeInsets.all(14),
-              decoration: BoxDecoration(color: AppColors.white, borderRadius: BorderRadius.circular(14)),
-              child: Text(bio.isEmpty ? context.t('social.bioBuilderPreviewEmpty') : bio, style: bio.isEmpty ? AppText.bodyMuted : AppText.body),
-            ),
-            const SizedBox(height: 12),
-            Row(children: [
-              TextButton(onPressed: () => Navigator.pop(context, ''), child: Text(context.t('social.clearBio'))),
-              const Spacer(),
-              TextButton(onPressed: () => Navigator.pop(context), child: Text(context.t('common.cancel'))),
-              const SizedBox(width: 8),
-              Expanded(child: PrimaryButton(label: context.t('common.save'), onPressed: bio.isEmpty ? null : () => Navigator.pop(context, bio))),
-            ]),
-          ],
-        ),
-      ),
-    );
-  }
-}
-
 class _ProfileEdit {
   const _ProfileEdit({this.bio, this.avatar});
 
@@ -684,7 +577,7 @@ class _FriendsPageState extends State<FriendsPage> {
   }
 
   Future<void> _find() async {
-    final r = await _repo.searchStudents(context.me, _search.text);
+    final r = await _repo.searchFamilyMembers(context.me, _search.text);
     if (mounted) setState(() => _found = r.valueOrNull ?? const []);
   }
 
@@ -701,6 +594,7 @@ class _FriendsPageState extends State<FriendsPage> {
       _data = r.valueOrNull;
       _failure = r.failureOrNull;
     });
+    await _find(); // Load discoverable family members even when students cannot use a keyboard.
   }
 
   Future<void> _do(Future<Result<void>> Function() action) async {
@@ -779,17 +673,23 @@ class _FriendsPageState extends State<FriendsPage> {
                       ],
                     ),
                 ] else if (_tab == 2) ...[
-                  TextField(
-                    controller: _search,
-                    onChanged: (_) => _find(),
-                    decoration: InputDecoration(
-                      hintText: context.t('acct.searchHint'),
-                      prefixIcon: const Icon(Icons.search),
-                      filled: true,
-                      fillColor: AppColors.white,
-                      border: OutlineInputBorder(borderRadius: BorderRadius.circular(24), borderSide: BorderSide.none),
+                  if (me.isStudent)
+                    Padding(
+                      padding: const EdgeInsets.only(bottom: 10),
+                      child: Text(context.t('social.familyMembersHint'), style: AppText.bodyMuted),
+                    )
+                  else
+                    TextField(
+                      controller: _search,
+                      onChanged: (_) => _find(),
+                      decoration: InputDecoration(
+                        hintText: context.t('acct.searchHint'),
+                        prefixIcon: const Icon(Icons.search),
+                        filled: true,
+                        fillColor: AppColors.white,
+                        border: OutlineInputBorder(borderRadius: BorderRadius.circular(24), borderSide: BorderSide.none),
+                      ),
                     ),
-                  ),
                   const SizedBox(height: 10),
                   if (_found.isEmpty && _search.text.isNotEmpty) ConstrainedBox(constraints: const BoxConstraints(minHeight: 120), child: EmptyState(title: context.t('acct.noResults'))),
                   for (final p in _found)

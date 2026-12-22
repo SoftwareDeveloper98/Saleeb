@@ -77,7 +77,7 @@ void main() {
     // ---- social
     final s1 = RemoteSocialRepository(d1);
     final s2 = RemoteSocialRepository(d2);
-    final found = (await s1.searchStudents(u1, '')).valueOrNull!;
+    final found = (await s1.searchFamilyMembers(u1, '')).valueOrNull!;
     expect(found.any((p) => p.id == u2.id), isTrue);
     expect((await s1.sendRequest(u1, u2.id)).failureOrNull, isNull);
     expect((await s1.sendRequest(u1, u2.id)).isErr, isTrue, reason: 'duplicate request');

@@ -323,7 +323,7 @@ class _Badge extends StatelessWidget {
   );
 }
 
-/// "75 ⭐ استفرون" with the regular price struck through when discounted.
+/// "75 ⭐ استافرو" with the regular price struck through when discounted.
 class PriceLine extends StatelessWidget {
   const PriceLine({required this.currency, required this.quote, this.large = false, super.key});
 

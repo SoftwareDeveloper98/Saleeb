@@ -5,7 +5,8 @@ import 'package:saleeb_app/core/network/api_error.dart';
 import 'package:saleeb_app/core/result/result.dart';
 import 'package:saleeb_app/features/auth/domain/entities/app_user.dart';
 import 'package:saleeb_app/features/community/data/remote_feed_repository.dart';
-import 'package:saleeb_app/features/my_account/domain/my_account_core.dart' show FriendRelation;
+import 'package:saleeb_app/features/my_account/domain/my_account_core.dart' show FriendRelation, ProfileLayout, Talent, defaultTalents;
+import 'package:saleeb_app/features/profile/domain/talent_catalog.dart' show studentHobbyEmojis;
 import 'package:saleeb_app/features/social/domain/social_domain.dart';
 
 /// Public profiles and friendships against `api/v1/users/{id}/profile`,
@@ -68,6 +69,22 @@ class RemoteSocialRepository implements SocialRepository {
         final feed = [for (final p in posts) RemoteFeedRepository.postFrom((p as Map).cast())];
         final photos = [for (final p in posts) if ((p as Map)['kind'] == 'photo' && p['mediaUrl'] != null) '${p['mediaUrl']}'];
         final videos = [for (final p in posts) if ((p as Map)['kind'] == 'video' && p['mediaUrl'] != null) '${p['mediaUrl']}'];
+        final selectedTalentIds = [for (final id in (d['talents'] as List? ?? const [])) '$id'];
+        final talentOptions = <String, Talent>{for (final talent in defaultTalents) talent.id: talent};
+        if (fam != null && selectedTalentIds.isNotEmpty) {
+          try {
+            final layoutDto = (await _dio.get<Map<String, dynamic>>('families/$fam/profile-layout')).data!;
+            final rawLayout = (layoutDto['layout'] as Map?)?.cast<String, dynamic>() ?? const <String, dynamic>{};
+            final layout = ProfileLayout.fromJson({...rawLayout, 'familyId': fam, 'status': 'published'});
+            talentOptions.addAll({for (final talent in layout.talents) talent.id: talent});
+          } on Object {
+            // Default hobby labels still display when a custom family layout is unavailable.
+          }
+        }
+        final talents = [
+          for (final id in selectedTalentIds)
+            talentOptions[id] ?? Talent(id: id, nameAr: id, nameEn: id, emoji: studentHobbyEmojis[id] ?? ''),
+        ];
         return SocialProfile(
           person: _person(d, familyId: fam),
           bio: '${d['bio'] ?? ''}',
@@ -82,6 +99,7 @@ class RemoteSocialRepository implements SocialRepository {
           mutualCount: (d['mutualCount'] as num).toInt(),
           relation: _relation(rel),
           pendingAvatar: rel == 'self' ? d['pendingAvatar'] as String? : null,
+          talents: talents,
         );
       });
 
@@ -104,8 +122,8 @@ class RemoteSocialRepository implements SocialRepository {
       });
 
   @override
-  Future<Result<void>> updateStudentBio(AppUser viewer, List<String> phraseIds, {required bool isArabic}) =>
-      _call(() => _dio.put<void>('me/profile/bio', data: {'phraseIds': phraseIds, 'isArabic': isArabic}));
+  Future<Result<void>> updateStudentProfile(AppUser viewer, {required List<String> phraseIds, required List<String> talents, required bool isArabic}) =>
+      _call(() => _dio.put<void>('me/profile/bio', data: {'phraseIds': phraseIds, 'isArabic': isArabic, 'talents': talents}));
 
   @override
   Future<Result<void>> requestAvatar(AppUser viewer, String avatar) => _call(() => _dio.post<void>('me/profile/avatar-request', data: {'avatar': avatar}));
@@ -137,7 +155,7 @@ class RemoteSocialRepository implements SocialRepository {
   Future<Result<void>> unfriend(AppUser viewer, String userId) => _call(() => _dio.delete<void>('social/friends/$userId'));
 
   @override
-  Future<Result<List<PersonInfo>>> searchStudents(AppUser viewer, String query) => _run(() async {
+  Future<Result<List<PersonInfo>>> searchFamilyMembers(AppUser viewer, String query) => _run(() async {
         final d = (await _dio.get<List<dynamic>>('social/search', queryParameters: {'q': query})).data!;
         return [for (final p in d) _person((p as Map).cast(), familyId: viewer.familyId)];
       });

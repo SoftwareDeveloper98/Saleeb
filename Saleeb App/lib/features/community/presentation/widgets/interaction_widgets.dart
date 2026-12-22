@@ -1,18 +1,22 @@
 import 'dart:async';
 
 import 'package:flutter/material.dart';
-import 'package:saleeb_app/core/widgets/skeleton.dart';
 import 'package:saleeb_app/app/injection_container.dart';
 import 'package:saleeb_app/core/constants/app_colors.dart';
 import 'package:saleeb_app/core/l10n/l10n.dart';
+import 'package:saleeb_app/core/people/person_info.dart';
 import 'package:saleeb_app/core/permissions/authorization_service.dart';
 import 'package:saleeb_app/core/routing/nav.dart';
 import 'package:saleeb_app/core/theme/app_text_theme.dart';
 import 'package:saleeb_app/core/widgets/app_snack.dart';
 import 'package:saleeb_app/core/widgets/saleeb_buttons.dart';
+import 'package:saleeb_app/core/widgets/skeleton.dart';
+import 'package:saleeb_app/core/widgets/user_avatar.dart';
+import 'package:saleeb_app/features/auth/domain/entities/app_user.dart';
 import 'package:saleeb_app/features/community/domain/interaction_core.dart';
 import 'package:saleeb_app/features/community/domain/interaction_repository.dart';
 import 'package:saleeb_app/features/community/presentation/widgets/post_widgets.dart' show showFailure;
+import 'package:saleeb_app/features/social/domain/social_domain.dart' show SocialRepository;
 
 /// Emoji for a reaction id. The defaults are known up front; ids a family
 /// added are remembered the first time its catalog is loaded.
@@ -111,7 +115,7 @@ Future<bool> showPredefinedCommentSheet(BuildContext context, ContentKind kind, 
   return ok ?? false;
 }
 
-/// Category -> predefined comment -> preview -> Send.
+/// Optional @friend -> category -> predefined comment -> preview -> Send.
 /// There is deliberately NO text field here: a student can only publish one
 /// of the comments their family's managers configured, so no keyboard opens.
 class PredefinedCommentSheet extends StatefulWidget {
@@ -130,7 +134,9 @@ class _PredefinedCommentSheetState extends State<PredefinedCommentSheet> {
   bool _failed = false;
   String? _categoryId;
   String? _templateId;
+  PersonInfo? _mention;
   bool _sending = false;
+  bool _loadingFriends = false;
 
   @override
   void initState() {
@@ -157,11 +163,53 @@ class _PredefinedCommentSheetState extends State<PredefinedCommentSheet> {
     return null;
   }
 
+  Future<void> _pickMention() async {
+    if (_loadingFriends) return;
+    setState(() => _loadingFriends = true);
+    final result = await sl<SocialRepository>().overview(context.me);
+    if (!mounted) return;
+    setState(() => _loadingFriends = false);
+    final failure = result.failureOrNull;
+    if (failure != null) {
+      showFailure(context, failure);
+      return;
+    }
+    final friends = result.valueOrNull?.friends ?? const <PersonInfo>[];
+    if (friends.isEmpty) {
+      showAppSnack(context, context.t('comm.noFriendsToMention'));
+      return;
+    }
+    final selected = await showModalBottomSheet<PersonInfo>(
+      context: context,
+      backgroundColor: AppColors.ivory,
+      builder: (ctx) => SafeArea(
+        child: ListView(
+          shrinkWrap: true,
+          padding: const EdgeInsets.all(16),
+          children: [
+            Padding(
+              padding: const EdgeInsets.only(bottom: 8),
+              child: Text(ctx.t('comm.chooseFriendToMention'), style: AppText.h2),
+            ),
+            for (final friend in friends)
+              ListTile(
+                leading: UserAvatar(name: friend.displayName, imagePath: friend.avatar, radius: 21),
+                title: Text(friend.name),
+                trailing: const Icon(Icons.alternate_email_rounded, color: AppColors.wine),
+                onTap: () => Navigator.pop(ctx, friend),
+              ),
+          ],
+        ),
+      ),
+    );
+    if (mounted && selected != null) setState(() => _mention = selected);
+  }
+
   Future<void> _send() async {
     final id = _templateId;
     if (id == null || _sending) return;
     setState(() => _sending = true);
-    final r = await _repo.submitPredefined(context.me, widget.kind, widget.contentId, id);
+    final r = await _repo.submitPredefined(context.me, widget.kind, widget.contentId, id, mentionUserId: _mention?.id);
     if (!mounted) return;
     final f = r.failureOrNull;
     if (f != null) {
@@ -179,6 +227,7 @@ class _PredefinedCommentSheetState extends State<PredefinedCommentSheet> {
     final choices = _choices;
     final current = choices?.where((c) => c.category.id == _categoryId).firstOrNull;
     final sel = _selected;
+    final mentionPreview = _mention == null ? '' : ' @${_mention!.displayName}';
     return SafeArea(
       child: SizedBox(
         height: MediaQuery.sizeOf(context).height * 0.72,
@@ -187,7 +236,27 @@ class _PredefinedCommentSheetState extends State<PredefinedCommentSheet> {
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              Text(context.t('comm.pickTitle'), style: AppText.h2),
+              Row(
+                children: [
+                  Expanded(child: Text(context.t('comm.pickTitle'), style: AppText.h2)),
+                  IconButton(
+                    tooltip: context.t('comm.chooseFriendToMention'),
+                    onPressed: _loadingFriends ? null : _pickMention,
+                    icon: _loadingFriends
+                        ? const SizedBox(width: 20, height: 20, child: CircularProgressIndicator(strokeWidth: 2))
+                        : const Icon(Icons.alternate_email_rounded, color: AppColors.wine),
+                  ),
+                ],
+              ),
+              if (_mention != null)
+                Padding(
+                  padding: const EdgeInsets.only(bottom: 6),
+                  child: InputChip(
+                    avatar: UserAvatar(name: _mention!.displayName, imagePath: _mention!.avatar, radius: 14),
+                    label: Text('@${_mention!.displayName}'),
+                    onDeleted: () => setState(() => _mention = null),
+                  ),
+                ),
               const SizedBox(height: 10),
               if (_failed)
                 Expanded(child: Center(child: TextButton(onPressed: _load, child: Text(context.t('common.retry')))))
@@ -240,7 +309,7 @@ class _PredefinedCommentSheetState extends State<PredefinedCommentSheet> {
                       children: [
                         Text(context.t('comm.preview'), style: AppText.caption),
                         const SizedBox(height: 4),
-                        Text(sel.snapshot(ar), style: AppText.body),
+                        Text('${sel.snapshot(ar)}$mentionPreview', style: AppText.body),
                       ],
                     ),
                   ),

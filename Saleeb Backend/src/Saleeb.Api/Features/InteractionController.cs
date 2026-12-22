@@ -62,9 +62,9 @@ public sealed class InteractionController : ControllerBase
     [HttpGet("interaction/{kind}/{contentId:guid}/comment-choices")]
     public async Task<List<ChoicesDto>> Choices(Guid familyId, string kind, Guid contentId, CancellationToken ct) => await _s.Choices(familyId, kind, contentId, ct);
 
-    /// <summary>Posts a predefined comment (text is frozen at send time).</summary>
+    /// <summary>Posts a predefined comment and may mention one accepted friend.</summary>
     [HttpPost("interaction/{kind}/{contentId:guid}/comments/predefined"), ProducesResponseType(typeof(CommentDto), 201)]
-    public async Task<IActionResult> Predefined(Guid familyId, string kind, Guid contentId, PredefinedWrite w, CancellationToken ct) => (await _s.SubmitPredefined(familyId, kind, contentId, w.TemplateId, ct)).ToActionResult();
+    public async Task<IActionResult> Predefined(Guid familyId, string kind, Guid contentId, PredefinedWrite w, CancellationToken ct) => (await _s.SubmitPredefined(familyId, kind, contentId, w.TemplateId, w.MentionUserId, ct)).ToActionResult();
 
     // ------------------------------------------------------------------ management
     [HttpGet("comment-categories")] public async Task<List<CommentCategoryDto>> Categories(Guid familyId, CancellationToken ct) => await _s.Categories(familyId, ct);

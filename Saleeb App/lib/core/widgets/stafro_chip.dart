@@ -4,7 +4,7 @@ import 'package:saleeb_app/core/constants/app_strings.dart';
 import 'package:saleeb_app/core/theme/app_text_theme.dart';
 import 'package:saleeb_app/core/widgets/animated_counter.dart';
 
-/// A gold coin icon. Stafro is the app's points currency.
+/// A gold coin icon. Stavro is the app's points currency.
 class StafroCoin extends StatelessWidget {
   const StafroCoin({this.size = 26, super.key});
 
@@ -33,7 +33,7 @@ class StafroCoin extends StatelessWidget {
   }
 }
 
-/// Pill showing a Stafro amount, with an animated counter.
+/// Pill showing a Stavro amount, with an animated counter.
 class StafroChip extends StatelessWidget {
   const StafroChip({
     required this.amount,

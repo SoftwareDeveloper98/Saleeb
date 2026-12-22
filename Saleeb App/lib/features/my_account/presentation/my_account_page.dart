@@ -18,8 +18,9 @@ import 'package:saleeb_app/features/my_account/domain/my_account_repository.dart
 import 'package:saleeb_app/features/my_account/presentation/account_layout.dart';
 import 'package:saleeb_app/features/my_account/presentation/account_sections.dart';
 
-/// The student's read-only "My Account" tab. The family layout still controls
-/// which cards appear and their order; account data is changed by assigned staff.
+/// The student's "My Account" tab. The family layout still controls which
+/// cards appear and their order; bio and hobby edits are self-service while
+/// protected account data remains assigned-staff managed.
 class MyAccountPage extends StatefulWidget {
   const MyAccountPage({super.key});
 
@@ -57,6 +58,11 @@ class _MyAccountPageState extends State<MyAccountPage> {
     }
   }
 
+  Future<void> _editStudentProfile() async {
+    await context.push(AppRoutes.studentProfilePreferences);
+    if (mounted) await _load();
+  }
+
   @override
   Widget build(BuildContext context) {
     final v = _view;
@@ -78,6 +84,9 @@ class _MyAccountPageState extends State<MyAccountPage> {
                   padding: const EdgeInsets.only(top: 4),
                   child: Column(
                     children: [
+                      if (context.me.isStudent)
+                        SecondaryButton(label: context.t('acct.editBioHobbies'), icon: Icons.edit_outlined, onPressed: _editStudentProfile),
+                      if (context.me.isStudent) const SizedBox(height: 10),
                       SecondaryButton(label: context.t('qr.myQr'), icon: Icons.qr_code_2_rounded, onPressed: () => context.push(AppRoutes.userQr)),
                       const SizedBox(height: 10),
                       SecondaryButton(label: context.t('auth.logout'), icon: Icons.logout_rounded, onPressed: () => context.read<AuthBloc>().add(const AuthLogoutRequested())),

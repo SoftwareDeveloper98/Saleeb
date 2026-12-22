@@ -18,10 +18,10 @@ Map<String, Object?> _configJson({String familyId = 'fam-1', int expiryDays = 14
   if (familyId.isNotEmpty) 'familyId': familyId,
   'enabled': true,
   'currency': {
-    'nameAr': 'ستافرو',
-    'nameEn': 'Stafro',
-    'pluralAr': 'ستافرو',
-    'pluralEn': 'Stafros',
+    'nameAr': 'استافرو',
+    'nameEn': 'Stavro',
+    'pluralAr': 'استافرو',
+    'pluralEn': 'Stavros',
     'icon': 'stars',
     'color': '#C9A227',
     'format': 'amountName',
@@ -193,7 +193,7 @@ void main() {
 
       expect(home.config.familyId, 'fam-1');
       expect(home.config.titleEn, 'St Mary Shop');
-      expect(home.config.currency.nameEn, 'Stafro');
+      expect(home.config.currency.nameEn, 'Stavro');
       expect(home.config.orderExpiryDays, 7);
       expect(home.categories.single.id, 'c1');
       expect(home.categories.single.familyId, 'fam-1');
@@ -488,7 +488,7 @@ void main() {
       fake.json('GET', 'families/fam-1/shop/config', _configJson(familyId: ''));
       final config = (await repo.config(staffUser, 'fam-1')).valueOrNull!;
       expect(config.familyId, 'fam-1');
-      expect(config.currency.nameEn, 'Stafro');
+      expect(config.currency.nameEn, 'Stavro');
 
       final invalidCurrency = const FamilyShopConfig(familyId: 'fam-1');
       expect((await repo.saveConfig(staffUser, invalidCurrency)).failureOrNull, const ValidationFailure('shop.v.currencyName'));
@@ -502,7 +502,7 @@ void main() {
       expect((await repo.saveConfig(staffUser, valid)).isOk, isTrue);
       final body = FakeApi.bodyOf(fake.last('PUT', 'families/fam-1/shop/config'));
       expect(body['orderExpiryDays'], 10);
-      expect((body['currency'] as Map)['nameEn'], 'Stafro');
+      expect((body['currency'] as Map)['nameEn'], 'Stavro');
     });
 
     test('categories list, create, update and delete', () async {

@@ -4,7 +4,7 @@ Student "My Account" tab, edit page, friends and the admin layout dashboard.
 Mock data only; every repository is an interface ready to be replaced by an API.
 
 ## Implemented (mock)
-- **My Account page** (`presentation/my_account_page.dart`): read-only header (picture, name, bio, family, stage, group, friends count) + cards built from the family's PUBLISHED layout. Account data changes are made by authorized staff; students cannot edit their own data after approval.
+- **My Account page** (`presentation/my_account_page.dart`): header (picture, name, bio, family, stage, group, friends count) + cards built from the family's PUBLISHED layout. Students can immediately select up to three supplied bio statements and multi-select hobbies; identity, contact, family, stage, group and other account data remain staff-managed. Neither bio selections nor hobbies require approval, and students cannot enter free-form text.
 - **Cards** (`account_sections.dart`): basic info, attendance (`AttendanceRepository`), wallet (`ShopRepository.wallet`, family currency, optional recent transactions), achievements (`AchievementsGallery`), confession info, talents, friends (`SocialRepository`), offers (`dashboardOffers`, active only → Offers/Shop).
 - **Account changes:** students have no self-edit controls. Assigned servants can update their students through the scoped account-management flow; the server enforces this boundary regardless of client permissions.
 - **Protected:** family, stage, group, servant, role, permissions, attendance, wallet balance, points, achievements. `MockMyAccountRepository.updateProfile` rejects them (`UnauthorizedFailure`), validates everything (`ProfileEditRules`) and writes all-or-nothing.

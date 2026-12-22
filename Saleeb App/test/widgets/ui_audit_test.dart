@@ -127,7 +127,7 @@ List<_AuditComponent> _auditComponents(Locale locale) {
       'PasswordStrengthIndicator',
       const PasswordStrengthIndicator(password: 'StrongPass123!'),
     ),
-    const _AuditComponent('StafroChip', StafroChip(amount: 1250)),
+    const _AuditComponent('StavroChip', StafroChip(amount: 1250)),
     _AuditComponent(
       'SaleebCard',
       SaleebCard(

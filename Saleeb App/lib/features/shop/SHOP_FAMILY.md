@@ -66,7 +66,7 @@ Dashboard → Shop Management: all-families cards, totals, and a comparison tabl
 
 ## 13. Mock data (`assets/mock/shop/`)
 
-- FAM-001: currency استفرون / Stafro (stars, gold), 6 products (one hidden, one unlimited), offers: active 25% (max 2 per user), scheduled category 10%, expired, draft.
+- FAM-001: currency استافرو / Stavro (stars, gold), 6 products (one hidden, one unlimited), offers: active 25% (max 2 per user), scheduled category 10%, expired, draft.
 - FAM-002: علامة / Mark (verified, blue, name-before-amount), 5 products (one at zero stock), a fixed-price offer with a limit of 5.
 - FAM-003: no config → shop disabled.
 - Orders and ledger for both families. Seed times are relative and resolved against a session anchor so offers really start and end.

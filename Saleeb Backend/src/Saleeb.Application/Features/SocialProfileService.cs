@@ -7,7 +7,7 @@ public interface ISocialProfileService
 {
     Task<MyProfileDto> Me(CancellationToken ct);
     Task<MyProfileDto> UpdateMe(MyProfileWrite w, CancellationToken ct);
-    Task<ApiResult> UpdateStudentBio(StudentBioWrite w, CancellationToken ct);
+    Task<ApiResult> UpdateStudentProfile(StudentBioWrite w, CancellationToken ct);
     Task<ApiResult> RequestAvatar(AvatarRequestWrite w, CancellationToken ct);
     Task<List<PendingAvatarReviewDto>> PendingAvatars(CancellationToken ct);
     Task<ApiResult> ReviewAvatar(Guid studentId, bool approve, CancellationToken ct);
@@ -120,7 +120,7 @@ public sealed class SocialProfileService : ServiceBase, ISocialProfileService
     public async Task<MyProfileDto> UpdateMe(MyProfileWrite w, CancellationToken ct)
     {
         var s = await _a.ScopeAsync(ct);
-        if (s.IsStudent) throw ApiException.Forbidden("Students cannot edit their own account data. Please contact their assigned servant.");
+        if (s.IsStudent) throw ApiException.Forbidden("Students cannot edit protected account data. Bio and hobbies are managed through the dedicated student profile route.");
         var u = await _db.Users.FirstAsync(x => x.Id == s.UserId, ct);
         if (w.BirthDate is { } b && (b > _clock.UtcNow || b < _clock.UtcNow.AddYears(-100))) throw ApiException.Validation("birthDate", "Birth date is not valid.");
         if (w.FullName != null) u.FullName = w.FullName.Trim();
@@ -138,10 +138,10 @@ public sealed class SocialProfileService : ServiceBase, ISocialProfileService
         return await Me(ct);
     }
 
-    public async Task<ApiResult> UpdateStudentBio(StudentBioWrite w, CancellationToken ct)
+    public async Task<ApiResult> UpdateStudentProfile(StudentBioWrite w, CancellationToken ct)
     {
         var scope = await _a.ScopeAsync(ct);
-        if (!scope.IsStudent) throw ApiException.Forbidden("This endpoint is reserved for student bios.");
+        if (!scope.IsStudent) throw ApiException.Forbidden("This endpoint is reserved for student profile details.");
         if (w.PhraseIds.Count > 3 || w.PhraseIds.Distinct(StringComparer.Ordinal).Count() != w.PhraseIds.Count)
             throw ApiException.Validation("phraseIds", "Choose up to three different bio statements.");
         var phrases = new List<string>(w.PhraseIds.Count);
@@ -151,9 +151,19 @@ public sealed class SocialProfileService : ServiceBase, ISocialProfileService
             phrases.Add(w.IsArabic ? phrase.Arabic : phrase.English);
         }
         var bio = string.Join("\n", phrases);
-        if (bio.Length > 150) throw ApiException.Validation("bio", "Bio is too long.");
+        var talents = w.Talents
+            .Where(t => !string.IsNullOrWhiteSpace(t))
+            .Select(t => t.Trim())
+            .Distinct(StringComparer.Ordinal)
+            .ToList();
+        if (talents.Count > 50) throw ApiException.Validation("talents", "Choose no more than 50 hobbies.");
+        if (talents.Any(t => t.Length > 80)) throw ApiException.Validation("talents", "A hobby name is too long.");
+        var talentsJson = JsonSerializer.Serialize(talents);
+        if (talentsJson.Length > 2000) throw ApiException.Validation("talents", "The selected hobby list is too large.");
+
         var user = await _db.Users.FirstAsync(x => x.Id == scope.UserId, ct);
         user.Bio = bio;
+        user.TalentsJson = talentsJson;
         user.UpdatedBy = user.Id;
         await _db.SaveChangesAsync(ct);
         return ApiResult.Ok();
@@ -222,7 +232,7 @@ public sealed class SocialProfileService : ServiceBase, ISocialProfileService
         var fam = await FamilyOf(userId, ct); var friends = await FriendIds(userId, ct);
         var mine = me == userId ? friends : await FriendIds(me, ct);
         var posts = await _db.Posts.CountAsync(p => p.AuthorId == userId && p.Status == "published", ct);
-        return new PublicProfileDto(u.Id, u.Role, NameOf(u), u.Avatar, u.Bio ?? "", fam, friends.Count, posts, await RelationAsync(me, userId, ct), me == userId ? 0 : friends.Intersect(mine).Count(), await CanChatAsync(me, userId, ct), u.BioEn, me == userId ? u.PendingAvatar : null);
+        return new PublicProfileDto(u.Id, u.Role, NameOf(u), u.Avatar, u.Bio ?? "", fam, friends.Count, posts, await RelationAsync(me, userId, ct), me == userId ? 0 : friends.Intersect(mine).Count(), await CanChatAsync(me, userId, ct), u.BioEn, me == userId ? u.PendingAvatar : null, Talents(u.TalentsJson));
     }
 
     public async Task<FriendsOverviewDto> Overview(CancellationToken ct)
@@ -238,9 +248,9 @@ public sealed class SocialProfileService : ServiceBase, ISocialProfileService
     public async Task<List<PersonDto>> Search(string? q, CancellationToken ct)
     {
         var me = _a.UserId; var fams = await _db.FamilyMembers.Where(m => m.UserId == me).Select(m => m.FamilyId).ToListAsync(ct);
-        var query = _db.Users.Where(u => u.Role == Roles.Student && u.Status == "active" && u.Id != me && _db.FamilyMembers.Any(m => m.UserId == u.Id && fams.Contains(m.FamilyId)));
+        var query = _db.Users.Where(u => u.Status == "active" && u.Id != me && _db.FamilyMembers.Any(m => m.UserId == u.Id && fams.Contains(m.FamilyId)));
         if (!string.IsNullOrWhiteSpace(q)) { var like = Text.Like(q!); query = query.Where(u => EF.Functions.Like(u.FullName, like, "\\") || (u.DisplayName != null && EF.Functions.Like(u.DisplayName, like, "\\"))); }
-        return await query.OrderBy(u => u.DisplayName ?? u.FullName).Take(30).Select(u => new PersonDto(u.Id, u.DisplayName ?? u.FullName, u.Avatar, u.Role)).ToListAsync(ct);
+        return await query.OrderBy(u => u.DisplayName ?? u.FullName).Take(500).Select(u => new PersonDto(u.Id, u.DisplayName ?? u.FullName, u.Avatar, u.Role)).ToListAsync(ct);
     }
 
     public async Task<List<PersonDto>> Mutual(Guid userId, CancellationToken ct)
@@ -257,9 +267,7 @@ public sealed class SocialProfileService : ServiceBase, ISocialProfileService
     {
         var s = await _a.ScopeAsync(ct); var me = s.UserId;
         if (me == userId) throw ApiException.Validation("userId", "You cannot send a request to yourself.");
-        var other = await _db.Users.FirstOrDefaultAsync(x => x.Id == userId && x.Role == Roles.Student && x.Status == "active", ct) ?? throw ApiException.NotFound("Student");
-        if (!s.IsStudent) throw ApiException.Forbidden("Only students can make friends.");
-        if (!await SameFamily(me, userId, ct)) throw ApiException.NotFound("Student");
+        if (!await _db.Users.AnyAsync(x => x.Id == userId && x.Status == "active", ct) || !await SameFamily(me, userId, ct)) throw ApiException.NotFound("User");
         var f = await Pair(me, userId, ct);
         if (f is { Status: "accepted" }) throw ApiException.Conflict("You are already friends.", "already_friends");
         if (f is { Status: "pending" }) throw ApiException.Conflict(f.RequesterId == me ? "Request already sent." : "This student already sent you a request; accept it.", "request_exists");

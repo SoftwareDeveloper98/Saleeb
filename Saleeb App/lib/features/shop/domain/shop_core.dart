@@ -23,8 +23,8 @@ List<String> _sl(Object? v) => v is List ? [for (final e in v) '$e'] : const [];
 // ───────────────────────────── currency
 
 enum CurrencyFormat {
-  amountName, // 100 استفرون
-  nameAmount, // استفرون 100
+  amountName, // 100 استافرو
+  nameAmount, // استافرو 100
   amountIcon; // 100 ⭐ (icon only)
 
   static CurrencyFormat parse(Object? v) => CurrencyFormat.values.firstWhere((e) => e.name == '$v', orElse: () => CurrencyFormat.amountName);
@@ -66,7 +66,7 @@ class ShopCurrency {
     return v.isNotEmpty ? v : (ar ? nameEn : nameAr);
   }
 
-  /// "100 استفرون" / "استفرون 100" / "100" (when the icon is shown instead).
+  /// "100 استافرو" / "استافرو 100" / "100" (when the icon is shown instead).
   String format_(int amount, bool ar) => switch (format) {
     CurrencyFormat.amountName => '$amount ${name(ar, n: amount.abs())}',
     CurrencyFormat.nameAmount => '${name(ar, n: amount.abs())} $amount',

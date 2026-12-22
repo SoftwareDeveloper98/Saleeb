@@ -13,7 +13,7 @@ public sealed class RegistrationBonusTests
     public RegistrationBonusTests(TestApp test) => _test = test;
 
     [Fact]
-    public async Task Stafro_registration_bonus_is_created_only_when_registration_is_approved()
+    public async Task Stavro_registration_bonus_is_created_only_when_registration_is_approved()
     {
         Guid studentId;
         using (var scope = _test.Factory.Services.CreateScope())

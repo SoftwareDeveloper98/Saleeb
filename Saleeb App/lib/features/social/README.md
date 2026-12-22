@@ -1,12 +1,12 @@
 # Social profiles and friends
 
-> **Status legend** — ✅ implemented in this repository · 🟡 mock only (works, but data lives on the device) · 🧭 PROPOSED (not implemented anywhere; a contract suggestion for the future backend). No backend exists yet; every endpoint below is **PROPOSED**.
+> **Status legend** — ✅ implemented in this repository · 🟡 mock only · 🧭 planned. Social profiles, friendships, and interaction comments are backed by the API in this repository; the endpoint summary below is a legacy reference.
 
 ## 1. Overview
 
-Friend requests, friends list and public social profile (bio, avatar).
+Family-scoped friend requests, friends list and public social profiles (bio, hobbies, avatar).
 
-**Implemented:** send/cancel/accept/decline/unfriend, profile view, bio/avatar update.  
+**Implemented:** send/cancel/accept/decline/unfriend between active members of the same family, profile view, student bio/hobby selection, and avatar requests with staff approval.
 **Planned / not implemented:** suggestions, privacy settings (🧭).
 
 ## 2. User flow
@@ -15,7 +15,7 @@ Profile → Add friend → other side accepts in Friends (`/shared/friends`).
 
 ## 3. Architecture
 
-Clean-architecture slice: `domain/` (entities + repository interface) → `data/` (mock implementation) → `presentation/` (cubits/pages). Dependencies are wired in `lib/app/injection_container.dart`.
+Clean-architecture slice: `domain/` (entities + repository interface) → `data/` (`RemoteSocialRepository`) → `presentation/` (pages). Dependencies are wired in `lib/app/injection_container.dart`.
 
 ```
 lib/features/social/
@@ -32,7 +32,7 @@ lib/features/social/
 
 This feature has no JSON seed of its own; its data comes from other features (see section 8).
 
-## 6. Backend API contract (all PROPOSED)
+## 6. Legacy backend API sketch (current endpoints are documented in backend API docs)
 
 Base path `/api/v1`, JSON bodies, `Authorization: Bearer <jwt>`, errors as `{ "error": { "code": "…", "messageKey": "…" } }` (the `messageKey` maps to an existing translation key).
 
@@ -81,9 +81,13 @@ No dedicated test.
 
 > Friends are `Friendship` records (see `features/my_account/domain/my_account_core.dart`): states, same-family eligibility, mutual friends and search.
 
-## Student bio builder
+## Student bio and hobbies
 
-The app-wide student keyboard guard remains enabled. On their own social profile, students can build a short bio by selecting up to three approved sentence chips; no text field or keyboard is shown. The dedicated `PUT /me/profile/bio` endpoint accepts only approved phrase IDs, generates the localized bio on the server, and changes no other field.
+Students choose up to three bio statements from the supplied bilingual list and select hobbies from the multi-select list. Saving updates both fields directly on their own profile—no approval queue is involved. The dedicated `PUT /me/profile/bio` endpoint accepts only phrase IDs, the selected language and hobby values; protected account fields remain unavailable from this route. Students do not get free-form text entry; the app-wide keyboard guard remains in force on every screen.
+
+## Family friendships and student mentions
+
+Friend discovery returns active users in the same family across roles. Friend requests are permitted between any two active family members; the server still rejects self-requests and cross-family requests. Students can use the @ picker in the predefined comment sheet to choose an existing friend, then select a configured comment without opening the keyboard. The chosen friend is mentioned in the comment snapshot and receives an in-app notification. The backend verifies the accepted friendship before publishing the mention.
 
 ## Student profile-picture approval
 

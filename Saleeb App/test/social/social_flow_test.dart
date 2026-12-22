@@ -253,12 +253,12 @@ void main() {
     expect((await repo.accept(studentUser, 'u2')).failureOrNull, isA<NotFoundFailure>());
   });
 
-  test('searchStudents sends q and tags results with the viewer family', () async {
+  test('searchFamilyMembers sends q and tags results with the viewer family', () async {
     fake.json('GET', 'social/search', [
       _person('u1', name: 'Mina'),
       _person('u2', name: 'John', role: 'servant'),
     ]);
-    final rows = (await repo.searchStudents(studentUser, 'mi')).valueOrNull!;
+    final rows = (await repo.searchFamilyMembers(studentUser, 'mi')).valueOrNull!;
     expect(fake.last('GET', 'social/search').queryParameters, {'q': 'mi'});
     expect(rows.map((p) => p.id), ['u1', 'u2']);
     expect(rows.every((p) => p.familyId == 'fam-1'), isTrue);
@@ -291,6 +291,6 @@ void main() {
     expect((await repo.overview(studentUser)).failureOrNull, isA<UnexpectedFailure>());
 
     fake.problem('GET', 'social/search', 403, 'forbidden');
-    expect((await repo.searchStudents(studentUser, 'x')).failureOrNull, isA<UnauthorizedFailure>());
+    expect((await repo.searchFamilyMembers(studentUser, 'x')).failureOrNull, isA<UnauthorizedFailure>());
   });
 }

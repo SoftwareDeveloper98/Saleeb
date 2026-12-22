@@ -12,11 +12,11 @@ void main() {
 
   group('currency', () {
     test('each family has its own name, plural and format', () {
-      const a = ShopCurrency(nameAr: 'استفرون', nameEn: 'Stafro', pluralEn: 'Stafros');
+      const a = ShopCurrency(nameAr: 'استافرو', nameEn: 'Stavro', pluralEn: 'Stavros');
       const b = ShopCurrency(nameAr: 'علامة', pluralAr: 'علامات', nameEn: 'Mark', format: CurrencyFormat.nameAmount);
-      expect(a.format_(100, true), equals('100 استفرون'));
-      expect(a.format_(3, false), equals('3 Stafros'));
-      expect(a.format_(1, false), equals('1 Stafro'));
+      expect(a.format_(100, true), equals('100 استافرو'));
+      expect(a.format_(3, false), equals('3 Stavros'));
+      expect(a.format_(1, false), equals('1 Stavro'));
       expect(b.format_(5, true), equals('علامات 5'));
       expect(b.format_(1, true), equals('علامة 1'));
     });

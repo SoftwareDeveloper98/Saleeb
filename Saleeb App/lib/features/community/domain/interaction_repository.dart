@@ -88,9 +88,9 @@ abstract interface class InteractionRepository {
 
   Future<Result<List<CategoryChoices>>> choices(AppUser viewer, ContentKind kind, String contentId);
 
-  /// Publishes the configured template with that id. There is no text
-  /// parameter: nothing a caller types can become a comment.
-  Future<Result<ContentComment>> submitPredefined(AppUser viewer, ContentKind kind, String contentId, String templateId);
+  /// Publishes a configured template with that id and optionally mentions an
+  /// accepted friend. There is no free-text parameter and no student keyboard.
+  Future<Result<ContentComment>> submitPredefined(AppUser viewer, ContentKind kind, String contentId, String templateId, {String? mentionUserId});
 
   Future<Result<PageResult<ContentComment>>> commentsPage(AppUser viewer, ContentKind kind, String contentId, PageRequest request);
 

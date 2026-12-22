@@ -42,6 +42,21 @@ public class InteractionTests
         var sent = await stu.PostAsJsonAsync($"{C}/interaction/community/{post}/comments/predefined", new { templateId = tpl });
         Assert.Equal(HttpStatusCode.Created, sent.StatusCode); var cj = await sent.J(); var cid = cj.GetProperty("id").GetGuid();
         Assert.Equal("مبسوط ❤️", cj.GetProperty("textAr").GetString()); Assert.Equal("So happy ❤️", cj.GetProperty("textEn").GetString());
+
+        // Mentioning is limited to accepted friends and notifies the selected friend.
+        var (senderId, senderPhone) = _t.NewUser(Roles.Student, _t.FamA, _t.GroupA1);
+        var (friendId, friendPhone) = _t.NewUser(Roles.Student, _t.FamA, _t.GroupA1);
+        var (nonFriendId, _) = _t.NewUser(Roles.Student, _t.FamA, _t.GroupA2);
+        var mentionSender = await _t.ClientAsync(phone: senderPhone);
+        var friend = await _t.ClientAsync(phone: friendPhone);
+        Assert.Equal(HttpStatusCode.BadRequest, (await mentionSender.PostAsJsonAsync($"{C}/interaction/community/{post}/comments/predefined", new { templateId = tpl, mentionUserId = nonFriendId })).StatusCode);
+        Assert.Equal(HttpStatusCode.NoContent, (await mentionSender.PostAsync($"/api/v1/social/requests/{friendId}", null)).StatusCode);
+        Assert.Equal(HttpStatusCode.NoContent, (await friend.PostAsync($"/api/v1/social/requests/{senderId}/accept", null)).StatusCode);
+        var mentioned = await (await mentionSender.PostAsJsonAsync($"{C}/interaction/community/{post}/comments/predefined", new { templateId = tpl, mentionUserId = friendId })).J();
+        Assert.StartsWith("So happy ❤️ @", mentioned.GetProperty("textEn").GetString() ?? "");
+        var mentionInbox = await (await friend.GetAsync("/api/v1/notifications?pageSize=50")).J();
+        Assert.Contains(mentionInbox.GetProperty("items").EnumerateArray(), n => n.GetProperty("type").GetString() == "mention" && n.GetProperty("bodyEn").GetString()!.Contains("mentioned you in a comment"));
+
         // editing the template later does not change the sent comment
         Assert.Equal(HttpStatusCode.OK, (await sec.PutAsJsonAsync($"{C}/comment-templates/{tpl}", new { categoryId = cat, textAr = "تغيير", textEn = "Changed", emoji = "" })).StatusCode);
         var list = await (await stu.GetAsync($"{C}/posts/{post}/comments")).J();
