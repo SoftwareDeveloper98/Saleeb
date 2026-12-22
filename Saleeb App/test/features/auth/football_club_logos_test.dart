@@ -1,36 +1,50 @@
-import 'dart:convert';
-
-import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:saleeb_app/features/auth/domain/entities/football_team_option.dart';
 
 void main() {
-  TestWidgetsFlutterBinding.ensureInitialized();
+  const team = FootballTeamOption(
+    id: 'team-1',
+    name: 'Al Ahly',
+    country: 'Egypt',
+    kind: 'club',
+    nameAr: 'الأهلي',
+    countryAr: 'مصر',
+    logoUrl: 'assets/football/clubs/team-1.webp',
+  );
 
-  test('all registration clubs have a bundled logo asset', () async {
-    final manifest = jsonDecode(
-      await rootBundle.loadString(
-        'assets/images/football/club_logos_manifest.json',
+  test('resolves API-relative logo paths against the configured API base', () {
+    expect(
+      team.logoUri(Uri.parse('https://api.example.test/api/v1/')),
+      Uri.parse(
+        'https://api.example.test/api/v1/assets/football/clubs/team-1.webp',
       ),
-    ) as List<dynamic>;
+    );
+  });
 
-    expect(manifest, hasLength(185));
-    final ids = <String>{};
-    for (final entry in manifest) {
-      final club = entry as Map<String, dynamic>;
-      expect(ids.add(club['id'] as String), isTrue, reason: 'duplicate club ID');
-      await rootBundle.load(club['asset'] as String);
-    }
+  test('rejects external and traversal logo URLs', () {
     expect(
-      manifest.where((entry) => (entry as Map)['type'] == 'club-crest'),
-      hasLength(168),
+      const FootballTeamOption(
+        id: 'x',
+        name: 'X',
+        country: 'Egypt',
+        kind: 'club',
+        nameAr: 'X',
+        countryAr: 'مصر',
+        logoUrl: 'https://other.example/logo.webp',
+      ).logoUri(Uri.parse('https://api.example.test/api/v1/')),
+      isNull,
     );
     expect(
-      manifest.where((entry) => (entry as Map)['type'] == 'generated-monogram'),
-      hasLength(6),
-    );
-    expect(
-      manifest.where((entry) => (entry as Map)['type'] == 'user-provided-crest'),
-      hasLength(11),
+      const FootballTeamOption(
+        id: 'x',
+        name: 'X',
+        country: 'Egypt',
+        kind: 'club',
+        nameAr: 'X',
+        countryAr: 'مصر',
+        logoUrl: 'assets/football/clubs/../../private.webp',
+      ).logoUri(Uri.parse('https://api.example.test/api/v1/')),
+      isNull,
     );
   });
 }

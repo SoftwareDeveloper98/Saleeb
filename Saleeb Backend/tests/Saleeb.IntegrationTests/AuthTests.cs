@@ -35,8 +35,14 @@ public class AuthTests
             Assert.False(string.IsNullOrWhiteSpace(team.GetProperty("nameAr").GetString()));
             Assert.False(string.IsNullOrWhiteSpace(team.GetProperty("countryAr").GetString()));
         });
-        Assert.Contains(egyptian, team => team.GetProperty("name").GetString() == "Al Ahly");
+        var ahly = Assert.Single(egyptian, team => team.GetProperty("name").GetString() == "Al Ahly");
         Assert.Contains(egyptian, team => team.GetProperty("nameAr").GetString() == "الأهلي");
+        var ahlyLogoUrl = ahly.GetProperty("logoUrl").GetString();
+        Assert.Equal($"assets/football/clubs/{ahly.GetProperty("id").GetGuid():D}.webp", ahlyLogoUrl);
+        var logoResponse = await client.GetAsync($"/api/v1/{ahlyLogoUrl}");
+        Assert.Equal(HttpStatusCode.OK, logoResponse.StatusCode);
+        Assert.Equal("image/webp", logoResponse.Content.Headers.ContentType?.MediaType);
+        Assert.Contains("max-age=86400", logoResponse.Headers.CacheControl?.ToString());
         Assert.Equal(150, international!.Length);
         Assert.All(international, team =>
         {

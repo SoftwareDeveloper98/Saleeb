@@ -147,7 +147,7 @@ void main() {
 
   test('getFootballTeams loads typed searchable catalog entries', () async {
     fake.on('GET auth/teams', (_) => _Fake.json([
-      {'id': 'team-club', 'name': 'Al Ahly', 'country': 'Egypt', 'kind': 'club', 'nameAr': 'الأهلي', 'countryAr': 'مصر'},
+      {'id': 'team-club', 'name': 'Al Ahly', 'country': 'Egypt', 'kind': 'club', 'nameAr': 'الأهلي', 'countryAr': 'مصر', 'logoUrl': 'assets/football/clubs/team-club.webp'},
       {'id': 'team-national', 'name': 'Egypt', 'country': 'Egypt', 'kind': 'national_team'},
     ]));
     final result = await repo.getFootballTeams('international');
@@ -155,6 +155,7 @@ void main() {
     expect(result.valueOrNull!.every((team) => team.kind == 'club'), isTrue);
     expect(result.valueOrNull!.single.nameAr, 'الأهلي');
     expect(result.valueOrNull!.single.countryAr, 'مصر');
+    expect(result.valueOrNull!.single.logoUrl, 'assets/football/clubs/team-club.webp');
     expect(fake.seen.single.queryParameters['category'], 'international');
   });
 

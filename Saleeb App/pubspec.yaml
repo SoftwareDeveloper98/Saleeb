@@ -64,8 +64,6 @@ flutter:
   uses-material-design: true
   assets:
     - assets/images/saleeb/
-    - assets/images/football/
-    - assets/images/football/clubs/
     - assets/content/bible/
     - assets/content/agpeya/
     - assets/content/onboarding/
