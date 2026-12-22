@@ -150,7 +150,7 @@ public sealed class AuthService : ServiceBase, IAuthService
             .Take(5000).ToListAsync(ct);
         var translations = FootballClubLocalization.ById;
         var prestigeRanks = FootballClubPrestigeRanking.ById;
-        var options = teams.Select(team =>
+        IEnumerable<FootballTeamOption> options = teams.Select(team =>
         {
             var translated = translations.GetValueOrDefault(team.Id);
             return new FootballTeamOption(
