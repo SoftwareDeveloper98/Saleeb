@@ -84,6 +84,15 @@ class RegisterCubit extends Cubit<RegisterState> {
     required String gradeId,
     String egyptianFootballTeamId = '',
     String internationalFootballTeamId = '',
+    required String nationalId,
+    required String fatherPhone,
+    required String motherPhone,
+    required String confessionFather,
+    required String confessionChurch,
+    required bool isDeacon,
+    required bool outsideArea,
+    String? whatsAppPhone,
+    String? registrationNotes,
   }) async {
     if (state.status.isSubmitting) return;
     emit(state.copyWith(status: FormStatus.submitting));
@@ -95,6 +104,15 @@ class RegisterCubit extends Cubit<RegisterState> {
         gradeId: gradeId,
         egyptianFootballTeamId: egyptianFootballTeamId,
         internationalFootballTeamId: internationalFootballTeamId,
+        nationalId: nationalId,
+        fatherPhone: fatherPhone,
+        motherPhone: motherPhone,
+        confessionFather: confessionFather,
+        confessionChurch: confessionChurch,
+        isDeacon: isDeacon,
+        outsideArea: outsideArea,
+        whatsAppPhone: whatsAppPhone,
+        registrationNotes: registrationNotes,
       ),
     );
     result.fold(

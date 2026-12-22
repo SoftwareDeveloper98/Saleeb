@@ -33,6 +33,13 @@ class _RegisterPageState extends State<RegisterPage> {
   final _formKey = GlobalKey<FormState>();
   final _name = TextEditingController();
   final _phone = TextEditingController();
+  final _nationalId = TextEditingController();
+  final _fatherPhone = TextEditingController();
+  final _motherPhone = TextEditingController();
+  final _whatsAppPhone = TextEditingController();
+  final _confessionFather = TextEditingController();
+  final _confessionChurch = TextEditingController();
+  final _registrationNotes = TextEditingController();
   final _password = TextEditingController();
   final _confirm = TextEditingController();
   String? _gradeId;
@@ -41,11 +48,21 @@ class _RegisterPageState extends State<RegisterPage> {
   bool _gradeError = false;
   bool _egyptianTeamError = false;
   bool _internationalTeamError = false;
+  bool _attemptedSubmit = false;
+  bool? _isDeacon;
+  bool? _outsideArea;
 
   @override
   void dispose() {
     _name.dispose();
     _phone.dispose();
+    _nationalId.dispose();
+    _fatherPhone.dispose();
+    _motherPhone.dispose();
+    _whatsAppPhone.dispose();
+    _confessionFather.dispose();
+    _confessionChurch.dispose();
+    _registrationNotes.dispose();
     _password.dispose();
     _confirm.dispose();
     super.dispose();
@@ -123,9 +140,50 @@ class _RegisterPageState extends State<RegisterPage> {
     });
   }
 
+  String? _mobileError(String? value, {bool optional = false}) {
+    final text = value ?? '';
+    if (optional && text.trim().isEmpty) return null;
+    return Validators.isValidEgyptianMobile(text) ? null : context.t('auth.err.phone');
+  }
+
+  Widget _yesNoField({
+    required String label,
+    required bool? value,
+    required ValueChanged<bool> onChanged,
+  }) {
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Align(alignment: AlignmentDirectional.centerStart, child: Text(label, style: AppText.body)),
+        const SizedBox(height: 4),
+        Wrap(
+          spacing: 8,
+          children: [
+            ChoiceChip(
+              label: Text(context.t('common.yes')),
+              selected: value == true,
+              onSelected: (_) => onChanged(true),
+            ),
+            ChoiceChip(
+              label: Text(context.t('common.no')),
+              selected: value == false,
+              onSelected: (_) => onChanged(false),
+            ),
+          ],
+        ),
+        if (_attemptedSubmit && value == null)
+          Padding(
+            padding: const EdgeInsetsDirectional.only(start: 12),
+            child: Text(context.t('auth.err.requiredChoice'), style: AppText.caption.copyWith(color: AppColors.danger)),
+          ),
+      ],
+    );
+  }
+
   void _submit() {
     final valid = _formKey.currentState?.validate() ?? false;
     setState(() {
+      _attemptedSubmit = true;
       _gradeError = _gradeId == null;
       _egyptianTeamError = _egyptianTeamId == null;
       _internationalTeamError = _internationalTeamId == null;
@@ -134,7 +192,7 @@ class _RegisterPageState extends State<RegisterPage> {
       AppDialogs.warning(context, message: context.t('auth.err.mismatch'));
       return;
     }
-    if (!valid || _gradeId == null || _egyptianTeamId == null || _internationalTeamId == null) return;
+    if (!valid || _gradeId == null || _egyptianTeamId == null || _internationalTeamId == null || _isDeacon == null || _outsideArea == null) return;
     context.read<RegisterCubit>().submit(
       fullName: _name.text,
       phone: _phone.text,
@@ -142,6 +200,15 @@ class _RegisterPageState extends State<RegisterPage> {
       gradeId: _gradeId!,
       egyptianFootballTeamId: _egyptianTeamId!,
       internationalFootballTeamId: _internationalTeamId!,
+      nationalId: Validators.normalizeDigits(_nationalId.text.trim()),
+      fatherPhone: _fatherPhone.text,
+      motherPhone: _motherPhone.text,
+      confessionFather: _confessionFather.text,
+      confessionChurch: _confessionChurch.text,
+      isDeacon: _isDeacon!,
+      outsideArea: _outsideArea!,
+      whatsAppPhone: _whatsAppPhone.text,
+      registrationNotes: _registrationNotes.text,
     );
   }
 
@@ -230,29 +297,101 @@ class _RegisterPageState extends State<RegisterPage> {
                         children: [
                           Text(context.t('auth.createAccount'), style: AppText.h1),
                           const SizedBox(height: 14),
+                          Align(alignment: AlignmentDirectional.centerStart, child: Text(context.t('auth.studentDetails'), style: AppText.h3)),
+                          const SizedBox(height: 10),
                           SaleebTextField(
-                            label: context.t('auth.fullName'),
+                            label: context.t('auth.fullNameFour'),
                             icon: Icons.person_outline_rounded,
                             controller: _name,
                             textInputAction: TextInputAction.next,
-                            validator: (v) =>
-                                Validators.isValidFullName(v ?? '')
-                                ? null
-                                : context.t('auth.err.name'),
+                            validator: (v) => Validators.isValidFourPartName(v ?? '') ? null : context.t('auth.err.nameFour'),
                           ),
                           const SizedBox(height: 12),
                           SaleebTextField(
-                            label: context.t('auth.phone'),
+                            label: context.t('auth.studentPhone'),
                             icon: Icons.phone_outlined,
                             controller: _phone,
                             keyboardType: TextInputType.phone,
                             textInputAction: TextInputAction.next,
-                            validator: (v) =>
-                                Validators.isValidEgyptianMobile(v ?? '')
-                                ? null
-                                : context.t('auth.err.phone'),
+                            validator: _mobileError,
                           ),
                           const SizedBox(height: 12),
+                          SaleebTextField(
+                            label: context.t('auth.fatherPhone'),
+                            icon: Icons.phone_outlined,
+                            controller: _fatherPhone,
+                            keyboardType: TextInputType.phone,
+                            textInputAction: TextInputAction.next,
+                            validator: _mobileError,
+                          ),
+                          const SizedBox(height: 12),
+                          SaleebTextField(
+                            label: context.t('auth.motherPhone'),
+                            icon: Icons.phone_outlined,
+                            controller: _motherPhone,
+                            keyboardType: TextInputType.phone,
+                            textInputAction: TextInputAction.next,
+                            validator: _mobileError,
+                          ),
+                          const SizedBox(height: 12),
+                          SaleebTextField(
+                            label: context.t('auth.nationalId'),
+                            icon: Icons.badge_outlined,
+                            controller: _nationalId,
+                            keyboardType: TextInputType.number,
+                            textInputAction: TextInputAction.next,
+                            maxLength: 14,
+                            validator: (v) => Validators.isValidNationalId(v ?? '') ? null : context.t('auth.err.nationalIdInvalid'),
+                          ),
+                          const SizedBox(height: 12),
+                          SaleebTextField(
+                            label: context.t('auth.whatsAppPhone'),
+                            icon: Icons.chat_outlined,
+                            controller: _whatsAppPhone,
+                            keyboardType: TextInputType.phone,
+                            textInputAction: TextInputAction.next,
+                            validator: (v) => _mobileError(v, optional: true),
+                          ),
+                          const SizedBox(height: 12),
+                          SaleebTextField(
+                            label: context.t('auth.confessionFather'),
+                            icon: Icons.person_outline_rounded,
+                            controller: _confessionFather,
+                            textInputAction: TextInputAction.next,
+                            validator: (v) => (v == null || v.trim().length < 2) ? context.t('auth.err.required') : null,
+                          ),
+                          const SizedBox(height: 12),
+                          SaleebTextField(
+                            label: context.t('auth.confessionChurch'),
+                            icon: Icons.church_outlined,
+                            controller: _confessionChurch,
+                            textInputAction: TextInputAction.next,
+                            validator: (v) => (v == null || v.trim().length < 2) ? context.t('auth.err.required') : null,
+                          ),
+                          const SizedBox(height: 10),
+                          _yesNoField(
+                            label: context.t('auth.isDeacon'),
+                            value: _isDeacon,
+                            onChanged: (value) => setState(() => _isDeacon = value),
+                          ),
+                          const SizedBox(height: 8),
+                          _yesNoField(
+                            label: context.t('auth.outsideArea'),
+                            value: _outsideArea,
+                            onChanged: (value) => setState(() => _outsideArea = value),
+                          ),
+                          const SizedBox(height: 12),
+                          SaleebTextField(
+                            label: context.t('auth.registrationNotes'),
+                            icon: Icons.notes_rounded,
+                            controller: _registrationNotes,
+                            keyboardType: TextInputType.multiline,
+                            maxLines: 3,
+                            maxLength: 500,
+                          ),
+                          const SizedBox(height: 18),
+                          Align(alignment: AlignmentDirectional.centerStart, child: Text(context.t('auth.accountDetails'), style: AppText.h3)),
+                          const SizedBox(height: 10),
                           SaleebTextField(
                             label: context.t('auth.password'),
                             icon: Icons.lock_outline_rounded,

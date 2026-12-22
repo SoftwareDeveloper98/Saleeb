@@ -57,6 +57,17 @@ class UserDraft {
     this.guardianName = '',
     this.guardianPhone = '',
     this.active = true,
+    this.birthDate,
+    this.nationalId = '',
+    this.whatsAppPhone = '',
+    this.confessionFather = '',
+    this.confessionChurch = '',
+    this.isDeacon = false,
+    this.outsideArea = false,
+    this.registrationNotes = '',
+    this.address = const <String, String>{},
+    this.serviceClass = '',
+    this.serviceClassYear = '',
   });
 
   final UserRole role;
@@ -72,6 +83,17 @@ class UserDraft {
   final String guardianName;
   final String guardianPhone;
   final bool active;
+  final DateTime? birthDate;
+  final String nationalId;
+  final String whatsAppPhone;
+  final String confessionFather;
+  final String confessionChurch;
+  final bool isDeacon;
+  final bool outsideArea;
+  final String registrationNotes;
+  final Map<String, String> address;
+  final String serviceClass;
+  final String serviceClassYear;
 
   factory UserDraft.from(ManagedUser u) => UserDraft(
     role: u.role,

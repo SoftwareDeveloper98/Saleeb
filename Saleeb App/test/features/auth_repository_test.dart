@@ -111,13 +111,14 @@ void main() {
       expect(map(problem(400, 'validation_failed', errors: {'next': ['x']}, title: 'Too weak')), const WeakPasswordFailure());
       expect(map(problem(400, 'validation_failed', errors: {'current': ['x']})), const WrongCurrentPasswordFailure());
       expect(map(problem(400, 'validation_failed', errors: {'confirm': ['x']})), const PasswordMismatchFailure());
-      expect(map(problem(400, 'validation_failed', errors: {'nationalId': ['x']})), const EmptyCredentialsFailure());
+      expect(map(problem(400, 'validation_failed', errors: {'nationalId': ['x']})), const InvalidNationalIdFailure());
+      expect(map(problem(409, 'duplicate_national_id')), const NationalIdAlreadyRegisteredFailure());
       expect(map(problem(400, 'validation_failed', title: 'Generic problem')), const ValidationFailure('Generic problem'));
       expect(map(problem(500, 'server_error')), isA<UnexpectedFailure>());
     });
 
     test('register rejects a missing grade before reaching the network', () async {
-      final result = await repo.register(fullName: 'A', phone: '01000000001', password: 'Passw0rd!', gradeId: '', egyptianFootballTeamId: 'eg-1', internationalFootballTeamId: 'intl-1');
+      final result = await repo.register(fullName: 'A', phone: '01000000001', password: 'Passw0rd!', gradeId: '', egyptianFootballTeamId: 'eg-1', internationalFootballTeamId: 'intl-1', nationalId: '30101010000001', fatherPhone: '01000000002', motherPhone: '01000000003', confessionFather: 'Father Mark', confessionChurch: 'St Mark Church', isDeacon: false, outsideArea: false);
       expect(result.failureOrNull, const MissingGradeFailure());
       expect(fake.requests, isEmpty);
     });

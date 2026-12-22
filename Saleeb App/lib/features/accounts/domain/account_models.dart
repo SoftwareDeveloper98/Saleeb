@@ -19,6 +19,17 @@ class AccountDraft {
     this.groupIds = const [],
     this.servantId,
     this.active = true,
+    this.birthDate,
+    this.nationalId = '',
+    this.whatsAppPhone = '',
+    this.confessionFather = '',
+    this.confessionChurch = '',
+    this.isDeacon = false,
+    this.outsideArea = false,
+    this.registrationNotes = '',
+    this.address = const UserAddress(),
+    this.serviceClass = '',
+    this.serviceClassYear = '',
   });
 
   final UserRole role;
@@ -43,6 +54,17 @@ class AccountDraft {
   /// Students: the primary servant.
   final String? servantId;
   final bool active;
+  final DateTime? birthDate;
+  final String nationalId;
+  final String whatsAppPhone;
+  final String confessionFather;
+  final String confessionChurch;
+  final bool isDeacon;
+  final bool outsideArea;
+  final String registrationNotes;
+  final UserAddress address;
+  final String serviceClass;
+  final String serviceClassYear;
 }
 
 class CreatedAccount {

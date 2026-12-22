@@ -12,6 +12,14 @@ final class InvalidPhoneFailure extends AuthFailure {
   const InvalidPhoneFailure();
 }
 
+final class InvalidNationalIdFailure extends AuthFailure {
+  const InvalidNationalIdFailure();
+}
+
+final class NationalIdAlreadyRegisteredFailure extends AuthFailure {
+  const NationalIdAlreadyRegisteredFailure();
+}
+
 final class WeakPasswordFailure extends AuthFailure {
   const WeakPasswordFailure();
 }

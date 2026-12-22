@@ -22,6 +22,7 @@ import 'package:saleeb_app/core/widgets/password_strength_indicator.dart';
 import 'package:saleeb_app/core/widgets/saleeb_buttons.dart';
 import 'package:saleeb_app/features/accounts/domain/account_models.dart';
 import 'package:saleeb_app/features/accounts/domain/account_policy.dart';
+import 'package:saleeb_app/features/accounts/domain/user_profile.dart';
 import 'package:saleeb_app/features/accounts/domain/accounts_repository.dart';
 import 'package:saleeb_app/features/accounts/presentation/account_created_dialog.dart';
 import 'package:saleeb_app/features/accounts/presentation/export_texts.dart';
@@ -533,6 +534,22 @@ class _CreateSheetState extends State<_CreateSheet> {
   final _id = TextEditingController();
   final _email = TextEditingController();
   final _phone = TextEditingController();
+  final _nationalId = TextEditingController();
+  final _whatsApp = TextEditingController();
+  final _confessionFather = TextEditingController();
+  final _confessionChurch = TextEditingController();
+  final _registrationNotes = TextEditingController();
+  final _serviceClass = TextEditingController();
+  final _serviceClassYear = TextEditingController();
+  final _building = TextEditingController();
+  final _street = TextEditingController();
+  final _branchesFrom = TextEditingController();
+  final _landmark = TextEditingController();
+  final _floor = TextEditingController();
+  final _apartment = TextEditingController();
+  DateTime? _birthDate;
+  bool _isDeacon = false;
+  bool _outsideArea = false;
   final _pw = TextEditingController();
   final _pw2 = TextEditingController();
   late UserRole _role = widget.options.roles.first;
@@ -557,11 +574,13 @@ class _CreateSheetState extends State<_CreateSheet> {
 
   @override
   void dispose() {
-    for (final c in [_name, _id, _email, _phone, _pw, _pw2]) {
+    for (final c in [_name, _id, _email, _phone, _nationalId, _whatsApp, _confessionFather, _confessionChurch, _registrationNotes, _serviceClass, _serviceClassYear, _building, _street, _branchesFrom, _landmark, _floor, _apartment, _pw, _pw2]) {
       c.dispose();
     }
     super.dispose();
   }
+
+  String? _required(String? value) => (value ?? '').trim().isEmpty ? context.t('acct.err.required') : null;
 
   String _groupLabel(OrgOption g) {
     final stage = _o.stages.where((s) => s.id == g.parentId).firstOrNull;
@@ -587,6 +606,20 @@ class _CreateSheetState extends State<_CreateSheet> {
         groupIds: _groups.toList(),
         servantId: _servant,
         active: _active,
+        birthDate: _student ? null : _birthDate,
+        nationalId: _student ? '' : _nationalId.text,
+        whatsAppPhone: _student ? '' : _whatsApp.text,
+        confessionFather: _student ? '' : _confessionFather.text,
+        confessionChurch: _student ? '' : _confessionChurch.text,
+        isDeacon: _isDeacon,
+        outsideArea: _outsideArea,
+        registrationNotes: _registrationNotes.text,
+        address: UserAddress(
+          building: _building.text.trim(), street: _street.text.trim(), branchesFrom: _branchesFrom.text.trim(),
+          landmark: _landmark.text.trim(), floor: _floor.text.trim(), apartment: _apartment.text.trim(),
+        ),
+        serviceClass: _serviceClass.text,
+        serviceClassYear: _serviceClassYear.text,
       ),
     );
     if (!mounted) return;
@@ -633,6 +666,45 @@ class _CreateSheetState extends State<_CreateSheet> {
               TextFormField(controller: _email, keyboardType: TextInputType.emailAddress, decoration: InputDecoration(labelText: context.t('acct.email'))),
               const SizedBox(height: 10),
               TextFormField(controller: _phone, keyboardType: TextInputType.phone, decoration: InputDecoration(labelText: context.t('acct.phone'))),
+            ],
+            if (!_student) ...[
+              const SizedBox(height: 10),
+              TextFormField(controller: _nationalId, keyboardType: TextInputType.number, decoration: InputDecoration(labelText: context.t('prof.f.nationalId')), validator: (v) => ProfileValidator.isNationalId(ProfileValidator.digits(v ?? '')) ? null : context.t('prof.err.nationalId')),
+              const SizedBox(height: 10),
+              FormField<DateTime>(
+                initialValue: _birthDate,
+                validator: (v) => v == null ? context.t('prof.err.birthDate') : null,
+                builder: (state) => ListTile(
+                  contentPadding: EdgeInsets.zero,
+                  title: Text(context.t('prof.f.birthDate')),
+                  subtitle: Text(state.value == null ? context.t('acct.err.required') : '${state.value!.year.toString().padLeft(4, '0')}-${state.value!.month.toString().padLeft(2, '0')}-${state.value!.day.toString().padLeft(2, '0')}'),
+                  trailing: const Icon(Icons.calendar_month_outlined),
+                  onTap: () async {
+                    final picked = await showDatePicker(context: context, initialDate: _birthDate ?? DateTime(2000), firstDate: DateTime(1900), lastDate: DateTime.now());
+                    if (picked != null) { setState(() => _birthDate = picked); state.didChange(picked); }
+                  },
+                ),
+              ),
+              const SizedBox(height: 8),
+              TextFormField(controller: _whatsApp, keyboardType: TextInputType.phone, decoration: InputDecoration(labelText: context.t('acct.whatsApp'))),
+              const SizedBox(height: 10),
+              TextFormField(controller: _confessionFather, decoration: InputDecoration(labelText: context.t('prof.f.confessionFather')), validator: _required),
+              const SizedBox(height: 10),
+              TextFormField(controller: _confessionChurch, decoration: InputDecoration(labelText: context.t('prof.f.confessionChurch')), validator: _required),
+              const SizedBox(height: 10),
+              TextFormField(controller: _serviceClass, decoration: InputDecoration(labelText: context.t('acct.serviceClass')), validator: _required),
+              const SizedBox(height: 10),
+              TextFormField(controller: _serviceClassYear, decoration: InputDecoration(labelText: context.t('acct.serviceClassYear')), validator: _required),
+              SwitchListTile(contentPadding: EdgeInsets.zero, title: Text(context.t('prof.f.deacon')), value: _isDeacon, onChanged: (v) => setState(() => _isDeacon = v)),
+              SwitchListTile(contentPadding: EdgeInsets.zero, title: Text(context.t('acct.outsideArea')), value: _outsideArea, onChanged: (v) => setState(() => _outsideArea = v)),
+              const SizedBox(height: 6),
+              Text(context.t('prof.f.address'), style: AppText.h3),
+              for (final entry in <(TextEditingController, String)>[( _building, 'prof.f.building'), (_street, 'prof.f.street'), (_branchesFrom, 'prof.f.branchesFrom'), (_landmark, 'prof.f.landmark'), (_floor, 'prof.f.floor'), (_apartment, 'prof.f.apartment')]) ...[
+                const SizedBox(height: 10),
+                TextFormField(controller: entry.$1, decoration: InputDecoration(labelText: context.t(entry.$2)), validator: _required),
+              ],
+              const SizedBox(height: 10),
+              TextFormField(controller: _registrationNotes, maxLines: 3, decoration: InputDecoration(labelText: context.t('prof.f.notes'))),
             ],
             const SizedBox(height: 10),
             if (_role == UserRole.secretary || _role == UserRole.assistantSecretary) ...[

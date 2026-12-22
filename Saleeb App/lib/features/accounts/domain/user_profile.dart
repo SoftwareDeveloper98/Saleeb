@@ -51,6 +51,9 @@ class UserProfile {
     this.address = const UserAddress(),
     this.fatherPhone = '',
     this.motherPhone = '',
+    this.whatsAppPhone = '',
+    this.serviceClass = '',
+    this.serviceClassYear = '',
   });
 
   final String userId;
@@ -71,6 +74,9 @@ class UserProfile {
   /// Students only. Contact details, never a login identifier.
   final String fatherPhone;
   final String motherPhone;
+  final String whatsAppPhone;
+  final String serviceClass;
+  final String serviceClassYear;
 
   /// Fields stored in `profiles.json` / overrides (the name is stored with the
   /// person record, so it is not duplicated here).
@@ -88,6 +94,9 @@ class UserProfile {
     'address': address.toJson(),
     'fatherPhone': fatherPhone,
     'motherPhone': motherPhone,
+    'whatsAppPhone': whatsAppPhone,
+    'serviceClass': serviceClass,
+    'serviceClassYear': serviceClassYear,
   };
 
   factory UserProfile.fromJson(Map<String, dynamic> j, {String fullName = ''}) => UserProfile(
@@ -105,6 +114,9 @@ class UserProfile {
     address: UserAddress.fromJson(j['address'] as Map<String, dynamic>?),
     fatherPhone: '${j['fatherPhone'] ?? ''}',
     motherPhone: '${j['motherPhone'] ?? ''}',
+    whatsAppPhone: '${j['whatsAppPhone'] ?? ''}',
+    serviceClass: '${j['serviceClass'] ?? ''}',
+    serviceClassYear: '${j['serviceClassYear'] ?? ''}',
   );
 
   UserProfile copyWith({
@@ -121,6 +133,9 @@ class UserProfile {
     UserAddress? address,
     String? fatherPhone,
     String? motherPhone,
+    String? whatsAppPhone,
+    String? serviceClass,
+    String? serviceClassYear,
   }) => UserProfile(
     userId: userId,
     fullName: fullName ?? this.fullName,
@@ -136,6 +151,9 @@ class UserProfile {
     address: address ?? this.address,
     fatherPhone: fatherPhone ?? this.fatherPhone,
     motherPhone: motherPhone ?? this.motherPhone,
+    whatsAppPhone: whatsAppPhone ?? this.whatsAppPhone,
+    serviceClass: serviceClass ?? this.serviceClass,
+    serviceClassYear: serviceClassYear ?? this.serviceClassYear,
   );
 }
 
@@ -153,7 +171,10 @@ enum ProfileField {
   notes,
   address,
   fatherPhone,
-  motherPhone;
+  motherPhone,
+  whatsAppPhone,
+  serviceClass,
+  serviceClassYear;
 
   /// Needs an explicit permission to view or change (exporting needs another).
   bool get sensitive => this == nationalId;

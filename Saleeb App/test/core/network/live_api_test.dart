@@ -45,16 +45,21 @@ void main() {
     expect(egyptianTeams, isNotEmpty);
     expect(internationalTeams, isNotEmpty);
     final phone = '0155${DateTime.now().millisecondsSinceEpoch % 10000000}';
+    final nationalId = '3${(DateTime.now().microsecondsSinceEpoch % 10000000000000).toString().padLeft(13, '0')}';
     final reg = await repo.register(
-      fullName: 'اختبار حي', phone: phone, password: 'Live!pass_9', gradeId: grades.first.id,
+      fullName: 'اختبار طالب بيانات جديد', phone: phone, password: 'Live!pass_9', gradeId: grades.first.id,
       egyptianFootballTeamId: egyptianTeams.first.id,
       internationalFootballTeamId: internationalTeams.first.id,
+      nationalId: nationalId, fatherPhone: '01012345678', motherPhone: '01112345678',
+      confessionFather: 'أب الاختبار', confessionChurch: 'كنيسة الاختبار', isDeacon: false, outsideArea: false,
     );
     expect(reg.failureOrNull, isNull);
     final dup = await repo.register(
-      fullName: 'اختبار حي', phone: phone, password: 'Live!pass_9', gradeId: grades.first.id,
+      fullName: 'اختبار طالب بيانات جديد', phone: phone, password: 'Live!pass_9', gradeId: grades.first.id,
       egyptianFootballTeamId: egyptianTeams.first.id,
       internationalFootballTeamId: internationalTeams.first.id,
+      nationalId: nationalId, fatherPhone: '01012345678', motherPhone: '01112345678',
+      confessionFather: 'أب الاختبار', confessionChurch: 'كنيسة الاختبار', isDeacon: false, outsideArea: false,
     );
     expect(dup.failureOrNull, isA<PhoneAlreadyRegisteredFailure>());
 

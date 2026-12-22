@@ -82,6 +82,15 @@ class FakeAuthRepository implements AuthRepository {
     required String gradeId,
     required String egyptianFootballTeamId,
     required String internationalFootballTeamId,
+    required String nationalId,
+    required String fatherPhone,
+    required String motherPhone,
+    required String confessionFather,
+    required String confessionChurch,
+    required bool isDeacon,
+    required bool outsideArea,
+    String? whatsAppPhone,
+    String? registrationNotes,
   }) {
     calls.add('register:$phone');
     return registerHandler?.call(fullName, phone, password, gradeId) ??

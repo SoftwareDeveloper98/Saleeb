@@ -14,6 +14,7 @@ import 'package:saleeb_app/core/widgets/saleeb_buttons.dart';
 import 'package:saleeb_app/features/auth/domain/entities/app_user.dart';
 import 'package:saleeb_app/features/community/presentation/widgets/post_widgets.dart';
 import 'package:saleeb_app/features/dashboard/domain/user_admin.dart';
+import 'package:saleeb_app/features/accounts/domain/user_profile.dart';
 import 'package:saleeb_app/features/dashboard/presentation/widgets/dash_widgets.dart';
 
 String roleLabel(BuildContext c, ManagedUser u) {
@@ -228,6 +229,22 @@ class _UserDialogState extends State<_UserDialog> {
   final _password = TextEditingController();
   late final _gName = TextEditingController(text: widget.existing?.guardianName);
   late final _gPhone = TextEditingController(text: widget.existing?.guardianPhone);
+  final _nationalId = TextEditingController();
+  final _whatsApp = TextEditingController();
+  final _confessionFather = TextEditingController();
+  final _confessionChurch = TextEditingController();
+  final _serviceClass = TextEditingController();
+  final _serviceClassYear = TextEditingController();
+  final _building = TextEditingController();
+  final _street = TextEditingController();
+  final _branches = TextEditingController();
+  final _landmark = TextEditingController();
+  final _floor = TextEditingController();
+  final _apartment = TextEditingController();
+  final _notes = TextEditingController();
+  DateTime? _birthDate;
+  bool _deacon = false;
+  bool _outsideArea = false;
   late String? _grade = widget.existing?.gradeId;
   late String? _class = widget.existing?.classId;
   late String? _family = widget.existing?.familyId ?? (widget.lookups.families.isEmpty ? null : widget.lookups.families.first.id);
@@ -238,7 +255,7 @@ class _UserDialogState extends State<_UserDialog> {
 
   @override
   void dispose() {
-    for (final c in [_full, _display, _phone, _password, _gName, _gPhone]) {
+    for (final c in [_full, _display, _phone, _password, _gName, _gPhone, _nationalId, _whatsApp, _confessionFather, _confessionChurch, _serviceClass, _serviceClassYear, _building, _street, _branches, _landmark, _floor, _apartment, _notes]) {
       c.dispose();
     }
     super.dispose();
@@ -270,6 +287,17 @@ class _UserDialogState extends State<_UserDialog> {
       guardianName: _gName.text,
       guardianPhone: _gPhone.text,
       active: _active,
+      birthDate: widget.student || role == UserRole.admin ? null : _birthDate,
+      nationalId: _nationalId.text,
+      whatsAppPhone: _whatsApp.text,
+      confessionFather: _confessionFather.text,
+      confessionChurch: _confessionChurch.text,
+      isDeacon: _deacon,
+      outsideArea: _outsideArea,
+      registrationNotes: _notes.text,
+      address: {'building': _building.text, 'street': _street.text, 'branchesFrom': _branches.text, 'landmark': _landmark.text, 'floor': _floor.text, 'apartment': _apartment.text},
+      serviceClass: _serviceClass.text,
+      serviceClassYear: _serviceClassYear.text,
     );
     setState(() => _busy = true);
     final r = widget.existing == null ? await widget.repo.create(widget.actor, draft) : await widget.repo.update(widget.actor, widget.existing!.id, draft);
@@ -345,6 +373,19 @@ class _UserDialogState extends State<_UserDialog> {
                 ),
               ),
               _drop(context.t('wheel.a.family'), _family, l.families, (v) => setState(() => _family = v)),
+              if (role != UserRole.admin) ...[
+                _field(context.t('prof.f.nationalId'), _nationalId, type: TextInputType.number),
+                SizedBox(width: 260, child: ListTile(contentPadding: EdgeInsets.zero, title: Text(context.t('prof.f.birthDate')), subtitle: Text(_birthDate == null ? context.t('acct.err.required') : context.l10n.date(_birthDate!)), onTap: () async { final d = await showDatePicker(context: context, initialDate: _birthDate ?? DateTime(2000), firstDate: DateTime(1900), lastDate: DateTime.now()); if (d != null) setState(() => _birthDate = d); })),
+                _field(context.t('acct.whatsApp'), _whatsApp, type: TextInputType.phone),
+                _field(context.t('prof.f.confessionFather'), _confessionFather),
+                _field(context.t('prof.f.confessionChurch'), _confessionChurch),
+                _field(context.t('acct.serviceClass'), _serviceClass),
+                _field(context.t('acct.serviceClassYear'), _serviceClassYear),
+                SizedBox(width: 260, child: SwitchListTile(contentPadding: EdgeInsets.zero, title: Text(context.t('prof.f.deacon')), value: _deacon, onChanged: (v) => setState(() => _deacon = v))),
+                SizedBox(width: 260, child: SwitchListTile(contentPadding: EdgeInsets.zero, title: Text(context.t('acct.outsideArea')), value: _outsideArea, onChanged: (v) => setState(() => _outsideArea = v))),
+                for (final item in <(String, TextEditingController)>[( 'prof.f.building', _building), ('prof.f.street', _street), ('prof.f.branchesFrom', _branches), ('prof.f.landmark', _landmark), ('prof.f.floor', _floor), ('prof.f.apartment', _apartment)]) _field(context.t(item.$1), item.$2),
+                _field(context.t('prof.f.notes'), _notes),
+              ],
               SizedBox(
                 width: 540,
                 child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [

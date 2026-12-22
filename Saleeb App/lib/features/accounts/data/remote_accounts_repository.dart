@@ -139,6 +139,17 @@ class RemoteAccountsRepository implements AccountsRepository {
           'groupId': d.groupId,
           'groupIds': d.groupIds.isEmpty ? null : d.groupIds,
           'active': d.active,
+          'nationalId': d.nationalId.trim().isEmpty ? null : ProfileValidator.digits(d.nationalId),
+          'birthDate': d.birthDate?.toIso8601String(),
+          'whatsAppPhone': d.whatsAppPhone.trim().isEmpty ? null : ProfileValidator.digits(d.whatsAppPhone),
+          'confessionFather': d.confessionFather.trim(),
+          'confessionChurch': d.confessionChurch.trim(),
+          'isDeacon': d.isDeacon,
+          'outsideArea': d.outsideArea,
+          'registrationNotes': d.registrationNotes.trim().isEmpty ? null : d.registrationNotes.trim(),
+          'address': d.address.toJson(),
+          'serviceClass': d.serviceClass.trim().isEmpty ? null : d.serviceClass.trim(),
+          'serviceClassYear': d.serviceClassYear.trim().isEmpty ? null : d.serviceClassYear.trim(),
         })).data!;
         _changes.value++;
         return CreatedAccount(
@@ -170,9 +181,14 @@ class RemoteAccountsRepository implements AccountsRepository {
             confessionFather: '${d['confessionFather'] ?? ''}',
             confessionChurch: '${d['confessionChurch'] ?? ''}',
             isDeacon: d['isDeacon'] == true,
-            notes: '${d['bio'] ?? ''}',
+            inServiceArea: d['outsideArea'] != true,
+            notes: '${d['registrationNotes'] ?? d['bio'] ?? ''}',
+            address: UserAddress.fromJson((d['address'] as Map?)?.cast<String, dynamic>()),
             fatherPhone: '${d['fatherPhone'] ?? ''}',
             motherPhone: '${d['motherPhone'] ?? ''}',
+            whatsAppPhone: '${d['whatsAppPhone'] ?? ''}',
+            serviceClass: '${d['serviceClass'] ?? ''}',
+            serviceClassYear: '${d['serviceClassYear'] ?? ''}',
           ),
           isSelf: row.id == actor.id,
           familyName: row.familyName,
@@ -188,7 +204,14 @@ class RemoteAccountsRepository implements AccountsRepository {
           canCopy: false,
           canSetStatus: row.id != actor.id,
           copyIncludesSensitive: false,
-          editableFields: const {ProfileField.fullName, ProfileField.birthDate, ProfileField.phone, ProfileField.nationalId},
+          editableFields: row.id == actor.id
+              ? ProfileField.selfEditable
+              : const {
+                  ProfileField.fullName, ProfileField.birthDate, ProfileField.phone, ProfileField.nationalId,
+                  ProfileField.confessionFather, ProfileField.confessionChurch, ProfileField.isDeacon,
+                  ProfileField.attendsRegularly, ProfileField.inServiceArea, ProfileField.notes, ProfileField.address,
+                  ProfileField.fatherPhone, ProfileField.motherPhone, ProfileField.whatsAppPhone, ProfileField.serviceClass, ProfileField.serviceClassYear,
+                },
         );
       });
 
@@ -208,7 +231,13 @@ class RemoteAccountsRepository implements AccountsRepository {
         'confessionFather': p.confessionFather,
         'confessionChurch': p.confessionChurch,
         'isDeacon': p.isDeacon,
+        'outsideArea': !p.inServiceArea,
         'bio': p.notes,
+        'registrationNotes': p.notes,
+        'address': p.address.toJson(),
+        'whatsAppPhone': p.whatsAppPhone,
+        'serviceClass': p.serviceClass,
+        'serviceClassYear': p.serviceClassYear,
         'fatherPhone': p.fatherPhone,
         'motherPhone': p.motherPhone,
       });

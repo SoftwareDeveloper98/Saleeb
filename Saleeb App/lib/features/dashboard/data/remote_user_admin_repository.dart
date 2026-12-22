@@ -2,6 +2,7 @@ import 'package:dio/dio.dart';
 import 'package:saleeb_app/core/network/api_error.dart';
 import 'package:saleeb_app/core/result/result.dart';
 import 'package:saleeb_app/features/auth/domain/entities/app_user.dart';
+import 'package:saleeb_app/features/accounts/domain/user_profile.dart';
 import 'package:saleeb_app/features/dashboard/domain/user_admin.dart';
 
 /// Dashboard user admin on top of `api/v1/accounts`. The server re-checks the
@@ -91,6 +92,19 @@ class RemoteUserAdminRepository implements UserAdminRepository {
         'active': d.active,
         'guardianName': d.guardianName,
         'guardianPhone': d.guardianPhone,
+        if (d.role != UserRole.admin) ...{
+          'birthDate': d.birthDate?.toIso8601String(),
+          'nationalId': d.nationalId.trim().isEmpty ? null : ProfileValidator.digits(d.nationalId),
+          'whatsAppPhone': d.whatsAppPhone.trim().isEmpty ? null : ProfileValidator.digits(d.whatsAppPhone),
+          'confessionFather': d.confessionFather.trim(),
+          'confessionChurch': d.confessionChurch.trim(),
+          'isDeacon': d.isDeacon,
+          'outsideArea': d.outsideArea,
+          'registrationNotes': d.registrationNotes.trim().isEmpty ? null : d.registrationNotes.trim(),
+          'address': d.address,
+          'serviceClass': d.serviceClass.trim().isEmpty ? null : d.serviceClass.trim(),
+          'serviceClassYear': d.serviceClassYear.trim().isEmpty ? null : d.serviceClassYear.trim(),
+        },
         if (hasCustom) 'customRoleId': custom,
       })).data!;
       return _user({
@@ -132,6 +146,12 @@ class RemoteUserAdminRepository implements UserAdminRepository {
         'avatar': cur['avatar'],
         'birthDate': cur['birthDate'],
         'nationalId': cur['nationalId'],
+        'whatsAppPhone': cur['whatsAppPhone'],
+        'outsideArea': cur['outsideArea'],
+        'registrationNotes': cur['registrationNotes'],
+        'address': cur['address'],
+        'serviceClass': cur['serviceClass'],
+        'serviceClassYear': cur['serviceClassYear'],
         'guardianName': guardianName,
         'guardianPhone': guardianPhone,
         'confessionFather': cur['confessionFather'],

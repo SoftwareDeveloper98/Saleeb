@@ -79,6 +79,8 @@ public sealed class AuthService : ServiceBase, IAuthService
 
     public async Task<AuthResponse> Register(RegisterRequest r, CancellationToken ct)
     {
+        if (r.FullName.Trim().Split((char[]?)null, StringSplitOptions.RemoveEmptyEntries).Length != 4)
+            throw ApiException.Validation("fullName", "Enter the student's full four-part name.");
         _pw.Validate(r.Password);
         var stage = await _db.Stages.Where(s => s.Id == r.GradeId).Select(s => new { s.Id, s.FamilyId }).FirstOrDefaultAsync(ct) ?? throw ApiException.Validation("gradeId", "Unknown stage.");
         if (!await _db.Families.AnyAsync(f => f.Id == stage.FamilyId && f.Enabled, ct)) throw ApiException.Validation("gradeId", "This family is not accepting registrations.");
@@ -90,8 +92,29 @@ public sealed class AuthService : ServiceBase, IAuthService
             throw ApiException.Validation("internationalFootballTeamId", "Choose a valid international football club.");
         var phone = r.Phone.Trim();
         if (await _db.Users.AnyAsync(u => u.Phone == phone, ct)) throw ApiException.Conflict("This phone number is already registered.", "duplicate_phone");
+        if (r.IsDeacon is null) throw ApiException.Validation("isDeacon", "Choose whether the student is a deacon.");
+        if (r.OutsideArea is null) throw ApiException.Validation("outsideArea", "Choose whether the student is outside the area.");
         var nationalId = await ResolveNationalIdAsync(r.NationalId, ct);
-        var u = new User { Role = Roles.Student, FullName = r.FullName.Trim(), DisplayName = r.FullName.Trim(), Phone = phone, NationalId = nationalId, EgyptianFootballTeamId = r.EgyptianFootballTeamId, InternationalFootballTeamId = r.InternationalFootballTeamId, PasswordHash = _pw.Hash(r.Password), Status = "active" };
+        var u = new User
+        {
+            Role = Roles.Student,
+            FullName = r.FullName.Trim(),
+            DisplayName = r.FullName.Trim(),
+            Phone = phone,
+            NationalId = nationalId,
+            FatherPhone = r.FatherPhone.Trim(),
+            MotherPhone = r.MotherPhone.Trim(),
+            WhatsAppPhone = string.IsNullOrWhiteSpace(r.WhatsAppPhone) ? null : r.WhatsAppPhone.Trim(),
+            ConfessionFather = r.ConfessionFather.Trim(),
+            ConfessionChurch = r.ConfessionChurch.Trim(),
+            IsDeacon = r.IsDeacon.Value,
+            OutsideArea = r.OutsideArea.Value,
+            RegistrationNotes = string.IsNullOrWhiteSpace(r.RegistrationNotes) ? null : r.RegistrationNotes.Trim(),
+            EgyptianFootballTeamId = r.EgyptianFootballTeamId,
+            InternationalFootballTeamId = r.InternationalFootballTeamId,
+            PasswordHash = _pw.Hash(r.Password),
+            Status = "active"
+        };
         _db.Users.Add(u);
         _db.FamilyMembers.Add(new FamilyMember { FamilyId = stage.FamilyId, UserId = u.Id, RoleInFamily = Roles.Student });
         var group = await _db.Groups.Where(g => g.StageId == stage.Id).OrderBy(g => g.Order).Select(g => g.Id).FirstOrDefaultAsync(ct);
@@ -126,6 +149,7 @@ public sealed class AuthService : ServiceBase, IAuthService
             .Select(t => new { t.Id, t.Name, t.Country, t.Kind })
             .Take(5000).ToListAsync(ct);
         var translations = FootballClubLocalization.ById;
+        var prestigeRanks = FootballClubPrestigeRanking.ById;
         var options = teams.Select(team =>
         {
             var translated = translations.GetValueOrDefault(team.Id);
@@ -137,7 +161,7 @@ public sealed class AuthService : ServiceBase, IAuthService
                 translated?.NameAr ?? team.Name,
                 translated?.CountryAr ?? team.Country,
                 $"assets/football/clubs/{team.Id:D}.webp");
-        });
+        }).OrderBy(team => prestigeRanks.GetValueOrDefault(team.Id, int.MaxValue));
         if (term.Length > 0)
         {
             options = options.Where(team =>

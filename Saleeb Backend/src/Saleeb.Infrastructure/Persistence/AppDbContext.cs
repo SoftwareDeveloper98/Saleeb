@@ -118,6 +118,17 @@ public class AppDbContext : DbContext, IAppDbContext
             e.Property(x => x.Status).HasMaxLength(16);
             e.Property(x => x.Avatar).HasMaxLength(500);
             e.Property(x => x.NationalId).HasMaxLength(32);
+            e.Property(x => x.WhatsAppPhone).HasMaxLength(32);
+            e.Property(x => x.RegistrationNotes).HasMaxLength(500);
+            e.Property(x => x.OutsideArea).HasDefaultValue(false);
+            e.Property(x => x.ServiceClass).HasMaxLength(160);
+            e.Property(x => x.ServiceClassYear).HasMaxLength(80);
+            e.Property(x => x.AddressBuilding).HasMaxLength(80);
+            e.Property(x => x.AddressStreet).HasMaxLength(160);
+            e.Property(x => x.AddressBranchesFrom).HasMaxLength(250);
+            e.Property(x => x.AddressLandmark).HasMaxLength(250);
+            e.Property(x => x.AddressFloor).HasMaxLength(40);
+            e.Property(x => x.AddressApartment).HasMaxLength(40);
             e.Property(x => x.LegacyCode).HasMaxLength(40);
             e.HasIndex(x => x.Phone).IsUnique().HasFilter("[Phone] IS NOT NULL AND [IsDeleted] = 0");
             e.HasIndex(x => x.Email).IsUnique().HasFilter("[Email] IS NOT NULL AND [IsDeleted] = 0");
