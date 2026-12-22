@@ -975,24 +975,30 @@ class _ChapterReaderState extends State<_ChapterReader> {
                           children: [
                             Padding(
                               padding: const EdgeInsets.fromLTRB(4, 4, 4, 8),
-                              child: TextButton.icon(
+                              child: TextButton(
                                 onPressed: () => _pickBibleChapter(
                                   context,
                                   currentBook: widget.code,
                                   currentChapter: widget.chapter,
                                 ),
-                                icon: Icon(
-                                  Icons.menu_book_outlined,
-                                  color: p.accent,
-                                ),
-                                label: Flexible(
-                                  child: Text(
-                                    '${ch.book.name(ar)} · ${context.t('bible.chapterTitle', {'n': context.l10n.number(widget.chapter)})}',
-                                    style: AppText.h1.copyWith(color: p.text),
-                                    textAlign: TextAlign.center,
-                                    maxLines: 2,
-                                    overflow: TextOverflow.ellipsis,
-                                  ),
+                                child: Row(
+                                  mainAxisAlignment: MainAxisAlignment.center,
+                                  children: [
+                                    Icon(
+                                      Icons.menu_book_outlined,
+                                      color: p.accent,
+                                    ),
+                                    const SizedBox(width: 8),
+                                    Flexible(
+                                      child: Text(
+                                        '${ch.book.name(ar)} · ${context.t('bible.chapterTitle', {'n': context.l10n.number(widget.chapter)})}',
+                                        style: AppText.h1.copyWith(color: p.text),
+                                        textAlign: TextAlign.center,
+                                        maxLines: 2,
+                                        overflow: TextOverflow.ellipsis,
+                                      ),
+                                    ),
+                                  ],
                                 ),
                               ),
                             ),
