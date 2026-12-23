@@ -182,6 +182,7 @@ class _StudentHomeFavoritesState extends State<StudentHomeFavorites> {
         children: [
           SectionTitle(
             context.t('home.favorites'),
+            preferInlineTrailing: true,
             trailing: TextButton.icon(
               onPressed: _editFavorites,
               icon: const Icon(Icons.tune_rounded, size: 18),

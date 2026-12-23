@@ -98,17 +98,26 @@ class _RaysPainter extends CustomPainter {
 
 /// Clear section heading with a compact brand accent and optional action.
 class SectionTitle extends StatelessWidget {
-  const SectionTitle(this.text, {this.trailing, super.key});
+  const SectionTitle(
+    this.text, {
+    this.trailing,
+    this.preferInlineTrailing = false,
+    super.key,
+  });
 
   final String text;
   final Widget? trailing;
+
+  /// Keep a compact action beside the heading on standard text scales. Large
+  /// accessibility text still stacks to avoid squeezing either control.
+  final bool preferInlineTrailing;
 
   @override
   Widget build(BuildContext context) => LayoutBuilder(
     builder: (context, constraints) {
       final largeText = MediaQuery.textScalerOf(context).scale(1) > 1.3;
       final stackAction = trailing != null &&
-          (constraints.maxWidth < 440 || largeText);
+          (largeText || (!preferInlineTrailing && constraints.maxWidth < 440));
       final heading = Row(
         children: [
           Container(
