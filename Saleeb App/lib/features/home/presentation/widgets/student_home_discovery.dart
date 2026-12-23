@@ -451,7 +451,10 @@ class _StudentHomeSpotlightsState extends State<StudentHomeSpotlights> {
       final book = last == null
           ? null
           : bible!.books.where((item) => item.code == last.bookCode).firstOrNull;
-      if (last != null && book != null && bible.available.contains(last.bookCode)) {
+      if (last != null &&
+          book != null &&
+          bible != null &&
+          bible.available.contains(last.bookCode)) {
         cards.add(
           _SpotlightCard(
             icon: Icons.menu_book_rounded,
@@ -579,7 +582,7 @@ class _SpotlightCard extends StatelessWidget {
                 ),
               ),
             ),
-            const DirectionalIcon(Icons.chevron_right_rounded, size: 18, color: AppColors.textMuted),
+            DirectionalIcon(Icons.chevron_right_rounded, size: 18, color: AppColors.textMuted),
           ],
         ),
         const SizedBox(height: AppSpace.sm),
