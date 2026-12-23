@@ -9,9 +9,10 @@ import 'package:saleeb_app/features/hot_campaigns/presentation/hot_wheel_widget.
 
 /// The Hot Wheel docked to the left or right screen edge.
 ///
-/// Collapsed (default): about 45% of the wheel peeks in from the edge with a
-/// slow purple/gold/orange glow, a few sparkles and a small chevron; nothing
-/// else is drawn or hit-testable, so the dashboard stays fully usable.
+/// Collapsed (default): a compact ~30dp peek of the wheel sits at the edge with
+/// a restrained purple/gold/orange glow and a small chevron. The small footprint
+/// keeps the dashboard content visible and tappable; expand it to see the full
+/// campaign details.
 /// Expanded: one tap slides the whole wheel in (with label, countdown, close
 /// button); the close button slides it back. It is the same [HotWheelBadge]
 /// in both states, so the wheel engine and the campaign screen are untouched:
@@ -154,7 +155,9 @@ class _HotWheelDockState extends State<HotWheelDock> with TickerProviderStateMix
         final cw = math.max(s, 120.0) + 16; // content width when expanded
         final ch = s + 70; // wheel + label + countdown
         final freeY = math.max(1.0, h - ch);
-        final sc = s * 0.85; // collapsed wheel is a bit smaller
+        // Keep the collapsed tab deliberately compact: large configured wheels
+        // otherwise obscure home shortcuts and compete with the navigation bar.
+        final sc = math.min(s * 0.85, 64.0);
         return AnimatedBuilder(
           animation: Listenable.merge([_t, _edgeC]),
           builder: (context, _) {
