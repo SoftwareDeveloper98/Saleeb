@@ -8,6 +8,7 @@ import 'package:saleeb_app/core/l10n/l10n.dart';
 import 'package:saleeb_app/core/theme/app_text_theme.dart';
 import 'package:saleeb_app/core/utils/arabic.dart';
 import 'package:saleeb_app/core/widgets/app_background.dart';
+import 'package:saleeb_app/core/widgets/gold_pill.dart';
 import 'package:saleeb_app/core/widgets/home_welcome_banner.dart';
 import 'package:saleeb_app/core/widgets/saleeb_buttons.dart';
 import 'package:saleeb_app/core/widgets/saleeb_card.dart';

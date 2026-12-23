@@ -155,7 +155,7 @@ class _RoundIconButton extends StatelessWidget {
           TouchFeedback.tap();
           onTap();
         },
-        child: const SizedBox(
+        child: SizedBox(
           width: 48,
           height: 48,
           child: Center(
