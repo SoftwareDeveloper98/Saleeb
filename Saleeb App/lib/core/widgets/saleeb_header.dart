@@ -31,6 +31,10 @@ class SaleebHeader extends StatelessWidget {
     final top = MediaQuery.paddingOf(context).top;
     final hasBack = onBack != null;
     return Container(
+      // Keep the branded header visually distinct from the first page card.
+      // Without this breathing room, adjacent rounded surfaces can read as one
+      // overlapping block on compact phones.
+      margin: const EdgeInsets.only(bottom: AppSpace.md),
       padding: EdgeInsetsDirectional.fromSTEB(
         AppSpace.lg,
         top + AppSpace.sm,

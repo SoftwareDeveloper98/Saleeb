@@ -139,10 +139,16 @@ class _Home extends StatelessWidget {
                         children: [
                           Text(context.t('shop.discover'), style: AppText.caption.copyWith(color: Colors.white.withValues(alpha: 0.82), fontWeight: FontWeight.w700)),
                           const SizedBox(height: 4),
-                          Text(home.config.title(ar), style: AppText.h2.copyWith(color: Colors.white, fontWeight: FontWeight.w900)),
+                          Text(
+                            home.config.title(ar),
+                            maxLines: 2,
+                            overflow: TextOverflow.ellipsis,
+                            style: AppText.h2.copyWith(color: Colors.white, fontWeight: FontWeight.w900),
+                          ),
                         ],
                       ),
                     ),
+                    const SizedBox(width: 12),
                     Container(
                       width: 46,
                       height: 46,
