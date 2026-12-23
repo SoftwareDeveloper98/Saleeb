@@ -284,7 +284,8 @@ public sealed class HotNotificationDispatcher
                     audience ??= await Audience(item, c, ct);
                     var title = S(n["titleAr"]).Length > 0 ? S(n["titleAr"]) : S(n["titleEn"]); var body = S(n["bodyAr"]).Length > 0 ? S(n["bodyAr"]) : S(n["bodyEn"]);
                     var titleEn = S(n["titleEn"]).Length > 0 ? S(n["titleEn"]) : title; var bodyEn = S(n["bodyEn"]).Length > 0 ? S(n["bodyEn"]) : body;
-                    foreach (var u in audience) { await _notify.SendAsync(u, title, body, "announcement", ct, $"/shared/spin?hot={item.Id}", titleEn, bodyEn); created++; }
+                    await _notify.SendManyAsync(audience.Select(u => new NotificationMessage(u, title, body, "announcement", $"/shared/spin?hot={item.Id}", titleEn, bodyEn)), ct);
+                    created += audience.Count;
                 }
         }
         return created;

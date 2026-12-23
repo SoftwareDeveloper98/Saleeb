@@ -4,7 +4,7 @@ namespace Saleeb.Application.Features;
 
 public interface IModerationService
 {
-    Task<ApiResult> Report(Guid familyId, string targetType, Guid targetId, string reason, string? mediaUrl, CancellationToken ct);
+    Task<ApiResult> Report(Guid familyId, string targetType, Guid targetId, string reason, string? mediaUrl, CancellationToken ct, string? reasonEn = null);
     Task<PagedResult<ReportDto>> Reports(Guid familyId, PageQuery p, string? status, CancellationToken ct);
     Task<ReportDto> Resolve(Guid familyId, Guid reportId, ResolveReport w, CancellationToken ct);
     Task<ReportDto> AddNote(Guid familyId, Guid reportId, string text, CancellationToken ct);
@@ -22,7 +22,7 @@ public sealed class ModerationService : ServiceBase, IModerationService
 
     private void Log(Guid fam, Guid report, string action, string detail) => _db.ContentAudits.Add(new ContentAuditRec { Kind = "report", ContentId = report.ToString(), FamilyId = fam, ActorId = _a.UserId, Action = action, Detail = detail, CreatedBy = _a.UserId });
 
-    public async Task<ApiResult> Report(Guid familyId, string targetType, Guid targetId, string reason, string? mediaUrl, CancellationToken ct)
+    public async Task<ApiResult> Report(Guid familyId, string targetType, Guid targetId, string reason, string? mediaUrl, CancellationToken ct, string? reasonEn = null)
     {
         await _a.EnsureFamilyAsync(familyId, ct); var me = _a.UserId;
         if (!Types.Contains(targetType)) throw ApiException.Validation("targetType", "Target must be post, comment, profile, media or chat_message.");
@@ -50,9 +50,11 @@ public sealed class ModerationService : ServiceBase, IModerationService
                 if (!await _db.FamilyMembers.AnyAsync(m => m.FamilyId == familyId && m.UserId == targetId, ct)) throw ApiException.NotFound("Profile");
                 owner = targetId; break;
         }
-        if (owner == me) throw ApiException.Validation("targetId", "You cannot report your own content.");
+        // Chat moderation lets any conversation participant (including the sender) flag a message for review;
+        // posts, comments, profiles and media still reject self-reports.
+        if (targetType != "chat_message" && owner == me) throw ApiException.Validation("targetId", "You cannot report your own content.");
         if (await _db.ContentReports.AnyAsync(r => r.TargetType == targetType && r.TargetId == targetId && r.ReporterId == me && r.Status == "open", ct)) throw ApiException.Conflict("You already reported this.", "duplicate_report");
-        _db.ContentReports.Add(new ContentReport { FamilyId = familyId, ReporterId = me, TargetType = targetType, TargetId = targetId, Reason = reason.Trim(), OwnerId = owner, MediaUrl = targetType == "media" ? mediaUrl : null, CreatedBy = me });
+        _db.ContentReports.Add(new ContentReport { FamilyId = familyId, ReporterId = me, TargetType = targetType, TargetId = targetId, Reason = reason.Trim(), ReasonEn = string.IsNullOrWhiteSpace(reasonEn) ? null : reasonEn.Trim(), OwnerId = owner, MediaUrl = targetType == "media" ? mediaUrl : null, CreatedBy = me });
         await _db.SaveChangesAsync(ct); return StatusCode(201, new MessageDto("Reported."));
     }
 

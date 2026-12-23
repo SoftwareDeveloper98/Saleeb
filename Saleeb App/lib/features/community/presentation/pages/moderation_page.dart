@@ -37,7 +37,7 @@ class ModerationPage extends StatelessWidget {
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
                   Text(
-                    '${context.t('report.${r.reason}')} · ${r.reporter.displayName}',
+                    '${reportReasonLabel(context, r.reason, reasonEn: r.reasonEn)} · ${r.reporter.displayName}',
                     style: AppText.h3,
                   ),
                   const SizedBox(height: 4),

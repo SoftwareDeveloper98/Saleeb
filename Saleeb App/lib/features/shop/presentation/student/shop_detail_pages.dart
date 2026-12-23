@@ -383,7 +383,7 @@ class TxTile extends StatelessWidget {
           backgroundColor: (plus ? const Color(0xFF2E7D32) : AppColors.danger).withValues(alpha: 0.12),
           child: Icon(switch (tx.type) { TxType.distribution => Icons.card_giftcard, TxType.purchase => Icons.shopping_bag_outlined, TxType.refund => Icons.undo, TxType.reversal => Icons.history, TxType.adjustment => Icons.tune }, color: plus ? const Color(0xFF2E7D32) : AppColors.danger),
         ),
-        title: Text(tx.reason.isEmpty ? context.t('shop.tx.${tx.type.name}') : tx.reason, maxLines: 2, overflow: TextOverflow.ellipsis),
+        title: Text(tx.reason.isEmpty ? context.t('shop.tx.${tx.type.name}') : tx.displayReason(context.isArabic), maxLines: 2, overflow: TextOverflow.ellipsis),
         subtitle: Text('${showStudent && studentName != null ? '$studentName · ' : ''}${context.t('shop.tx.${tx.type.name}')} · ${cairoStamp(context, tx.at)}', style: AppText.caption),
         trailing: Column(
           mainAxisAlignment: MainAxisAlignment.center,
@@ -469,7 +469,7 @@ class _ShopOrdersPageState extends State<ShopOrdersPage> {
                     Row(children: [Expanded(child: Text(o.productName(context.isArabic), style: AppText.h3)), _StatusPill(o.status)]),
                     const SizedBox(height: 4),
                     Text('${context.t('shop.qty')}: ${context.l10n.number(o.qty)} · ${cairoStamp(context, o.createdAt)}', style: AppText.caption),
-                    if (o.note.isNotEmpty) Text(o.note, style: AppText.caption),
+                    if (o.note.isNotEmpty || o.noteEn.isNotEmpty) Text(o.displayNote(context.isArabic), style: AppText.caption),
                     if (o.status == OrderStatus.ready) Padding(padding: const EdgeInsets.only(top: 4), child: Text(context.t('shop.readyHint'), style: AppText.caption.copyWith(color: const Color(0xFF6A1B9A), fontWeight: FontWeight.w700))),
                     if (o.status == OrderStatus.pending)
                       Align(alignment: AlignmentDirectional.centerEnd, child: TextButton.icon(onPressed: () => _cancel(o), icon: const Icon(Icons.close, size: 16), label: Text(context.t('shop.cancelOrder')))),

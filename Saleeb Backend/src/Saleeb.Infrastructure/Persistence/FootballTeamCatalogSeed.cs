@@ -14,15 +14,21 @@ internal static class FootballTeamCatalogSeed
         await using var stream = typeof(FootballTeamCatalogSeed).Assembly.GetManifestResourceStream("seed.football_teams.json")
             ?? throw new InvalidOperationException("The football team seed catalog is missing.");
         using var document = await JsonDocument.ParseAsync(stream, cancellationToken: ct);
+        var legacyNationalTeamId = Guid.Parse("f6a2827f-0386-5b53-8077-f15e234fac87"); // Egypt legacy national team
         foreach (var item in document.RootElement.EnumerateArray())
         {
+            var kind = item.GetProperty("kind").GetString()!;
+            var id = item.GetProperty("id").GetGuid();
             db.FootballTeams.Add(new FootballTeam
             {
-                Id = item.GetProperty("id").GetGuid(),
+                Id = id,
                 Category = item.GetProperty("category").GetString()!,
-                Kind = item.GetProperty("kind").GetString()!,
+                Kind = kind,
                 Name = item.GetProperty("name").GetString()!,
                 Country = item.GetProperty("country").GetString()!,
+                // Registration only exposes clubs. Keep the legacy national-team rows for existing
+                // references, but retain a single active legacy row (mirrors the cleanup migration).
+                IsDeleted = kind == "national_team" && id != legacyNationalTeamId,
             });
         }
         await db.SaveChangesAsync(ct);

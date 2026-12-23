@@ -8,6 +8,7 @@ Only markup was removed; whitespace is normalised; Coptic transliteration lines
 are not copied.
 
 Limits of the source:
+* **Licence status:** `assets/content/LICENSES.md` marks this text as OPEN - the project owner states he has the site's permission, but no written permission or licence record is stored in the repository. Obtain and archive written permission or replace the text before public release.
 * Midnight (`midnight.json`): the site gives only English for the opening prayer,
   Psalm 133, Psalm 118 (I-XIX), the three midnight Gospels, the litanies and the
   watch rubrics. They are kept in English (`"lang": "en"`, shown left-to-right),

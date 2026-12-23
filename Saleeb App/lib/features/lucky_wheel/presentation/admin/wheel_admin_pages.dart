@@ -101,8 +101,8 @@ class _WheelAdminListPageState extends State<WheelAdminListPage> {
     final copy = LuckyWheel(
       id: newWheelId(),
       familyId: widget.familyId,
-      nameAr: '${w.nameAr} (نسخة)',
-      nameEn: '${w.nameEn} (copy)',
+      nameAr: '${w.nameAr} ${trFor(AppLocales.ar, 'common.copySuffix')}',
+      nameEn: '${w.nameEn} ${trFor(AppLocales.en, 'common.copySuffix')}',
       descriptionAr: w.descriptionAr,
       descriptionEn: w.descriptionEn,
       rules: w.rules,

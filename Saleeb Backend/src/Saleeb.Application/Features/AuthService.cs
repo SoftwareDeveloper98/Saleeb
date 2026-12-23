@@ -1,5 +1,6 @@
 using Microsoft.EntityFrameworkCore;
 using System.ComponentModel.DataAnnotations;
+using Saleeb.Application.Services;
 
 namespace Saleeb.Application.Features;
 
@@ -8,7 +9,7 @@ public interface IAuthService
     Task<AuthResponse> Login(LoginRequest r, CancellationToken ct);
     Task<AuthResponse> Refresh(RefreshRequest r, CancellationToken ct);
     Task<ApiResult> Logout(RefreshRequest r, CancellationToken ct);
-    Task<RegistrationSubmittedDto> Register(RegisterRequest r, CancellationToken ct);
+    Task<ApiResult> Register(RegisterRequest r, CancellationToken ct);
     Task<List<IdName>> Grades(CancellationToken ct);
     Task<List<GroupOption>> GroupsForGrade(Guid gradeId, CancellationToken ct);
     Task<List<FootballTeamOption>> FootballTeams(string category, string? search, CancellationToken ct);
@@ -27,12 +28,15 @@ public sealed class AuthService : ServiceBase, IAuthService
  private readonly IAccessService _access;
  private readonly IAuthStateCache _auth;
  private readonly RecoveryOptions _recovery;
+    private readonly IRecoverySender _recoverySender;
+    private readonly RecoveryDeliveryOptions _recoveryDelivery;
     private readonly IQrTokenService _qr;
+    private readonly LegalOptions _legal;
 
     /// <summary>How long the personal account QR code stays valid (refreshed by the app before it expires).</summary>
     public const int UserQrValiditySeconds = 120;
 
-    public AuthService(IAppDbContext db, ITokenService t, IPasswordService pw, IAccessService a, IAuthStateCache auth, RecoveryOptions recovery, IQrTokenService qr) { _db = db; _tokens = t; _pw = pw; _access = a; _auth = auth; _recovery = recovery; _qr = qr; }
+    public AuthService(IAppDbContext db, ITokenService t, IPasswordService pw, IAccessService a, IAuthStateCache auth, RecoveryOptions recovery, IRecoverySender recoverySender, RecoveryDeliveryOptions recoveryDelivery, IQrTokenService qr, LegalOptions legal) { _db = db; _tokens = t; _pw = pw; _access = a; _auth = auth; _recovery = recovery; _recoverySender = recoverySender; _recoveryDelivery = recoveryDelivery; _qr = qr; _legal = legal; }
 
     public async Task<AuthResponse> Login(LoginRequest r, CancellationToken ct)
     {
@@ -80,11 +84,42 @@ public sealed class AuthService : ServiceBase, IAuthService
         return NoContent();
     }
 
-    public async Task<RegistrationSubmittedDto> Register(RegisterRequest r, CancellationToken ct)
+    public async Task<ApiResult> Register(RegisterRequest r, CancellationToken ct)
     {
         if (r.FullName.Trim().Split((char[]?)null, StringSplitOptions.RemoveEmptyEntries).Length != 4)
             throw ApiException.Validation("fullName", "Enter the student's full four-part name.");
         _pw.Validate(r.Password);
+        // Legal/age gate: production requires current-version Terms + Privacy acceptance and guardian consent for minors.
+        var acceptedVersion = string.IsNullOrWhiteSpace(r.AcceptedLegalVersion) ? null : r.AcceptedLegalVersion.Trim();
+        if (acceptedVersion != null && !string.Equals(acceptedVersion, _legal.Version, StringComparison.Ordinal))
+            throw ApiException.Validation("acceptedLegalVersion", "The Terms of Use or Privacy Policy changed. Review and accept the current version.");
+        if (_legal.RequireConsent && acceptedVersion == null)
+            throw ApiException.Validation("acceptedLegalVersion", "You must accept the Terms of Use and Privacy Policy to register.");
+        DateTime? birthDate = null;
+        var isMinor = false;
+        if (!string.IsNullOrWhiteSpace(r.BirthDate))
+        {
+            if (!DateOnly.TryParseExact(r.BirthDate.Trim(), "yyyy-MM-dd", System.Globalization.CultureInfo.InvariantCulture, System.Globalization.DateTimeStyles.None, out var parsedBirth) ||
+                parsedBirth > DateOnly.FromDateTime(DateTime.UtcNow) || parsedBirth.Year < 1900)
+                throw ApiException.Validation("birthDate", "Enter a valid birth date.");
+            birthDate = parsedBirth.ToDateTime(TimeOnly.MinValue, DateTimeKind.Utc);
+            var today = DateOnly.FromDateTime(DateTime.UtcNow);
+            var age = today.Year - parsedBirth.Year - (today < parsedBirth.AddYears(today.Year - parsedBirth.Year) ? 1 : 0);
+            isMinor = age < 18;
+            if (isMinor && _legal.RequireConsent)
+            {
+                if (string.IsNullOrWhiteSpace(r.GuardianName) || r.GuardianName.Trim().Length < 2)
+                    throw ApiException.Validation("guardianName", "A parent or guardian name is required for minors.");
+                if (string.IsNullOrWhiteSpace(r.GuardianPhone))
+                    throw ApiException.Validation("guardianPhone", "A parent or guardian phone is required for minors.");
+                if (r.GuardianConsent != true)
+                    throw ApiException.Validation("guardianConsent", "Guardian consent is required for minors.");
+            }
+        }
+        else if (_legal.RequireConsent)
+        {
+            throw ApiException.Validation("birthDate", "Enter the student's birth date.");
+        }
         var stage = await _db.Stages.Where(s => s.Id == r.GradeId && s.Status == "active").Select(s => new { s.Id, s.FamilyId }).FirstOrDefaultAsync(ct) ?? throw ApiException.Validation("gradeId", "Unknown or inactive stage.");
         if (!await _db.Families.AnyAsync(f => f.Id == stage.FamilyId && f.Enabled, ct)) throw ApiException.Validation("gradeId", "This family is not accepting registrations.");
         if (r.EgyptianFootballTeamId is not Guid egyptianTeamId || r.InternationalFootballTeamId is not Guid internationalTeamId)
@@ -97,6 +132,20 @@ public sealed class AuthService : ServiceBase, IAuthService
         if (await _db.Users.AnyAsync(u => u.Phone == phone, ct)) throw ApiException.Conflict("This phone number is already registered.", "duplicate_phone");
         if (r.IsDeacon is null) throw ApiException.Validation("isDeacon", "Choose whether the student is a deacon.");
         if (r.OutsideArea is null) throw ApiException.Validation("outsideArea", "Choose whether the student is outside the area.");
+        var legacyDirect = r.GroupId is null && _recovery.AllowLegacyRegistration;
+        if (r.GroupId is null && !legacyDirect)
+            throw ApiException.Validation("groupId", "Choose a valid class in the selected academic year.");
+        var groupId = r.GroupId ?? Guid.Empty;
+        if (groupId != Guid.Empty && !await _db.Groups.AnyAsync(g => g.Id == groupId && g.StageId == stage.Id && g.FamilyId == stage.FamilyId && g.Status == "active", ct))
+            throw ApiException.Validation("groupId", "Choose a valid class in the selected academic year.");
+        if (legacyDirect)
+        {
+            // Legacy clients without a class selection are auto-placed in the stage's first class in
+            // Development/Testing only. Production requests must name a class and always go through review.
+            var firstGroup = await _db.Groups.Where(g => g.StageId == stage.Id && g.FamilyId == stage.FamilyId && g.Status == "active")
+                .OrderBy(g => g.Order).Select(g => (Guid?)g.Id).FirstOrDefaultAsync(ct);
+            groupId = firstGroup ?? Guid.Empty;
+        }
         var nationalId = await ResolveNationalIdAsync(r.NationalId, ct);
         var u = new User
         {
@@ -115,18 +164,37 @@ public sealed class AuthService : ServiceBase, IAuthService
             RegistrationNotes = string.IsNullOrWhiteSpace(r.RegistrationNotes) ? null : r.RegistrationNotes.Trim(),
             EgyptianFootballTeamId = r.EgyptianFootballTeamId,
             InternationalFootballTeamId = r.InternationalFootballTeamId,
+            BirthDate = birthDate,
+            GuardianName = string.IsNullOrWhiteSpace(r.GuardianName) ? null : r.GuardianName.Trim(),
+            GuardianPhone = string.IsNullOrWhiteSpace(r.GuardianPhone) ? null : r.GuardianPhone.Trim(),
             PasswordHash = _pw.Hash(r.Password),
-            Status = "active"
+            Status = legacyDirect ? "active" : "pending"
         };
-        if (r.GroupId is not Guid groupId || !await _db.Groups.AnyAsync(g => g.Id == groupId && g.StageId == stage.Id && g.FamilyId == stage.FamilyId && g.Status == "active", ct))
-            throw ApiException.Validation("groupId", "Choose a valid class in the selected academic year.");
-        u.Status = "pending";
         _db.Users.Add(u);
+        if (acceptedVersion != null)
+        {
+            var consentAt = DateTime.UtcNow;
+            foreach (var doc in LegalDocuments.All)
+                _db.UserConsents.Add(new UserConsent
+                {
+                    UserId = u.Id,
+                    DocumentKey = doc.Key,
+                    Version = acceptedVersion,
+                    AcceptedAt = consentAt,
+                    Source = "registration",
+                    GuardianName = isMinor ? u.GuardianName : null,
+                    GuardianPhone = isMinor ? u.GuardianPhone : null,
+                    CreatedBy = u.Id,
+                });
+        }
         _db.FamilyMembers.Add(new FamilyMember { FamilyId = stage.FamilyId, UserId = u.Id, RoleInFamily = Roles.Student });
-        _db.GroupAssignments.Add(new GroupAssignment { GroupId = groupId, UserId = u.Id, AssignmentRole = "student", CreatedBy = null });
-        _db.AuditLogs.Add(new AuditLog { ActorId = null, Action = "student.registration.submit", Entity = "User", EntityId = u.Id.ToString(), Detail = $"family:{stage.FamilyId};group:{groupId}" });
+        if (groupId != Guid.Empty)
+            _db.GroupAssignments.Add(new GroupAssignment { GroupId = groupId, UserId = u.Id, AssignmentRole = "student", CreatedBy = null });
+        if (!legacyDirect)
+            _db.AuditLogs.Add(new AuditLog { ActorId = null, Action = "student.registration.submit", Entity = "User", EntityId = u.Id.ToString(), Detail = $"family:{stage.FamilyId};group:{groupId}" });
         await _db.SaveChangesAsync(ct);
-        return new RegistrationSubmittedDto(u.Id, u.FullName, nationalId, u.Status);
+        if (legacyDirect) return new ApiResult(201, await IssueAsync(u, null, ct));
+        return new ApiResult(202, new RegistrationSubmittedDto(u.Id, u.FullName, nationalId, u.Status));
     }
 
     public async Task<List<IdName>> Grades(CancellationToken ct)
@@ -228,7 +296,7 @@ public sealed class AuthService : ServiceBase, IAuthService
     private const int RecoveryMaxAttempts = 5;
     private const string DemoRecoveryCode = "123456";
 
-    private sealed record RecoveryPayload(string Hash, DateTime ExpiresAt, int Attempts);
+    private sealed record RecoveryPayload(string Hash, DateTime ExpiresAt, int Attempts, DateTime? IssuedAt = null);
 
     private static string RecoveryKey(Guid userId) => RecoveryKeyPrefix + userId;
     private static string RecoveryHash(Guid userId, string code)
@@ -273,15 +341,44 @@ public sealed class AuthService : ServiceBase, IAuthService
         var u = await FindByIdentifierAsync(r.Identifier, ct);
         // Same answer for unknown accounts so the endpoint cannot probe for users.
         if (u == null) return new RecoveryCodeDto(null);
-        var code = _recovery.DemoMode ? DemoRecoveryCode : System.Security.Cryptography.RandomNumberGenerator.GetInt32(0, 1000000).ToString("D6");
-        var payload = WriteRecovery(new RecoveryPayload(RecoveryHash(u.Id, code), DateTime.UtcNow.Add(RecoveryLifetime), 0));
         var key = RecoveryKey(u.Id);
         var row = await _db.AppSettings.FirstOrDefaultAsync(s => s.Key == key, ct);
+        var existing = row == null ? null : ReadRecovery(row.Json);
+        var now = DateTime.UtcNow;
+        // Non-demo requests are throttled per account so a stolen identifier cannot be used to
+        // flood a phone/email. Demo mode keeps issuing the documented fixed code for tests.
+        if (!_recovery.DemoMode && _recoveryDelivery.CooldownSeconds > 0 && existing?.IssuedAt is DateTime issued &&
+            issued > now.AddSeconds(-_recoveryDelivery.CooldownSeconds) && existing.ExpiresAt > now)
+            return new RecoveryCodeDto(null);
+        var code = _recovery.DemoMode ? DemoRecoveryCode : System.Security.Cryptography.RandomNumberGenerator.GetInt32(0, 1000000).ToString("D6");
+        var payload = WriteRecovery(new RecoveryPayload(RecoveryHash(u.Id, code), now.Add(RecoveryLifetime), 0, now));
         if (row == null) _db.AppSettings.Add(new AppSetting { Key = key, Json = payload });
-        else { row.Json = payload; row.UpdatedAt = DateTime.UtcNow; row.IsDeleted = false; }
+        else { row.Json = payload; row.UpdatedAt = now; row.IsDeleted = false; }
         _db.AuditLogs.Add(new AuditLog { ActorId = u.Id, Action = "password.recovery.requested", Entity = "User", EntityId = u.Id.ToString() });
         await _db.SaveChangesAsync(ct);
-        return new RecoveryCodeDto(_recovery.DemoMode ? code : null);
+        if (_recovery.DemoMode) return new RecoveryCodeDto(code);
+
+        RecoveryDeliveryResult delivery;
+        try
+        {
+            delivery = await _recoverySender.SendAsync(u, code, CancellationToken.None);
+        }
+        catch (Exception)
+        {
+            delivery = new RecoveryDeliveryResult(false, "unknown", RecoveryDeliveryResult.Failed);
+        }
+        _db.AuditLogs.Add(new AuditLog
+        {
+            ActorId = null,
+            Action = delivery.Delivered ? "password.recovery.delivered" : "password.recovery.delivery_failed",
+            Entity = "User",
+            EntityId = u.Id.ToString(),
+            Detail = delivery.Channel + ":" + delivery.Outcome,
+        });
+        try { await _db.SaveChangesAsync(CancellationToken.None); }
+        catch (DbUpdateException) { /* delivery audit must not fail the generic response */ }
+        // The code is never returned in non-demo environments; it only travels through the provider.
+        return new RecoveryCodeDto(null);
     }
 
     public async Task<ApiResult> ConfirmPasswordReset(RecoveryConfirmRequest r, CancellationToken ct)

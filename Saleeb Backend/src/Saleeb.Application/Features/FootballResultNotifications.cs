@@ -90,6 +90,7 @@ public sealed class FootballResultNotificationDispatcher
                         .ToListAsync(ct))
                     .ToHashSet();
 
+                var messages = new List<NotificationMessage>();
                 foreach (var recipient in recipients)
                 {
                     if (alreadyNotified.Contains(recipient.Id)) continue;
@@ -101,13 +102,10 @@ public sealed class FootballResultNotificationDispatcher
                     var selectedGoals = selectedIsHome ? fixture.HomeGoals.Value : fixture.AwayGoals.Value;
                     var opponentGoals = selectedIsHome ? fixture.AwayGoals.Value : fixture.HomeGoals.Value;
                     var outcome = isDraw ? "draw" : winnerId == selectedTeamId ? "win" : "loss";
-                    var penaltyScore = $"{SelectedPenaltyGoals(fixture, selectedIsHome)}-{OpponentPenaltyGoals(fixture, selectedIsHome)}";
-                    var penaltyAr = fixture.Status.Equals("PEN", StringComparison.OrdinalIgnoreCase) && fixture.HomePenaltyGoals.HasValue && fixture.AwayPenaltyGoals.HasValue
-                        ? $" (ركلات الترجيح {ArabicScore(penaltyScore)})"
-                        : "";
-                    var penaltyEn = fixture.Status.Equals("PEN", StringComparison.OrdinalIgnoreCase) && fixture.HomePenaltyGoals.HasValue && fixture.AwayPenaltyGoals.HasValue
-                        ? $" (penalties {penaltyScore})"
-                        : "";
+                    var hasPenalties = fixture.Status.Equals("PEN", StringComparison.OrdinalIgnoreCase) && fixture.HomePenaltyGoals.HasValue && fixture.AwayPenaltyGoals.HasValue;
+                    var penaltyScore = hasPenalties ? $"{SelectedPenaltyGoals(fixture, selectedIsHome)}-{OpponentPenaltyGoals(fixture, selectedIsHome)}" : "";
+                    var penaltyAr = hasPenalties ? $" (ركلات الترجيح {ArabicScore(penaltyScore)})" : "";
+                    var penaltyEn = hasPenalties ? $" (penalties {penaltyScore})" : "";
                     var score = $"{selectedGoals}-{opponentGoals}";
                     var scoreAr = ArabicScore(score);
                     var (bodyAr, bodyEn) = outcome switch
@@ -117,17 +115,21 @@ public sealed class FootballResultNotificationDispatcher
                         _ => ($"تعادل {selected.Name} مع {opponent.Name} بنتيجة {scoreAr}.", $"{selected.Name} drew with {opponent.Name}, {score}."),
                     };
 
-                    await _notifier.SendAsync(
+                    messages.Add(new NotificationMessage(
                         recipient.Id,
                         "نتيجة مباراة فريقك",
                         bodyAr,
                         "footballResult",
-                        ct,
-                        titleEn: "Your team match result",
-                        bodyEn: bodyEn,
-                        deduplicationKey: deduplicationKey);
+                        null,
+                        "Your team match result",
+                        bodyEn,
+                        deduplicationKey));
                     alreadyNotified.Add(recipient.Id);
-                    created++;
+                }
+                if (messages.Count > 0)
+                {
+                    await _notifier.SendManyAsync(messages, ct);
+                    created += messages.Count;
                 }
             }
 

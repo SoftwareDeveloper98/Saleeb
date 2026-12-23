@@ -957,6 +957,7 @@ class CurrencyTransaction {
     required this.amount,
     required this.type,
     required this.reason,
+    this.reasonEn = '',
     required this.issuerId,
     required this.issuerRole,
     required this.at,
@@ -975,6 +976,7 @@ class CurrencyTransaction {
   final int amount;
   final TxType type;
   final String reason;
+  final String reasonEn;
   final String issuerId;
   final String issuerRole;
   final DateTime at;
@@ -986,6 +988,10 @@ class CurrencyTransaction {
   /// Idempotency key: a retry with the same key returns the first result.
   final String? key;
 
+  /// Locale-aware reason with fallback to the other language.
+  String displayReason(bool ar) =>
+      (ar ? reason : reasonEn).isNotEmpty ? (ar ? reason : reasonEn) : (ar ? reasonEn : reason);
+
   factory CurrencyTransaction.fromJson(Map<String, dynamic> j) => CurrencyTransaction(
     id: _s(j['id']),
     familyId: _s(j['familyId']),
@@ -993,6 +999,7 @@ class CurrencyTransaction {
     amount: _i(j['amount']) ?? 0,
     type: TxType.parse(j['type']),
     reason: _s(j['reason']),
+    reasonEn: _s(j['reasonEn']),
     issuerId: _s(j['issuerId']),
     issuerRole: _s(j['issuerRole']),
     at: _dt(j['at']) ?? DateTime.fromMillisecondsSinceEpoch(0, isUtc: true),
@@ -1010,6 +1017,7 @@ class CurrencyTransaction {
     'amount': amount,
     'type': type.name,
     'reason': reason,
+    'reasonEn': reasonEn,
     'issuerId': issuerId,
     'issuerRole': issuerRole,
     'at': at.toIso8601String(),
@@ -1077,6 +1085,7 @@ class ShopOrder {
     this.handledBy,
     this.handledAt,
     this.note = '',
+    this.noteEn = '',
     this.key,
   });
 
@@ -1095,6 +1104,7 @@ class ShopOrder {
   final String? handledBy;
   final DateTime? handledAt;
   final String note;
+  final String noteEn;
   final String? key;
 
   String productName(bool ar) => (ar ? productNameAr : productNameEn).isNotEmpty ? (ar ? productNameAr : productNameEn) : (ar ? productNameEn : productNameAr);
@@ -1105,7 +1115,11 @@ class ShopOrder {
     return now.toUtc().isAfter(createdAt.add(Duration(days: expiryDays))) ? OrderStatus.expired : status;
   }
 
-  ShopOrder withStatus(OrderStatus s, {String? by, DateTime? at, String? note}) => ShopOrder(
+  /// Locale-aware note with fallback to the other language.
+  String displayNote(bool ar) =>
+      (ar ? note : noteEn).isNotEmpty ? (ar ? note : noteEn) : (ar ? noteEn : note);
+
+  ShopOrder withStatus(OrderStatus s, {String? by, DateTime? at, String? note, String? noteEn}) => ShopOrder(
     id: id,
     familyId: familyId,
     studentId: studentId,
@@ -1121,6 +1135,7 @@ class ShopOrder {
     handledBy: by ?? handledBy,
     handledAt: at ?? handledAt,
     note: note ?? this.note,
+    noteEn: noteEn ?? this.noteEn,
     key: key,
   );
 
@@ -1140,6 +1155,7 @@ class ShopOrder {
     handledBy: j['handledBy'] as String?,
     handledAt: _dt(j['handledAt']),
     note: _s(j['note']),
+    noteEn: _s(j['noteEn']),
     key: j['key'] as String?,
   );
 
@@ -1159,6 +1175,7 @@ class ShopOrder {
     'handledBy': handledBy,
     'handledAt': handledAt?.toIso8601String(),
     'note': note,
+    'noteEn': noteEn,
     'key': key,
   };
 }

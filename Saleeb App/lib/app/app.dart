@@ -42,6 +42,7 @@ class _SaleebAppState extends State<SaleebApp> with WidgetsBindingObserver {
 
   late final TourCoordinator _tours = TourCoordinator(sl<InternalOnboardingRepository>());
   StreamSubscription<AuthState>? _authSub;
+  String _location = AppRoutes.splash;
 
   @override
   void initState() {
@@ -51,7 +52,7 @@ class _SaleebAppState extends State<SaleebApp> with WidgetsBindingObserver {
     sl<PushService>()
       ..onOpenLink = _openPushLink
       ..onForegroundMessage = _showForegroundPush;
-    _router.routerDelegate.addListener(_checkTours);
+    _router.routerDelegate.addListener(_onRouteChanged);
     _authSub = _auth.stream.listen((s) {
       if (s.user == null) {
         _tours.reset();
@@ -99,6 +100,18 @@ class _SaleebAppState extends State<SaleebApp> with WidgetsBindingObserver {
     );
   }
 
+  /// Tracks the top-level path so route-scoped guards can exempt the forced
+  /// password-change screen without unlocking the rest of the student app.
+  void _onRouteChanged() {
+    final path = _router.routerDelegate.currentConfiguration.uri.path;
+    if (path != _location) {
+      WidgetsBinding.instance.addPostFrameCallback((_) {
+        if (mounted && path != _location) setState(() => _location = path);
+      });
+    }
+    _checkTours();
+  }
+
   /// Asks the in-app onboarding whether something should be shown for the
   /// current screen and user (see [TourCoordinator]).
   void _checkTours() {
@@ -116,9 +129,14 @@ class _SaleebAppState extends State<SaleebApp> with WidgetsBindingObserver {
   void didChangeAppLifecycleState(AppLifecycleState state) {
     sl<LoggerService>().debug('[LIFE] AppLifecycleState: ${state.name}');
     if (state == AppLifecycleState.resumed) {
+      sl<HotCampaignScheduler>().start();
       _season.refresh();
       final user = _auth.state.user;
       if (user != null) unawaited(sl<PushService>().startSession(user.id));
+    } else if (state == AppLifecycleState.paused ||
+        state == AppLifecycleState.hidden ||
+        state == AppLifecycleState.detached) {
+      sl<HotCampaignScheduler>().stop();
     }
   }
 
@@ -127,7 +145,7 @@ class _SaleebAppState extends State<SaleebApp> with WidgetsBindingObserver {
 
   @override
   void dispose() {
-    _router.routerDelegate.removeListener(_checkTours);
+    _router.routerDelegate.removeListener(_onRouteChanged);
     sl<PushService>()
       ..onOpenLink = null
       ..onForegroundMessage = null;
@@ -182,6 +200,7 @@ class _SaleebAppState extends State<SaleebApp> with WidgetsBindingObserver {
             return BlocBuilder<AuthBloc, AuthState>(
               builder: (context, authState) => StudentKeyboardGuard(
                 isStudent: authState.user?.isStudent ?? false,
+                allowTextInput: _location == AppRoutes.changePassword,
                 child: Directionality(
                   textDirection: locale.languageCode == 'ar'
                       ? TextDirection.rtl

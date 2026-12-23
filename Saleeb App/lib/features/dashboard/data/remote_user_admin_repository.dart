@@ -65,6 +65,7 @@ class RemoteUserAdminRepository implements UserAdminRepository {
               return PendingStudentRegistration(
                 id: '${j['id']}', fullName: '${j['fullName']}', phone: '${j['phone']}',
                 familyName: '${j['familyName']}', stageName: '${j['stageName']}', groupName: '${j['groupName']}',
+                familyNameEn: '${j['familyNameEn'] ?? ''}', stageNameEn: '${j['stageNameEn'] ?? ''}', groupNameEn: '${j['groupNameEn'] ?? ''}',
                 submittedAt: DateTime.tryParse('${j['joinedAt'] ?? ''}') ?? DateTime.now(),
                 nationalId: j['nationalId'] as String?, guardianName: j['guardianName'] as String?,
                 guardianPhone: j['guardianPhone'] as String?, fatherPhone: j['fatherPhone'] as String?,
@@ -94,15 +95,15 @@ class RemoteUserAdminRepository implements UserAdminRepository {
         for (final f in families) {
           final fid = '${f['id']}';
           for (final s in ((await _dio.get<List<dynamic>>('families/$fid/stages')).data!)) {
-            grades.add(Option('${(s as Map)['id']}', '${s['name']}'));
+            grades.add(Option('${(s as Map)['id']}', '${s['name']}', nameEn: '${s['nameEn'] ?? ''}'));
           }
           for (final g in await _pages('families/$fid/groups')) {
-            classes.add(Option('${g['id']}', '${g['name']}'));
+            classes.add(Option('${g['id']}', '${g['name']}', nameEn: '${g['nameEn'] ?? ''}'));
             classGrade['${g['id']}'] = '${g['stageId']}';
             classFamily['${g['id']}'] = fid;
           }
         }
-        return UserLookups(grades: grades, classes: classes, families: [for (final f in families) Option('${f['id']}', '${f['name']}')], classGrade: classGrade, classFamily: classFamily);
+        return UserLookups(grades: grades, classes: classes, families: [for (final f in families) Option('${f['id']}', '${f['name']}', nameEn: '${f['nameEn'] ?? ''}')], classGrade: classGrade, classFamily: classFamily);
       });
 
   @override
@@ -122,17 +123,17 @@ class RemoteUserAdminRepository implements UserAdminRepository {
         'guardianName': d.guardianName,
         'guardianPhone': d.guardianPhone,
         if (d.role != UserRole.admin) ...{
-          'birthDate': d.birthDate?.toIso8601String(),
-          'nationalId': d.nationalId.trim().isEmpty ? null : ProfileValidator.digits(d.nationalId),
-          'whatsAppPhone': d.whatsAppPhone.trim().isEmpty ? null : ProfileValidator.digits(d.whatsAppPhone),
-          'confessionFather': d.confessionFather.trim(),
-          'confessionChurch': d.confessionChurch.trim(),
-          'isDeacon': d.isDeacon,
-          'outsideArea': d.outsideArea,
-          'registrationNotes': d.registrationNotes.trim().isEmpty ? null : d.registrationNotes.trim(),
-          'address': d.address,
-          'serviceClass': d.serviceClass.trim().isEmpty ? null : d.serviceClass.trim(),
-          'serviceClassYear': d.serviceClassYear.trim().isEmpty ? null : d.serviceClassYear.trim(),
+          if (d.birthDate != null) 'birthDate': d.birthDate!.toIso8601String(),
+          if (d.nationalId.trim().isNotEmpty) 'nationalId': ProfileValidator.digits(d.nationalId),
+          if (d.whatsAppPhone.trim().isNotEmpty) 'whatsAppPhone': ProfileValidator.digits(d.whatsAppPhone),
+          if (d.confessionFather.trim().isNotEmpty) 'confessionFather': d.confessionFather.trim(),
+          if (d.confessionChurch.trim().isNotEmpty) 'confessionChurch': d.confessionChurch.trim(),
+          if (d.isDeacon) 'isDeacon': true,
+          if (d.outsideArea) 'outsideArea': true,
+          if (d.registrationNotes.trim().isNotEmpty) 'registrationNotes': d.registrationNotes.trim(),
+          if (d.address.isNotEmpty) 'address': d.address,
+          if (d.serviceClass.trim().isNotEmpty) 'serviceClass': d.serviceClass.trim(),
+          if (d.serviceClassYear.trim().isNotEmpty) 'serviceClassYear': d.serviceClassYear.trim(),
         },
         if (hasCustom) 'customRoleId': custom,
       })).data!;

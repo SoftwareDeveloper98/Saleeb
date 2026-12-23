@@ -1,3 +1,4 @@
+import 'package:saleeb_app/core/l10n/l10n.dart';
 import 'package:saleeb_app/core/performance/paging.dart';
 import 'package:equatable/equatable.dart';
 import 'package:saleeb_app/core/people/person_info.dart';
@@ -23,6 +24,7 @@ class FeedPost extends Equatable {
     required this.canEdit,
     required this.canDelete,
     this.classId,
+    this.textEn = '',
   });
 
   final String id;
@@ -38,6 +40,11 @@ class FeedPost extends Equatable {
   final bool canEdit;
   final bool canDelete;
   final String? classId;
+
+  /// Additive English copy; the UI falls back to [text] when empty.
+  final String textEn;
+
+  String get displayText => localizedText(text, textEn);
 
   int get totalReactions => reactions.values.fold(0, (a, b) => a + b);
 
@@ -74,6 +81,8 @@ class FeedComment extends Equatable {
   /// English snapshot of a predefined (student) comment; `text` is Arabic then.
   final String? textEn;
 
+  String get displayText => localizedText(text, textEn ?? '');
+
   /// `true` for a comment published from a configured template.
   final bool predefined;
   final DateTime createdAt;
@@ -105,15 +114,25 @@ class ContentReport extends Equatable {
     required this.reporter,
     required this.excerpt,
     required this.resolved,
+    this.reasonEn = '',
   });
 
   final String id;
   final String targetType;
   final String targetId;
   final String reason;
+
+  /// Additive English copy of [reason].
+  final String reasonEn;
   final PersonInfo reporter;
   final String excerpt;
   final bool resolved;
+
+  String displayReason(bool ar) {
+    final primary = ar ? reason : reasonEn;
+    final fallback = ar ? reasonEn : reason;
+    return primary.trim().isNotEmpty ? primary : fallback;
+  }
 
   @override
   List<Object?> get props => [id, resolved];
@@ -133,9 +152,10 @@ abstract interface class FeedRepository {
     AppUser viewer, {
     required String text,
     List<String> media,
+    String? textEn,
   });
 
-  Future<Result<void>> editPost(AppUser viewer, String id, String text);
+  Future<Result<void>> editPost(AppUser viewer, String id, String text, {String? textEn});
 
   Future<Result<void>> deletePost(AppUser viewer, String id);
 
@@ -149,6 +169,7 @@ abstract interface class FeedRepository {
     String targetId,
     String text, {
     String? parentId,
+    String? textEn,
   });
 
   Future<Result<void>> likeComment(AppUser viewer, String commentId);
@@ -165,8 +186,9 @@ abstract interface class FeedRepository {
     AppUser viewer,
     String targetType,
     String targetId,
-    String reason,
-  );
+    String reason, {
+    String? reasonEn,
+  });
 
   Future<Result<void>> blockUser(AppUser viewer, String userId);
 

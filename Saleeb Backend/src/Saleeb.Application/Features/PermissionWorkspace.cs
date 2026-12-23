@@ -2,6 +2,7 @@ using System.Globalization;
 using System.Text.Json;
 using System.Text.Json.Serialization;
 using Microsoft.EntityFrameworkCore;
+using Microsoft.Extensions.Caching.Memory;
 using Saleeb.Application.Abstractions;
 using Saleeb.Application.Common;
 using Saleeb.Domain;
@@ -106,12 +107,16 @@ public sealed class PermissionWorkspaceStore
     public const string CustomRolesKey = "rbac.custom_roles";
 
     private static readonly JsonSerializerOptions JsonOptions = CreateJsonOptions();
+    private static readonly TimeSpan CacheTtl = TimeSpan.FromMinutes(5);
+    private const string WorkspaceCacheKey = "rbac.workspace.v1";
+    private const string CustomRolesCacheKey = "rbac.custom_roles.v1";
     private readonly IAppDbContext _db;
     private readonly IClock _clock;
+    private readonly IMemoryCache _cache;
     private WorkspaceGrants? _workspace;
     private CustomRoleSet? _custom;
 
-    public PermissionWorkspaceStore(IAppDbContext db, IClock clock) { _db = db; _clock = clock; }
+    public PermissionWorkspaceStore(IAppDbContext db, IClock clock, IMemoryCache cache) { _db = db; _clock = clock; _cache = cache; }
 
     public DateTime Now => PermissionTime.Utc(_clock.UtcNow);
 
@@ -142,20 +147,32 @@ public sealed class PermissionWorkspaceStore
     {
         if (_workspace == null)
         {
-            var row = await RowAsync(WorkspaceKey, ct);
-            if (row != null && !string.IsNullOrWhiteSpace(row.Json))
+            // The workspace document only changes through the permission endpoints, so a
+            // short-lived shared cache avoids re-reading and re-parsing it on every request.
+            // A fresh graph is always deserialized so one request can never mutate another's copy.
+            if (_cache.TryGetValue<string>(WorkspaceCacheKey, out var cachedJson) && !string.IsNullOrWhiteSpace(cachedJson))
             {
-                _workspace = Deserialize<WorkspaceGrants>(row.Json) ?? new WorkspaceGrants();
+                _workspace = Deserialize<WorkspaceGrants>(cachedJson) ?? new WorkspaceGrants();
             }
             else
             {
-                var imported = await ImportLegacyAsync(ct);
-                _workspace = imported;
-                if (imported.Users.Count > 0 || imported.Audit.Count > 0)
+                var row = await RowAsync(WorkspaceKey, ct);
+                if (row != null && !string.IsNullOrWhiteSpace(row.Json))
                 {
-                    // Keep the migrated document durable so the canonical store really owns it.
-                    await PersistAsync(imported, ct);
+                    _workspace = Deserialize<WorkspaceGrants>(row.Json) ?? new WorkspaceGrants();
                 }
+                else
+                {
+                    var imported = await ImportLegacyAsync(ct);
+                    _workspace = imported;
+                    if (imported.Users.Count > 0 || imported.Audit.Count > 0)
+                    {
+                        // Keep the migrated document durable so the canonical store really owns it.
+                        await PersistAsync(imported, ct);
+                    }
+                }
+                NormalizeWorkspace(_workspace);
+                _cache.Set(WorkspaceCacheKey, Serialize(_workspace), CacheTtl);
             }
             NormalizeWorkspace(_workspace);
         }
@@ -171,9 +188,16 @@ public sealed class PermissionWorkspaceStore
     public async Task<CustomRoleSet> GetCustomRolesAsync(CancellationToken ct = default)
     {
         if (_custom != null) return _custom;
+        if (_cache.TryGetValue<string>(CustomRolesCacheKey, out var cachedJson) && !string.IsNullOrWhiteSpace(cachedJson))
+        {
+            _custom = Deserialize<CustomRoleSet>(cachedJson) ?? new CustomRoleSet();
+            NormalizeCustomRoles(_custom);
+            return _custom;
+        }
         var row = await RowAsync(CustomRolesKey, ct);
         _custom = row == null ? new CustomRoleSet() : (Deserialize<CustomRoleSet>(row.Json) ?? new CustomRoleSet());
         NormalizeCustomRoles(_custom);
+        _cache.Set(CustomRolesCacheKey, Serialize(_custom), CacheTtl);
         return _custom;
     }
 
@@ -200,6 +224,7 @@ public sealed class PermissionWorkspaceStore
         if (row == null) _db.AppSettings.Add(new AppSetting { Key = WorkspaceKey, Json = json });
         else { row.Json = json; row.UpdatedAt = Now; }
         await _db.SaveChangesAsync(ct);
+        _cache.Set(WorkspaceCacheKey, json, CacheTtl);
     }
 
     private async Task PersistAsync(CustomRoleSet set, string key, CancellationToken ct)
@@ -210,6 +235,7 @@ public sealed class PermissionWorkspaceStore
         if (row == null) _db.AppSettings.Add(new AppSetting { Key = key, Json = json });
         else { row.Json = json; row.UpdatedAt = Now; }
         await _db.SaveChangesAsync(ct);
+        if (key == CustomRolesKey) _cache.Set(CustomRolesCacheKey, json, CacheTtl);
     }
 
     // ---------------------------------------------------------------- normalization

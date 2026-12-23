@@ -199,9 +199,9 @@ abstract interface class GamiRepository {
   Future<Result<LeaderboardData>> globalBoard(AppUser actor, {required Period period});
   Future<Result<List<PersonLite>>> students(AppUser actor, String familyId);
 
-  Future<Result<PointsTx>> distribute(AppUser actor, String familyId, String studentId, int amount, String reason);
-  Future<Result<PointsTx>> adjust(AppUser actor, String familyId, String studentId, int amount, String reason);
-  Future<Result<PointsTx>> reverse(AppUser actor, String txId, String reason);
+  Future<Result<PointsTx>> distribute(AppUser actor, String familyId, String studentId, int amount, String reason, {String reasonEn = ''});
+  Future<Result<PointsTx>> adjust(AppUser actor, String familyId, String studentId, int amount, String reason, {String reasonEn = ''});
+  Future<Result<PointsTx>> reverse(AppUser actor, String txId, String reason, {String reasonEn = ''});
   Future<Result<List<PointsTx>>> ledger(AppUser actor, String familyId);
 
   Future<Result<GamiStats>> stats(AppUser actor, String familyId);

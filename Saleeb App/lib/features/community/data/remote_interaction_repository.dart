@@ -121,7 +121,7 @@ class RemoteInteractionRepository implements InteractionRepository {
     final cached = _settingsReads[fam];
     if (cached != null && cached.expires.isAfter(DateTime.now())) return cached.future;
     final future = _run(() async => InteractionSettings.fromJson((await _dio.get<Map<String, dynamic>>('${_c(fam)}/interaction/settings')).data!));
-    _settingsReads[fam] = (future: future, expires: DateTime.now().add(const Duration(seconds: 5)));
+    _settingsReads[fam] = (future: future, expires: DateTime.now().add(const Duration(seconds: 45)));
     unawaited(future.then((result) {
       if (result.isErr && identical(_settingsReads[fam]?.future, future)) _settingsReads.remove(fam);
     }));

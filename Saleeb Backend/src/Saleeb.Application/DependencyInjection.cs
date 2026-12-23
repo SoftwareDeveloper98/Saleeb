@@ -14,11 +14,15 @@ public static class DependencyInjection
         s.AddScoped<IAccessService, AccessService>();
         s.AddScoped<IPointsService, PointsService>();
         s.AddScoped<INotifier, Notifier>();
+        s.AddScoped<PushOutboxDispatcher>();
+        s.AddScoped<WorkerLeaseStore>();
+        s.AddSingleton<IRecoverySender, RecoverySender>();
         s.AddScoped<BirthdayNotificationDispatcher>();
         s.AddScoped<FootballResultNotificationDispatcher>();
         s.AddMemoryCache();
         s.AddScoped<IAuthStateCache, AuthStateCache>();
         s.AddScoped<IBrandingService, BrandingService>();
+        s.AddScoped<IAccountDeletionService, AccountDeletionService>();
         s.AddFeatureServices();
         return s;
     }

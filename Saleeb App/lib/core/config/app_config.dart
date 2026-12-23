@@ -62,7 +62,7 @@ abstract final class AppConfig {
   );
 
   /// Minimum time the animated splash stays on screen.
-  static const splashDuration = Duration(milliseconds: 2800);
+  static const splashDuration = Duration(milliseconds: 900);
 
   /// Minimum password length enforced on the client and by the server
   /// (`PasswordService.Validate`: 8+ chars with at least one letter and digit).

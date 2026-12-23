@@ -1003,7 +1003,7 @@ class _ShopOrdersAdminPageState extends State<ShopOrdersAdminPage> {
                       Row(children: [Expanded(child: Text(o.productName(context.isArabic), style: AppText.h3)), _Status(orderStatusLabel(context, o.status), orderStatusColor(o.status))]),
                       Text('${names[o.studentId] ?? o.studentId} · ${context.t('shop.qty')}: ${context.l10n.number(o.qty)} · ${context.t('shop.total')}: ${context.l10n.number(o.total)} · ${cairoStamp(context, o.createdAt)}', style: AppText.caption),
                       if (o.handledBy != null) Text('${context.t('shop.handledBy')}: ${o.handledBy}', style: AppText.caption),
-                      if (o.note.isNotEmpty) Text(o.note, style: AppText.caption),
+                      if (o.note.isNotEmpty || o.noteEn.isNotEmpty) Text(o.displayNote(context.isArabic), style: AppText.caption),
                       if (can && _actions[o.status] != null)
                         Wrap(spacing: 8, children: [for (final to in _actions[o.status]!) TextButton(onPressed: () => _move(o, to), child: Text(orderStatusLabel(context, to)))]),
                     ],

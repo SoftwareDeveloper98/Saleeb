@@ -1,6 +1,6 @@
 namespace Saleeb.Domain;
 
-/// <summary>One permission of the catalogue (module.action). The first 220 entries mirror the Flutter PermissionCatalog; the merged Backend 2 modules append their own keys.</summary>
+/// <summary>One permission of the catalogue (module.action). The 219 entries mirrored from Flutter, the student-registration review permission and the merged Backend 2 church permissions make up the catalogue.</summary>
 public sealed record PermissionDef(string Key, string Module, string Action, bool Sensitive, bool Delegatable, bool RequiresApproval, bool StudentDefault, string RoleDefaults, string[] ApplicableRoles, string[] Scopes)
 {
     /// <summary>Role default in order admin, secretary, assistant_secretary, servant, student.</summary>
@@ -12,9 +12,12 @@ public sealed record PermissionDef(string Key, string Module, string Action, boo
 }
 
 /// <summary>
-/// The single source of truth for every permission Saleeb recognises (223 keys): the 220 keys mirrored
-/// from the Flutter PermissionCatalog plus the three merged <c>church_management.*</c> keys. Never rename
-/// or remove a key — persisted grants and the Flutter app both depend on the exact strings.
+/// The single source of truth for every permission Saleeb recognises (223 keys): the 219 keys shared
+/// with the Flutter PermissionCatalog, the student-registration review permission and the three merged
+/// <c>church_management.*</c> keys. Never rename an existing key — persisted grants and the Flutter app
+/// both depend on the exact strings. Retired permissions (such as <c>self.edit_profile</c>, students edit
+/// only their bio through the dedicated route) must not stay in the catalogue because their defaults
+/// are no longer part of the role templates.
 /// </summary>
 public static class PermissionCatalog
 {
@@ -235,7 +238,6 @@ public static class PermissionCatalog
         new("announcements.view", "announcements", "view", false, true, false, false, "11100", new[]{"secretary","assistant_secretary","servant"}, new[]{"family","stage","group","assignedStudents"}),
         new("announcements.create", "announcements", "create", false, true, false, false, "11100", new[]{"secretary","assistant_secretary","servant"}, new[]{"family","stage","group","assignedStudents"}),
         new("announcements.delete", "announcements", "delete", false, true, false, false, "11100", new[]{"secretary","assistant_secretary","servant"}, new[]{"family","stage","group","assignedStudents"}),
-        new("self.edit_profile", "self", "edit_profile", false, false, false, false, "00000", Array.Empty<string>(), new[]{"own"}),
         new("self.view_challenges", "self", "view_challenges", false, true, false, true, "11111", new[]{"student"}, new[]{"own"}),
         new("self.join_challenges", "self", "join_challenges", false, true, false, true, "11111", new[]{"student"}, new[]{"own"}),
         new("self.submit_evidence", "self", "submit_evidence", false, true, false, true, "11111", new[]{"student"}, new[]{"own"}),

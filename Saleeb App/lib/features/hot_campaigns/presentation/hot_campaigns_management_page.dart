@@ -11,6 +11,7 @@ import 'package:saleeb_app/app/injection_container.dart';
 import 'package:saleeb_app/core/constants/app_colors.dart';
 import 'package:saleeb_app/core/dialogs/app_dialogs.dart';
 import 'package:saleeb_app/core/l10n/l10n.dart';
+import 'package:saleeb_app/core/performance/lifecycle_timer.dart';
 import 'package:saleeb_app/core/permissions/authorization_service.dart';
 import 'package:saleeb_app/core/routing/nav.dart';
 import 'package:saleeb_app/core/theme/app_text_theme.dart';
@@ -69,7 +70,7 @@ class _HotCampaignsManagementPageState extends State<HotCampaignsManagementPage>
   bool _loading = true;
   bool _failed = false;
   String _filter = 'all';
-  Timer? _tick;
+  LifecyclePeriodicTimer? _tick;
 
   AppUser get _me => context.me;
   /// Maps the campaign screen's button names onto the family wheel actions;
@@ -96,14 +97,18 @@ class _HotCampaignsManagementPageState extends State<HotCampaignsManagementPage>
     super.initState();
     _authz.addListener(_refresh);
     _repo.changes.addListener(_load);
-    // Phases change with time; re-read at least every 20 s.
-    _tick = Timer.periodic(const Duration(seconds: 20), (_) => _load());
+    // Phases change with time; refresh while foregrounded, not in background.
+    _tick = LifecyclePeriodicTimer(
+      interval: const Duration(seconds: 60),
+      skipWhileBusy: true,
+      onTick: _load,
+    );
     WidgetsBinding.instance.addPostFrameCallback((_) => _load());
   }
 
   @override
   void dispose() {
-    _tick?.cancel();
+    _tick?.dispose();
     _authz.removeListener(_refresh);
     _repo.changes.removeListener(_load);
     super.dispose();

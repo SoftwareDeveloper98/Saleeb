@@ -6,7 +6,6 @@ import 'package:saleeb_app/core/constants/app_colors.dart';
 import 'package:saleeb_app/core/l10n/l10n.dart';
 import 'package:saleeb_app/core/routing/nav.dart';
 import 'package:saleeb_app/core/theme/app_text_theme.dart';
-import 'package:saleeb_app/core/utils/arabic.dart';
 import 'package:saleeb_app/core/widgets/saleeb_buttons.dart';
 import 'package:saleeb_app/core/widgets/saleeb_card.dart';
 import 'package:saleeb_app/core/widgets/saleeb_header.dart';
@@ -39,7 +38,7 @@ class StudentProfilePage extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return SaleebPage(
-      title: 'حسابي',
+      title: context.t('profile.myAccount'),
       child: BlocBuilder<ProfileCubit, ProfileState>(
         builder: (context, state) {
           switch (state.status) {
@@ -90,10 +89,10 @@ class _Body extends StatelessWidget {
                         style: AppText.h1.copyWith(fontSize: 19),
                       ),
                       const SizedBox(height: 4),
-                      GoldPill(p.gradeName, rays: false, large: false),
+                      GoldPill(p.displayGradeName, rays: false, large: false),
                       const SizedBox(height: 4),
                       Text(
-                        '${p.familyName} • ${p.className}',
+                        '${p.displayFamilyName} • ${p.displayClassName}',
                         style: AppText.caption,
                       ),
                     ],
@@ -121,7 +120,7 @@ class _Body extends StatelessWidget {
                         color: AppColors.wine,
                         size: 30,
                       ),
-                      Text('سجل الحضور', style: AppText.h3),
+                      Text(context.t('attendance.history.title'), style: AppText.h3),
                     ],
                   ),
                 ),
@@ -131,7 +130,7 @@ class _Body extends StatelessWidget {
                 child: SaleebCard(
                   child: Column(
                     children: [
-                      Text('رصيدك', style: AppText.caption),
+                      Text(context.t('shop.yourBalance'), style: AppText.caption),
                       FamilyCurrencyChip(amount: p.points, user: context.me, onTap: () => context.push(ShopRoutes.wallet)),
                     ],
                   ),
@@ -141,40 +140,40 @@ class _Body extends StatelessWidget {
           ),
           const SizedBox(height: 14),
           if (context.me.isStudent) ...[AchievementsGallery(studentId: context.me.id), const SizedBox(height: 14)],
-          const SectionTitle('البيانات الأساسية'),
+          SectionTitle(context.t('profile.basicInfo')),
           const SizedBox(height: 8),
           SaleebCard(
             child: Column(
               children: [
-                _Row('الاسم', p.fullName),
-                _Row('رقم الموبايل', p.phone),
-                _Row('الصف الدراسي', p.gradeName),
-                _Row('الكنيسة', p.churchName),
-                _Row('تاريخ الميلاد', p.birthDate?.arabicFullDate),
+                _Row(context.t('profile.name'), p.fullName),
+                _Row(context.t('profile.mobile'), p.phone),
+                _Row(context.t('auth.grade'), p.displayGradeName),
+                _Row(context.t('profile.church'), p.churchName),
+                _Row(context.t('acct.f.birthDate'), p.birthDate == null ? null : context.l10n.date(p.birthDate!)),
                 if (p.guardian != null)
                   _Row(
-                    'ولي الأمر',
+                    context.t('staff.guardian'),
                     '${p.guardian!.name} • ${p.guardian!.phone}',
                   ),
               ],
             ),
           ),
           const SizedBox(height: 14),
-          const SectionTitle('أب الاعتراف'),
+          SectionTitle(context.t('acct.f.confessionFather')),
           const SizedBox(height: 8),
           SaleebCard(
             child: _Row(
-              'الاسم',
-              p.confessionFather,
-              hint: 'أضف اسم أب اعترافك',
+              context.t('profile.name'),
+              p.displayConfessionFather,
+              hint: context.t('profile.addConfessionFather'),
             ),
           ),
           const SizedBox(height: 14),
-          const SectionTitle('المواهب والمهارات'),
+          SectionTitle(context.t('profile.talentsTitle')),
           const SizedBox(height: 8),
           SaleebCard(
             child: p.talents.isEmpty
-                ? Text('لسه مضفتش مواهب', style: AppText.bodyMuted)
+                ? Text(context.t('profile.noTalents'), style: AppText.bodyMuted)
                 : Wrap(
                     spacing: 8,
                     runSpacing: 8,
@@ -192,7 +191,7 @@ class _Body extends StatelessWidget {
           ),
           const SizedBox(height: 14),
           SectionTitle(
-            'الإنجازات (${ar(p.unlockedCount)}/${ar(p.achievements.length)})',
+            context.t('profile.achievementsCount', {'done': p.unlockedCount, 'total': p.achievements.length}),
           ),
           const SizedBox(height: 8),
           SizedBox(
@@ -209,7 +208,7 @@ class _Body extends StatelessWidget {
           ),
           const SizedBox(height: 18),
           PrimaryButton(
-            label: 'تعديل البيانات',
+            label: context.t('prof.edit'),
             icon: Icons.edit_outlined,
             onPressed: () async {
               await context.push(AppRoutes.editProfile, extra: p);
@@ -220,7 +219,7 @@ class _Body extends StatelessWidget {
           ),
           const SizedBox(height: 10),
           SecondaryButton(
-            label: 'تسجيل الخروج',
+            label: context.t('settings.logout'),
             icon: Icons.logout_rounded,
             onPressed: () =>
                 context.read<AuthBloc>().add(const AuthLogoutRequested()),
@@ -236,7 +235,7 @@ class _Body extends StatelessWidget {
               ),
               const SizedBox(width: 6),
               Text(
-                'بياناتك الشخصية متاحة للخدام المسؤولين فقط.',
+                context.t('profile.privacyNote'),
                 style: AppText.caption,
               ),
             ],
@@ -248,11 +247,11 @@ class _Body extends StatelessWidget {
 }
 
 class _Row extends StatelessWidget {
-  const _Row(this.label, this.value, {this.hint = 'غير مضاف'});
+  const _Row(this.label, this.value, {this.hint});
 
   final String label;
   final String? value;
-  final String hint;
+  final String? hint;
 
   @override
   Widget build(BuildContext context) {
@@ -267,7 +266,7 @@ class _Row extends StatelessWidget {
           ),
           Expanded(
             child: Text(
-              value ?? hint,
+              value ?? hint ?? context.t('acct.notAdded'),
               style: value == null
                   ? AppText.bodyMuted
                   : AppText.h3.copyWith(fontSize: 14.5),

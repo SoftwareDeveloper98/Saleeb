@@ -39,21 +39,22 @@ public sealed class OrgAdminService : ServiceBase, IOrgAdminService
             case "family":
                 fam = id; await _a.EnsureFamilyAsync(id, ct); await _a.RequirePermissionAsync("announcements.create", id, ct);
                 if (s.Role is Roles.Servant or Roles.AssistantSecretary) throw ApiException.Forbidden("You can only announce to your groups.");
-                users = _db.FamilyMembers.Where(m => m.FamilyId == id).Select(m => m.UserId); break;
+                users = _db.FamilyMembers.Where(m => m.FamilyId == id && _db.Users.Any(u => u.Id == m.UserId && u.Status == "active")).Select(m => m.UserId); break;
             case "stage":
                 var st = await _db.Stages.FirstOrDefaultAsync(x => x.Id == id, ct) ?? throw ApiException.NotFound("Stage");
                 fam = st.FamilyId; await _a.EnsureFamilyAsync(st.FamilyId, ct); await _a.RequirePermissionAsync("announcements.create", st.FamilyId, ct);
                 if (s.Role is Roles.Servant or Roles.AssistantSecretary) throw ApiException.Forbidden("You can only announce to your groups.");
                 var gids = _db.Groups.Where(g => g.StageId == id).Select(g => g.Id);
-                users = _db.GroupAssignments.Where(a => gids.Contains(a.GroupId) && (a.To == null || a.To > now)).Select(a => a.UserId); break;
+                users = _db.GroupAssignments.Where(a => gids.Contains(a.GroupId) && (a.To == null || a.To > now) && _db.Users.Any(u => u.Id == a.UserId && u.Status == "active")).Select(a => a.UserId); break;
             default:
                 var gr = await _db.Groups.FirstOrDefaultAsync(x => x.Id == id, ct) ?? throw ApiException.NotFound("Group");
                 fam = gr.FamilyId; await _a.EnsureFamilyAsync(gr.FamilyId, ct); await _a.RequirePermissionAsync("announcements.create", gr.FamilyId, ct);
                 if (!s.IsAdmin && s.Role != Roles.Secretary && !s.GroupIds.Contains(id)) throw ApiException.Forbidden("You can only announce to your own groups.");
-                users = _db.GroupAssignments.Where(a => a.GroupId == id && (a.To == null || a.To > now)).Select(a => a.UserId); break;
+                users = _db.GroupAssignments.Where(a => a.GroupId == id && (a.To == null || a.To > now) && _db.Users.Any(u => u.Id == a.UserId && u.Status == "active")).Select(a => a.UserId); break;
         }
         var ids = await users.Distinct().Where(u => u != s.UserId).ToListAsync(ct);
-        foreach (var u in ids) await _notify.SendAsync(u, r.Title.Trim(), r.Body.Trim(), "announcement", ct, null, r.TitleEn?.Trim(), r.BodyEn?.Trim());
+        var title = r.Title.Trim(); var body = r.Body.Trim();
+        await _notify.SendManyAsync(ids.Select(u => new NotificationMessage(u, title, body, "announcement", null, r.TitleEn?.Trim(), r.BodyEn?.Trim())), ct);
         _db.AuditLogs.Add(new AuditLog { ActorId = s.UserId, Action = "org.notify", Entity = "org", EntityId = fam?.ToString() ?? "all", Detail = r.Audience + "|" + r.Title.Trim() });
         await _db.SaveChangesAsync(ct);
         return new AnnounceResult(ids.Count);
@@ -72,7 +73,7 @@ public sealed class OrgAdminService : ServiceBase, IOrgAdminService
             var ids = stages.Concat(groups).Append(fs).ToList();
             q = q.Where(l => l.EntityId != null && ids.Contains(l.EntityId));
         }
-        var rows = await q.Where(l => l.Entity == "stage" || l.Entity == "group" || l.Entity == "family" || l.Entity == "org").OrderByDescending(l => l.At).Take(500).ToListAsync(ct);
+        var rows = await q.AsNoTracking().Where(l => l.Entity == "stage" || l.Entity == "group" || l.Entity == "family" || l.Entity == "org").OrderByDescending(l => l.At).Take(500).ToListAsync(ct);
         var gfam = (await _db.Groups.IgnoreQueryFilters().Select(g => new { g.Id, g.FamilyId }).ToListAsync(ct)).ToDictionary(g => g.Id.ToString(), g => g.FamilyId);
         var sfam = (await _db.Stages.IgnoreQueryFilters().Select(g => new { g.Id, g.FamilyId }).ToListAsync(ct)).ToDictionary(g => g.Id.ToString(), g => g.FamilyId);
         Guid? FamOf(AuditLog l) => l.EntityId == null ? null : Guid.TryParse(l.EntityId, out var g) && (l.Entity == "family" || l.Entity == "org") ? g : gfam.TryGetValue(l.EntityId, out var a) ? a : sfam.TryGetValue(l.EntityId, out var b) ? b : null;
@@ -82,11 +83,11 @@ public sealed class OrgAdminService : ServiceBase, IOrgAdminService
     public async Task<PlacementDto?> Placement(CancellationToken ct)
     {
         var me = _a.UserId; var now = DateTime.UtcNow;
-        var a = await _db.GroupAssignments.Where(x => x.UserId == me && (x.To == null || x.To > now)).OrderByDescending(x => x.From).FirstOrDefaultAsync(ct);
+        var a = await _db.GroupAssignments.AsNoTracking().Where(x => x.UserId == me && (x.To == null || x.To > now)).OrderByDescending(x => x.From).FirstOrDefaultAsync(ct);
         if (a == null) return null;
-        var g = await _db.Groups.FirstOrDefaultAsync(x => x.Id == a.GroupId, ct); if (g == null) return null;
-        var st = await _db.Stages.FirstOrDefaultAsync(x => x.Id == g.StageId, ct);
-        var fam = await _db.Families.FirstOrDefaultAsync(x => x.Id == g.FamilyId, ct);
+        var g = await _db.Groups.AsNoTracking().FirstOrDefaultAsync(x => x.Id == a.GroupId, ct); if (g == null) return null;
+        var st = await _db.Stages.AsNoTracking().FirstOrDefaultAsync(x => x.Id == g.StageId, ct);
+        var fam = await _db.Families.AsNoTracking().FirstOrDefaultAsync(x => x.Id == g.FamilyId, ct);
         string N(Guid id) => _db.Users.Where(u => u.Id == id).Select(u => u.DisplayName ?? u.FullName).FirstOrDefault() ?? "";
         var sec = await _db.FamilyMembers.Where(m => m.FamilyId == g.FamilyId && m.RoleInFamily == Roles.Secretary).Select(m => (Guid?)m.UserId).FirstOrDefaultAsync(ct);
         var asst = await _db.GroupAssignments.Where(x => x.GroupId == g.Id && x.AssignmentRole == "assistant_secretary" && (x.To == null || x.To > now)).Select(x => x.UserId).ToListAsync(ct);

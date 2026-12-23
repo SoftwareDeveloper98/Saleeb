@@ -3,6 +3,7 @@ import 'package:go_router/go_router.dart';
 import 'package:flutter/material.dart';
 import 'package:saleeb_app/core/constants/app_assets.dart';
 import 'package:saleeb_app/core/constants/app_colors.dart';
+import 'package:saleeb_app/core/l10n/l10n.dart';
 import 'package:saleeb_app/core/theme/app_text_theme.dart';
 import 'package:saleeb_app/core/utils/arabic.dart';
 import 'package:saleeb_app/core/widgets/app_image.dart';
@@ -27,8 +28,8 @@ class CommunityPage extends StatelessWidget {
     final textScale = MediaQuery.textScalerOf(context).scale(1);
     final heroHeight = 110.0 * (textScale > 1 ? textScale : 1);
     return SaleebPage(
-      title: 'الكوميونيتي',
-      subtitle: 'إفيهات وضحك مع صحابك.',
+      title: context.t('community.title'),
+      subtitle: context.t('community.subtitle'),
       onBack: () => context.pop(),
       child: BlocBuilder<CommunityCubit, CommunityState>(
         builder: (context, state) {
@@ -63,7 +64,7 @@ class CommunityPage extends StatelessWidget {
                                 ),
                                 Center(
                                   child: Text(
-                                    'أهلاً بيكم في مجتمع أسرتي',
+                                    context.t('community.welcome'),
                                     style: AppText.h2.copyWith(
                                       color: AppColors.white,
                                     ),
@@ -80,7 +81,7 @@ class CommunityPage extends StatelessWidget {
                         if (feed.posts.isEmpty)
                           ConstrainedBox(
                             constraints: const BoxConstraints(minHeight: 160),
-                            child: const EmptyState(title: 'كن أول من يشارك!'),
+                            child: EmptyState(title: context.t('community.firstToShare')),
                           ),
                         for (final p in feed.posts)
                           Padding(
@@ -134,7 +135,7 @@ class CommunityPage extends StatelessWidget {
                     padding: const EdgeInsets.fromLTRB(16, 4, 16, 12),
                     child: Column(
                       children: [
-                        const GoldPill('اختار إفيه', rays: false, large: false),
+                        GoldPill(context.t('community.chooseIfeeh'), rays: false, large: false),
                         const SizedBox(height: 8),
                         Wrap(
                           spacing: 8,
@@ -160,13 +161,13 @@ class CommunityPage extends StatelessWidget {
                         ),
                         const SizedBox(height: 10),
                         PrimaryButton(
-                          label: 'ابعت',
+                          label: context.t('community.send'),
                           icon: Icons.send_rounded,
                           loading: state.sending,
                           onPressed: cubit.send,
                         ),
                         const SizedBox(height: 4),
-                        Text('الإفيهات بنختارها لكم.', style: AppText.caption),
+                        Text(context.t('community.ifeehNote'), style: AppText.caption),
                       ],
                     ),
                   ),

@@ -5,6 +5,7 @@ using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.Logging;
 using Saleeb.Application.Abstractions;
+using Saleeb.Application.Services;
 using Saleeb.Domain;
 using Saleeb.Infrastructure.Persistence;
 
@@ -29,7 +30,7 @@ public sealed class FirebasePushSender : IPushSender
         _log = log;
     }
 
-    public async Task SendAsync(IEnumerable<DeviceToken> tokens, string title, string body, CancellationToken ct, string? link = null)
+    public async Task SendAsync(IEnumerable<DeviceToken> tokens, string title, string body, CancellationToken ct, string? link = null, string? titleEn = null, string? bodyEn = null)
     {
         var targets = tokens.Where(t => t.Enabled && !string.IsNullOrWhiteSpace(t.Token)).ToArray();
         if (targets.Length == 0) return;
@@ -42,6 +43,7 @@ public sealed class FirebasePushSender : IPushSender
         catch (Exception ex)
         {
             // Missing configuration is intentionally a safe no-op for local/test deployments.
+            PushOutboxMetrics.ProviderNotConfigured.Add(targets.Length);
             _log.LogWarning("FCM is not configured; {DeviceCount} push notification(s) were not delivered ({ErrorType})", targets.Length, ex.GetType().Name);
             return;
         }
@@ -49,16 +51,25 @@ public sealed class FirebasePushSender : IPushSender
         var invalidTokens = new List<string>();
         var successes = 0;
         var failures = 0;
+        var retryableFailures = 0;
         foreach (var batch in targets.Chunk(FcmBatchLimit))
         {
             ct.ThrowIfCancellationRequested();
             try
             {
+                var data = new Dictionary<string, string>
+                {
+                    ["title"] = title,
+                    ["body"] = body,
+                };
+                if (!string.IsNullOrWhiteSpace(titleEn)) data["titleEn"] = titleEn;
+                if (!string.IsNullOrWhiteSpace(bodyEn)) data["bodyEn"] = bodyEn;
+                if (!string.IsNullOrWhiteSpace(link)) data["link"] = link;
                 var message = new MulticastMessage
                 {
                     Tokens = batch.Select(t => t.Token).ToList(),
                     Notification = new FirebaseAdmin.Messaging.Notification { Title = title, Body = body },
-                    Data = string.IsNullOrWhiteSpace(link) ? new Dictionary<string, string>() : new Dictionary<string, string> { ["link"] = link },
+                    Data = data,
                     Android = new AndroidConfig { Priority = Priority.High },
                     Apns = new ApnsConfig { Aps = new Aps { Sound = "default" } },
                 };
@@ -71,6 +82,8 @@ public sealed class FirebasePushSender : IPushSender
                     if (response.Responses[i].Exception is FirebaseMessagingException fcmEx &&
                         fcmEx.MessagingErrorCode == MessagingErrorCode.Unregistered)
                         invalidTokens.Add(batch[i].Token);
+                    else
+                        retryableFailures++;
                 }
             }
             catch (OperationCanceledException) when (ct.IsCancellationRequested)
@@ -80,6 +93,7 @@ public sealed class FirebasePushSender : IPushSender
             catch (Exception ex)
             {
                 failures += batch.Length;
+                retryableFailures += batch.Length;
                 // Do not log payload content, user identifiers, or registration tokens.
                 _log.LogError("FCM batch failed for {DeviceCount} device(s) ({ErrorType})", batch.Length, ex.GetType().Name);
             }
@@ -92,6 +106,7 @@ public sealed class FirebasePushSender : IPushSender
                 await _db.DeviceTokens
                     .Where(t => invalidTokens.Contains(t.Token))
                     .ExecuteUpdateAsync(update => update.SetProperty(t => t.Enabled, false), ct);
+                PushOutboxMetrics.InvalidTokensDisabled.Add(invalidTokens.Count);
             }
             catch (Exception ex) when (ex is not OperationCanceledException)
             {
@@ -101,6 +116,8 @@ public sealed class FirebasePushSender : IPushSender
 
         _log.LogInformation("FCM delivery completed: {Succeeded} succeeded, {Failed} failed, {InvalidTokens} stale token(s) disabled",
             successes, failures, invalidTokens.Count);
+        if (retryableFailures > 0)
+            throw new InvalidOperationException($"FCM delivery failed for {retryableFailures} device(s).");
     }
 
     private FirebaseApp GetOrCreateApp()

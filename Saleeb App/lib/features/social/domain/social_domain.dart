@@ -1,4 +1,5 @@
 import 'package:equatable/equatable.dart';
+import 'package:saleeb_app/core/l10n/l10n.dart';
 import 'package:saleeb_app/core/people/person_info.dart';
 import 'package:saleeb_app/core/result/result.dart';
 import 'package:saleeb_app/features/auth/domain/entities/app_user.dart';
@@ -35,6 +36,7 @@ class SocialProfile extends Equatable {
     this.relation = FriendRelation.notFriends,
     this.pendingAvatar,
     this.talents = const [],
+    this.bioEn = '',
   });
 
   /// Number of friends the viewer and the owner have in common.
@@ -47,6 +49,10 @@ class SocialProfile extends Equatable {
 
   final PersonInfo person;
   final String bio;
+
+  /// Additive English copy of [bio].
+  final String bioEn;
+  String get displayBio => localizedText(bio, bioEn);
   final FriendStatus status;
   final int friendCount;
   final int postCount;
@@ -121,5 +127,5 @@ abstract interface class SocialRepository {
   Future<Result<List<PersonInfo>>> mutualFriends(AppUser viewer, String userId);
 
   /// Own profile only: bio and/or profile picture.
-  Future<Result<void>> updateProfile(AppUser viewer, {String? bio, String? avatar});
+  Future<Result<void>> updateProfile(AppUser viewer, {String? bio, String? avatar, String? bioEn});
 }

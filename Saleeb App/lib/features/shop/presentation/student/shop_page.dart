@@ -7,6 +7,7 @@ import 'package:saleeb_app/app/app_routes.dart';
 import 'package:saleeb_app/app/injection_container.dart';
 import 'package:saleeb_app/core/constants/app_colors.dart';
 import 'package:saleeb_app/core/l10n/l10n.dart';
+import 'package:saleeb_app/core/performance/lifecycle_timer.dart';
 import 'package:saleeb_app/core/routing/nav.dart';
 import 'package:saleeb_app/core/theme/app_text_theme.dart';
 import 'package:saleeb_app/core/time/trusted_clock.dart';
@@ -355,7 +356,7 @@ class OfferCountdown extends StatefulWidget {
 }
 
 class _OfferCountdownState extends State<OfferCountdown> {
-  Timer? _t;
+  LifecyclePeriodicTimer? _t;
   late Duration _left = _calc();
   bool _done = false;
 
@@ -364,21 +365,29 @@ class _OfferCountdownState extends State<OfferCountdown> {
   @override
   void initState() {
     super.initState();
-    _t = Timer.periodic(const Duration(seconds: 1), (_) {
-      if (!mounted) return;
-      final d = _calc();
-      if (d <= Duration.zero && !_done) {
-        _done = true;
-        _t?.cancel();
-        widget.onDone?.call();
-      }
-      setState(() => _left = d);
-    });
+    _t = LifecyclePeriodicTimer(
+      interval: const Duration(seconds: 1),
+      skipWhileBusy: true,
+      onTick: _tick,
+    );
+  }
+
+  void _tick() {
+    if (!mounted) return;
+    final d = _calc();
+    if (d <= Duration.zero && !_done) {
+      _done = true;
+      _t?.dispose();
+      _t = null;
+      widget.onDone?.call();
+    }
+    setState(() => _left = d);
   }
 
   @override
   void dispose() {
-    _t?.cancel();
+    _t?.dispose();
+    _t = null;
     super.dispose();
   }
 

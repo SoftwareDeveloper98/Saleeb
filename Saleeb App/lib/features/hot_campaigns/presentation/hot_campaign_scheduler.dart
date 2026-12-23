@@ -1,26 +1,29 @@
-import 'dart:async';
-
+import 'package:saleeb_app/core/performance/lifecycle_timer.dart';
 import 'package:saleeb_app/features/hot_campaigns/domain/hot_campaign_repository.dart';
 
-/// Simulates the backend job that sends campaign notifications while the
-/// app is running (the mock has no server). Runs [HotCampaignRepository.dispatchDue]
-/// every 30 seconds; duplicates are impossible because the repository
-/// remembers what it already sent per run. In production this is a server
-/// scheduler + push provider and this class is not used.
+/// Runs the server-equivalent notification dispatch while the app is open.
+/// The remote implementation is a no-op because the backend worker sends
+/// notifications; keeping the hook and timer lifecycle-aware preserves the
+/// contract for alternative repositories. Polling pauses in the background
+/// and resumes with an immediate catch-up dispatch.
 class HotCampaignScheduler {
   HotCampaignScheduler(this._repo);
 
   final HotCampaignRepository _repo;
-  Timer? _timer;
+  LifecyclePeriodicTimer? _timer;
 
   void start() {
-    _timer?.cancel();
+    _timer?.dispose();
     _repo.dispatchDue();
-    _timer = Timer.periodic(const Duration(seconds: 30), (_) => _repo.dispatchDue());
+    _timer = LifecyclePeriodicTimer(
+      interval: const Duration(seconds: 60),
+      skipWhileBusy: true,
+      onTick: _repo.dispatchDue,
+    );
   }
 
   void stop() {
-    _timer?.cancel();
+    _timer?.dispose();
     _timer = null;
   }
 }

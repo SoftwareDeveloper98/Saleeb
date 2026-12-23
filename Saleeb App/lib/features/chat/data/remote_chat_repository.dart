@@ -1,5 +1,6 @@
 import 'package:dio/dio.dart';
 import 'package:saleeb_app/core/people/person_info.dart';
+import 'package:saleeb_app/core/media/media_upload.dart';
 import 'package:saleeb_app/core/network/api_error.dart';
 import 'package:saleeb_app/core/result/result.dart';
 import 'package:saleeb_app/features/auth/domain/entities/app_user.dart';
@@ -41,6 +42,7 @@ class RemoteChatRepository implements ChatRepository {
         readBy: [for (final e in (j['readBy'] as List? ?? const [])) '$e'],
         reactions: {for (final e in (j['reactions'] as Map? ?? const {}).entries) '${e.key}': '${e.value}'},
         mine: j['mine'] == true,
+        textEn: '${j['textEn'] ?? ''}',
       );
 
   static ChatConversation _conversation(Map<String, dynamic> j) {
@@ -54,6 +56,7 @@ class RemoteChatRepository implements ChatRepository {
       lastAt: at == null ? null : DateTime.parse('$at').toLocal(),
       unread: (j['unread'] as num?)?.toInt() ?? 0,
       other: j['other'] == null ? null : _person(j['other']),
+      titleEn: '${j['titleEn'] ?? ''}',
     );
   }
 
@@ -75,8 +78,10 @@ class RemoteChatRepository implements ChatRepository {
       });
 
   @override
-  Future<Result<void>> send(AppUser viewer, String conversationId, String text, {String? media}) => _run<void>(() async {
-        await _dio.post<void>('chat/conversations/$conversationId/messages', data: {'text': text, 'media': media});
+  Future<Result<void>> send(AppUser viewer, String conversationId, String text, {String? media, String? textEn}) => _run<void>(() async {
+        final uploaded = media == null ? null : await resolveMediaUrl(_dio, media, familyId: viewer.familyId);
+        final en = textEn?.trim() ?? '';
+        await _dio.post<void>('chat/conversations/$conversationId/messages', data: {'text': text, 'media': uploaded, if (en.isNotEmpty) 'textEn': en});
       });
 
   @override
@@ -113,8 +118,9 @@ class RemoteChatRepository implements ChatRepository {
       });
 
   @override
-  Future<Result<String>> createGroup(AppUser viewer, String title, List<String> memberIds) => _run(() async {
-        final r = await _dio.post<Map<String, dynamic>>('chat/conversations/group', data: {'title': title, 'memberIds': memberIds});
+  Future<Result<String>> createGroup(AppUser viewer, String title, List<String> memberIds, {String? titleEn}) => _run(() async {
+        final en = titleEn?.trim() ?? '';
+        final r = await _dio.post<Map<String, dynamic>>('chat/conversations/group', data: {'title': title, 'memberIds': memberIds, if (en.isNotEmpty) 'titleEn': en});
         return '${r.data!['id']}';
       });
 

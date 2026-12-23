@@ -30,8 +30,11 @@ class _EditAccountPageState extends State<EditAccountPage> {
   final _repo = sl<MyAccountRepository>();
   late final _name = TextEditingController(text: widget.view.fullName);
   late final _bio = TextEditingController(text: widget.view.bio);
+  late final _bioEn = TextEditingController(text: widget.view.bioEn);
   late final _father = TextEditingController(text: widget.view.confessionFather);
+  late final _fatherEn = TextEditingController(text: widget.view.confessionFatherEn);
   late final _church = TextEditingController(text: widget.view.confessionChurch);
+  late final _churchEn = TextEditingController(text: widget.view.confessionChurchEn);
   late DateTime? _birth = widget.view.birthDate;
   late String? _avatar = widget.view.avatar;
   late final Set<String> _talents = {...widget.view.talents};
@@ -41,9 +44,11 @@ class _EditAccountPageState extends State<EditAccountPage> {
   MyAccountView get _v => widget.view;
   ProfileLayout get _l => _v.layout;
 
+  bool _canEditAny(String base, String english) => _l.canEdit(base) || _l.canEdit(english);
+
   @override
   void dispose() {
-    for (final c in [_name, _bio, _father, _church]) {
+    for (final c in [_name, _bio, _bioEn, _father, _fatherEn, _church, _churchEn]) {
       c.dispose();
     }
     super.dispose();
@@ -68,11 +73,14 @@ class _EditAccountPageState extends State<EditAccountPage> {
   Future<void> _save() async {
     final changes = <String, Object?>{};
     if (_l.canEdit(AccountField.picture) && (_avatar ?? '') != (_v.avatar ?? '')) changes[AccountField.picture] = _avatar ?? '';
-    if (_l.canEdit(AccountField.bio) && _bio.text.trim() != _v.bio) changes[AccountField.bio] = _bio.text.trim();
+    if (_canEditAny(AccountField.bio, AccountField.bioEn) && _bio.text.trim() != _v.bio) changes[AccountField.bio] = _bio.text.trim();
+    if (_canEditAny(AccountField.bio, AccountField.bioEn) && _bioEn.text.trim() != _v.bioEn) changes[AccountField.bioEn] = _bioEn.text.trim();
     if (_l.canEdit(AccountField.fullName) && _name.text.trim() != _v.fullName) changes[AccountField.fullName] = _name.text.trim();
     if (_l.canEdit(AccountField.birthDate) && _birth != _v.birthDate) changes[AccountField.birthDate] = _birth?.toIso8601String().substring(0, 10);
-    if (_l.canEdit(AccountField.confessionFather) && _father.text.trim() != _v.confessionFather) changes[AccountField.confessionFather] = _father.text.trim();
-    if (_l.canEdit(AccountField.confessionChurch) && _church.text.trim() != _v.confessionChurch) changes[AccountField.confessionChurch] = _church.text.trim();
+    if (_canEditAny(AccountField.confessionFather, AccountField.confessionFatherEn) && _father.text.trim() != _v.confessionFather) changes[AccountField.confessionFather] = _father.text.trim();
+    if (_canEditAny(AccountField.confessionFather, AccountField.confessionFatherEn) && _fatherEn.text.trim() != _v.confessionFatherEn) changes[AccountField.confessionFatherEn] = _fatherEn.text.trim();
+    if (_canEditAny(AccountField.confessionChurch, AccountField.confessionChurchEn) && _church.text.trim() != _v.confessionChurch) changes[AccountField.confessionChurch] = _church.text.trim();
+    if (_canEditAny(AccountField.confessionChurch, AccountField.confessionChurchEn) && _churchEn.text.trim() != _v.confessionChurchEn) changes[AccountField.confessionChurchEn] = _churchEn.text.trim();
     if (_l.canEdit(AccountField.talents) && !(_talents.length == _v.talents.length && _talents.containsAll(_v.talents))) changes[AccountField.talents] = _talents.toList();
     if (changes.isEmpty) {
       context.pop();
@@ -133,9 +141,11 @@ class _EditAccountPageState extends State<EditAccountPage> {
                 const SizedBox(height: 16),
               ],
               if (_l.canEdit(AccountField.fullName)) ...[TextField(controller: _name, maxLength: 60, decoration: deco(context.t('acct.f.fullName'), icon: Icons.person_outline)), const SizedBox(height: 4)],
-              if (_l.canEdit(AccountField.bio)) ...[
-                // Arabic or English, up to the family's limit.
-                TextField(controller: _bio, maxLength: _l.bioMaxLength, maxLines: 3, minLines: 2, decoration: deco(context.t('acct.f.bio'), icon: Icons.short_text)),
+              if (_canEditAny(AccountField.bio, AccountField.bioEn)) ...[
+                // Arabic and English copies, each up to the family's limit.
+                TextField(controller: _bio, maxLength: _l.bioMaxLength, maxLines: 3, minLines: 2, decoration: deco(context.t('common.arabicField', {'label': context.t('acct.f.bio')}), icon: Icons.short_text)),
+                const SizedBox(height: 4),
+                TextField(controller: _bioEn, maxLength: _l.bioMaxLength, maxLines: 3, minLines: 2, decoration: deco(context.t('common.englishField', {'label': context.t('acct.f.bio')}), icon: Icons.translate)),
                 const SizedBox(height: 4),
               ],
               if (_l.canEdit(AccountField.birthDate)) ...[
@@ -146,8 +156,18 @@ class _EditAccountPageState extends State<EditAccountPage> {
                 ),
                 const SizedBox(height: 12),
               ],
-              if (_l.canEdit(AccountField.confessionFather)) ...[TextField(controller: _father, maxLength: 60, decoration: deco(context.t('acct.f.confessionFather'), icon: Icons.church_outlined)), const SizedBox(height: 4)],
-              if (_l.canEdit(AccountField.confessionChurch)) ...[TextField(controller: _church, maxLength: 60, decoration: deco(context.t('acct.f.confessionChurch'), icon: Icons.location_city_outlined)), const SizedBox(height: 4)],
+              if (_canEditAny(AccountField.confessionFather, AccountField.confessionFatherEn)) ...[
+                TextField(controller: _father, maxLength: 60, decoration: deco(context.t('common.arabicField', {'label': context.t('acct.f.confessionFather')}), icon: Icons.church_outlined)),
+                const SizedBox(height: 4),
+                TextField(controller: _fatherEn, maxLength: 60, decoration: deco(context.t('common.englishField', {'label': context.t('acct.f.confessionFather')}), icon: Icons.translate)),
+                const SizedBox(height: 4),
+              ],
+              if (_canEditAny(AccountField.confessionChurch, AccountField.confessionChurchEn)) ...[
+                TextField(controller: _church, maxLength: 60, decoration: deco(context.t('common.arabicField', {'label': context.t('acct.f.confessionChurch')}), icon: Icons.location_city_outlined)),
+                const SizedBox(height: 4),
+                TextField(controller: _churchEn, maxLength: 60, decoration: deco(context.t('common.englishField', {'label': context.t('acct.f.confessionChurch')}), icon: Icons.translate)),
+                const SizedBox(height: 4),
+              ],
               if (_l.canEdit(AccountField.talents)) ...[
                 Text(context.t('acct.s.talents'), style: AppText.h3),
                 const SizedBox(height: 8),

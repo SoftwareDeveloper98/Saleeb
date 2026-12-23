@@ -131,7 +131,7 @@ class ServantHomePage extends StatelessWidget {
                                     value:
                                         last == null || last.totalStudents == 0
                                         ? '—'
-                                        : '${ar((last.attendedCount * 100 / last.totalStudents).round())}٪',
+                                        : context.t('common.percent', {'n': (last.attendedCount * 100 / last.totalStudents).round()}),
                                     label: context.t('home.servant.lastAttendance'),
                                   ),
                                 ),

@@ -35,7 +35,7 @@ public sealed class GamificationSubmissionsService : ServiceBase, IGamificationS
         else if (c.GroupId.HasValue && !s.GroupIds.Contains(c.GroupId.Value)) throw ApiException.NotFound("Challenge");
         if (string.IsNullOrWhiteSpace(r.Text) && string.IsNullOrWhiteSpace(r.TextEn) && string.IsNullOrWhiteSpace(r.MediaUrl)) throw ApiException.Validation("text", "Provide text or media.");
         if (await _db.ChallengeSubmissions.AnyAsync(x => x.ChallengeId == id && x.StudentId == s.UserId && x.Status != "cancelled" && x.Status != "rejected", ct)) throw ApiException.Conflict("You already submitted this challenge.", "duplicate_submission");
-        var sub = new ChallengeSubmission { ChallengeId = id, FamilyId = familyId, StudentId = s.UserId, Text = r.Text, TextEn = r.TextEn, MediaUrl = r.MediaUrl, CreatedBy = s.UserId };
+        var sub = new ChallengeSubmission { ChallengeId = id, FamilyId = familyId, StudentId = s.UserId, Text = r.Text, TextEn = r.TextEn, MediaUrl = MediaReference.Validate(r.MediaUrl, "mediaUrl"), CreatedBy = s.UserId };
         _db.ChallengeSubmissions.Add(sub); await _db.SaveChangesAsync(ct);
         if (!c.RequiresReview) await ApproveAsync(sub, c, null, null, ct);
         var name = await _db.Users.Where(u => u.Id == s.UserId).Select(u => u.DisplayName ?? u.FullName).FirstAsync(ct);

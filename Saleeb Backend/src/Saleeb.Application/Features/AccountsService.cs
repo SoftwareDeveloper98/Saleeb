@@ -41,7 +41,7 @@ public sealed class AccountsService : ServiceBase, IAccountsService
     public async Task<PagedResult<AccountRowDto>> List(PageQuery p, string? role, Guid? familyId, Guid? groupId, bool? active, CancellationToken ct)
     {
         await _a.RequirePermissionAsync("accounts.view", familyId, ct);
-        var q = await VisibleUsersAsync(familyId, ct);
+        var q = (await VisibleUsersAsync(familyId, ct)).AsNoTracking();
         q = q.Where(u => u.Status != "pending"); // pending student registrations live in the scoped review queue
         if (!string.IsNullOrWhiteSpace(role)) q = q.Where(u => u.Role == role);
         if (active.HasValue) q = q.Where(u => (u.Status == "active") == active.Value);
@@ -53,7 +53,9 @@ public sealed class AccountsService : ServiceBase, IAccountsService
             _db.FamilyMembers.Where(m => m.UserId == u.Id).Select(m => (Guid?)m.FamilyId).FirstOrDefault(),
             _db.FamilyMembers.Where(m => m.UserId == u.Id).Join(_db.Families, m => m.FamilyId, f => f.Id, (m, f) => f.Name).FirstOrDefault() ?? "",
             _db.GroupAssignments.Where(a => a.UserId == u.Id && (a.To == null || a.To > now2)).Join(_db.Groups, a => a.GroupId, g => g.Id, (a, g) => g.Name).ToList(),
-            u.MustChangePassword, u.JoinedAt), ct);
+            u.MustChangePassword, u.JoinedAt, null,
+            _db.FamilyMembers.Where(m => m.UserId == u.Id).Join(_db.Families, m => m.FamilyId, f => f.Id, (m, f) => f.NameEn).FirstOrDefault() ?? "",
+            _db.GroupAssignments.Where(a => a.UserId == u.Id && (a.To == null || a.To > now2)).Join(_db.Groups, a => a.GroupId, g => g.Id, (a, g) => g.NameEn ?? "").ToList()), ct);
         var custom = await _store.GetCustomRolesAsync(ct);
         return new PagedResult<AccountRowDto>
         {
@@ -66,14 +68,15 @@ public sealed class AccountsService : ServiceBase, IAccountsService
     {
         var self = id == _a.UserId;
         if (!self) await _a.RequirePermissionAsync("accounts.view", null, ct);
-        var u = await (await VisibleUsersAsync(null, ct, includeSelf: true)).FirstOrDefaultAsync(x => x.Id == id, ct) ?? throw ApiException.NotFound("Account");
+        var u = await (await VisibleUsersAsync(null, ct, includeSelf: true)).AsNoTracking().FirstOrDefaultAsync(x => x.Id == id, ct) ?? throw ApiException.NotFound("Account");
         var famId = await _db.FamilyMembers.Where(m => m.UserId == id).Select(m => (Guid?)m.FamilyId).FirstOrDefaultAsync(ct);
         var showNid = self || await _a.CanPermitAsync("accounts.view_national_id", famId, ct);
         var now = DateTime.UtcNow;
-        var groups = await _db.GroupAssignments.Where(a => a.UserId == id && (a.To == null || a.To > now)).Join(_db.Groups, a => a.GroupId, g => g.Id, (a, g) => new { g.Id, g.Name }).ToListAsync(ct);
-        var famName = famId.HasValue ? await _db.Families.Where(f => f.Id == famId).Select(f => f.Name).FirstOrDefaultAsync(ct) ?? "" : "";
+        var groups = await _db.GroupAssignments.Where(a => a.UserId == id && (a.To == null || a.To > now)).Join(_db.Groups, a => a.GroupId, g => g.Id, (a, g) => new { g.Id, g.Name, g.NameEn }).ToListAsync(ct);
+        var famInfo = famId.HasValue ? await _db.Families.Where(f => f.Id == famId).Select(f => new { f.Name, f.NameEn }).FirstOrDefaultAsync(ct) : null;
+        var famName = famInfo?.Name ?? "";
         var custom = await _store.GetCustomRolesAsync(ct);
-        var row = new AccountRowDto(u.Id, u.Username ?? u.LegacyCode, u.FullName, u.Role, u.Status == "active", u.Email, u.Phone, famId, famName, groups.Select(g => g.Name).ToList(), u.MustChangePassword, u.JoinedAt, custom.Assignments.GetValueOrDefault(id.ToString()));
+        var row = new AccountRowDto(u.Id, u.Username ?? u.LegacyCode, u.FullName, u.Role, u.Status == "active", u.Email, u.Phone, famId, famName, groups.Select(g => g.Name).ToList(), u.MustChangePassword, u.JoinedAt, custom.Assignments.GetValueOrDefault(id.ToString()), famInfo?.NameEn ?? "", groups.Select(g => g.NameEn ?? "").ToList());
         return new AccountDetailDto(row, u.DisplayName, u.Avatar, u.BirthDate, showNid ? u.NationalId : null, groups.Select(g => g.Id).ToList(), u.GuardianName, u.GuardianPhone, u.ConfessionFather, u.ConfessionChurch, u.IsDeacon, u.Bio, u.FatherPhone, u.MotherPhone, row.CustomRoleId, u.BioEn, u.ConfessionFatherEn, u.ConfessionChurchEn, u.WhatsAppPhone, u.OutsideArea, u.RegistrationNotes ?? u.Bio, new AccountAddressDto(u.AddressBuilding, u.AddressStreet, u.AddressBranchesFrom, u.AddressLandmark, u.AddressFloor, u.AddressApartment), u.ServiceClass, u.ServiceClassYear, ParseTalents(u.TalentsJson));
     }
 
@@ -107,18 +110,25 @@ public sealed class AccountsService : ServiceBase, IAccountsService
             if (familyId.HasValue) q = q.Where(x => x.Family.Id == familyId.Value);
         }
         if (groupId.HasValue) q = q.Where(x => x.Group.Id == groupId.Value);
-        var rows = await q.OrderBy(x => x.User.JoinedAt).Take(300).ToListAsync(ct);
+        var rows = await q.AsNoTracking().OrderBy(x => x.User.JoinedAt).Take(300).ToListAsync(ct);
         var result = new List<PendingStudentRegistrationDto>(rows.Count);
+        // Permission checks depend only on the family (and actor), so resolve each
+        // distinct family once instead of awaiting twice per pending student.
+        var familyPermissions = new Dictionary<Guid, bool>();
         foreach (var x in rows)
         {
-            await _a.RequirePermissionAsync("accounts.review_registrations", x.Family.Id, ct);
-            var canSeeNationalId = await _a.CanPermitAsync("accounts.view_national_id", x.Family.Id, ct);
+            if (!familyPermissions.TryGetValue(x.Family.Id, out var canSeeNationalId))
+            {
+                await _a.RequirePermissionAsync("accounts.review_registrations", x.Family.Id, ct);
+                canSeeNationalId = await _a.CanPermitAsync("accounts.view_national_id", x.Family.Id, ct);
+                familyPermissions[x.Family.Id] = canSeeNationalId;
+            }
             result.Add(new PendingStudentRegistrationDto(
                 x.User.Id, x.User.FullName, x.User.Phone ?? "", canSeeNationalId ? x.User.NationalId : null,
                 x.User.JoinedAt, x.Family.Id, x.Family.Name, x.Stage.Id, x.Stage.Name, x.Group.Id, x.Group.Name,
                 x.User.GuardianName, x.User.GuardianPhone, x.User.FatherPhone, x.User.MotherPhone,
                 x.User.ConfessionFather, x.User.ConfessionChurch, x.User.IsDeacon, x.User.OutsideArea,
-                x.User.WhatsAppPhone, x.User.RegistrationNotes));
+                x.User.WhatsAppPhone, x.User.RegistrationNotes, Clean(x.Family.NameEn), Clean(x.Stage.NameEn), Clean(x.Group.NameEn)));
         }
         return result;
     }
@@ -127,69 +137,82 @@ public sealed class AccountsService : ServiceBase, IAccountsService
     {
         var scope = await _a.ScopeAsync(ct);
         if (scope.IsStudent) throw ApiException.Forbidden();
-        var user = await _db.Users.FirstOrDefaultAsync(u => u.Id == id && u.Role == Roles.Student && u.Status == "pending", ct)
-            ?? throw ApiException.NotFound("Pending student registration");
-        var now = DateTime.UtcNow;
-        var placement = await (from a in _db.GroupAssignments
-                               join g in _db.Groups on a.GroupId equals g.Id
-                               join st in _db.Stages on g.StageId equals st.Id
-                               where a.UserId == id && a.AssignmentRole == "student" && (a.To == null || a.To > now)
-                               select new { a.GroupId, g.FamilyId, g.StageId }).FirstOrDefaultAsync(ct)
-            ?? throw ApiException.Conflict("The pending registration has no active class assignment.", "registration_unassigned");
-        await _a.EnsureFamilyAsync(placement.FamilyId, ct);
-        await _a.RequirePermissionAsync("accounts.review_registrations", placement.FamilyId, ct);
-        if (!scope.IsAdmin)
+        var strategy = _db.Database.CreateExecutionStrategy();
+        Guid reviewedId = Guid.Empty;
+        await strategy.ExecuteAsync(async () =>
         {
-            var responsible = scope.Role switch
+            _db.ChangeTracker.Clear();
+            var user = await _db.Users.FirstOrDefaultAsync(u => u.Id == id && u.Role == Roles.Student && u.Status == "pending", ct)
+                ?? throw ApiException.NotFound("Pending student registration");
+            var now = DateTime.UtcNow;
+            var placement = await (from a in _db.GroupAssignments
+                                   join g in _db.Groups on a.GroupId equals g.Id
+                                   join st in _db.Stages on g.StageId equals st.Id
+                                   where a.UserId == id && a.AssignmentRole == "student" && (a.To == null || a.To > now)
+                                   select new { a.GroupId, g.FamilyId, g.StageId }).FirstOrDefaultAsync(ct)
+                ?? throw ApiException.Conflict("The pending registration has no active class assignment.", "registration_unassigned");
+            await _a.EnsureFamilyAsync(placement.FamilyId, ct);
+            await _a.RequirePermissionAsync("accounts.review_registrations", placement.FamilyId, ct);
+            if (!scope.IsAdmin)
             {
-                Roles.Secretary => scope.FamilyIds.Contains(placement.FamilyId),
-                Roles.AssistantSecretary => scope.GroupIds.Contains(placement.GroupId) &&
-                    (await _db.StageAssignments.AnyAsync(a => a.UserId == scope.UserId && a.StageId == placement.StageId && (a.To == null || a.To > now), ct) ||
-                     await _db.GroupAssignments.AnyAsync(a => a.UserId == scope.UserId && a.GroupId == placement.GroupId && a.AssignmentRole == "assistant_secretary" && (a.To == null || a.To > now), ct)),
-                Roles.Servant => await _db.GroupAssignments.AnyAsync(a => a.UserId == scope.UserId && a.GroupId == placement.GroupId && a.AssignmentRole == "servant" && (a.To == null || a.To > now), ct),
-                _ => false
-            };
-            if (!responsible) throw ApiException.NotFound("Pending student registration");
-        }
-        var reason = string.IsNullOrWhiteSpace(r.RejectionReason) ? null : r.RejectionReason.Trim();
-        if (!r.Approve && reason == null) throw ApiException.Validation("rejectionReason", "A reason is required when rejecting a registration.");
-        if (reason?.Length > 500) throw ApiException.Validation("rejectionReason", "The reason cannot exceed 500 characters.");
-        user.Status = r.Approve ? "active" : "rejected";
-        user.RegistrationRejectionReason = r.Approve ? null : reason;
-        user.RegistrationReviewedBy = scope.UserId;
-        user.RegistrationReviewedAt = now;
-        user.CredentialVersion++;
-        user.UpdatedBy = scope.UserId;
-        _db.AuditLogs.Add(new AuditLog
-        {
-            ActorId = scope.UserId,
-            Action = r.Approve ? "student.registration.approve" : "student.registration.reject",
-            Entity = "User",
-            EntityId = user.Id.ToString(),
-            Detail = r.Approve ? $"family:{placement.FamilyId};group:{placement.GroupId}" : $"family:{placement.FamilyId};group:{placement.GroupId};reason:{reason}"
+                var responsible = scope.Role switch
+                {
+                    Roles.Secretary => scope.FamilyIds.Contains(placement.FamilyId),
+                    Roles.AssistantSecretary => scope.GroupIds.Contains(placement.GroupId) &&
+                        (await _db.StageAssignments.AnyAsync(a => a.UserId == scope.UserId && a.StageId == placement.StageId && (a.To == null || a.To > now), ct) ||
+                         await _db.GroupAssignments.AnyAsync(a => a.UserId == scope.UserId && a.GroupId == placement.GroupId && a.AssignmentRole == "assistant_secretary" && (a.To == null || a.To > now), ct)),
+                    Roles.Servant => await _db.GroupAssignments.AnyAsync(a => a.UserId == scope.UserId && a.GroupId == placement.GroupId && a.AssignmentRole == "servant" && (a.To == null || a.To > now), ct),
+                    _ => false
+                };
+                if (!responsible) throw ApiException.NotFound("Pending student registration");
+            }
+            var reason = string.IsNullOrWhiteSpace(r.RejectionReason) ? null : r.RejectionReason.Trim();
+            if (!r.Approve && reason == null) throw ApiException.Validation("rejectionReason", "A reason is required when rejecting a registration.");
+            if (reason?.Length > 500) throw ApiException.Validation("rejectionReason", "The reason cannot exceed 500 characters.");
+            await using var transaction = await _db.Database.BeginTransactionAsync(ct);
+            user.Status = r.Approve ? "active" : "rejected";
+            user.RegistrationRejectionReason = r.Approve ? null : reason;
+            user.RegistrationReviewedBy = scope.UserId;
+            user.RegistrationReviewedAt = now;
+            user.CredentialVersion++;
+            user.UpdatedBy = scope.UserId;
+            _db.AuditLogs.Add(new AuditLog
+            {
+                ActorId = scope.UserId,
+                Action = r.Approve ? "student.registration.approve" : "student.registration.reject",
+                Entity = "User",
+                EntityId = user.Id.ToString(),
+                Detail = r.Approve ? $"family:{placement.FamilyId};group:{placement.GroupId}" : $"family:{placement.FamilyId};group:{placement.GroupId};reason:{reason}"
+            });
+            if (r.Approve)
+            {
+                // The bonus is part of the approval transaction, never the public/pending registration.
+                // SourceType + SourceId are uniquely constrained for this reward to prevent double-crediting.
+                await _points.AwardAsync(
+                    placement.FamilyId,
+                    user.Id,
+                    StudentRegistrationBonus,
+                    "مكافأة التسجيل بعد الموافقة",
+                    "registration_bonus",
+                    user.Id,
+                    scope.UserId,
+                    ct,
+                    "Registration bonus after approval");
+            }
+            else
+            {
+                // Rejected applications leave no roster/class rows behind; keeping the User row
+                // preserves the audit trail and lets the applicant re-register with a new phone/NID.
+                var memberships = await _db.FamilyMembers.Where(m => m.UserId == user.Id).ToListAsync(ct);
+                foreach (var membership in memberships) membership.IsDeleted = true;
+                var assignments = await _db.GroupAssignments.Where(a => a.UserId == user.Id).ToListAsync(ct);
+                foreach (var assignment in assignments) assignment.IsDeleted = true;
+                await _db.SaveChangesAsync(ct);
+            }
+            await transaction.CommitAsync(ct);
+            reviewedId = user.Id;
         });
-        await using var transaction = await _db.Database.BeginTransactionAsync(ct);
-        if (r.Approve)
-        {
-            // The bonus is part of the approval transaction, never the public/pending registration.
-            // SourceType + SourceId are uniquely constrained for this reward to prevent double-crediting.
-            await _points.AwardAsync(
-                placement.FamilyId,
-                user.Id,
-                StudentRegistrationBonus,
-                "مكافأة التسجيل بعد الموافقة",
-                "registration_bonus",
-                user.Id,
-                scope.UserId,
-                ct,
-                "Registration bonus after approval");
-        }
-        else
-        {
-            await _db.SaveChangesAsync(ct);
-        }
-        await transaction.CommitAsync(ct);
-        _auth.Invalidate(user.Id);
+        _auth.Invalidate(reviewedId);
         return NoContent();
     }
 
@@ -201,7 +224,6 @@ public sealed class AccountsService : ServiceBase, IAccountsService
         if (_a.Role != Roles.Admin && Roles.Rank(_a.Role) <= Roles.Rank(r.Role)) throw ApiException.Forbidden("You can only create accounts below your own role.");
         if (r.Role == Roles.Secretary && _a.Role != Roles.Admin) throw ApiException.Forbidden("Only a system administrator may appoint a family secretary.");
         if (r.Role == Roles.Servant && _a.Role != Roles.Admin && _a.Role != Roles.AssistantSecretary) throw ApiException.Forbidden("Only an assistant secretary may add servants.");
-        if (r.Role == Roles.Student && _a.Role != Roles.Admin && _a.Role != Roles.Servant) throw ApiException.Forbidden("Students are registered publicly or added by their assigned servant.");
         if (r.Role == Roles.Secretary && await _db.FamilyMembers.AnyAsync(m => m.FamilyId == r.FamilyId && m.RoleInFamily == Roles.Secretary, ct))
             throw ApiException.Conflict("This family already has a secretary.", "family_secretary_exists");
         var phone = r.Phone.Trim();
@@ -210,21 +232,21 @@ public sealed class AccountsService : ServiceBase, IAccountsService
         if (!string.IsNullOrWhiteSpace(r.AccountId) && await _db.Users.AnyAsync(u => u.Username == r.AccountId, ct)) throw ApiException.Conflict("This account id is already used.", "duplicate_account_id");
         if (Roles.IsStaff(r.Role))
         {
-            if (!NationalIdRules.IsValid(r.NationalId)) throw ApiException.Validation("nationalId", "National ID must be 14 digits.");
-            if (r.BirthDate is null || r.BirthDate.Value.Date > DateTime.UtcNow.Date) throw ApiException.Validation("birthDate", "Enter a valid date of birth.");
-            if (string.IsNullOrWhiteSpace(r.ConfessionFather)) throw ApiException.Validation("confessionFather", "Confession father is required.");
-            if (string.IsNullOrWhiteSpace(r.ConfessionChurch)) throw ApiException.Validation("confessionChurch", "Confession church is required.");
-            if (r.IsDeacon is null) throw ApiException.Validation("isDeacon", "Choose whether the account holder is a deacon.");
-            if (r.OutsideArea is null) throw ApiException.Validation("outsideArea", "Choose whether the account holder is outside the area.");
-            EnsureRequired(r.ServiceClass, "serviceClass", 160);
-            EnsureRequired(r.ServiceClassYear, "serviceClassYear", 80);
-            if (r.Address is null) throw ApiException.Validation("address", "Complete every address field.");
-            EnsureRequired(r.Address.Building, "address.building", 80);
-            EnsureRequired(r.Address.Street, "address.street", 160);
-            EnsureRequired(r.Address.BranchesFrom, "address.branchesFrom", 250);
-            EnsureRequired(r.Address.Landmark, "address.landmark", 250);
-            EnsureRequired(r.Address.Floor, "address.floor", 40);
-            EnsureRequired(r.Address.Apartment, "address.apartment", 40);
+            // Staff profile details are optional on quick creation (the admin UI can complete them later),
+            // but supplied values must still be valid. A missing National ID is generated by ResolveNewAsync below.
+            if (r.BirthDate is { } birthDate && birthDate.Date > DateTime.UtcNow.Date)
+                throw ApiException.Validation("birthDate", "Enter a valid date of birth.");
+            if (!string.IsNullOrWhiteSpace(r.ServiceClass)) EnsureRequired(r.ServiceClass, "serviceClass", 160);
+            if (!string.IsNullOrWhiteSpace(r.ServiceClassYear)) EnsureRequired(r.ServiceClassYear, "serviceClassYear", 80);
+            if (r.Address is { } address && new[] { address.Building, address.Street, address.BranchesFrom, address.Landmark, address.Floor, address.Apartment }.Any(v => !string.IsNullOrWhiteSpace(v)))
+            {
+                EnsureRequired(address.Building, "address.building", 80);
+                EnsureRequired(address.Street, "address.street", 160);
+                EnsureRequired(address.BranchesFrom, "address.branchesFrom", 250);
+                EnsureRequired(address.Landmark, "address.landmark", 250);
+                EnsureRequired(address.Floor, "address.floor", 40);
+                EnsureRequired(address.Apartment, "address.apartment", 40);
+            }
         }
         var nationalId = await NationalIdRules.ResolveNewAsync(_db, r.NationalId, ct);
         var groupIds = (r.GroupIds ?? new()).Concat(r.GroupId.HasValue ? new[] { r.GroupId.Value } : Array.Empty<Guid>()).Distinct().ToList();
@@ -289,7 +311,7 @@ public sealed class AccountsService : ServiceBase, IAccountsService
         if (!string.IsNullOrEmpty(nid) && nid != u.NationalId) await _a.RequirePermissionAsync("accounts.edit_sensitive", famId, ct);
         var customRoleChange = r.CustomRoleId == null ? null : await PrepareCustomRoleAsync(r.CustomRoleId, u.Role, ct);
         u.FullName = r.FullName.Trim(); u.DisplayName = string.IsNullOrWhiteSpace(r.DisplayName) ? u.FullName : r.DisplayName.Trim();
-        u.Phone = r.Phone ?? u.Phone; u.Email = string.IsNullOrWhiteSpace(r.Email) ? null : r.Email; u.Avatar = r.Avatar; u.BirthDate = r.BirthDate; u.UpdatedBy = _a.UserId;
+        u.Phone = r.Phone ?? u.Phone; u.Email = string.IsNullOrWhiteSpace(r.Email) ? null : r.Email; u.Avatar = MediaReference.Validate(r.Avatar, "avatar"); u.BirthDate = r.BirthDate; u.UpdatedBy = _a.UserId;
         if (!string.IsNullOrEmpty(nid) && nid != u.NationalId)
         {
             if (!NationalIdRules.IsValid(nid)) throw ApiException.Validation("nationalId", "National ID must be 14 digits.");
@@ -394,7 +416,10 @@ public sealed class AccountsService : ServiceBase, IAccountsService
         if (id == s.UserId) throw ApiException.Validation("id", "You cannot delete your own account.");
         var u = await _db.Users.FirstOrDefaultAsync(x => x.Id == id, ct) ?? throw ApiException.NotFound("Account");
         if (u.Role == Roles.Admin) throw ApiException.Forbidden("An administrator account cannot be deleted here.");
-        u.IsDeleted = true; u.Status = "inactive"; u.CredentialVersion++;
+        // Keep the row for audit/history but deactivate the account (revoking sessions and preventing
+        // login). The row intentionally remains visible to the soft-delete query filter because login
+        // diagnostics and audit lookups still resolve the account by National ID.
+        u.Status = "inactive"; u.CredentialVersion++;
         await _db.RefreshTokens.Where(t => t.UserId == id && t.RevokedAt == null).ExecuteUpdateAsync(x => x.SetProperty(t => t.RevokedAt, DateTime.UtcNow), ct);
         _db.AuditLogs.Add(new AuditLog { ActorId = s.UserId, Action = "account.delete", Entity = "User", EntityId = id.ToString(), Detail = u.Role });
         await _db.SaveChangesAsync(ct); _auth.Invalidate(id); return NoContent();
@@ -421,13 +446,22 @@ public sealed class AccountsService : ServiceBase, IAccountsService
     {
         var ids = r.Ids.Distinct().ToList(); var s = await _a.ScopeAsync(ct);
         if (!(ids.Count == 1 && ids[0] == s.UserId))
+        {
+            var visible = await (await VisibleUsersAsync(null, ct, includeSelf: true)).AsNoTracking()
+                .Where(x => ids.Contains(x.Id)).Select(x => x.Id).ToListAsync(ct);
+            var families = (await _db.FamilyMembers.AsNoTracking().Where(m => ids.Contains(m.UserId))
+                    .Select(m => new { m.UserId, m.FamilyId }).ToListAsync(ct))
+                .GroupBy(m => m.UserId).ToDictionary(g => g.Key, g => (Guid?)g.First().FamilyId);
+            var checkedFamilies = new HashSet<(Guid?, bool, bool)>();
             foreach (var id in ids)
             {
-                var u = await (await VisibleUsersAsync(null, ct, includeSelf: true)).FirstOrDefaultAsync(x => x.Id == id, ct) ?? throw ApiException.NotFound("Account");
-                var fam = await _db.FamilyMembers.Where(m => m.UserId == id).Select(m => (Guid?)m.FamilyId).FirstOrDefaultAsync(ct);
+                if (!visible.Contains(id)) throw ApiException.NotFound("Account");
+                var fam = families.GetValueOrDefault(id);
+                if (!checkedFamilies.Add((fam, true, r.Sensitive))) continue;
                 await _a.RequirePermissionAsync(ids.Count > 1 ? "accounts.bulk_copy" : "accounts.copy", fam, ct);
                 if (r.Sensitive) await _a.RequirePermissionAsync("accounts.export_sensitive", fam, ct);
             }
+        }
         _db.AuditLogs.Add(new AuditLog { ActorId = s.UserId, Action = ids.Count > 1 ? "account.bulk_copy" : "account.copy", Entity = "User", EntityId = ids[0].ToString(), Detail = $"count={ids.Count},{r.Format}{(r.Sensitive ? ",sensitive" : "")}" });
         await _db.SaveChangesAsync(ct); return NoContent();
     }
@@ -436,7 +470,7 @@ public sealed class AccountsService : ServiceBase, IAccountsService
     public async Task<List<AccountHistoryDto>> History(CancellationToken ct)
     {
         await _a.RequirePermissionAsync("accounts.view_history", null, ct);
-        var recent = await _db.AuditLogs.Where(l => l.Action.StartsWith("account.") && l.Entity == "User" && l.EntityId != null).OrderByDescending(l => l.At).Take(1000).ToListAsync(ct);
+        var recent = await _db.AuditLogs.AsNoTracking().Where(l => l.Action.StartsWith("account.") && l.Entity == "User" && l.EntityId != null).OrderByDescending(l => l.At).Take(1000).ToListAsync(ct);
         var cand = recent.Select(r => Guid.TryParse(r.EntityId, out var g) ? g : Guid.Empty).Where(g => g != Guid.Empty).Distinct().ToList();
         var seen = (await (await VisibleUsersAsync(null, ct)).IgnoreQueryFilters().Where(u => cand.Contains(u.Id)).Select(u => u.Id).ToListAsync(ct)).ToHashSet(); // only accounts the caller may see
         var rows = recent.Where(r => Guid.TryParse(r.EntityId, out var g) && seen.Contains(g)).Take(200).ToList();

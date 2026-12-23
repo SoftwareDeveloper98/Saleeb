@@ -36,6 +36,27 @@ Future<bool> _confirm(BuildContext context, String message) async => await showD
     ) ??
     false;
 
+Future<({String primary, String translation})?> _askTextPair(BuildContext context, String title) async {
+  final primary = TextEditingController();
+  final translation = TextEditingController();
+  final r = await showDialog<({String primary, String translation})>(
+    context: context,
+    builder: (_) => AlertDialog(
+      title: Text(title),
+      content: Column(mainAxisSize: MainAxisSize.min, children: [
+        TextField(controller: primary, autofocus: true, maxLength: 300, decoration: InputDecoration(labelText: context.t('gami.reason'), border: const OutlineInputBorder())),
+        const SizedBox(height: 10),
+        TextField(controller: translation, maxLength: 300, decoration: InputDecoration(labelText: context.t(context.isArabic ? 'gami.noteEnglishOptional' : 'gami.noteArabicOptional'), border: const OutlineInputBorder())),
+      ]),
+      actions: [TextButton(onPressed: () => Navigator.pop(context), child: Text(context.t('common.cancel'))), FilledButton(onPressed: () => Navigator.pop(context, (primary: primary.text.trim(), translation: translation.text.trim())), child: Text(context.t('common.ok')))],
+    ),
+  );
+  primary.dispose();
+  translation.dispose();
+  if (r == null || r.primary.isEmpty) return null;
+  return r;
+}
+
 Future<String?> _askText(BuildContext context, String title, {bool required = true}) async {
   final c = TextEditingController();
   final r = await showDialog<String>(
@@ -304,7 +325,7 @@ class _GamiChallengesSectionState extends State<GamiChallengesSection> {
                 onTap: (c) => _edit(c, scope, cfg, ach, comps),
                 cols: [
                   TableCol(context.t('gami.title0'), (c) => c.title(ar), sort: (c) => c.title(ar)),
-                  TableCol(context.t('gami.audience'), (c) => c.wholeFamily ? context.t('gami.wholeFamily') : c.groupIds.map((g) => groups[g] ?? g).join('، ')),
+                  TableCol(context.t('gami.audience'), (c) => c.wholeFamily ? context.t('gami.wholeFamily') : c.groupIds.map((g) => groups[g] ?? g).join(context.t('common.listSeparator'))),
                   TableCol(context.t('gami.points'), (c) => context.l10n.number(c.points), numeric: true, sort: (c) => c.points),
                   TableCol(context.t('gami.status'), (c) => context.t(c.effectiveStatus(now).labelKey), cell: (c) => Pill(context.t(c.effectiveStatus(now).labelKey), color: statusColor(c.effectiveStatus(now)))),
                   TableCol(context.t('gami.endsAt'), (c) => stamp(context, c.end), sort: (c) => c.end),
@@ -639,12 +660,14 @@ class GamiPointsSection extends StatefulWidget {
 class _GamiPointsSectionState extends State<GamiPointsSection> {
   final _amount = TextEditingController();
   final _reason = TextEditingController();
+  final _reasonEn = TextEditingController();
   String? _student;
 
   @override
   void dispose() {
     _amount.dispose();
     _reason.dispose();
+    _reasonEn.dispose();
     super.dispose();
   }
 
@@ -652,13 +675,14 @@ class _GamiPointsSectionState extends State<GamiPointsSection> {
     final amt = int.tryParse(_amount.text.trim()) ?? 0;
     final me = context.me;
     if (_student == null) return showAppSnack(context, context.t('gami.pickStudent'), error: true);
-    final r = await (adjust ? _repo.adjust(me, widget.familyId, _student!, amt, _reason.text) : _repo.distribute(me, widget.familyId, _student!, amt, _reason.text));
+    final r = await (adjust ? _repo.adjust(me, widget.familyId, _student!, amt, _reason.text, reasonEn: _reasonEn.text) : _repo.distribute(me, widget.familyId, _student!, amt, _reason.text, reasonEn: _reasonEn.text));
     if (!mounted) return;
     final f = r.failureOrNull;
     showAppSnack(context, f == null ? context.t('gami.done') : gamiFail(context, f), error: f != null);
     if (f == null) {
       _amount.clear();
       _reason.clear();
+      _reasonEn.clear();
     }
   }
 
@@ -691,6 +715,7 @@ class _GamiPointsSectionState extends State<GamiPointsSection> {
                   SizedBox(width: 240, child: DropdownButtonFormField<String>(initialValue: _student, decoration: InputDecoration(labelText: context.t('gami.student'), border: const OutlineInputBorder(), isDense: true), items: [for (final s in students) DropdownMenuItem(value: s.id, child: Text(s.name))], onChanged: (v) => setState(() => _student = v))),
                   SizedBox(width: 120, child: TextField(controller: _amount, keyboardType: const TextInputType.numberWithOptions(signed: true), decoration: InputDecoration(labelText: context.t('gami.amount'), border: const OutlineInputBorder(), isDense: true))),
                   SizedBox(width: 280, child: TextField(controller: _reason, maxLength: 120, decoration: InputDecoration(labelText: context.t('gami.reason'), border: const OutlineInputBorder(), isDense: true, counterText: ''))),
+                  SizedBox(width: 280, child: TextField(controller: _reasonEn, maxLength: 120, decoration: InputDecoration(labelText: context.t(context.isArabic ? 'gami.noteEnglishOptional' : 'gami.noteArabicOptional'), border: const OutlineInputBorder(), isDense: true, counterText: ''))),
                   if (dist) FilledButton.icon(onPressed: () => _send(false), icon: const Icon(Icons.add_circle_outline), label: Text(context.t('gami.distribute'))),
                   if (adj) OutlinedButton.icon(onPressed: () => _send(true), icon: const Icon(Icons.tune), label: Text(context.t('gami.adjust'))),
                 ]),
@@ -701,12 +726,12 @@ class _GamiPointsSectionState extends State<GamiPointsSection> {
             title: context.t('gami.ledger'),
             child: PagedTable<PointsTx>(
               rows: ledger,
-              searchText: (t) => '${names[t.studentId] ?? t.studentId} ${t.reason}',
+              searchText: (t) => '${names[t.studentId] ?? t.studentId} ${t.reason} ${t.reasonEn}',
               cols: [
                 TableCol(context.t('gami.date'), (t) => stamp(context, t.at), sort: (t) => t.at),
                 TableCol(context.t('gami.student'), (t) => names[t.studentId] ?? t.studentId, sort: (t) => names[t.studentId] ?? t.studentId),
                 TableCol(context.t('gami.amount'), (t) => (t.amount > 0 ? '+' : '') + n(t.amount), numeric: true, sort: (t) => t.amount, cell: (t) => Text((t.amount > 0 ? '+' : '') + n(t.amount), style: AppText.body.copyWith(fontWeight: FontWeight.w800, color: t.amount >= 0 ? AppColors.success : AppColors.danger))),
-                TableCol(context.t('gami.reason'), (t) => t.reason),
+                TableCol(context.t('gami.reason'), (t) => t.displayReason(context.isArabic)),
                 TableCol(context.t('gami.type'), (t) => context.t(t.kind.labelKey)),
                 TableCol(context.t('gami.balance'), (t) => '${n(t.before)} ${context.l10n.inlineArrow} ${n(t.after)}'),
                 TableCol(context.t('gami.by'), (t) => t.issuerId == 'system' ? context.t('gami.system') : t.issuerId),
@@ -716,8 +741,8 @@ class _GamiPointsSectionState extends State<GamiPointsSection> {
                       tooltip: context.t('gami.reverse'),
                       icon: const Icon(Icons.undo),
                       onPressed: () async {
-                        final why = await _askText(context, context.t('gami.reverseReason'));
-                        if (why != null && context.mounted) await _act(context, _repo.reverse(me, t.id, why), 'gami.done');
+                        final why = await _askTextPair(context, context.t('gami.reverseReason'));
+                        if (why != null && context.mounted) await _act(context, _repo.reverse(me, t.id, why.primary, reasonEn: why.translation), 'gami.done');
                       },
                     )
                   : const SizedBox.shrink(),

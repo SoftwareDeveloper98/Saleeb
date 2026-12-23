@@ -87,7 +87,7 @@ class _MyGroupsPageState extends State<MyGroupsPage> {
               row(Icons.layers_outlined, 'org.stage', p.displayStage),
               row(Icons.groups_2_outlined, 'org.group', p.displayGroup),
               if (p.servant != null) row(Icons.volunteer_activism_outlined, 'org.primaryServant', p.servant!),
-              if (p.assistants.isNotEmpty) row(Icons.support_agent, 'org.assistants', p.assistants.join('، ')),
+              if (p.assistants.isNotEmpty) row(Icons.support_agent, 'org.assistants', p.assistants.join(context.t('common.listSeparator'))),
               if (p.secretary != null) row(Icons.badge_outlined, 'org.secretary', p.secretary!),
             ],
           ),

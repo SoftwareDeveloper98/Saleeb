@@ -55,7 +55,7 @@ public interface IPointsService
 }
 
 
-public interface IPushSender { Task SendAsync(IEnumerable<DeviceToken> tokens, string title, string body, CancellationToken ct, string? link = null); }
+public interface IPushSender { Task SendAsync(IEnumerable<DeviceToken> tokens, string title, string body, CancellationToken ct, string? link = null, string? titleEn = null, string? bodyEn = null); }
 
 public sealed record FootballResultTeam(int ApiTeamId, string Name, bool? Winner);
 public sealed record FootballResultFixture(long ApiFixtureId, DateTime KickoffAtUtc, string Status, string LeagueCountry, FootballResultTeam Home, FootballResultTeam Away, int? HomeGoals, int? AwayGoals, int? HomePenaltyGoals, int? AwayPenaltyGoals);
@@ -67,5 +67,17 @@ public interface IFootballResultsProvider
     Task<FootballResultsSnapshot> GetFixturesForDateAsync(DateOnly date, CancellationToken ct);
 }
 
-public interface INotifier { Task SendAsync(Guid userId, string title, string body, string type, CancellationToken ct = default, string? link = null, string? titleEn = null, string? bodyEn = null, string? deduplicationKey = null); }
+public sealed record NotificationMessage(Guid UserId, string Title, string Body, string Type, string? Link = null, string? TitleEn = null, string? BodyEn = null, string? DeduplicationKey = null);
+
+public interface INotifier
+{
+    Task SendAsync(Guid userId, string title, string body, string type, CancellationToken ct = default, string? link = null, string? titleEn = null, string? bodyEn = null, string? deduplicationKey = null);
+
+    /// <summary>Persists a fan-out batch with chunked saves and shared push payloads. The default keeps existing implementations compatible.</summary>
+    async Task SendManyAsync(IEnumerable<NotificationMessage> messages, CancellationToken ct = default)
+    {
+        foreach (var message in messages)
+            await SendAsync(message.UserId, message.Title, message.Body, message.Type, ct, message.Link, message.TitleEn, message.BodyEn, message.DeduplicationKey);
+    }
+}
 

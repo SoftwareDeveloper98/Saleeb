@@ -1,4 +1,5 @@
 import 'package:equatable/equatable.dart';
+import 'package:saleeb_app/core/l10n/l10n.dart';
 import 'package:saleeb_app/core/people/person_info.dart';
 import 'package:saleeb_app/core/result/result.dart';
 import 'package:saleeb_app/features/auth/domain/entities/app_user.dart';
@@ -13,11 +14,17 @@ class ChatMessage extends Equatable {
     required this.readBy,
     required this.reactions,
     required this.mine,
+    this.textEn = '',
   });
 
   final String id;
   final PersonInfo sender;
   final String text;
+
+  /// Additive English copy; falls back to [text] when empty.
+  final String textEn;
+
+  String get displayText => localizedText(text, textEn);
   final String? media;
   final DateTime createdAt;
   final List<String> readBy;
@@ -41,11 +48,17 @@ class ChatConversation extends Equatable {
     required this.lastAt,
     required this.unread,
     this.other,
+    this.titleEn = '',
   });
 
   final String id;
   final bool isGroup;
   final String title;
+
+  /// Additive English copy; falls back to [title] when empty.
+  final String titleEn;
+
+  String get displayTitle => localizedText(title, titleEn);
   final List<PersonInfo> members;
   final String? lastMessage;
   final DateTime? lastAt;
@@ -79,6 +92,7 @@ abstract interface class ChatRepository {
     String conversationId,
     String text, {
     String? media,
+    String? textEn,
   });
 
   Future<Result<void>> react(AppUser viewer, String messageId, String? emoji);
@@ -97,8 +111,9 @@ abstract interface class ChatRepository {
   Future<Result<String>> createGroup(
     AppUser viewer,
     String title,
-    List<String> memberIds,
-  );
+    List<String> memberIds, {
+    String? titleEn,
+  });
 
   Future<Result<List<ChatMessage>>> search(AppUser viewer, String query);
 }

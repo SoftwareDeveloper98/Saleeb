@@ -64,6 +64,28 @@ services:
       Storage__PublicBaseUrl: ${PUBLIC_BASE_URL:?set PUBLIC_BASE_URL to the public HTTPS media base URL in .env}
       Deployment__AllowLocalPreview: "false"
       Deployment__ReplicaCount: ${REPLICA_COUNT:-1}
+      # Reverse proxies: loopback is trusted by default (host nginx/Caddy); the compose network lets the optional proxy service forward X-Forwarded-* for the real client IP. Align with REVERSE_PROXY_SUBNET if you change the subnet.
+      ReverseProxy__KnownNetworks__0: ${REVERSE_PROXY_SUBNET:-172.30.0.0/24}
+      ReverseProxy__ForwardLimit: ${REVERSE_PROXY_FORWARD_LIMIT:-1}
+      RecoveryDelivery__Provider: ${RECOVERY_PROVIDER:-none}
+      RecoveryDelivery__WebhookUrl: ${RECOVERY_WEBHOOK_URL:-}
+      RecoveryDelivery__WebhookToken: ${RECOVERY_WEBHOOK_TOKEN:-}
+      RecoveryDelivery__SmtpHost: ${RECOVERY_SMTP_HOST:-}
+      RecoveryDelivery__SmtpPort: ${RECOVERY_SMTP_PORT:-587}
+      RecoveryDelivery__SmtpUseSsl: ${RECOVERY_SMTP_USE_SSL:-true}
+      RecoveryDelivery__SmtpUsername: ${RECOVERY_SMTP_USERNAME:-}
+      RecoveryDelivery__SmtpPassword: ${RECOVERY_SMTP_PASSWORD:-}
+      RecoveryDelivery__FromAddress: ${RECOVERY_FROM_ADDRESS:-no-reply@saleeb.app}
+      RecoveryDelivery__FromName: ${RECOVERY_FROM_NAME:-Osrety}
+      RecoveryDelivery__MaxAttempts: ${RECOVERY_MAX_ATTEMPTS:-3}
+      RecoveryDelivery__CooldownSeconds: ${RECOVERY_COOLDOWN_SECONDS:-60}
+      PushOutbox__Enabled: ${PUSH_OUTBOX_ENABLED:-true}
+      PushOutbox__PollSeconds: ${PUSH_OUTBOX_POLL_SECONDS:-5}
+      PushOutbox__BatchSize: ${PUSH_OUTBOX_BATCH_SIZE:-200}
+      PushOutbox__MaxAttempts: ${PUSH_OUTBOX_MAX_ATTEMPTS:-5}
+      Firebase__ProjectId: ${FIREBASE_PROJECT_ID:-}
+      Firebase__ServiceAccountJson: ${FIREBASE_SERVICE_ACCOUNT_JSON:-}
+      SportsResults__ApiFootball__ApiKey: ${API_FOOTBALL_KEY:-}
       Seed__AdminName: ${ADMIN_NAME:-Administrator}
       Seed__AdminPhone: ${ADMIN_PHONE:?set ADMIN_PHONE in .env}
       Seed__AdminNationalId: ${ADMIN_NATIONAL_ID:?set ADMIN_NATIONAL_ID in .env (14 digits)}
@@ -92,3 +114,10 @@ volumes:
   sqldata:
   media:
   logs:
+
+networks:
+  default:
+    ipam:
+      config:
+        # Fixed subnet so the optional nginx proxy's X-Forwarded-* headers can be trusted without trusting all private ranges.
+        - subnet: ${REVERSE_PROXY_SUBNET:-172.30.0.0/24}

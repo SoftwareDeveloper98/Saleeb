@@ -1,7 +1,6 @@
-import 'dart:async';
-
 import 'package:equatable/equatable.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:saleeb_app/core/performance/lifecycle_timer.dart';
 import 'package:saleeb_app/features/attendance/domain/entities/attendance_entities.dart';
 import 'package:saleeb_app/features/attendance/domain/usecases/attendance_usecases.dart';
 
@@ -29,10 +28,11 @@ class StudentQrCubit extends Cubit<StudentQrState> {
 
   final String studentId;
   final GetStudentQr _getStudentQr;
-  Timer? _timer;
+  LifecyclePeriodicTimer? _timer;
 
   Future<void> load() async {
-    _timer?.cancel();
+    _timer?.dispose();
+    _timer = null;
     emit(const StudentQrState());
     final result = await _getStudentQr(studentId);
     if (isClosed) return;
@@ -47,7 +47,11 @@ class StudentQrCubit extends Cubit<StudentQrState> {
             secondsLeft: _remaining(qr),
           ),
         );
-        _timer = Timer.periodic(const Duration(seconds: 1), (_) => _tick());
+        _timer = LifecyclePeriodicTimer(
+          interval: const Duration(seconds: 1),
+          skipWhileBusy: true,
+          onTick: _tick,
+        );
       },
     );
   }
@@ -60,6 +64,8 @@ class StudentQrCubit extends Cubit<StudentQrState> {
     if (qr == null || isClosed) return;
     final left = _remaining(qr);
     if (left <= 0) {
+      _timer?.dispose();
+      _timer = null;
       load();
     } else {
       emit(
@@ -74,7 +80,8 @@ class StudentQrCubit extends Cubit<StudentQrState> {
 
   @override
   Future<void> close() {
-    _timer?.cancel();
+    _timer?.dispose();
+    _timer = null;
     return super.close();
   }
 }

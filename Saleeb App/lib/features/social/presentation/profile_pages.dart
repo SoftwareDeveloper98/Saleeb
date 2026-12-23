@@ -113,10 +113,10 @@ class _SocialProfilePageState extends State<SocialProfilePage> {
       isScrollControlled: true,
       backgroundColor: AppColors.ivory,
       showDragHandle: true,
-      builder: (_) => _EditProfileSheet(person: p.person, bio: p.bio),
+      builder: (_) => _EditProfileSheet(person: p.person, bio: p.bio, bioEn: p.bioEn),
     );
     if (res == null || !mounted) return;
-    await _act(() => _repo.updateProfile(me, bio: res.bio, avatar: res.avatar));
+    await _act(() => _repo.updateProfile(me, bio: res.bio, avatar: res.avatar, bioEn: res.bioEn));
   }
 
   Future<void> _unfriend(SocialProfile p) async {
@@ -211,7 +211,7 @@ class _SocialProfilePageState extends State<SocialProfilePage> {
             RoleChip(person: p.person),
           ],
         ),
-        if (p.bio.isNotEmpty) Padding(padding: const EdgeInsets.only(top: 4), child: Text(p.bio, style: AppText.body)),
+        if (p.displayBio.isNotEmpty) Padding(padding: const EdgeInsets.only(top: 4), child: Text(p.displayBio, style: AppText.body)),
         if (p.talents.isNotEmpty)
           Padding(
             padding: const EdgeInsets.only(top: 8),
@@ -459,24 +459,26 @@ class _CaptionDialogState extends State<_CaptionDialog> {
 }
 
 class _ProfileEdit {
-  const _ProfileEdit({this.bio, this.avatar});
+  const _ProfileEdit({this.bio, this.bioEn, this.avatar});
 
   final String? bio;
+  final String? bioEn;
   final String? avatar;
 }
 
 class _EditProfileSheet extends StatefulWidget {
-  const _EditProfileSheet({required this.person, required this.bio});
+  const _EditProfileSheet({required this.person, required this.bio, this.bioEn = ''});
 
   final PersonInfo person;
   final String bio;
+  final String bioEn;
 
   @override
   State<_EditProfileSheet> createState() => _EditProfileSheetState();
 }
 
 class _EditProfileSheetState extends State<_EditProfileSheet> {
-  late final _bio = TextEditingController(text: widget.bio);
+  late final _bio = TextEditingController(text: !AppLocales.isArabic && widget.bioEn.isNotEmpty ? widget.bioEn : widget.bio);
   String? _avatar;
 
   @override
@@ -544,7 +546,18 @@ class _EditProfileSheetState extends State<_EditProfileSheet> {
             const SizedBox(height: 8),
             PrimaryButton(
               label: context.t('common.save'),
-              onPressed: () => Navigator.pop(context, _ProfileEdit(bio: _bio.text, avatar: _avatar)),
+              onPressed: () {
+                final english = !context.isArabic;
+                final text = _bio.text;
+                Navigator.pop(
+                  context,
+                  _ProfileEdit(
+                    bio: english ? (widget.bio.isEmpty ? text : widget.bio) : text,
+                    bioEn: english ? text : null,
+                    avatar: _avatar,
+                  ),
+                );
+              },
             ),
           ],
         ),

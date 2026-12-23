@@ -1,5 +1,6 @@
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
+using Microsoft.AspNetCore.RateLimiting;
 using Saleeb.Api.Common;
 using Saleeb.Application.Features;
 
@@ -10,14 +11,14 @@ namespace Saleeb.Api.Features;
 public sealed class ProfileController : ControllerBase
 {
     private readonly ISocialProfileService _svc;
-    public ProfileController(ISocialProfileService svc) => _svc = svc;
+    private readonly IAccountDeletionService _deletion;
+    public ProfileController(ISocialProfileService svc, IAccountDeletionService deletion) { _svc = svc; _deletion = deletion; }
 
     /// <summary>My profile (name, bio, confession, talents, family/stage/group, friend count).</summary>
     [HttpGet("me/profile"), ProducesResponseType(typeof(MyProfileDto), 200)]
     public async Task<MyProfileDto> Me(CancellationToken ct) => await _svc.Me(ct);
 
     /// <summary>Staff edit account fields here. Students edit only their own bio and hobbies through the dedicated bio route.</summary>
-    [StudentAbility("self.edit_profile")]
     [HttpPut("me/profile"), ProducesResponseType(typeof(MyProfileDto), 200)]
     public async Task<MyProfileDto> UpdateMe(MyProfileWrite w, CancellationToken ct) => await _svc.UpdateMe(w, ct);
 
@@ -28,6 +29,10 @@ public sealed class ProfileController : ControllerBase
     /// <summary>A student submits a new profile picture for assigned-servant approval.</summary>
     [HttpPost("me/profile/avatar-request")]
     public async Task<IActionResult> RequestAvatar(AvatarRequestWrite w, CancellationToken ct) => (await _svc.RequestAvatar(w, ct)).ToActionResult();
+
+    /// <summary>Self-service account deletion. Requires the current password; revokes every session and de-identifies personal data. Returns 204.</summary>
+    [HttpPost("me/account-deletion"), EnableRateLimiting("write")]
+    public async Task<IActionResult> DeleteOwnAccount(DeleteAccountRequest w, CancellationToken ct) => (await _deletion.DeleteOwnAccount(w, ct)).ToActionResult();
 
     /// <summary>Profile pictures awaiting review for students in the caller's assigned scope.</summary>
     [HttpGet("profile/avatar-requests"), ProducesResponseType(typeof(List<PendingAvatarReviewDto>), 200)]

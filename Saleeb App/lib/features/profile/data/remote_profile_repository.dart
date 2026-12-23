@@ -46,6 +46,12 @@ class RemoteProfileRepository implements ProfileRepository {
       birthDate: DateTime.tryParse('${d['birthDate'] ?? ''}'),
       confessionFather: (d['confessionFather'] as String?)?.isEmpty ?? true ? null : d['confessionFather'] as String,
       talents: [for (final t in (d['talents'] as List? ?? const [])) '$t'],
+      bio: '${d['bio'] ?? ''}',
+      bioEn: '${d['bioEn'] ?? ''}',
+      gradeNameEn: '${d['stageNameEn'] ?? ''}',
+      classNameEn: '${d['groupNameEn'] ?? ''}',
+      familyNameEn: '${d['familyNameEn'] ?? ''}',
+      confessionFatherEn: '${d['confessionFatherEn'] ?? ''}',
     );
   }
 
@@ -67,6 +73,9 @@ class RemoteProfileRepository implements ProfileRepository {
         'fullName': update.fullName,
         if (update.birthDate != null) 'birthDate': update.birthDate!.toIso8601String(),
         if (update.confessionFather != null) 'confessionFather': update.confessionFather,
+        if (update.confessionFatherEn != null) 'confessionFatherEn': update.confessionFatherEn,
+        if (update.bio != null) 'bio': update.bio,
+        if (update.bioEn != null) 'bioEn': update.bioEn,
         if (update.talents.isNotEmpty) 'talents': update.talents,
       });
       return Result.ok(await _load());

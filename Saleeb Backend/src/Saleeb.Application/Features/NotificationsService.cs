@@ -23,7 +23,7 @@ public sealed class NotificationsService : ServiceBase, INotificationsService
 
     public async Task<PagedResult<NotificationDto>> List(PageQuery p, bool? unread, CancellationToken ct)
     {
-        var me = _a.UserId; var q = _db.Notifications.Where(n => n.UserId == me);
+        var me = _a.UserId; var q = _db.Notifications.AsNoTracking().Where(n => n.UserId == me);
         if (unread == true) q = q.Where(n => n.ReadAt == null);
         return await q.OrderByDescending(n => n.CreatedAt).ToPagedAsync(p, n => new NotificationDto(n.Id, n.Title, n.Body, n.Type, n.Link, n.ReadAt != null, n.CreatedAt, n.TitleEn, n.BodyEn), ct);
     }

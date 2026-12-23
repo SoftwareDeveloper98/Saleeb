@@ -1,7 +1,6 @@
-import 'dart:async';
-
 import 'package:equatable/equatable.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:saleeb_app/core/performance/lifecycle_timer.dart';
 import 'package:saleeb_app/features/user_qr/domain/entities/user_qr.dart';
 import 'package:saleeb_app/features/user_qr/domain/usecases/get_user_qr.dart';
 
@@ -29,10 +28,10 @@ class UserQrCubit extends Cubit<UserQrState> {
   UserQrCubit(this._getUserQr) : super(const UserQrState());
 
   final GetUserQr _getUserQr;
-  Timer? _timer;
+  LifecyclePeriodicTimer? _timer;
 
   Future<void> load() async {
-    _timer?.cancel();
+    _timer?.dispose();
     _timer = null;
     emit(const UserQrState());
     final result = await _getUserQr();
@@ -43,7 +42,11 @@ class UserQrCubit extends Cubit<UserQrState> {
         final left = qr.secondsLeft();
         emit(UserQrState(status: UserQrStatus.ready, qr: qr, secondsLeft: left));
         if (left > 0) {
-          _timer = Timer.periodic(const Duration(seconds: 1), (_) => _tick());
+          _timer = LifecyclePeriodicTimer(
+            interval: const Duration(seconds: 1),
+            skipWhileBusy: true,
+            onTick: _tick,
+          );
         }
       },
     );
@@ -54,7 +57,7 @@ class UserQrCubit extends Cubit<UserQrState> {
     if (qr == null || isClosed) return;
     final left = qr.secondsLeft();
     if (left <= 0) {
-      _timer?.cancel();
+      _timer?.dispose();
       _timer = null;
       load();
     } else {
@@ -66,7 +69,8 @@ class UserQrCubit extends Cubit<UserQrState> {
 
   @override
   Future<void> close() {
-    _timer?.cancel();
+    _timer?.dispose();
+    _timer = null;
     return super.close();
   }
 }

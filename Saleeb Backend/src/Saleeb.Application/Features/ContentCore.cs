@@ -1,5 +1,6 @@
 using System.Text.Json.Nodes;
 using Microsoft.EntityFrameworkCore;
+using Microsoft.Extensions.Caching.Memory;
 
 namespace Saleeb.Application.Features;
 
@@ -114,28 +115,46 @@ public static class CairoClock
 /// <summary>Shared reads/writes for the content features: approval policy, audit trail, review notes.</summary>
 public sealed class ContentStore
 {
-    private readonly IAppDbContext _db; private readonly IAccessService _a;
-    public ContentStore(IAppDbContext db, IAccessService a) { _db = db; _a = a; }
+    private static readonly TimeSpan CacheTtl = TimeSpan.FromMinutes(2);
+    private readonly IAppDbContext _db; private readonly IAccessService _a; private readonly IMemoryCache _cache;
+    public ContentStore(IAppDbContext db, IAccessService a, IMemoryCache cache) { _db = db; _a = a; _cache = cache; }
+
+    private static string CacheKey(Guid familyId, string key) => $"content:{familyId:N}:{key}";
+
+    /// <summary>Drops a cached content setting after a write outside <see cref="SetSettingAsync"/>.</summary>
+    public void Invalidate(Guid familyId, string key) => _cache.Remove(CacheKey(familyId, key));
+
+    private async Task<string?> RawAsync(Guid familyId, string key, CancellationToken ct)
+    {
+        var cacheKey = CacheKey(familyId, key);
+        if (_cache.TryGetValue<string>(cacheKey, out var cached)) return cached;
+        var row = await _db.ContentSettings.AsNoTracking().FirstOrDefaultAsync(c => c.FamilyId == familyId && c.Key == key, ct);
+        var raw = row?.Json ?? "";
+        _cache.Set(cacheKey, raw, CacheTtl);
+        return raw;
+    }
 
     public async Task<ApprovalPolicy> PolicyAsync(Guid familyId, CancellationToken ct)
     {
-        var row = await _db.ContentSettings.FirstOrDefaultAsync(c => c.FamilyId == familyId && c.Key == "policy", ct);
-        if (row == null) return new(false, Array.Empty<string>());
-        var o = JsonNode.Parse(row.Json) as JsonObject;
+        var raw = await RawAsync(familyId, "policy", ct);
+        if (string.IsNullOrWhiteSpace(raw)) return new(false, Array.Empty<string>());
+        var o = JsonNode.Parse(raw) as JsonObject;
         return new(o?["required"]?.GetValue<bool>() ?? false, (o?["chain"] as JsonArray)?.Select(x => x?.GetValue<string>() ?? "").Where(x => x != "").ToArray() ?? Array.Empty<string>());
     }
 
     public async Task<JsonObject> SettingAsync(Guid familyId, string key, CancellationToken ct)
     {
-        var row = await _db.ContentSettings.FirstOrDefaultAsync(c => c.FamilyId == familyId && c.Key == key, ct);
-        return row == null ? new JsonObject() : (JsonNode.Parse(row.Json) as JsonObject ?? new JsonObject());
+        var raw = await RawAsync(familyId, key, ct);
+        return string.IsNullOrWhiteSpace(raw) ? new JsonObject() : (JsonNode.Parse(raw) as JsonObject ?? new JsonObject());
     }
 
     public async Task SetSettingAsync(Guid familyId, string key, JsonObject value, CancellationToken ct)
     {
         var row = await _db.ContentSettings.FirstOrDefaultAsync(c => c.FamilyId == familyId && c.Key == key, ct);
         if (row == null) { row = new ContentSetting { FamilyId = familyId, Key = key, CreatedBy = _a.UserId }; _db.ContentSettings.Add(row); }
-        row.Json = value.ToJsonString(); row.UpdatedBy = _a.UserId; await _db.SaveChangesAsync(ct);
+        var json = value.ToJsonString();
+        row.Json = json; row.UpdatedBy = _a.UserId; await _db.SaveChangesAsync(ct);
+        _cache.Set(CacheKey(familyId, key), json, CacheTtl);
     }
 
     public Task LogAsync(string kind, string contentId, Guid familyId, string action, string? from = null, string? to = null, string detail = "")

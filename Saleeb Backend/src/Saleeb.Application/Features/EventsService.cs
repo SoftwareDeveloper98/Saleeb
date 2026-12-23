@@ -36,7 +36,7 @@ public sealed class EventsService : ServiceBase, IEventsService
         await _a.EnsureFamilyAsync(familyId, ct); var s = await _a.ScopeAsync(ct); var me = s.UserId; var now = _clock.UtcNow;
         var manage = !s.IsStudent && await _a.CanPermitAsync("events.edit", familyId, ct);
         if (!s.IsStudent) await _a.RequirePermissionAsync("events.view", familyId, ct);
-        var q = _db.Events.Where(e => e.FamilyId == familyId);
+        var q = _db.Events.AsNoTracking().Where(e => e.FamilyId == familyId);
         if (!manage) q = q.Where(e => e.Published && !e.Archived); else if (published.HasValue) q = q.Where(e => e.Published == published);
         if (upcoming == true) q = q.Where(e => (e.EndsAt ?? e.StartsAt) >= now); else if (upcoming == false) q = q.Where(e => (e.EndsAt ?? e.StartsAt) < now);
         if (!string.IsNullOrWhiteSpace(p.Q)) q = q.Where(e => EF.Functions.Like(e.Title, Text.Like(p.Q!), "\\") || (e.TitleEn != null && EF.Functions.Like(e.TitleEn, Text.Like(p.Q!), "\\")));
@@ -48,7 +48,7 @@ public sealed class EventsService : ServiceBase, IEventsService
     {
         await _a.EnsureFamilyAsync(familyId, ct); await _a.RequirePermissionAsync("events.create", familyId, ct);
         if (w.EndsAt.HasValue && w.EndsAt <= w.StartsAt) throw ApiException.Validation("endsAt", "End must be after start.");
-        var e = new FamilyEvent { FamilyId = familyId, Title = w.Title.Trim(), TitleEn = string.IsNullOrWhiteSpace(w.TitleEn) ? null : w.TitleEn.Trim(), Description = w.Description, DescriptionEn = w.DescriptionEn, Location = w.Location, LocationEn = w.LocationEn, Image = w.Image, StartsAt = w.StartsAt.ToUniversalTime(), EndsAt = w.EndsAt?.ToUniversalTime(), Capacity = w.Capacity, CreatedBy = _a.UserId };
+        var e = new FamilyEvent { FamilyId = familyId, Title = w.Title.Trim(), TitleEn = string.IsNullOrWhiteSpace(w.TitleEn) ? null : w.TitleEn.Trim(), Description = w.Description, DescriptionEn = w.DescriptionEn, Location = w.Location, LocationEn = w.LocationEn, Image = MediaReference.Validate(w.Image, "image"), StartsAt = w.StartsAt.ToUniversalTime(), EndsAt = w.EndsAt?.ToUniversalTime(), Capacity = w.Capacity, CreatedBy = _a.UserId };
         _db.Events.Add(e); Log(familyId, e.Id, "created", e.Title); await _db.SaveChangesAsync(ct);
         return Created("", new EventDto(e.Id, familyId, e.Title, e.Description, e.Location, e.Image, e.StartsAt, e.EndsAt, e.Capacity, e.Published, 0, false, e.Archived, 0, e.TitleEn, e.DescriptionEn, e.LocationEn));
     }
@@ -63,7 +63,7 @@ public sealed class EventsService : ServiceBase, IEventsService
         var e = await Load(familyId, id, ct);
         var reg = await _db.EventRegistrations.CountAsync(r => r.EventId == id, ct);
         if (w.Capacity.HasValue && w.Capacity < reg) throw ApiException.Conflict("Capacity is below the current registrations.", "capacity_too_low");
-        e.Title = w.Title.Trim(); e.Description = w.Description; e.Location = w.Location; e.Image = w.Image; e.StartsAt = w.StartsAt.ToUniversalTime(); e.EndsAt = w.EndsAt?.ToUniversalTime(); e.Capacity = w.Capacity; e.UpdatedBy = _a.UserId;
+        e.Title = w.Title.Trim(); e.Description = w.Description; e.Location = w.Location; e.Image = MediaReference.Validate(w.Image, "image"); e.StartsAt = w.StartsAt.ToUniversalTime(); e.EndsAt = w.EndsAt?.ToUniversalTime(); e.Capacity = w.Capacity; e.UpdatedBy = _a.UserId;
         if (w.TitleEn != null) e.TitleEn = string.IsNullOrWhiteSpace(w.TitleEn) ? null : w.TitleEn.Trim();
         if (w.DescriptionEn != null) e.DescriptionEn = w.DescriptionEn;
         if (w.LocationEn != null) e.LocationEn = w.LocationEn;
@@ -78,8 +78,8 @@ public sealed class EventsService : ServiceBase, IEventsService
         var e = await Load(familyId, id, ct); var was = e.Published; e.Published = op == "publish"; if (was != e.Published) Log(familyId, e.Id, e.Published ? "published" : "unpublished", e.Title); await _db.SaveChangesAsync(ct);
         if (e.Published && !was)
         {
-            var students = await _db.FamilyMembers.Where(m => m.FamilyId == familyId && m.RoleInFamily == Roles.Student).Select(m => m.UserId).Take(5000).ToListAsync(ct);
-            foreach (var u in students) await _n.SendAsync(u, "فعالية جديدة", e.Title, "event", ct, $"/events/{e.Id}", "New event", e.TitleEn ?? e.Title);
+            var students = await _db.FamilyMembers.Where(m => m.FamilyId == familyId && m.RoleInFamily == Roles.Student && _db.Users.Any(u => u.Id == m.UserId && u.Status == "active")).Select(m => m.UserId).Take(5000).ToListAsync(ct);
+            await _n.SendManyAsync(students.Select(u => new NotificationMessage(u, "فعالية جديدة", e.Title, "event", $"/events/{e.Id}", "New event", e.TitleEn ?? e.Title)), ct);
         }
         return NoContent();
     }
@@ -176,7 +176,7 @@ public sealed class EventsService : ServiceBase, IEventsService
         if (string.IsNullOrWhiteSpace(message)) throw ApiException.Validation("message", "The message is empty.");
         var ids = await _a.StudentIdsInScopeAsync(familyId, ct);
         var users = await _db.EventRegistrations.Where(r => r.EventId == id && ids.Contains(r.UserId)).Select(r => r.UserId).ToListAsync(ct);
-        foreach (var u in users) await _n.SendAsync(u, e.Title, message.Trim(), "event", ct, $"/events/{id}", e.TitleEn ?? e.Title, message.Trim());
+        await _n.SendManyAsync(users.Select(u => new NotificationMessage(u, e.Title, message.Trim(), "event", $"/events/{id}", e.TitleEn ?? e.Title, message.Trim())), ct);
         Log(familyId, id, "announced", message.Trim()); await _db.SaveChangesAsync(ct);
         return new AnnounceResult(users.Count);
     }
@@ -185,7 +185,7 @@ public sealed class EventsService : ServiceBase, IEventsService
     {
         await _a.EnsureFamilyAsync(familyId, ct); await _a.RequirePermissionAsync("events.edit", familyId, ct); await Load(familyId, id, ct);
         var key = id.ToString();
-        var rows = await _db.ContentAudits.Where(l => l.Kind == "event" && l.FamilyId == familyId && l.ContentId == key).OrderByDescending(l => l.CreatedAt).Take(500).ToListAsync(ct);
+        var rows = await _db.ContentAudits.AsNoTracking().Where(l => l.Kind == "event" && l.FamilyId == familyId && l.ContentId == key).OrderByDescending(l => l.CreatedAt).Take(500).ToListAsync(ct);
         var actors = rows.Select(l => l.ActorId).Distinct().ToList();
         var names = await _db.Users.Where(u => actors.Contains(u.Id)).ToDictionaryAsync(u => u.Id, u => u.DisplayName ?? u.FullName, ct);
         return rows.Select(l => new EventLogDto(l.CreatedAt, names.GetValueOrDefault(l.ActorId, ""), l.Action, l.Detail)).ToList();

@@ -1,6 +1,7 @@
 import 'dart:async';
 
 import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:saleeb_app/core/performance/lifecycle_timer.dart';
 import 'package:saleeb_app/core/result/result.dart';
 import 'package:saleeb_app/features/auth/domain/entities/app_user.dart';
 import 'package:saleeb_app/features/hot_campaigns/domain/hot_campaign_models.dart';
@@ -29,7 +30,7 @@ class HotCampaignCubit extends Cubit<HotCampaignState> {
   final HotCampaignRepository _repo;
   final AppUser _user;
   Timer? _wake;
-  Timer? _safety;
+  LifecyclePeriodicTimer? _safety;
   final _impressed = <String>{};
 
   static const safetyRefresh = Duration(seconds: 90);
@@ -41,8 +42,13 @@ class HotCampaignCubit extends Cubit<HotCampaignState> {
 
   Future<void> start() async {
     await refresh();
-    _safety?.cancel();
-    _safety = Timer.periodic(safetyRefresh, (_) => refresh());
+    _safety?.dispose();
+    _safety = LifecyclePeriodicTimer(
+      interval: safetyRefresh,
+      skipWhileBusy: true,
+      tickOnResume: false,
+      onTick: refresh,
+    );
   }
 
   Future<void> refresh() async {
@@ -84,7 +90,7 @@ class HotCampaignCubit extends Cubit<HotCampaignState> {
   Future<void> close() {
     _repo.changes.removeListener(_onChanged);
     _wake?.cancel();
-    _safety?.cancel();
+    _safety?.dispose();
     return super.close();
   }
 }

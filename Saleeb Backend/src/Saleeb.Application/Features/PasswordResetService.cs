@@ -47,12 +47,13 @@ public sealed class PasswordResetService : ServiceBase, IPasswordResetService
     public async Task SubmitAsync(ResetSubmit r, CancellationToken ct)
     {
         var id = (r.Identifier ?? "").Trim(); if (id.Length is 0 or > 100) return; // always the same answer: no account enumeration
-        var u = await _db.Users.FirstOrDefaultAsync(x => (x.Username == id || x.LegacyCode == id || x.Phone == id) && x.Status == "active", ct);
+        var u = await _db.Users.FirstOrDefaultAsync(x => (x.NationalId == id || x.Username == id || x.LegacyCode == id || x.Phone == id) && x.Status == "active", ct);
         if (u == null || u.Role == Roles.Admin) return;                       // admins recover independently
         if (r.StudentMode && u.Role != Roles.Student) return;                 // the student form only serves students
         if (await _db.PasswordResetRequests.AnyAsync(x => x.TargetUserId == u.Id && Open.Contains(x.Status) && x.ExpiresAt > Now, ct)) return;
         var fam = await _db.FamilyMembers.Where(m => m.UserId == u.Id).Select(m => (Guid?)m.FamilyId).FirstOrDefaultAsync(ct);
-        var req = new PasswordResetRequest { TargetUserId = u.Id, FamilyId = fam, IdentifierType = id == u.Phone ? "phone" : id == u.LegacyCode ? "studentId" : "username", ExpiresAt = Now + Lifetime };
+        var identifierType = id == u.NationalId ? "nationalId" : id == u.Phone ? "phone" : id == u.LegacyCode ? "studentId" : "username";
+        var req = new PasswordResetRequest { TargetUserId = u.Id, FamilyId = fam, IdentifierType = identifierType, ExpiresAt = Now + Lifetime };
         _db.PasswordResetRequests.Add(req);
         _db.PasswordResetEvents.Add(new PasswordResetEvent { RequestId = req.Id, ActorId = null, Action = "submitted", At = Now });
         await _db.SaveChangesAsync(ct);
@@ -106,9 +107,10 @@ public sealed class PasswordResetService : ServiceBase, IPasswordResetService
     // ------------------------------------------------------------ reading
     private async Task<JsonObject> ToJson(PasswordResetRequest r, User t, List<List<Guid>> tiers, bool full, CancellationToken ct)
     {
-        var famName = r.FamilyId == null ? "" : await _db.Families.Where(f => f.Id == r.FamilyId).Select(f => f.Name).FirstOrDefaultAsync(ct) ?? "";
+        var famInfo = r.FamilyId == null ? null : await _db.Families.Where(f => f.Id == r.FamilyId).Select(f => new { f.Name, f.NameEn }).FirstOrDefaultAsync(ct);
+        var famName = famInfo?.Name ?? "";
         var now = Now;
-        var g = await (from a in _db.GroupAssignments where a.UserId == t.Id && (a.To == null || a.To > now) join gr in _db.Groups on a.GroupId equals gr.Id join st in _db.Stages on gr.StageId equals st.Id select new { Group = gr.Name, Stage = st.Name }).FirstOrDefaultAsync(ct);
+        var g = await (from a in _db.GroupAssignments where a.UserId == t.Id && (a.To == null || a.To > now) join gr in _db.Groups on a.GroupId equals gr.Id join st in _db.Stages on gr.StageId equals st.Id select new { Group = gr.Name, GroupEn = gr.NameEn, Stage = st.Name, StageEn = st.NameEn }).FirstOrDefaultAsync(ct);
         var ids = tiers.SelectMany(x => x).Concat(r.ProcessedBy == null ? Array.Empty<Guid>() : new[] { r.ProcessedBy.Value }).Distinct().ToList();
         var names = await _db.Users.Where(u => ids.Contains(u.Id)).Select(u => new { u.Id, N = u.DisplayName ?? u.FullName }).ToDictionaryAsync(u => u.Id, u => u.N, ct);
         string N(Guid i) => names.TryGetValue(i, out var n) ? n : "";
@@ -116,6 +118,7 @@ public sealed class PasswordResetService : ServiceBase, IPasswordResetService
         {
             ["id"] = r.Id.ToString(), ["targetUserId"] = t.Id.ToString(), ["targetName"] = t.DisplayName ?? t.FullName, ["targetAccountId"] = t.LegacyCode ?? t.Username ?? t.Phone ?? "", ["targetRole"] = t.Role,
             ["status"] = r.Status, ["requestedAt"] = r.CreatedAt.ToString("o"), ["identifierType"] = r.IdentifierType, ["familyName"] = famName, ["stageName"] = g?.Stage ?? "", ["groupName"] = g?.Group ?? "",
+            ["familyNameEn"] = famInfo?.NameEn ?? "", ["stageNameEn"] = g?.StageEn ?? "", ["groupNameEn"] = g?.GroupEn ?? "",
             ["managerNames"] = new JsonArray((tiers.FirstOrDefault() ?? new()).Select(i => (JsonNode?)N(i)).ToArray()), ["handlerNames"] = new JsonArray(tiers.SelectMany(x => x).Select(i => (JsonNode?)N(i)).ToArray()),
             ["processedAt"] = r.ProcessedAt?.ToString("o"), ["processedByName"] = r.ProcessedBy == null ? null : N(r.ProcessedBy.Value), ["resolution"] = r.Resolution, ["canProcess"] = Open.Contains(r.Status), ["expiresAt"] = r.ExpiresAt.ToString("o"),
         };

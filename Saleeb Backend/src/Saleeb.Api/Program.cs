@@ -44,7 +44,15 @@ builder.Services.AddInfrastructure(cfg);
 builder.Services.AddApplication();
 builder.Services.AddSingleton(new Saleeb.Application.Features.RecoveryOptions(
     cfg.GetValue("Seed:DemoData", false) || builder.Environment.IsDevelopment(),
+    builder.Environment.IsDevelopment() || builder.Environment.IsEnvironment("Testing"),
     builder.Environment.IsDevelopment() || builder.Environment.IsEnvironment("Testing")));
+builder.Services.AddSingleton(cfg.GetSection("RecoveryDelivery").Get<Saleeb.Application.Services.RecoveryDeliveryOptions>()
+    ?? new Saleeb.Application.Services.RecoveryDeliveryOptions());
+builder.Services.AddSingleton(cfg.GetSection("PushOutbox").Get<Saleeb.Application.Services.PushOutboxOptions>()
+    ?? new Saleeb.Application.Services.PushOutboxOptions());
+builder.Services.AddSingleton(new Saleeb.Application.Features.LegalOptions(
+    cfg.GetValue("Legal:RequireConsent", false) || builder.Environment.IsProduction(),
+    cfg["Legal:Version"] ?? Saleeb.Application.Features.LegalDocuments.CurrentVersion));
 
 // ---------------------------------------------------------------- auth
 var jwt = cfg.GetSection("Jwt").Get<JwtOptions>() ?? new JwtOptions();
@@ -91,6 +99,7 @@ builder.Services.AddHttpContextAccessor();
 builder.Services.AddHostedService<Saleeb.Api.Features.HotNotificationWorker>();
 builder.Services.AddHostedService<Saleeb.Api.Features.BirthdayNotificationsWorker>();
 builder.Services.AddHostedService<Saleeb.Api.Features.FootballResultsWorker>();
+builder.Services.AddHostedService<Saleeb.Api.Features.PushOutboxWorker>();
 builder.Services.AddScoped<ICurrentUser, HttpCurrentUser>();
 
 // ---------------------------------------------------------------- MVC / JSON (camelCase, enums as camelCase strings, ISO-8601 UTC dates)
@@ -124,8 +133,15 @@ builder.Services.AddRateLimiter(o =>
         await ProblemResponse.WriteAsync(ctx.HttpContext, StatusCodes.Status429TooManyRequests, "rate_limited", "Too many requests. Please try again later.",
             configureHeaders: r => r.Headers["Retry-After"] = retryAfter.ToString(CultureInfo.InvariantCulture));
     };
-    o.AddPolicy("auth", ctx => RateLimitPartition.GetFixedWindowLimiter(ctx.Connection.RemoteIpAddress?.ToString() ?? "unknown", _ => new FixedWindowRateLimiterOptions { PermitLimit = cfg.GetValue("RateLimit:AuthPerMinute", 20), Window = TimeSpan.FromMinutes(1) }));
-    o.AddPolicy("write", ctx => RateLimitPartition.GetFixedWindowLimiter(ctx.User.Identity?.Name ?? ctx.Connection.RemoteIpAddress?.ToString() ?? "unknown", _ => new FixedWindowRateLimiterOptions { PermitLimit = cfg.GetValue("RateLimit:WritePerMinute", 120), Window = TimeSpan.FromMinutes(1) }));
+    o.AddPolicy("auth", ctx => RateLimitPartition.GetFixedWindowLimiter("ip:" + (ctx.Connection.RemoteIpAddress?.ToString() ?? "unknown"), _ => new FixedWindowRateLimiterOptions { PermitLimit = cfg.GetValue("RateLimit:AuthPerMinute", 20), Window = TimeSpan.FromMinutes(1) }));
+    o.AddPolicy("write", ctx =>
+    {
+        // Authenticated writes are limited per account so several members behind one church/NAT IP
+        // do not exhaust each other's budget; anonymous traffic still partitions by client IP.
+        var sub = ctx.User.FindFirst("sub")?.Value;
+        var key = !string.IsNullOrEmpty(sub) ? "user:" + sub : "ip:" + (ctx.Connection.RemoteIpAddress?.ToString() ?? "unknown");
+        return RateLimitPartition.GetFixedWindowLimiter(key, _ => new FixedWindowRateLimiterOptions { PermitLimit = cfg.GetValue("RateLimit:WritePerMinute", 120), Window = TimeSpan.FromMinutes(1) });
+    });
 });
 
 // ---------------------------------------------------------------- Swagger
@@ -156,7 +172,18 @@ builder.Services.AddResponseCompression(o =>
 });
 builder.Services.Configure<BrotliCompressionProviderOptions>(o => o.Level = CompressionLevel.Fastest);
 builder.Services.Configure<GzipCompressionProviderOptions>(o => o.Level = CompressionLevel.Fastest);
-builder.Services.Configure<ForwardedHeadersOptions>(o => { o.ForwardedHeaders = ForwardedHeaders.XForwardedFor | ForwardedHeaders.XForwardedProto; o.KnownIPNetworks.Clear(); o.KnownProxies.Clear(); });
+// Only configured reverse proxies/networks (plus loopback) may supply X-Forwarded-*; trusting arbitrary
+// headers would let clients spoof IPs and bypass IP-based rate limits or HTTPS assumptions.
+var reverseProxy = cfg.GetSection("ReverseProxy");
+builder.Services.Configure<ForwardedHeadersOptions>(o =>
+{
+    o.ForwardedHeaders = ForwardedHeaders.XForwardedFor | ForwardedHeaders.XForwardedProto;
+    o.ForwardLimit = Math.Clamp(reverseProxy.GetValue("ForwardLimit", 1), 1, 5);
+    foreach (var raw in reverseProxy.GetSection("KnownProxies").Get<string[]>() ?? Array.Empty<string>())
+        if (System.Net.IPAddress.TryParse(raw.Trim(), out var ip)) o.KnownProxies.Add(ip);
+    foreach (var raw in reverseProxy.GetSection("KnownNetworks").Get<string[]>() ?? Array.Empty<string>())
+        if (TryParseCidr(raw.Trim(), out var net)) o.KnownIPNetworks.Add(net);
+});
 
 var app = builder.Build();
 
@@ -174,7 +201,6 @@ app.UseWhen(ctx => !ctx.Request.Path.StartsWithSegments("/health") &&
 app.UseMiddleware<ExceptionMiddleware>();
 app.UseResponseCompression();
 app.UseCors();
-app.UseRateLimiter();
 
 // Public, versioned football-club images are shipped with the API (not with Flutter).
 // StaticFileMiddleware supplies conditional requests/ETags; the one-day freshness window
@@ -213,9 +239,21 @@ catch (Exception ex) when (ex is IOException or UnauthorizedAccessException or A
     app.Logger.LogError(ex, "Storage path {StoragePath} is not usable; /media is disabled and /health/ready will report unhealthy.", storage.Path);
 }
 if (storageRoot != null)
-    app.UseStaticFiles(new StaticFileOptions { FileProvider = new PhysicalFileProvider(storageRoot), RequestPath = "/media", OnPrepareResponse = c => c.Context.Response.Headers["Cache-Control"] = "public,max-age=86400" });
+    app.UseStaticFiles(new StaticFileOptions
+    {
+        FileProvider = new PhysicalFileProvider(storageRoot),
+        RequestPath = "/media",
+        OnPrepareResponse = c =>
+        {
+            c.Context.Response.Headers["Cache-Control"] = "public,max-age=86400";
+            c.Context.Response.Headers["X-Content-Type-Options"] = "nosniff";
+        },
+    });
 
 app.UseAuthentication();
+// Rate limiting runs after authentication so the `write` policy can partition by authenticated
+// account, and before authorization so anonymous requests are throttled too.
+app.UseRateLimiter();
 app.UseAuthorization();
 
 if (cfg.GetValue("Swagger:Enabled", true))
@@ -232,5 +270,21 @@ app.MapGet("/", () => Results.Redirect("/swagger")).ExcludeFromDescription();
 await app.Services.InitializeDatabaseAsync(cfg, app.Logger);
 
 app.Run();
+
+// Accepts both a bare address and CIDR notation for trusted reverse-proxy networks.
+static bool TryParseCidr(string raw, out System.Net.IPNetwork network)
+{
+    network = default;
+    if (string.IsNullOrWhiteSpace(raw)) return false;
+    var slash = raw.IndexOf('/');
+    var addressPart = slash < 0 ? raw : raw[..slash];
+    if (!System.Net.IPAddress.TryParse(addressPart, out var addr)) return false;
+    var maxPrefix = addr.AddressFamily == System.Net.Sockets.AddressFamily.InterNetworkV6 ? 128 : 32;
+    var prefix = maxPrefix;
+    if (slash == raw.Length - 1) return false;
+    if (slash >= 0 && (!int.TryParse(raw[(slash + 1)..], out prefix) || prefix < 0 || prefix > maxPrefix)) return false;
+    network = new System.Net.IPNetwork(addr, prefix);
+    return true;
+}
 
 public partial class Program { }

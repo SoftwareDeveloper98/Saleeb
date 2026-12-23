@@ -22,7 +22,12 @@ public sealed record RegisterRequest(
     [Required] bool? OutsideArea,
     [RegularExpression(@"^\+?[0-9]{8,15}$", ErrorMessage = "Phone must be 8-15 digits.")] string? WhatsAppPhone = null,
     [StringLength(500)] string? RegistrationNotes = null,
-    Guid? GroupId = null);
+    Guid? GroupId = null,
+    [StringLength(32)] string? AcceptedLegalVersion = null,
+    [RegularExpression(@"^\d{4}-\d{2}-\d{2}$", ErrorMessage = "Birth date must use yyyy-MM-dd.")] string? BirthDate = null,
+    [StringLength(200)] string? GuardianName = null,
+    [RegularExpression(@"^\+?[0-9]{8,15}$", ErrorMessage = "Guardian phone must be 8-15 digits.")] string? GuardianPhone = null,
+    bool? GuardianConsent = null);
 
 public sealed record RegistrationSubmittedDto(Guid Id, string FullName, string NationalId, string Status);
 public sealed record GroupOption(Guid Id, string Name, string? NameEn = null);
@@ -44,8 +49,13 @@ public sealed record RecoveryConfirmRequest([Required, StringLength(256, Minimum
 /// <summary>Recovery code envelope. `code` is null in production (the code is only delivered out-of-band / in demo builds) and "123456" in demo/testing.</summary>
 public sealed record RecoveryCodeDto(string? Code);
 
-/// <summary>Runtime recovery switches; legacy identifiers may locate an account for recovery in Development/Testing only, never for login.</summary>
-public sealed record RecoveryOptions(bool DemoMode, bool AllowLegacyIdentifiers = false);
+/// <summary>
+/// Runtime compatibility switches. <c>AllowLegacyIdentifiers</c> lets password recovery locate an account by
+/// phone/email/username in Development/Testing only (never for login). <c>AllowLegacyRegistration</c> keeps the
+/// pre-approval direct-activation registration response (201 + session) for older clients that omit
+/// <c>groupId</c> in Development/Testing only; production always requires a class and returns a pending receipt.
+/// </summary>
+public sealed record RecoveryOptions(bool DemoMode, bool AllowLegacyIdentifiers = false, bool AllowLegacyRegistration = false);
 
 /// <summary>Universal personal QR code for any signed-in account (role-independent).</summary>
 public sealed record UserQrDto(Guid UserId, string Role, string FullName, string? NationalId, string Payload, DateTime IssuedAt, DateTime ExpiresAt);

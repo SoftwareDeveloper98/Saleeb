@@ -3,6 +3,7 @@ using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.Extensions.DependencyInjection;
 using Saleeb.Application.Features;
+using Saleeb.Application.Services;
 
 namespace Saleeb.Api.Features;
 
@@ -43,8 +44,16 @@ public sealed class HotNotificationWorker : BackgroundService
         using var timer = new PeriodicTimer(TimeSpan.FromSeconds(30));
         while (await timer.WaitForNextTickAsync(stop))
         {
-            try { using var scope = _scopes.CreateScope(); await scope.ServiceProvider.GetRequiredService<HotNotificationDispatcher>().DispatchDueAsync(stop); }
-            catch (OperationCanceledException) { }
+            try
+            {
+                using var scope = _scopes.CreateScope();
+                var lease = scope.ServiceProvider.GetRequiredService<WorkerLeaseStore>();
+                var owner = await lease.TryAcquireAsync("worker:hot-notifications", TimeSpan.FromSeconds(25), stop);
+                if (owner is null) continue;
+                try { await scope.ServiceProvider.GetRequiredService<HotNotificationDispatcher>().DispatchDueAsync(stop); }
+                finally { await lease.ReleaseAsync("worker:hot-notifications", owner, CancellationToken.None); }
+            }
+            catch (OperationCanceledException) when (stop.IsCancellationRequested) { break; }
             catch (Exception ex) { _log.LogError(ex, "Hot campaign notification dispatch failed"); }
         }
     }

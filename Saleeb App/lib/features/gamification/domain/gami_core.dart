@@ -862,6 +862,7 @@ class PointsTx {
     required this.studentId,
     required this.amount,
     required this.reason,
+    this.reasonEn = '',
     this.kind = PointsKind.manual,
     this.challengeId = '',
     this.competitionId = '',
@@ -880,7 +881,12 @@ class PointsTx {
   final String studentId;
   final int amount;
   final String reason;
+  final String reasonEn;
   final PointsKind kind;
+
+  /// Locale-aware reason with fallback to the other language.
+  String displayReason(bool ar) =>
+      (ar ? reason : reasonEn).isNotEmpty ? (ar ? reason : reasonEn) : (ar ? reasonEn : reason);
   final String challengeId;
   final String competitionId;
   final String submissionId;
@@ -906,6 +912,7 @@ class PointsTx {
     'studentId': studentId,
     'amount': amount,
     'reason': reason,
+    'reasonEn': reasonEn,
     'kind': kind.name,
     'challengeId': challengeId,
     'competitionId': competitionId,
@@ -925,6 +932,7 @@ class PointsTx {
     studentId: _s(j, 'studentId'),
     amount: _i(j, 'amount'),
     reason: _s(j, 'reason'),
+    reasonEn: _s(j, 'reasonEn'),
     kind: PointsKind.parse(j['kind']),
     challengeId: _s(j, 'challengeId'),
     competitionId: _s(j, 'competitionId'),

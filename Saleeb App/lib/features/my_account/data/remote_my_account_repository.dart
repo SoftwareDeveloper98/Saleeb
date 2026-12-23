@@ -1,5 +1,7 @@
 import 'package:dio/dio.dart';
 import 'package:saleeb_app/core/error/failures.dart';
+import 'package:saleeb_app/core/l10n/l10n.dart';
+import 'package:saleeb_app/core/media/media_upload.dart';
 import 'package:saleeb_app/core/network/api_error.dart';
 import 'package:saleeb_app/core/result/result.dart';
 import 'package:saleeb_app/features/auth/domain/entities/app_user.dart';
@@ -29,7 +31,10 @@ class RemoteMyAccountRepository implements MyAccountRepository {
   ProfileLayout _layout(String familyId, Map<String, dynamic> dto, LayoutStatus status) {
     final j = (dto['layout'] as Map?)?.cast<String, dynamic>() ?? const {};
     if (j.isEmpty) return ProfileLayout.defaults(familyId).copyWith(status: status);
-    return ProfileLayout.fromJson({...j, 'familyId': familyId, 'status': status.name});
+    return ProfileLayout.fromJson(
+      {...j, 'familyId': familyId, 'status': status.name},
+      mergeCatalog: false,
+    );
   }
 
   Future<ProfileLayout> _published(String familyId) async => _layout(familyId, (await _dio.get<Map<String, dynamic>>('families/$familyId/profile-layout')).data!, LayoutStatus.published);
@@ -51,6 +56,12 @@ class RemoteMyAccountRepository implements MyAccountRepository {
           groupName: '${d['groupName'] ?? ''}',
           confessionFather: '${d['confessionFather'] ?? ''}',
           confessionChurch: '${d['confessionChurch'] ?? ''}',
+          bioEn: '${d['bioEn'] ?? ''}',
+          familyNameEn: '${d['familyNameEn'] ?? ''}',
+          stageNameEn: '${d['stageNameEn'] ?? ''}',
+          groupNameEn: '${d['groupNameEn'] ?? ''}',
+          confessionFatherEn: '${d['confessionFatherEn'] ?? ''}',
+          confessionChurchEn: '${d['confessionChurchEn'] ?? ''}',
           talents: [for (final t in (d['talents'] as List? ?? const [])) '$t'],
           friendCount: (d['friendCount'] as num).toInt(),
           layout: await _published(fam),
@@ -59,7 +70,6 @@ class RemoteMyAccountRepository implements MyAccountRepository {
 
   @override
   Future<Result<MyAccountView>> updateProfile(AppUser viewer, Map<String, Object?> changes) async {
-    if (viewer.isStudent) return const Result.err(ValidationFailure('acct.err.protected'));
     if (changes.isEmpty) return const Result.err(ValidationFailure('acct.err.nothing'));
     for (final k in changes.keys) {
       if (AccountField.protectedKeys.contains(k) || !AccountField.all.contains(k)) return const Result.err(ValidationFailure('acct.err.protected'));
@@ -70,8 +80,11 @@ class RemoteMyAccountRepository implements MyAccountRepository {
       if (changes.containsKey(AccountField.birthDate)) 'birthDate': changes[AccountField.birthDate] is DateTime ? (changes[AccountField.birthDate] as DateTime).toIso8601String() : changes[AccountField.birthDate],
       if (changes.containsKey(AccountField.confessionFather)) 'confessionFather': changes[AccountField.confessionFather],
       if (changes.containsKey(AccountField.confessionChurch)) 'confessionChurch': changes[AccountField.confessionChurch],
+      if (changes.containsKey(AccountField.bioEn)) 'bioEn': changes[AccountField.bioEn],
+      if (changes.containsKey(AccountField.confessionFatherEn)) 'confessionFatherEn': changes[AccountField.confessionFatherEn],
+      if (changes.containsKey(AccountField.confessionChurchEn)) 'confessionChurchEn': changes[AccountField.confessionChurchEn],
       if (changes.containsKey(AccountField.talents)) 'talents': changes[AccountField.talents],
-      if (changes.containsKey(AccountField.picture)) 'avatar': changes[AccountField.picture] ?? '',
+      if (changes.containsKey(AccountField.picture)) 'avatar': await resolveMediaUrl(_dio, (changes[AccountField.picture] as String?) ?? '', familyId: viewer.familyId),
     };
     final r = await _run(() async {
       await _dio.put<void>('me/profile', data: body);
@@ -84,7 +97,7 @@ class RemoteMyAccountRepository implements MyAccountRepository {
   Future<List<({String id, String name})>> managedFamilies(AppUser actor) async {
     try {
       final d = (await _dio.get<Map<String, dynamic>>('families', queryParameters: {'pageSize': 100})).data!;
-      return [for (final f in (d['items'] as List)) (id: '${(f as Map)['id']}', name: '${f['name']}')];
+      return [for (final f in (d['items'] as List)) (id: '${(f as Map)['id']}', name: localizedText('${f['name']}', '${f['nameEn'] ?? ''}'))];
     } on Object {
       return const [];
     }

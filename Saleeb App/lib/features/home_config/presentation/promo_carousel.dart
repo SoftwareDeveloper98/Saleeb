@@ -4,6 +4,7 @@ import 'package:flutter/material.dart';
 import 'package:saleeb_app/app/injection_container.dart';
 import 'package:saleeb_app/core/constants/app_colors.dart';
 import 'package:saleeb_app/core/l10n/l10n.dart';
+import 'package:saleeb_app/core/performance/lifecycle_timer.dart';
 import 'package:saleeb_app/core/theme/app_text_theme.dart';
 import 'package:saleeb_app/core/widgets/app_image.dart';
 import 'package:saleeb_app/core/widgets/directional_icon.dart';
@@ -34,7 +35,7 @@ class _PromoCarouselState extends State<PromoCarousel> {
   PageController? _ctl;
   double _fraction = 0;
   int _i = 0;
-  Timer? _timer;
+  LifecyclePeriodicTimer? _timer;
   bool _touching = false;
   Map<String, Color> _tints = const {};
 
@@ -65,18 +66,24 @@ class _PromoCarouselState extends State<PromoCarousel> {
 
   @override
   void dispose() {
-    _timer?.cancel();
+    _timer?.dispose();
+    _timer = null;
     _ctl?.dispose();
     super.dispose();
   }
 
   void _restart() {
-    _timer?.cancel();
-    if (!widget.autoSlide || widget.items.length < 2 || MediaQuery.disableAnimationsOf(context)) return;
-    _timer = Timer.periodic(widget.interval, (_) {
-      if (_touching || !mounted || _ctl == null || !_ctl!.hasClients) return;
-      _go(nextBannerIndex(_i, widget.items.length));
-    });
+    _timer?.dispose();
+    _timer = null;
+    if (!mounted || !widget.autoSlide || widget.items.length < 2 || MediaQuery.disableAnimationsOf(context)) return;
+    _timer = LifecyclePeriodicTimer(
+      interval: widget.interval,
+      tickOnResume: false,
+      onTick: () {
+        if (_touching || !mounted || _ctl == null || !_ctl!.hasClients) return;
+        _go(nextBannerIndex(_i, widget.items.length));
+      },
+    );
   }
 
   void _go(int to) {

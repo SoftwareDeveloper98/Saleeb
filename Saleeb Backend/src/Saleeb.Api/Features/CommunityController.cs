@@ -77,7 +77,7 @@ public sealed class CommunityController : ControllerBase
     // ---- reports
     /// <summary>Reports a post (any family member). One open report per user per post.</summary>
     [HttpPost("posts/{id:guid}/report"), ProducesResponseType(typeof(MessageDto), 201)]
-    public async Task<IActionResult> Report(Guid familyId, Guid id, ReportWrite w, CancellationToken ct) => (await _mod.Report(familyId, "post", id, w.Reason, null, ct)).ToActionResult();
+    public async Task<IActionResult> Report(Guid familyId, Guid id, ReportWrite w, CancellationToken ct) => (await _mod.Report(familyId, "post", id, w.Reason, null, ct, w.ReasonEn)).ToActionResult();
 
 
     /// <summary>Moderation queue (community.manage_comments). Filter: status (open|resolved|dismissed).</summary>
@@ -92,7 +92,7 @@ public sealed class CommunityController : ControllerBase
 
     /// <summary>Reports a post, comment, profile or photo (any family member). One open report per user per target.</summary>
     [HttpPost("reports"), ProducesResponseType(typeof(MessageDto), 201)]
-    public async Task<IActionResult> CreateReport(Guid familyId, ReportCreate w, CancellationToken ct) => (await _mod.Report(familyId, w.TargetType, w.TargetId, w.Reason, w.MediaUrl, ct)).ToActionResult();
+    public async Task<IActionResult> CreateReport(Guid familyId, ReportCreate w, CancellationToken ct) => (await _mod.Report(familyId, w.TargetType, w.TargetId, w.Reason, w.MediaUrl, ct, w.ReasonEn)).ToActionResult();
 
 
     /// <summary>Adds a moderator note to a report (reports.add_notes).</summary>

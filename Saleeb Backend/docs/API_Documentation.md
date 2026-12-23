@@ -1,6 +1,6 @@
 # Osrety — API Reference
 
-> Generated from the live OpenAPI document (`docs/swagger.json`, 429 operations) by `tools/generate-api-docs.mjs`. Live docs: `/swagger` (enabled in Development/Testing, disabled in Production by default; set `Swagger__Enabled=true` to expose it).
+> Generated from the live OpenAPI document (`docs/swagger.json`, 454 operations) by `tools/generate-api-docs.mjs`. Live docs: `/swagger` (enabled in Development/Testing, disabled in Production by default; set `Swagger__Enabled=true` to expose it).
 
 ## Conventions
 
@@ -49,13 +49,13 @@
 | Area | Endpoints |
 |---|---|
 | About | 3 |
-| Accounts | 11 |
+| Accounts | 13 |
 | Agpeya | 2 |
 | Attendance | 12 |
-| Auth | 9 |
+| Auth | 12 |
 | Bible | 11 |
 | Branding | 4 |
-| Chat | 8 |
+| Chat | 9 |
 | ChurchManagement | 35 |
 | Community | 20 |
 | CommunityBlocks | 2 |
@@ -71,20 +71,22 @@
 | HomeResolve | 2 |
 | HotCampaign | 10 |
 | Interaction | 26 |
+| LegalConsent | 3 |
 | Media | 3 |
-| Notifications | 7 |
+| Notifications | 8 |
 | Onboarding | 6 |
-| Org | 27 |
+| Org | 29 |
 | PasswordReset | 12 |
 | Permissions | 10 |
-| Profile | 8 |
+| Profile | 13 |
+| PublicCompliance | 8 |
 | Seasons | 8 |
 | Shop | 33 |
 | Social | 8 |
 | Students | 2 |
 | Tour | 20 |
 | Wheel | 21 |
-| **Total** | **429** |
+| **Total** | **454** |
 
 
 ---
@@ -200,6 +202,8 @@ Users the caller may manage/see. Admin: everyone; secretary: members of their fa
 | mustChangePassword | boolean |  |  |
 | joinedAt | ISO-8601 UTC |  |  |
 | customRoleId | string \\| null |  |  |
+| familyNameEn | string \\| null |  |  |
+| groupNamesEn | string[] \\| null |  |  |
 
 </details>
 
@@ -236,6 +240,29 @@ Creates an account. The caller's role must outrank the new role (admin may creat
 | fatherPhone | string \\| null |  |  |
 | motherPhone | string \\| null |  |  |
 | customRoleId | string \\| null |  |  |
+| nationalId | string \\| null |  |  |
+| bioEn | string \\| null |  |  |
+| confessionFatherEn | string \\| null |  |  |
+| confessionChurchEn | string \\| null |  |  |
+| birthDate | ISO-8601 UTC \\| null |  |  |
+| whatsAppPhone | string \\| null |  |  |
+| outsideArea | boolean \\| null |  |  |
+| registrationNotes | string \\| null |  |  |
+| address | AccountAddressDto |  |  |
+| serviceClass | string \\| null |  |  |
+| serviceClassYear | string \\| null |  |  |
+| stageIds | guid[] \\| null |  |  |
+
+**`AccountAddressDto`**
+
+| Field | Type | Required | Notes |
+|---|---|---|---|
+| building | string \\| null |  |  |
+| street | string \\| null |  |  |
+| branchesFrom | string \\| null |  |  |
+| landmark | string \\| null |  |  |
+| floor | string \\| null |  |  |
+| apartment | string \\| null |  |  |
 
 **`CreatedAccountDto`**
 
@@ -245,8 +272,69 @@ Creates an account. The caller's role must outrank the new role (admin may creat
 | accountId | string |  |  |
 | fullName | string |  |  |
 | role | string |  |  |
-| loginIdentifiers | string[] |  |  |
+| nationalId | string |  |  |
 | generatedPassword | string \\| null |  |  |
+
+</details>
+
+### `GET /api/v1/accounts/pending-registrations`
+
+Student registrations awaiting review within the caller's family/group responsibility.
+
+- **Auth:** Bearer token
+- **Parameters:** `familyId` (query, guid), `groupId` (query, guid)
+- **Responses:** `200` → `PendingStudentRegistrationDto[]`, `401`, `403`
+
+<details><summary>Models</summary>
+
+**`PendingStudentRegistrationDto`**
+
+| Field | Type | Required | Notes |
+|---|---|---|---|
+| id | guid |  |  |
+| fullName | string |  |  |
+| phone | string |  |  |
+| nationalId | string \\| null |  |  |
+| joinedAt | ISO-8601 UTC |  |  |
+| familyId | guid |  |  |
+| familyName | string |  |  |
+| stageId | guid |  |  |
+| stageName | string |  |  |
+| groupId | guid |  |  |
+| groupName | string |  |  |
+| guardianName | string \\| null |  |  |
+| guardianPhone | string \\| null |  |  |
+| fatherPhone | string \\| null |  |  |
+| motherPhone | string \\| null |  |  |
+| confessionFather | string \\| null |  |  |
+| confessionChurch | string \\| null |  |  |
+| isDeacon | boolean |  |  |
+| outsideArea | boolean |  |  |
+| whatsAppPhone | string \\| null |  |  |
+| registrationNotes | string \\| null |  |  |
+| familyNameEn | string \\| null |  |  |
+| stageNameEn | string \\| null |  |  |
+| groupNameEn | string \\| null |  |  |
+
+</details>
+
+### `POST /api/v1/accounts/{id}/registration-review`
+
+Approves a pending registration or rejects it with a required reason. Only the assigned servant/assistant or the family secretary/admin may decide.
+
+- **Auth:** Bearer token
+- **Parameters:** `id` (path, guid, required)
+- **Request body** (`application/json`): `RegistrationReviewRequest`
+- **Responses:** `200`, `401`, `403`
+
+<details><summary>Models</summary>
+
+**`RegistrationReviewRequest`**
+
+| Field | Type | Required | Notes |
+|---|---|---|---|
+| approve | boolean |  |  |
+| rejectionReason | string \\| null |  |  |
 
 </details>
 
@@ -279,6 +367,16 @@ One account with profile fields. National id is only returned with permission ac
 | fatherPhone | string \\| null |  |  |
 | motherPhone | string \\| null |  |  |
 | customRoleId | string \\| null |  |  |
+| bioEn | string \\| null |  |  |
+| confessionFatherEn | string \\| null |  |  |
+| confessionChurchEn | string \\| null |  |  |
+| whatsAppPhone | string \\| null |  |  |
+| outsideArea | boolean \\| null |  |  |
+| registrationNotes | string \\| null |  |  |
+| address | AccountAddressDto |  |  |
+| serviceClass | string \\| null |  |  |
+| serviceClassYear | string \\| null |  |  |
+| talents | string[] \\| null |  |  |
 
 **`AccountRowDto`**
 
@@ -297,6 +395,19 @@ One account with profile fields. National id is only returned with permission ac
 | mustChangePassword | boolean |  |  |
 | joinedAt | ISO-8601 UTC |  |  |
 | customRoleId | string \\| null |  |  |
+| familyNameEn | string \\| null |  |  |
+| groupNamesEn | string[] \\| null |  |  |
+
+**`AccountAddressDto`**
+
+| Field | Type | Required | Notes |
+|---|---|---|---|
+| building | string \\| null |  |  |
+| street | string \\| null |  |  |
+| branchesFrom | string \\| null |  |  |
+| landmark | string \\| null |  |  |
+| floor | string \\| null |  |  |
+| apartment | string \\| null |  |  |
 
 </details>
 
@@ -331,6 +442,27 @@ Edits an account's profile. Only users below the caller (or the caller themselve
 | fatherPhone | string \\| null |  |  |
 | motherPhone | string \\| null |  |  |
 | customRoleId | string \\| null |  |  |
+| bioEn | string \\| null |  |  |
+| confessionFatherEn | string \\| null |  |  |
+| confessionChurchEn | string \\| null |  |  |
+| whatsAppPhone | string \\| null |  |  |
+| outsideArea | boolean \\| null |  |  |
+| registrationNotes | string \\| null |  |  |
+| address | AccountAddressDto |  |  |
+| serviceClass | string \\| null |  |  |
+| serviceClassYear | string \\| null |  |  |
+| talents | string[] \\| null |  |  |
+
+**`AccountAddressDto`**
+
+| Field | Type | Required | Notes |
+|---|---|---|---|
+| building | string \\| null |  |  |
+| street | string \\| null |  |  |
+| branchesFrom | string \\| null |  |  |
+| landmark | string \\| null |  |  |
+| floor | string \\| null |  |  |
+| apartment | string \\| null |  |  |
 
 **`AccountDetailDto`**
 
@@ -351,6 +483,16 @@ Edits an account's profile. Only users below the caller (or the caller themselve
 | fatherPhone | string \\| null |  |  |
 | motherPhone | string \\| null |  |  |
 | customRoleId | string \\| null |  |  |
+| bioEn | string \\| null |  |  |
+| confessionFatherEn | string \\| null |  |  |
+| confessionChurchEn | string \\| null |  |  |
+| whatsAppPhone | string \\| null |  |  |
+| outsideArea | boolean \\| null |  |  |
+| registrationNotes | string \\| null |  |  |
+| address | AccountAddressDto |  |  |
+| serviceClass | string \\| null |  |  |
+| serviceClassYear | string \\| null |  |  |
+| talents | string[] \\| null |  |  |
 
 **`AccountRowDto`**
 
@@ -369,6 +511,8 @@ Edits an account's profile. Only users below the caller (or the caller themselve
 | mustChangePassword | boolean |  |  |
 | joinedAt | ISO-8601 UTC |  |  |
 | customRoleId | string \\| null |  |  |
+| familyNameEn | string \\| null |  |  |
+| groupNamesEn | string[] \\| null |  |  |
 
 </details>
 
@@ -605,6 +749,8 @@ Sessions in the caller's groups. Filters: groupId, status, from, to. Sort: sched
 | lateCount | integer (int32) |  |  |
 | excusedCount | integer (int32) |  |  |
 | totalStudents | integer (int32) |  |  |
+| titleEn | string \\| null |  |  |
+| classNameEn | string \\| null |  |  |
 
 </details>
 
@@ -626,6 +772,7 @@ Creates a session for a group the caller serves (secretary/admin: any group of t
 | groupId | guid |  |  |
 | title | string |  |  |
 | scheduledAt | ISO-8601 UTC |  |  |
+| titleEn | string \\| null |  |  |
 
 **`SessionDto`**
 
@@ -641,6 +788,8 @@ Creates a session for a group the caller serves (secretary/admin: any group of t
 | lateCount | integer (int32) |  |  |
 | excusedCount | integer (int32) |  |  |
 | totalStudents | integer (int32) |  |  |
+| titleEn | string \\| null |  |  |
+| classNameEn | string \\| null |  |  |
 
 </details>
 
@@ -675,6 +824,8 @@ Session with the roster of the group's students and their marks.
 | lateCount | integer (int32) |  |  |
 | excusedCount | integer (int32) |  |  |
 | totalStudents | integer (int32) |  |  |
+| titleEn | string \\| null |  |  |
+| classNameEn | string \\| null |  |  |
 
 **`RosterRow`**
 
@@ -813,6 +964,7 @@ The caller's own attendance history (students). Paginated, newest first.
 | title | string |  |  |
 | scheduledAt | ISO-8601 UTC |  |  |
 | status | string |  |  |
+| titleEn | string \\| null |  |  |
 
 </details>
 
@@ -891,9 +1043,9 @@ Counts by status and the attendance rate for the caller's groups in a date range
 
 ### `POST /api/v1/auth/login`
 
-Signs in with phone, email or account id + password.
+Signs in with the user's 14-digit National ID and password only.
 
-Locks the account for 10 minutes after 5 consecutive failures. Rate limited per IP. Errors: 400 validation, 401 invalid credentials, 423 locked.
+Phone numbers, emails, usernames, and legacy account codes are not accepted for sign-in.
 
 - **Auth:** Public
 - **Request body** (`application/json`): `LoginRequest`
@@ -905,7 +1057,7 @@ Locks the account for 10 minutes after 5 consecutive failures. Rate limited per 
 
 | Field | Type | Required | Notes |
 |---|---|---|---|
-| identifier | string |  |  |
+| nationalId | string |  |  |
 | password | string |  |  |
 | deviceId | string \\| null |  |  |
 
@@ -936,6 +1088,10 @@ Locks the account for 10 minutes after 5 consecutive failures. Rate limited per 
 | familyId | guid \\| null |  |  |
 | churchId | string \\| null |  |  |
 | classIds | guid[] |  |  |
+| nationalId | string \\| null |  |  |
+| qrPayload | string \\| null |  |  |
+| qrIssuedAt | ISO-8601 UTC \\| null |  |  |
+| qrExpiresAt | ISO-8601 UTC \\| null |  |  |
 
 </details>
 
@@ -983,6 +1139,10 @@ Exchanges a refresh token for a new access + refresh token (rotation). Re-use of
 | familyId | guid \\| null |  |  |
 | churchId | string \\| null |  |  |
 | classIds | guid[] |  |  |
+| nationalId | string \\| null |  |  |
+| qrPayload | string \\| null |  |  |
+| qrIssuedAt | ISO-8601 UTC \\| null |  |  |
+| qrExpiresAt | ISO-8601 UTC \\| null |  |  |
 
 </details>
 
@@ -1007,11 +1167,11 @@ Revokes the given refresh token (idempotent).
 
 ### `POST /api/v1/auth/register`
 
-Registers a new student (self-registration) and signs them in. The stage (gradeId) decides the family; the student is placed in the stage's first group when one exists.
+Submits a student registration for review. The account remains pending and receives 202 with no access or refresh tokens until an assigned servant, assistant secretary, family secretary, or admin approves it. Development/Testing only: legacy clients that omit `groupId` still receive the old direct-activation 201 session response.
 
 - **Auth:** Public
 - **Request body** (`application/json`): `RegisterRequest`
-- **Responses:** `201` → `AuthResponse`
+- **Responses:** `201` → `AuthResponse`, `202` → `RegistrationSubmittedDto`
 
 <details><summary>Models</summary>
 
@@ -1023,6 +1183,23 @@ Registers a new student (self-registration) and signs them in. The stage (gradeI
 | phone | string |  |  |
 | password | string |  |  |
 | gradeId | guid |  |  |
+| egyptianFootballTeamId | guid \\| null |  |  |
+| internationalFootballTeamId | guid \\| null |  |  |
+| nationalId | string |  |  |
+| fatherPhone | string |  |  |
+| motherPhone | string |  |  |
+| confessionFather | string |  |  |
+| confessionChurch | string |  |  |
+| isDeacon | boolean \\| null |  |  |
+| outsideArea | boolean \\| null |  |  |
+| whatsAppPhone | string \\| null |  |  |
+| registrationNotes | string \\| null |  |  |
+| groupId | guid \\| null |  |  |
+| acceptedLegalVersion | string \\| null |  |  |
+| birthDate | string \\| null |  |  |
+| guardianName | string \\| null |  |  |
+| guardianPhone | string \\| null |  |  |
+| guardianConsent | boolean \\| null |  |  |
 
 **`AuthResponse`**
 
@@ -1051,6 +1228,19 @@ Registers a new student (self-registration) and signs them in. The stage (gradeI
 | familyId | guid \\| null |  |  |
 | churchId | string \\| null |  |  |
 | classIds | guid[] |  |  |
+| nationalId | string \\| null |  |  |
+| qrPayload | string \\| null |  |  |
+| qrIssuedAt | ISO-8601 UTC \\| null |  |  |
+| qrExpiresAt | ISO-8601 UTC \\| null |  |  |
+
+**`RegistrationSubmittedDto`**
+
+| Field | Type | Required | Notes |
+|---|---|---|---|
+| id | guid |  |  |
+| fullName | string |  |  |
+| nationalId | string |  |  |
+| status | string |  |  |
 
 </details>
 
@@ -1069,6 +1259,50 @@ Public list of stages a new student can register in ("grades" in the Flutter app
 |---|---|---|---|
 | id | guid |  |  |
 | name | string |  |  |
+
+</details>
+
+### `GET /api/v1/auth/grades/{gradeId}/groups`
+
+Active classes under a public-registration academic year.
+
+- **Auth:** Public
+- **Parameters:** `gradeId` (path, guid, required)
+- **Responses:** `200` → `GroupOption[]`
+
+<details><summary>Models</summary>
+
+**`GroupOption`**
+
+| Field | Type | Required | Notes |
+|---|---|---|---|
+| id | guid |  |  |
+| name | string |  |  |
+| nameEn | string \\| null |  |  |
+
+</details>
+
+### `GET /api/v1/auth/teams`
+
+Searchable public football-club catalog for registration. `category` is `egyptian` or `international`; the international category contains a curated worldwide shortlist of 150 clubs. Each option includes an API-relative `logoUrl` served by the versioned public assets route.
+
+- **Auth:** Public
+- **Parameters:** `category` (query, string, required), `search` (query, string)
+- **Responses:** `200` → `FootballTeamOption[]`
+
+<details><summary>Models</summary>
+
+**`FootballTeamOption`**
+
+| Field | Type | Required | Notes |
+|---|---|---|---|
+| id | guid |  |  |
+| name | string |  |  |
+| country | string |  |  |
+| kind | string |  |  |
+| nameAr | string |  |  |
+| countryAr | string |  |  |
+| logoUrl | string |  |  |
 
 </details>
 
@@ -1099,6 +1333,33 @@ The signed-in user (equivalent of `refreshUser`/`restoreSession` in the app).
 | familyId | guid \\| null |  |  |
 | churchId | string \\| null |  |  |
 | classIds | guid[] |  |  |
+| nationalId | string \\| null |  |  |
+| qrPayload | string \\| null |  |  |
+| qrIssuedAt | ISO-8601 UTC \\| null |  |  |
+| qrExpiresAt | ISO-8601 UTC \\| null |  |  |
+
+</details>
+
+### `GET /api/v1/auth/me/qr`
+
+Universal personal QR code for the signed-in account (any role).
+
+- **Auth:** Bearer token
+- **Responses:** `200` → `UserQrDto`, `401`, `403`
+
+<details><summary>Models</summary>
+
+**`UserQrDto`** — Universal personal QR code for any signed-in account (role-independent).
+
+| Field | Type | Required | Notes |
+|---|---|---|---|
+| userId | guid |  |  |
+| role | string |  |  |
+| fullName | string |  |  |
+| nationalId | string \\| null |  |  |
+| payload | string |  |  |
+| issuedAt | ISO-8601 UTC |  |  |
+| expiresAt | ISO-8601 UTC |  |  |
 
 </details>
 
@@ -1147,6 +1408,10 @@ Changes the caller's password, clears `mustChangePassword`, and revokes all othe
 | familyId | guid \\| null |  |  |
 | churchId | string \\| null |  |  |
 | classIds | guid[] |  |  |
+| nationalId | string \\| null |  |  |
+| qrPayload | string \\| null |  |  |
+| qrIssuedAt | ISO-8601 UTC \\| null |  |  |
+| qrExpiresAt | ISO-8601 UTC \\| null |  |  |
 
 </details>
 
@@ -1477,7 +1742,7 @@ The current branding. Public; cacheable for a minute.
 
 | Field | Type | Required | Notes |
 |---|---|---|---|
-| name | string |  | Application name (default "أسرة صليب"). |
+| name | string |  | Application name (default "أسرتي"). |
 | subtitle | string |  | Line under the name (default "على الله"). |
 | logoUrl | string \\| null |  | Absolute URL of the uploaded logo, or null = use the logo shipped with the app. |
 | version | string |  | Changes whenever anything changes: clients use it to refresh their cache. |
@@ -1505,7 +1770,7 @@ Saves name and subtitle (admin).
 
 | Field | Type | Required | Notes |
 |---|---|---|---|
-| name | string |  | Application name (default "أسرة صليب"). |
+| name | string |  | Application name (default "أسرتي"). |
 | subtitle | string |  | Line under the name (default "على الله"). |
 | logoUrl | string \\| null |  | Absolute URL of the uploaded logo, or null = use the logo shipped with the app. |
 | version | string |  | Changes whenever anything changes: clients use it to refresh their cache. |
@@ -1525,7 +1790,7 @@ Restores the defaults: name, subtitle and the logo shipped with the app (admin).
 
 | Field | Type | Required | Notes |
 |---|---|---|---|
-| name | string |  | Application name (default "أسرة صليب"). |
+| name | string |  | Application name (default "أسرتي"). |
 | subtitle | string |  | Line under the name (default "على الله"). |
 | logoUrl | string \\| null |  | Absolute URL of the uploaded logo, or null = use the logo shipped with the app. |
 | version | string |  | Changes whenever anything changes: clients use it to refresh their cache. |
@@ -1546,7 +1811,7 @@ Uploads or replaces the logo (admin). PNG, JPEG or WebP, up to 2 MB, 64–4096 p
 
 | Field | Type | Required | Notes |
 |---|---|---|---|
-| name | string |  | Application name (default "أسرة صليب"). |
+| name | string |  | Application name (default "أسرتي"). |
 | subtitle | string |  | Line under the name (default "على الله"). |
 | logoUrl | string \\| null |  | Absolute URL of the uploaded logo, or null = use the logo shipped with the app. |
 | version | string |  | Changes whenever anything changes: clients use it to refresh their cache. |
@@ -1576,6 +1841,7 @@ Uploads or replaces the logo (admin). PNG, JPEG or WebP, up to 2 MB, 64–4096 p
 | lastAt | ISO-8601 UTC \\| null |  |  |
 | unread | integer (int32) |  |  |
 | other | PersonDto |  |  |
+| titleEn | string \\| null |  |  |
 
 **`PersonDto`**
 
@@ -1604,6 +1870,7 @@ Opens a conversation (marks it read for me).
 |---|---|---|---|
 | conversation | ConversationDto |  |  |
 | messages | ChatMessageDto[] |  |  |
+| otherBlockedByMe | boolean |  |  |
 
 **`ConversationDto`**
 
@@ -1617,6 +1884,7 @@ Opens a conversation (marks it read for me).
 | lastAt | ISO-8601 UTC \\| null |  |  |
 | unread | integer (int32) |  |  |
 | other | PersonDto |  |  |
+| titleEn | string \\| null |  |  |
 
 **`PersonDto`**
 
@@ -1639,6 +1907,7 @@ Opens a conversation (marks it read for me).
 | readBy | guid[] |  |  |
 | reactions | object |  |  |
 | mine | boolean |  |  |
+| textEn | string \\| null |  |  |
 
 </details>
 
@@ -1657,12 +1926,33 @@ Opens a conversation (marks it read for me).
 |---|---|---|---|
 | text | string \\| null |  |  |
 | media | string \\| null |  |  |
+| textEn | string \\| null |  |  |
 
 **`IdDto`**
 
 | Field | Type | Required | Notes |
 |---|---|---|---|
 | id | guid |  |  |
+
+</details>
+
+### `POST /api/v1/chat/families/{familyId}/messages/{id}/report`
+
+Reports a message to the moderation queue for a family the caller may access.
+
+- **Auth:** Bearer token
+- **Parameters:** `familyId` (path, guid, required), `id` (path, guid, required)
+- **Request body** (`application/json`): `ReportWrite`
+- **Responses:** `200`, `401`, `403`
+
+<details><summary>Models</summary>
+
+**`ReportWrite`**
+
+| Field | Type | Required | Notes |
+|---|---|---|---|
+| reason | string |  |  |
+| reasonEn | string \\| null |  |  |
 
 </details>
 
@@ -1739,6 +2029,7 @@ Sets my reaction on a message; null/empty emoji or the same emoji again removes 
 |---|---|---|---|
 | title | string |  |  |
 | memberIds | guid[] |  |  |
+| titleEn | string \\| null |  |  |
 
 **`IdDto`**
 
@@ -1768,6 +2059,7 @@ Sets my reaction on a message; null/empty emoji or the same emoji again removes 
 | readBy | guid[] |  |  |
 | reactions | object |  |  |
 | mine | boolean |  |  |
+| textEn | string \\| null |  |  |
 
 **`PersonDto`**
 
@@ -2516,10 +2808,10 @@ Ends an open class enrollment.
 
 ### `GET /api/v1/families/{familyId}/community/posts`
 
-Feed, pinned first then newest. Hidden posts are visible only to their author and moderators. Filter: kind (text|photo|video), authorId. Search in text.
+Feed, pinned first then newest. kind=reel (or reels) returns photo/video posts newest-first for the Reels player; aroundId centers the first page on a reel for shared links. Other kind filters are text|photo|video. Hidden posts are visible only to their author and moderators.
 
 - **Auth:** Bearer token
-- **Parameters:** `familyId` (path, guid, required), `Page` (query, integer (int32)), `PageSize` (query, integer (int32)), `Q` (query, string) — Free-text search keyword., `Sort` (query, string) — Sort field name (whitelisted per endpoint)., `Dir` (query, string) — asc | desc, `Desc` (query, boolean), `kind` (query, string), `authorId` (query, guid)
+- **Parameters:** `familyId` (path, guid, required), `Page` (query, integer (int32)), `PageSize` (query, integer (int32)), `Q` (query, string) — Free-text search keyword., `Sort` (query, string) — Sort field name (whitelisted per endpoint)., `Dir` (query, string) — asc | desc, `Desc` (query, boolean), `kind` (query, string), `authorId` (query, guid), `aroundId` (query, guid)
 - **Responses:** `200` → `PagedResult<PostDto, Api>`, `401`, `403`
 
 <details><summary>Models</summary>
@@ -2563,12 +2855,13 @@ Feed, pinned first then newest. Hidden posts are visible only to their author an
 | authorRole | string \\| null |  |  |
 | durationSeconds | integer (int32) \\| null |  |  |
 | thumbnailUrl | string \\| null |  |  |
+| textEn | string \\| null |  |  |
 
 </details>
 
 ### `POST /api/v1/families/{familyId}/community/posts`
 
-Creates a post. Staff need community.create; students need a publish grant (StudentPublishGrant) given by staff.
+Creates a post. Text posts require community.create; photo/video posts (Reels) require community.reels_create for staff or the student's independent Reels publishing grant.
 
 - **Auth:** Bearer token
 - **Parameters:** `familyId` (path, guid, required)
@@ -2586,6 +2879,7 @@ Creates a post. Staff need community.create; students need a publish grant (Stud
 | kind | string |  |  |
 | durationSeconds | integer (int32) \\| null |  |  |
 | thumbnailUrl | string \\| null |  |  |
+| textEn | string \\| null |  |  |
 
 **`PostDto`**
 
@@ -2614,6 +2908,7 @@ Creates a post. Staff need community.create; students need a publish grant (Stud
 | authorRole | string \\| null |  |  |
 | durationSeconds | integer (int32) \\| null |  |  |
 | thumbnailUrl | string \\| null |  |  |
+| textEn | string \\| null |  |  |
 
 </details>
 
@@ -2654,6 +2949,7 @@ One post (hidden posts only for their author and moderators).
 | authorRole | string \\| null |  |  |
 | durationSeconds | integer (int32) \\| null |  |  |
 | thumbnailUrl | string \\| null |  |  |
+| textEn | string \\| null |  |  |
 
 </details>
 
@@ -2677,6 +2973,7 @@ Edits a post: author with community.edit_own (students: always their own), or co
 | kind | string |  |  |
 | durationSeconds | integer (int32) \\| null |  |  |
 | thumbnailUrl | string \\| null |  |  |
+| textEn | string \\| null |  |  |
 
 **`PostDto`**
 
@@ -2705,6 +3002,7 @@ Edits a post: author with community.edit_own (students: always their own), or co
 | authorRole | string \\| null |  |  |
 | durationSeconds | integer (int32) \\| null |  |  |
 | thumbnailUrl | string \\| null |  |  |
+| textEn | string \\| null |  |  |
 
 </details>
 
@@ -2822,6 +3120,7 @@ Adds a comment (any family member). A reply's parent must belong to the same pos
 |---|---|---|---|
 | text | string |  |  |
 | parentId | guid \\| null |  |  |
+| textEn | string \\| null |  |  |
 
 **`CommentDto`**
 
@@ -2868,6 +3167,7 @@ Reports a post (any family member). One open report per user per post.
 | Field | Type | Required | Notes |
 |---|---|---|---|
 | reason | string |  |  |
+| reasonEn | string \\| null |  |  |
 
 **`MessageDto`**
 
@@ -2921,6 +3221,7 @@ Moderation queue (community.manage_comments). Filter: status (open|resolved|dism
 | warned | boolean |  |  |
 | contentRemoved | boolean |  |  |
 | notes | ReportNoteDto[] \\| null |  |  |
+| reasonEn | string \\| null |  |  |
 
 **`ReportNoteDto`**
 
@@ -2951,6 +3252,7 @@ Reports a post, comment, profile or photo (any family member). One open report p
 | targetId | guid |  |  |
 | reason | string |  |  |
 | mediaUrl | string \\| null |  |  |
+| reasonEn | string \\| null |  |  |
 
 **`MessageDto`**
 
@@ -3001,6 +3303,7 @@ Resolves a report: action dismiss | hide (hides the post) | delete (deletes the 
 | warned | boolean |  |  |
 | contentRemoved | boolean |  |  |
 | notes | ReportNoteDto[] \\| null |  |  |
+| reasonEn | string \\| null |  |  |
 
 **`ReportNoteDto`**
 
@@ -3051,6 +3354,7 @@ Adds a moderator note to a report (reports.add_notes).
 | warned | boolean |  |  |
 | contentRemoved | boolean |  |  |
 | notes | ReportNoteDto[] \\| null |  |  |
+| reasonEn | string \\| null |  |  |
 
 **`ReportNoteDto`**
 
@@ -3662,6 +3966,7 @@ Live shop offers mapped to the legacy offer shape (one product reward each).
 | stock | integer (int32) |  |  |
 | status | string |  |  |
 | rowVersion | string \\| null |  |  |
+| descriptionEn | string \\| null |  |  |
 
 </details>
 
@@ -3691,6 +3996,7 @@ One active reward (shop product) in the legacy reward shape.
 | stock | integer (int32) |  |  |
 | status | string |  |  |
 | rowVersion | string \\| null |  |  |
+| descriptionEn | string \\| null |  |  |
 
 </details>
 
@@ -3729,6 +4035,7 @@ The caller's paid shop orders as legacy reward coupons (newest first).
 | stock | integer (int32) |  |  |
 | status | string |  |  |
 | rowVersion | string \\| null |  |  |
+| descriptionEn | string \\| null |  |  |
 
 </details>
 
@@ -3767,6 +4074,7 @@ One paid shop order as a legacy redemption coupon.
 | stock | integer (int32) |  |  |
 | status | string |  |  |
 | rowVersion | string \\| null |  |  |
+| descriptionEn | string \\| null |  |  |
 
 </details>
 
@@ -3814,6 +4122,9 @@ Events. Students/non-managers: published only. Filters: upcoming=true|false, pub
 | registeredByMe | boolean |  |  |
 | archived | boolean |  |  |
 | attended | integer (int32) |  |  |
+| titleEn | string \\| null |  |  |
+| descriptionEn | string \\| null |  |  |
+| locationEn | string \\| null |  |  |
 
 </details>
 
@@ -3839,6 +4150,9 @@ Creates a draft event (events.create).
 | startsAt | ISO-8601 UTC |  |  |
 | endsAt | ISO-8601 UTC \\| null |  |  |
 | capacity | integer (int32) \\| null |  |  |
+| titleEn | string \\| null |  |  |
+| descriptionEn | string \\| null |  |  |
+| locationEn | string \\| null |  |  |
 
 **`EventDto`**
 
@@ -3858,6 +4172,9 @@ Creates a draft event (events.create).
 | registeredByMe | boolean |  |  |
 | archived | boolean |  |  |
 | attended | integer (int32) |  |  |
+| titleEn | string \\| null |  |  |
+| descriptionEn | string \\| null |  |  |
+| locationEn | string \\| null |  |  |
 
 </details>
 
@@ -3883,6 +4200,9 @@ Edits an event (events.edit).
 | startsAt | ISO-8601 UTC |  |  |
 | endsAt | ISO-8601 UTC \\| null |  |  |
 | capacity | integer (int32) \\| null |  |  |
+| titleEn | string \\| null |  |  |
+| descriptionEn | string \\| null |  |  |
+| locationEn | string \\| null |  |  |
 
 **`EventDto`**
 
@@ -3902,6 +4222,9 @@ Edits an event (events.edit).
 | registeredByMe | boolean |  |  |
 | archived | boolean |  |  |
 | attended | integer (int32) |  |  |
+| titleEn | string \\| null |  |  |
+| descriptionEn | string \\| null |  |  |
+| locationEn | string \\| null |  |  |
 
 </details>
 
@@ -3949,6 +4272,9 @@ Registers the caller (students) for a published, not-yet-finished event. 409 whe
 | registeredByMe | boolean |  |  |
 | archived | boolean |  |  |
 | attended | integer (int32) |  |  |
+| titleEn | string \\| null |  |  |
+| descriptionEn | string \\| null |  |  |
+| locationEn | string \\| null |  |  |
 
 </details>
 
@@ -4550,6 +4876,7 @@ A student submits evidence for an active challenge of their family/group (self.s
 |---|---|---|---|
 | text | string \\| null |  |  |
 | mediaUrl | string \\| null |  |  |
+| textEn | string \\| null |  |  |
 
 **`SubmissionDto`**
 
@@ -4567,6 +4894,8 @@ A student submits evidence for an active challenge of their family/group (self.s
 | createdAt | ISO-8601 UTC |  |  |
 | reviewedAt | ISO-8601 UTC \\| null |  |  |
 | points | integer (int32) |  |  |
+| challengeTitleEn | string \\| null |  |  |
+| textEn | string \\| null |  |  |
 
 </details>
 
@@ -4608,6 +4937,8 @@ Submissions to review: staff see those of students in their scope (secretary: wh
 | createdAt | ISO-8601 UTC |  |  |
 | reviewedAt | ISO-8601 UTC \\| null |  |  |
 | points | integer (int32) |  |  |
+| challengeTitleEn | string \\| null |  |  |
+| textEn | string \\| null |  |  |
 
 </details>
 
@@ -4645,6 +4976,8 @@ Approves or rejects a pending submission. Approval awards the challenge points e
 | createdAt | ISO-8601 UTC |  |  |
 | reviewedAt | ISO-8601 UTC \\| null |  |  |
 | points | integer (int32) |  |  |
+| challengeTitleEn | string \\| null |  |  |
+| textEn | string \\| null |  |  |
 
 </details>
 
@@ -4666,6 +4999,7 @@ Awards (positive, gamification.points_distribute) or adjusts (negative, gamifica
 | studentId | guid |  |  |
 | amount | integer (int32) |  |  |
 | reason | string |  |  |
+| reasonEn | string \\| null |  |  |
 
 **`LedgerDto`**
 
@@ -4677,6 +5011,7 @@ Awards (positive, gamification.points_distribute) or adjusts (negative, gamifica
 | reason | string |  |  |
 | sourceType | string |  |  |
 | createdAt | ISO-8601 UTC |  |  |
+| reasonEn | string \\| null |  |  |
 
 </details>
 
@@ -4710,6 +5045,7 @@ Awards (positive, gamification.points_distribute) or adjusts (negative, gamifica
 | reason | string |  |  |
 | sourceType | string |  |  |
 | createdAt | ISO-8601 UTC |  |  |
+| reasonEn | string \\| null |  |  |
 
 </details>
 
@@ -4729,6 +5065,7 @@ Points ledger. Students: their own; staff: students in scope (optional studentId
 | Field | Type | Required | Notes |
 |---|---|---|---|
 | reason | string |  |  |
+| reasonEn | string \\| null |  |  |
 
 **`LedgerDto`**
 
@@ -4740,6 +5077,7 @@ Points ledger. Students: their own; staff: students in scope (optional studentId
 | reason | string |  |  |
 | sourceType | string |  |  |
 | createdAt | ISO-8601 UTC |  |  |
+| reasonEn | string \\| null |  |  |
 
 </details>
 
@@ -5435,6 +5773,7 @@ The published home as the student sees it, plus live numbers (balance, points, o
 | upcomingEvents | EventDto[] |  |  |
 | nextSessionAt | ISO-8601 UTC \\| null |  |  |
 | nextSessionTitle | string \\| null |  |  |
+| nextSessionTitleEn | string \\| null |  |  |
 
 **`EventDto`**
 
@@ -5454,6 +5793,9 @@ The published home as the student sees it, plus live numbers (balance, points, o
 | registeredByMe | boolean |  |  |
 | archived | boolean |  |  |
 | attended | integer (int32) |  |  |
+| titleEn | string \\| null |  |  |
+| descriptionEn | string \\| null |  |  |
+| locationEn | string \\| null |  |  |
 
 </details>
 
@@ -6054,7 +6396,7 @@ Saves them (community.manage_settings; changing grantRoles is admin only).
 
 ### `GET /api/v1/families/{familyId}/community/publish-state`
 
-Per student: effective community / reels / profile publishing and whether they have their own record.
+Per student: effective community / reels / profile publishing and whether they have their own record (staff management view).
 
 - **Auth:** Bearer token
 - **Parameters:** `familyId` (path, guid, required)
@@ -6072,6 +6414,25 @@ Per student: effective community / reels / profile publishing and whether they h
 | reels | boolean |  |  |
 | profileContent | boolean |  |  |
 | explicit | boolean |  |  |
+
+</details>
+
+### `GET /api/v1/families/{familyId}/community/publish-self`
+
+The signed-in student's own effective Community/Reels publishing switches, for hiding unavailable create controls.
+
+- **Auth:** Bearer token
+- **Parameters:** `familyId` (path, guid, required)
+- **Responses:** `200` → `OwnPublishingDto`, `401`, `403`
+
+<details><summary>Models</summary>
+
+**`OwnPublishingDto`**
+
+| Field | Type | Required | Notes |
+|---|---|---|---|
+| community | boolean |  |  |
+| reels | boolean |  |  |
 
 </details>
 
@@ -6093,25 +6454,6 @@ Sets any of community / reels / profileContent for one student.
 | community | boolean \\| null |  |  |
 | reels | boolean \\| null |  |  |
 | profileContent | boolean \\| null |  |  |
-
-</details>
-
-### `GET /api/v1/families/{familyId}/community/publish-self`
-
-The signed-in student's effective Community and Reels publishing switches.
-
-- **Auth:** Bearer token
-- **Parameters:** `familyId` (path, guid, required)
-- **Responses:** `200` → `OwnPublishingDto`, `401`, `403`
-
-<details><summary>Models</summary>
-
-**`OwnPublishingDto`**
-
-| Field | Type | Required | Notes |
-|---|---|---|---|
-| community | boolean |  |  |
-| reels | boolean |  |  |
 
 </details>
 
@@ -6318,7 +6660,7 @@ The predefined comments offered on this item (active categories of its scope wit
 
 ### `POST /api/v1/families/{familyId}/community/interaction/{kind}/{contentId}/comments/predefined`
 
-Posts a predefined comment (text is frozen at send time). Students may optionally mention one accepted friend; the friend receives an in-app notification.
+Posts a predefined comment and may mention one accepted friend.
 
 - **Auth:** Bearer token
 - **Parameters:** `familyId` (path, guid, required), `kind` (path, string, required), `contentId` (path, guid, required)
@@ -6332,7 +6674,7 @@ Posts a predefined comment (text is frozen at send time). Students may optionall
 | Field | Type | Required | Notes |
 |---|---|---|---|
 | templateId | guid |  |  |
-| mentionUserId | guid \\| null |  | Optional; must be an accepted friend in the same family |
+| mentionUserId | guid \\| null |  |  |
 
 **`CommentDto`**
 
@@ -6610,6 +6952,78 @@ What a student would see for this kind right now.
 
 ---
 
+## LegalConsent
+
+### `GET /api/v1/legal/consents/me`
+
+- **Auth:** Bearer token
+- **Responses:** `200` → `LegalConsentStatusDto`, `401`, `403`
+
+<details><summary>Models</summary>
+
+**`LegalConsentStatusDto`**
+
+| Field | Type | Required | Notes |
+|---|---|---|---|
+| currentVersion | string |  |  |
+| consents | LegalConsentItemDto[] |  |  |
+| isCurrent | boolean |  |  |
+
+**`LegalConsentItemDto`**
+
+| Field | Type | Required | Notes |
+|---|---|---|---|
+| documentKey | string |  |  |
+| version | string |  |  |
+| acceptedAt | ISO-8601 UTC |  |  |
+| source | string |  |  |
+| isCurrent | boolean |  |  |
+
+</details>
+
+### `DELETE /api/v1/legal/consents/me`
+
+- **Auth:** Bearer token
+- **Responses:** `200`, `401`, `403`
+
+### `POST /api/v1/legal/consents`
+
+- **Auth:** Bearer token
+- **Request body** (`application/json`): `LegalConsentWrite`
+- **Responses:** `200` → `LegalConsentStatusDto`, `401`, `403`
+
+<details><summary>Models</summary>
+
+**`LegalConsentWrite`**
+
+| Field | Type | Required | Notes |
+|---|---|---|---|
+| version | string | yes |  |
+| guardianName | string \\| null |  |  |
+| guardianPhone | string \\| null |  |  |
+
+**`LegalConsentStatusDto`**
+
+| Field | Type | Required | Notes |
+|---|---|---|---|
+| currentVersion | string |  |  |
+| consents | LegalConsentItemDto[] |  |  |
+| isCurrent | boolean |  |  |
+
+**`LegalConsentItemDto`**
+
+| Field | Type | Required | Notes |
+|---|---|---|---|
+| documentKey | string |  |  |
+| version | string |  |  |
+| acceptedAt | ISO-8601 UTC |  |  |
+| source | string |  |  |
+| isCurrent | boolean |  |  |
+
+</details>
+
+---
+
 ## Media
 
 ### `POST /api/v1/media`
@@ -6715,6 +7129,8 @@ The caller's notifications, newest first. Filter: unread=true.
 | link | string \\| null |  |  |
 | read | boolean |  |  |
 | createdAt | ISO-8601 UTC |  |  |
+| titleEn | string \\| null |  |  |
+| bodyEn | string \\| null |  |  |
 
 </details>
 
@@ -6779,11 +7195,29 @@ Registers/refreshes the device push token of the caller (upsert by token; a toke
 
 ### `DELETE /api/v1/notifications/device-token`
 
-Unregisters a push token (e.g. on logout).
+Legacy query-string removal endpoint; prefer POST device-token/remove to avoid putting tokens in URLs.
 
 - **Auth:** Bearer token
 - **Parameters:** `token` (query, string, required)
 - **Responses:** `200`, `401`, `403`
+
+### `POST /api/v1/notifications/device-token/remove`
+
+Unregisters a push token using a JSON body so tokens do not appear in URLs or access logs.
+
+- **Auth:** Bearer token
+- **Request body** (`application/json`): `DeviceTokenDeleteWrite`
+- **Responses:** `200`, `401`, `403`
+
+<details><summary>Models</summary>
+
+**`DeviceTokenDeleteWrite`**
+
+| Field | Type | Required | Notes |
+|---|---|---|---|
+| token | string |  |  |
+
+</details>
 
 ---
 
@@ -6872,6 +7306,9 @@ Families visible to the caller (admin: all; others: the families they belong to)
 | logo | string \\| null |  |  |
 | enabled | boolean |  |  |
 | stats | FamilyStatsDto |  |  |
+| nameEn | string \\| null |  |  |
+| descriptionEn | string \\| null |  |  |
+| taglineEn | string \\| null |  |  |
 
 **`FamilyStatsDto`**
 
@@ -6906,6 +7343,9 @@ Creates a family (permission families.create).
 | tagline | string \\| null |  |  |
 | logo | string \\| null |  |  |
 | enabled | boolean |  |  |
+| nameEn | string \\| null |  |  |
+| descriptionEn | string \\| null |  |  |
+| taglineEn | string \\| null |  |  |
 
 **`FamilyDto`**
 
@@ -6918,6 +7358,9 @@ Creates a family (permission families.create).
 | logo | string \\| null |  |  |
 | enabled | boolean |  |  |
 | stats | FamilyStatsDto |  |  |
+| nameEn | string \\| null |  |  |
+| descriptionEn | string \\| null |  |  |
+| taglineEn | string \\| null |  |  |
 
 **`FamilyStatsDto`**
 
@@ -6954,6 +7397,9 @@ One family with live statistics (members by role, groups, points, attendance rat
 | logo | string \\| null |  |  |
 | enabled | boolean |  |  |
 | stats | FamilyStatsDto |  |  |
+| nameEn | string \\| null |  |  |
+| descriptionEn | string \\| null |  |  |
+| taglineEn | string \\| null |  |  |
 
 **`FamilyStatsDto`**
 
@@ -6989,6 +7435,9 @@ Updates a family (permission families.edit, inside the caller's families).
 | tagline | string \\| null |  |  |
 | logo | string \\| null |  |  |
 | enabled | boolean |  |  |
+| nameEn | string \\| null |  |  |
+| descriptionEn | string \\| null |  |  |
+| taglineEn | string \\| null |  |  |
 
 **`FamilyDto`**
 
@@ -7001,6 +7450,9 @@ Updates a family (permission families.edit, inside the caller's families).
 | logo | string \\| null |  |  |
 | enabled | boolean |  |  |
 | stats | FamilyStatsDto |  |  |
+| nameEn | string \\| null |  |  |
+| descriptionEn | string \\| null |  |  |
+| taglineEn | string \\| null |  |  |
 
 **`FamilyStatsDto`**
 
@@ -7090,6 +7542,7 @@ Stages of a family ordered by `order`.
 | name | string |  |  |
 | order | integer (int32) |  |  |
 | status | string |  |  |
+| nameEn | string \\| null |  |  |
 
 </details>
 
@@ -7110,6 +7563,7 @@ Creates a stage (permission org.manage_stages).
 |---|---|---|---|
 | name | string |  |  |
 | order | integer (int32) |  |  |
+| nameEn | string \\| null |  |  |
 
 **`StageDto`**
 
@@ -7120,6 +7574,7 @@ Creates a stage (permission org.manage_stages).
 | name | string |  |  |
 | order | integer (int32) |  |  |
 | status | string |  |  |
+| nameEn | string \\| null |  |  |
 
 </details>
 
@@ -7140,6 +7595,7 @@ Renames/reorders a stage.
 |---|---|---|---|
 | name | string |  |  |
 | order | integer (int32) |  |  |
+| nameEn | string \\| null |  |  |
 
 **`StageDto`**
 
@@ -7150,6 +7606,7 @@ Renames/reorders a stage.
 | name | string |  |  |
 | order | integer (int32) |  |  |
 | status | string |  |  |
+| nameEn | string \\| null |  |  |
 
 </details>
 
@@ -7194,6 +7651,7 @@ Groups of a family the caller may see (servants/assistants: their own groups; se
 | order | integer (int32) |  |  |
 | studentCount | integer (int32) |  |  |
 | status | string |  |  |
+| nameEn | string \\| null |  |  |
 
 </details>
 
@@ -7215,6 +7673,7 @@ Creates a group inside a stage (permission org.manage_groups).
 | stageId | guid |  |  |
 | name | string |  |  |
 | order | integer (int32) |  |  |
+| nameEn | string \\| null |  |  |
 
 **`GroupDto`**
 
@@ -7227,6 +7686,7 @@ Creates a group inside a stage (permission org.manage_groups).
 | order | integer (int32) |  |  |
 | studentCount | integer (int32) |  |  |
 | status | string |  |  |
+| nameEn | string \\| null |  |  |
 
 </details>
 
@@ -7248,6 +7708,7 @@ Updates a group (name/order/stage).
 | stageId | guid |  |  |
 | name | string |  |  |
 | order | integer (int32) |  |  |
+| nameEn | string \\| null |  |  |
 
 **`GroupDto`**
 
@@ -7260,6 +7721,7 @@ Updates a group (name/order/stage).
 | order | integer (int32) |  |  |
 | studentCount | integer (int32) |  |  |
 | status | string |  |  |
+| nameEn | string \\| null |  |  |
 
 </details>
 
@@ -7336,6 +7798,22 @@ Ends a user's placement in a group.
 - **Parameters:** `familyId` (path, guid, required), `groupId` (path, guid, required), `userId` (path, guid, required), `moveStudentsTo` (query, guid)
 - **Responses:** `200`, `401`, `403`
 
+### `POST /api/v1/families/{familyId}/stages/{stageId}/assistants/{assistantId}`
+
+Assigns an assistant secretary to an academic year. Multiple assistants may cover the same year.
+
+- **Auth:** Bearer token
+- **Parameters:** `familyId` (path, guid, required), `stageId` (path, guid, required), `assistantId` (path, guid, required)
+- **Responses:** `200`, `401`, `403`
+
+### `DELETE /api/v1/families/{familyId}/stages/{stageId}/assistants/{assistantId}`
+
+Ends an assistant secretary's academic-year assignment.
+
+- **Auth:** Bearer token
+- **Parameters:** `familyId` (path, guid, required), `stageId` (path, guid, required), `assistantId` (path, guid, required)
+- **Responses:** `200`, `401`, `403`
+
 ### `GET /api/v1/families/{familyId}/org/tree`
 
 Whole organisation tree of a family (stages → groups with counts) for the dashboard.
@@ -7353,6 +7831,7 @@ Whole organisation tree of a family (stages → groups with counts) for the dash
 | id | guid |  |  |
 | name | string |  |  |
 | groups | OrgTreeGroup[] |  |  |
+| nameEn | string \\| null |  |  |
 
 **`OrgTreeGroup`**
 
@@ -7362,6 +7841,7 @@ Whole organisation tree of a family (stages → groups with counts) for the dash
 | name | string |  |  |
 | students | integer (int32) |  |  |
 | servants | integer (int32) |  |  |
+| nameEn | string \\| null |  |  |
 
 </details>
 
@@ -7391,6 +7871,7 @@ Sets a stage active, inactive or archived (org.manage_stages). New groups need a
 | name | string |  |  |
 | order | integer (int32) |  |  |
 | status | string |  |  |
+| nameEn | string \\| null |  |  |
 
 </details>
 
@@ -7422,6 +7903,7 @@ Sets a group active, inactive or archived (org.manage_groups). Nobody can be pla
 | order | integer (int32) |  |  |
 | studentCount | integer (int32) |  |  |
 | status | string |  |  |
+| nameEn | string \\| null |  |  |
 
 </details>
 
@@ -7462,6 +7944,8 @@ Announcement to an audience: all | family:{id} | stage:{id} | group:{id}. Return
 | audience | string |  |  |
 | title | string |  |  |
 | body | string |  |  |
+| titleEn | string \\| null |  |  |
+| bodyEn | string \\| null |  |  |
 
 **`AnnounceResult`**
 
@@ -7514,6 +7998,9 @@ The caller's own place in the hierarchy (family, stage, group, servant, assistan
 | secretary | string \\| null |  |  |
 | servant | string \\| null |  |  |
 | assistants | string[] |  |  |
+| familyEn | string \\| null |  |  |
+| stageEn | string \\| null |  |  |
+| groupEn | string \\| null |  |  |
 
 </details>
 
@@ -8080,12 +8567,19 @@ My profile (name, bio, confession, talents, family/stage/group, friend count).
 | stageName | string |  |  |
 | groupName | string |  |  |
 | friendCount | integer (int32) |  |  |
+| bioEn | string \\| null |  |  |
+| confessionFatherEn | string \\| null |  |  |
+| confessionChurchEn | string \\| null |  |  |
+| familyNameEn | string \\| null |  |  |
+| stageNameEn | string \\| null |  |  |
+| groupNameEn | string \\| null |  |  |
+| pendingAvatar | string \\| null |  |  |
 
 </details>
 
 ### `PUT /api/v1/me/profile`
 
-Staff can edit profile fields here. Students cannot edit protected account fields through this endpoint; they use `PUT /api/v1/me/profile/bio` for their own bio and hobbies.
+Staff edit account fields here. Students edit only their own bio and hobbies through the dedicated bio route.
 
 - **Auth:** Bearer token
 - **Request body** (`application/json`): `MyProfileWrite`
@@ -8105,6 +8599,9 @@ Staff can edit profile fields here. Students cannot edit protected account field
 | confessionChurch | string \\| null |  |  |
 | talents | string[] \\| null |  |  |
 | avatar | string \\| null |  |  |
+| bioEn | string \\| null |  |  |
+| confessionFatherEn | string \\| null |  |  |
+| confessionChurchEn | string \\| null |  |  |
 
 **`MyProfileDto`**
 
@@ -8126,17 +8623,111 @@ Staff can edit profile fields here. Students cannot edit protected account field
 | stageName | string |  |  |
 | groupName | string |  |  |
 | friendCount | integer (int32) |  |  |
+| bioEn | string \\| null |  |  |
+| confessionFatherEn | string \\| null |  |  |
+| confessionChurchEn | string \\| null |  |  |
+| familyNameEn | string \\| null |  |  |
+| stageNameEn | string \\| null |  |  |
+| groupNameEn | string \\| null |  |  |
+| pendingAvatar | string \\| null |  |  |
 
 </details>
 
 ### `PUT /api/v1/me/profile/bio`
 
-Updates the authenticated student's own selected bio statements and hobbies immediately. There is no approval queue, and this endpoint cannot change other account fields.
+Updates a student's own selected bio statements and hobbies immediately; other account fields remain protected.
 
-- **Auth:** Bearer token (student only)
-- **Request body** (`application/json`): `{ "phraseIds": ["reading", "music"], "isArabic": false, "talents": ["music", "football"] }`
-- **Validation:** Up to three distinct supported bio phrase IDs; up to 50 hobby values, each up to 80 characters; serialized hobby list up to 2,000 characters. Free-form bio text is not accepted.
-- **Responses:** `200`, `400`, `401`, `403`
+- **Auth:** Bearer token
+- **Request body** (`application/json`): `StudentBioWrite`
+- **Responses:** `200`, `401`, `403`
+
+<details><summary>Models</summary>
+
+**`StudentBioWrite`**
+
+| Field | Type | Required | Notes |
+|---|---|---|---|
+| phraseIds | string[] |  |  |
+| isArabic | boolean |  |  |
+| talents | string[] |  |  |
+
+</details>
+
+### `POST /api/v1/me/profile/avatar-request`
+
+A student submits a new profile picture for assigned-servant approval.
+
+- **Auth:** Bearer token
+- **Request body** (`application/json`): `AvatarRequestWrite`
+- **Responses:** `200`, `401`, `403`
+
+<details><summary>Models</summary>
+
+**`AvatarRequestWrite`**
+
+| Field | Type | Required | Notes |
+|---|---|---|---|
+| avatar | string |  |  |
+
+</details>
+
+### `POST /api/v1/me/account-deletion`
+
+Self-service account deletion. Requires the current password; revokes every session and de-identifies personal data. Returns 204.
+
+- **Auth:** Bearer token
+- **Request body** (`application/json`): `DeleteAccountRequest`
+- **Responses:** `200`, `401`, `403`
+
+<details><summary>Models</summary>
+
+**`DeleteAccountRequest`**
+
+| Field | Type | Required | Notes |
+|---|---|---|---|
+| password | string | yes |  |
+| confirm | boolean |  |  |
+
+</details>
+
+### `GET /api/v1/profile/avatar-requests`
+
+Profile pictures awaiting review for students in the caller's assigned scope.
+
+- **Auth:** Bearer token
+- **Responses:** `200` → `PendingAvatarReviewDto[]`, `401`, `403`
+
+<details><summary>Models</summary>
+
+**`PendingAvatarReviewDto`**
+
+| Field | Type | Required | Notes |
+|---|---|---|---|
+| studentId | guid |  |  |
+| studentName | string |  |  |
+| currentAvatar | string \\| null |  |  |
+| pendingAvatar | string |  |  |
+
+</details>
+
+### `POST /api/v1/profile/avatar-requests/{studentId}/review`
+
+Approves or rejects a student's pending profile picture.
+
+- **Auth:** Bearer token
+- **Parameters:** `studentId` (path, guid, required)
+- **Request body** (`application/json`): `AvatarReviewRequest`
+- **Responses:** `200`, `401`, `403`
+
+<details><summary>Models</summary>
+
+**`AvatarReviewRequest`**
+
+| Field | Type | Required | Notes |
+|---|---|---|---|
+| approve | boolean |  |  |
+
+</details>
 
 ### `GET /api/v1/users/{id}/profile`
 
@@ -8163,9 +8754,9 @@ Someone's public profile (same family only; admin: anyone).
 | relation | string |  |  |
 | mutualCount | integer (int32) |  |  |
 | canChat | boolean |  |  |
-| bioEn | string \\| null |  | English bio when available |
-| pendingAvatar | string \\| null |  | Returned only for the authenticated user's own profile |
-| talents | array of string |  | Selected hobbies |
+| bioEn | string \\| null |  |  |
+| pendingAvatar | string \\| null |  |  |
+| talents | string[] \\| null |  |  |
 
 </details>
 
@@ -8263,6 +8854,66 @@ The published My-Account layout of a family (any member).
 | updatedAt | ISO-8601 UTC |  |  |
 
 </details>
+
+---
+
+## PublicCompliance
+
+### `GET /privacy`
+
+- **Auth:** Public
+- **Responses:** `200`
+
+### `GET /terms`
+
+- **Auth:** Public
+- **Responses:** `200`
+
+### `GET /community-standards`
+
+- **Auth:** Public
+- **Responses:** `200`
+
+### `GET /account-deletion`
+
+- **Auth:** Public
+- **Responses:** `200`
+
+### `GET /legal/{key}`
+
+- **Auth:** Public
+- **Parameters:** `key` (path, string, required)
+- **Responses:** `200`
+
+### `GET /api/v1/legal/documents`
+
+- **Auth:** Public
+- **Responses:** `200` → `any[]`
+
+### `POST /api/v1/public/account-deletion-requests`
+
+- **Auth:** Public
+- **Request body** (`application/json`): `PublicAccountDeletionRequest`
+- **Responses:** `200`
+
+<details><summary>Models</summary>
+
+**`PublicAccountDeletionRequest`**
+
+| Field | Type | Required | Notes |
+|---|---|---|---|
+| nationalId | string |  |  |
+| fullName | string |  |  |
+| contact | string |  |  |
+| reason | string \\| null |  |  |
+
+</details>
+
+### `POST /api/v1/public/account-deletion-requests/form`
+
+- **Auth:** Public
+- **Request body** (`application/json`): `object`
+- **Responses:** `200`
 
 ---
 
@@ -8450,6 +9101,7 @@ Products. Students see active products only; staff (shop.products_view) also hid
 | stock | integer (int32) |  |  |
 | status | string |  |  |
 | rowVersion | string \\| null |  |  |
+| descriptionEn | string \\| null |  |  |
 
 </details>
 
@@ -8477,6 +9129,7 @@ Creates a product (shop.products_create).
 | categoryId | guid \\| null |  |  |
 | status | string |  |  |
 | rowVersion | string \\| null |  |  |
+| descriptionEn | string \\| null |  |  |
 
 **`ProductDto`**
 
@@ -8494,6 +9147,7 @@ Creates a product (shop.products_create).
 | stock | integer (int32) |  |  |
 | status | string |  |  |
 | rowVersion | string \\| null |  |  |
+| descriptionEn | string \\| null |  |  |
 
 </details>
 
@@ -8670,6 +9324,7 @@ Edits a product (shop.products_edit). Stock is set absolutely.
 | categoryId | guid \\| null |  |  |
 | status | string |  |  |
 | rowVersion | string \\| null |  |  |
+| descriptionEn | string \\| null |  |  |
 
 **`ProductDto`**
 
@@ -8687,6 +9342,7 @@ Edits a product (shop.products_edit). Stock is set absolutely.
 | stock | integer (int32) |  |  |
 | status | string |  |  |
 | rowVersion | string \\| null |  |  |
+| descriptionEn | string \\| null |  |  |
 
 </details>
 
@@ -8970,6 +9626,7 @@ The student's wallet transactions, newest first.
 | type | string |  |  |
 | note | string \\| null |  |  |
 | createdAt | ISO-8601 UTC |  |  |
+| noteEn | string \\| null |  |  |
 
 </details>
 
@@ -8991,6 +9648,7 @@ Distributes currency to a student in the caller's scope (shop.currency_distribut
 | studentId | guid |  |  |
 | amount | integer (int32) |  |  |
 | note | string \\| null |  |  |
+| noteEn | string \\| null |  |  |
 
 **`WalletTxDto`**
 
@@ -9001,6 +9659,7 @@ Distributes currency to a student in the caller's scope (shop.currency_distribut
 | type | string |  |  |
 | note | string \\| null |  |  |
 | createdAt | ISO-8601 UTC |  |  |
+| noteEn | string \\| null |  |  |
 
 </details>
 
@@ -9043,6 +9702,8 @@ Buys a product with the wallet. REQUIRES header `Idempotency-Key` (≤64 chars):
 | total | integer (int32) |  |  |
 | status | string |  |  |
 | createdAt | ISO-8601 UTC |  |  |
+| note | string \\| null |  |  |
+| noteEn | string \\| null |  |  |
 
 </details>
 
@@ -9082,6 +9743,8 @@ Orders. Students: their own. Staff (shop.orders_view): orders of students in the
 | total | integer (int32) |  |  |
 | status | string |  |  |
 | createdAt | ISO-8601 UTC |  |  |
+| note | string \\| null |  |  |
+| noteEn | string \\| null |  |  |
 
 </details>
 
@@ -9102,6 +9765,7 @@ Changes an order's status (shop.orders_manage). Allowed: pending→completed, pe
 |---|---|---|---|
 | status | string |  |  |
 | note | string \\| null |  |  |
+| noteEn | string \\| null |  |  |
 
 **`OrderDto`**
 
@@ -9117,6 +9781,8 @@ Changes an order's status (shop.orders_manage). Allowed: pending→completed, pe
 | total | integer (int32) |  |  |
 | status | string |  |  |
 | createdAt | ISO-8601 UTC |  |  |
+| note | string \\| null |  |  |
+| noteEn | string \\| null |  |  |
 
 </details>
 
@@ -9144,6 +9810,8 @@ A student cancels their own pending order (currency and stock come back).
 | total | integer (int32) |  |  |
 | status | string |  |  |
 | createdAt | ISO-8601 UTC |  |  |
+| note | string \\| null |  |  |
+| noteEn | string \\| null |  |  |
 
 </details>
 
@@ -9171,6 +9839,7 @@ The currency ledger of students in scope (shop.currency_view_transactions). Filt
 | issuerId | guid \\| null |  |  |
 | issuerRole | string \\| null |  |  |
 | createdAt | ISO-8601 UTC |  |  |
+| noteEn | string \\| null |  |  |
 
 </details>
 
@@ -9190,6 +9859,7 @@ Reverses a distribution/adjustment with a new opposite ledger line (shop.currenc
 | Field | Type | Required | Notes |
 |---|---|---|---|
 | reason | string |  |  |
+| reasonEn | string \\| null |  |  |
 
 **`LedgerTxDto`**
 
@@ -9205,6 +9875,7 @@ Reverses a distribution/adjustment with a new opposite ledger line (shop.currenc
 | issuerId | guid \\| null |  |  |
 | issuerRole | string \\| null |  |  |
 | createdAt | ISO-8601 UTC |  |  |
+| noteEn | string \\| null |  |  |
 
 </details>
 
@@ -9282,8 +9953,6 @@ Shop statistics (shop.analytics_view): product/offer/order counts, currency dist
 </details>
 
 ### `GET /api/v1/social/search`
-
-Finds active members in the caller's family (excluding the caller), across roles.
 
 - **Auth:** Bearer token
 - **Parameters:** `q` (query, string)
@@ -9387,6 +10056,8 @@ Students in the caller's scope. Filters: familyId, groupId. Search by name. Sort
 | className | string |  |  |
 | balance | integer (int32) |  |  |
 | avatar | string \\| null |  |  |
+| stageNameEn | string \\| null |  |  |
+| groupNameEn | string \\| null |  |  |
 
 </details>
 
@@ -9410,6 +10081,7 @@ Student detail with attendance counts (present includes late).
 | present | integer (int32) |  |  |
 | absent | integer (int32) |  |  |
 | canAwardPoints | boolean |  |  |
+| familyNameEn | string \\| null |  |  |
 
 **`StudentRowDto`**
 
@@ -9421,6 +10093,8 @@ Student detail with attendance counts (present includes late).
 | className | string |  |  |
 | balance | integer (int32) |  |  |
 | avatar | string \\| null |  |  |
+| stageNameEn | string \\| null |  |  |
+| groupNameEn | string \\| null |  |  |
 
 </details>
 

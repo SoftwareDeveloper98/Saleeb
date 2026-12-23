@@ -1,5 +1,6 @@
 using Microsoft.Extensions.DependencyInjection;
 using Saleeb.Application.Features;
+using Saleeb.Application.Services;
 
 namespace Saleeb.Api.Features;
 
@@ -42,14 +43,24 @@ public sealed class FootballResultsWorker : BackgroundService
                 if (localTime >= TimeSpan.FromHours(7) || localTime < TimeSpan.FromHours(3))
                 {
                     using var scope = _scopes.CreateScope();
-                    var result = await scope.ServiceProvider
-                        .GetRequiredService<FootballResultNotificationDispatcher>()
-                        .DispatchDateAsync(localDate, stoppingToken);
-                    if (result.NotificationCount > 0) _log.LogInformation("Football result poll created {Count} inbox notification(s)", result.NotificationCount);
-                    if (result.RequestsRemaining is <= 1)
+                    var lease = scope.ServiceProvider.GetRequiredService<WorkerLeaseStore>();
+                    var owner = await lease.TryAcquireAsync("worker:football-results", TimeSpan.FromMinutes(10), stoppingToken);
+                    if (owner is null) continue;
+                    try
                     {
-                        _pauseUntilCairoDate = localDate.AddDays(1);
-                        _log.LogWarning("Football polling paused until the next Cairo day because the API-Football request quota is nearly exhausted");
+                        var result = await scope.ServiceProvider
+                            .GetRequiredService<FootballResultNotificationDispatcher>()
+                            .DispatchDateAsync(localDate, stoppingToken);
+                        if (result.NotificationCount > 0) _log.LogInformation("Football result poll created {Count} inbox notification(s)", result.NotificationCount);
+                        if (result.RequestsRemaining is <= 1)
+                        {
+                            _pauseUntilCairoDate = localDate.AddDays(1);
+                            _log.LogWarning("Football polling paused until the next Cairo day because the API-Football request quota is nearly exhausted");
+                        }
+                    }
+                    finally
+                    {
+                        await lease.ReleaseAsync("worker:football-results", owner, CancellationToken.None);
                     }
                 }
             }

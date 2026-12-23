@@ -1,5 +1,6 @@
 import 'package:dio/dio.dart';
 import 'package:saleeb_app/core/error/failures.dart';
+import 'package:saleeb_app/core/l10n/l10n.dart';
 import 'package:saleeb_app/core/network/api_error.dart';
 import 'package:saleeb_app/core/result/result.dart';
 import 'package:saleeb_app/features/auth/domain/entities/app_user.dart';
@@ -70,7 +71,7 @@ class RemoteDashboardRepository implements DashboardRepository {
           final d = (await _dio.get<Map<String, dynamic>>('accounts', queryParameters: {'role': role, 'page': page, 'pageSize': 100, if (actor.familyId != null) 'familyId': actor.familyId})).data!;
           for (final r in (d['items'] as List)) {
             final m = (r as Map).cast<String, dynamic>();
-            out.add(PersonRow(id: '${m['id']}', name: '${m['fullName']}', role: UserRole.fromId(m['role'] as String?), subtitle: [for (final g in (m['groupNames'] as List? ?? const [])) '$g'].join('، ')));
+            out.add(PersonRow(id: '${m['id']}', name: '${m['fullName']}', role: UserRole.fromId(m['role'] as String?), subtitle: [for (final g in (m['groupNames'] as List? ?? const [])) '$g'].join(tr('common.listSeparator'))));
           }
           if (d['hasNext'] != true) break;
         }

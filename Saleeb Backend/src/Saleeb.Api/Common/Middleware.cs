@@ -159,7 +159,17 @@ public sealed class SecurityHeadersMiddleware
             h["X-Content-Type-Options"] = "nosniff";
             h["X-Frame-Options"] = "DENY";
             h["Referrer-Policy"] = "no-referrer";
-            if (!ctx.Request.Path.StartsWithSegments("/swagger")) h["Content-Security-Policy"] = "default-src 'none'; frame-ancestors 'none'";
+            var path = ctx.Request.Path;
+            var publicPage = path.StartsWithSegments("/swagger") || path.StartsWithSegments("/privacy") ||
+                             path.StartsWithSegments("/terms") || path.StartsWithSegments("/community-standards") ||
+                             path.StartsWithSegments("/account-deletion") || path.StartsWithSegments("/legal") ||
+                             path.StartsWithSegments("/api/v1/public/account-deletion-requests");
+            if (!path.StartsWithSegments("/swagger"))
+            {
+                h["Content-Security-Policy"] = publicPage
+                    ? "default-src 'none'; style-src 'unsafe-inline'; form-action 'self'; frame-ancestors 'none'; base-uri 'none'"
+                    : "default-src 'none'; frame-ancestors 'none'";
+            }
             return Task.CompletedTask;
         });
         return _next(ctx);

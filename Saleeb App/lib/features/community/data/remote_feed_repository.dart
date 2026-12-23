@@ -3,6 +3,7 @@ import 'package:saleeb_app/core/error/failures.dart';
 import 'package:saleeb_app/core/people/person_info.dart';
 import 'package:saleeb_app/core/network/api_error.dart';
 import 'package:saleeb_app/core/media/media_ref.dart';
+import 'package:saleeb_app/core/media/media_upload.dart';
 import 'package:saleeb_app/core/performance/paging.dart';
 import 'package:saleeb_app/core/result/result.dart';
 import 'package:saleeb_app/features/auth/domain/entities/app_user.dart';
@@ -68,6 +69,7 @@ class RemoteFeedRepository implements FeedRepository, ModerationRepository {
       edited: false,
       canEdit: j['canEdit'] == true,
       canDelete: j['canDelete'] == true,
+      textEn: '${j['textEn'] ?? ''}',
     );
   }
 
@@ -80,6 +82,7 @@ class RemoteFeedRepository implements FeedRepository, ModerationRepository {
         likes: (j['likes'] as num?)?.toInt() ?? 0,
         liked: j['likedByMe'] == true,
         canDelete: j['canDelete'] == true,
+        textEn: j['textEn'] as String?,
       );
 
   Future<List<Map<String, dynamic>>> _all(String path, {Map<String, dynamic>? query}) async {
@@ -117,15 +120,19 @@ class RemoteFeedRepository implements FeedRepository, ModerationRepository {
   }
 
   @override
-  Future<Result<void>> createPost(AppUser viewer, {required String text, List<String> media = const []}) => _run(() async {
-        final url = media.isEmpty ? null : media.first;
-        await _dio.post<void>('${_c(viewer)}/posts', data: {'text': text, 'mediaUrl': url, 'kind': url == null ? 'text' : (_isVideo(url) ? 'video' : 'photo')});
+  Future<Result<void>> createPost(AppUser viewer, {required String text, List<String> media = const [], String? textEn}) => _run(() async {
+        final raw = media.isEmpty ? null : media.first;
+        final url = raw == null ? null : await resolveMediaUrl(_dio, raw, familyId: viewer.familyId);
+        final video = raw != null && (MediaRef.isVideo(raw) || _isVideo(url ?? raw));
+        final en = textEn?.trim() ?? '';
+        await _dio.post<void>('${_c(viewer)}/posts', data: {'text': text, 'mediaUrl': url, 'kind': url == null ? 'text' : (video ? 'video' : 'photo'), if (en.isNotEmpty) 'textEn': en});
       });
 
   @override
-  Future<Result<void>> editPost(AppUser viewer, String id, String text) => _run(() async {
+  Future<Result<void>> editPost(AppUser viewer, String id, String text, {String? textEn}) => _run(() async {
         final cur = (await _dio.get<Map<String, dynamic>>('${_c(viewer)}/posts/$id')).data!;
-        await _dio.put<void>('${_c(viewer)}/posts/$id', data: {'text': text, 'mediaUrl': cur['mediaUrl'], 'kind': cur['kind']});
+        final en = textEn?.trim() ?? '';
+        await _dio.put<void>('${_c(viewer)}/posts/$id', data: {'text': text, 'mediaUrl': cur['mediaUrl'], 'kind': cur['kind'], if (en.isNotEmpty) 'textEn': en});
       });
 
   @override
@@ -145,10 +152,11 @@ class RemoteFeedRepository implements FeedRepository, ModerationRepository {
       });
 
   @override
-  Future<Result<void>> addComment(AppUser viewer, String targetType, String targetId, String text, {String? parentId}) async {
+  Future<Result<void>> addComment(AppUser viewer, String targetType, String targetId, String text, {String? parentId, String? textEn}) async {
     if (targetType != 'post' && targetType != 'reel') return _unsupported('comment.$targetType');
     return _run(() async {
-      await _dio.post<void>('${_c(viewer)}/posts/$targetId/comments', data: {'text': text, 'parentId': parentId});
+      final en = textEn?.trim() ?? '';
+      await _dio.post<void>('${_c(viewer)}/posts/$targetId/comments', data: {'text': text, 'parentId': parentId, if (en.isNotEmpty) 'textEn': en});
     });
   }
 
@@ -174,8 +182,10 @@ class RemoteFeedRepository implements FeedRepository, ModerationRepository {
   }
 
   @override
-  Future<Result<void>> report(AppUser viewer, String targetType, String targetId, String reason, {String? mediaUrl}) => _run(() async {
-        await _dio.post<void>('${_c(viewer)}/reports', data: {'targetType': targetType, 'targetId': targetId, 'reason': reason, 'mediaUrl': ?mediaUrl});
+  Future<Result<void>> report(AppUser viewer, String targetType, String targetId, String reason, {String? mediaUrl, String? reasonEn}) => _run(() async {
+        final uploaded = mediaUrl == null ? null : await resolveMediaUrl(_dio, mediaUrl, familyId: viewer.familyId);
+        final en = reasonEn?.trim() ?? '';
+        await _dio.post<void>('${_c(viewer)}/reports', data: {'targetType': targetType, 'targetId': targetId, 'reason': reason, 'mediaUrl': ?uploaded, if (en.isNotEmpty) 'reasonEn': en});
       });
 
   @override
@@ -199,6 +209,7 @@ class RemoteFeedRepository implements FeedRepository, ModerationRepository {
               reporter: _person('${r['reporterId']}', '${r['reporterName']}', null, null),
               excerpt: '${r['excerpt'] ?? ''}',
               resolved: r['status'] != 'open',
+              reasonEn: '${r['reasonEn'] ?? ''}',
             ),
         ];
       });
@@ -226,6 +237,7 @@ class RemoteFeedRepository implements FeedRepository, ModerationRepository {
             targetType: '${r['targetType']}',
             targetId: '${r['targetId']}',
             reason: '${r['reason']}',
+            reasonEn: '${r['reasonEn'] ?? ''}',
             reporterName: '${r['reporterName']}',
             excerpt: '${r['excerpt'] ?? ''}',
             status: st,

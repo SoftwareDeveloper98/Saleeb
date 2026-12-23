@@ -25,7 +25,7 @@ public sealed class ChatController : ControllerBase
     /// <summary>Reports a message to the moderation queue for a family the caller may access.</summary>
     [HttpPost("families/{familyId:guid}/messages/{id:guid}/report")]
     public async Task<IActionResult> ReportMessage(Guid familyId, Guid id, ReportWrite r, CancellationToken ct) =>
-        (await _moderation.Report(familyId, "chat_message", id, r.Reason, null, ct)).ToActionResult();
+        (await _moderation.Report(familyId, "chat_message", id, r.Reason, null, ct, r.ReasonEn)).ToActionResult();
 
     /// <summary>Sets my reaction on a message; null/empty emoji or the same emoji again removes it.</summary>
     [HttpPut("messages/{id:guid}/reaction")]

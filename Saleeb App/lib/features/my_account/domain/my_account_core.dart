@@ -48,11 +48,17 @@ abstract final class AccountField {
   static const confessionChurch = 'confessionChurch';
   static const talents = 'talents';
 
+  /// Additive English copies of the editable free-text fields.
+  static const bioEn = 'bioEn';
+  static const confessionFatherEn = 'confessionFatherEn';
+  static const confessionChurchEn = 'confessionChurchEn';
+  static const english = {bioEn, confessionFatherEn, confessionChurchEn};
+
   /// Allowed by default for every student.
   static const defaults = {picture, bio, fullName, birthDate, confessionFather, confessionChurch};
 
   /// Every field that can ever be edited by the student.
-  static const all = {...defaults, talents};
+  static const all = {...defaults, talents, ...english};
 
   /// Fields a student can NEVER change, whatever a request says.
   static const protectedKeys = {
@@ -220,7 +226,7 @@ class ProfileLayout {
     return null;
   }
 
-  factory ProfileLayout.fromJson(Map<String, dynamic> j) {
+  factory ProfileLayout.fromJson(Map<String, dynamic> j, {bool mergeCatalog = true}) {
     final secs = <SectionCfg>[];
     for (final e in (j['sections'] as List? ?? const [])) {
       if (e is Map) {
@@ -230,6 +236,7 @@ class ProfileLayout {
     }
     final talents = [for (final t in (j['talents'] as List? ?? const [])) if (t is Map) Talent.fromJson(Map<String, dynamic>.from(t))];
     final talentCatalog = <String, Talent>{for (final t in defaultTalents) t.id: t, for (final t in talents) t.id: t};
+    final resolvedTalents = !mergeCatalog && talents.isNotEmpty ? talents : talentCatalog.values.toList();
     return ProfileLayout(
       familyId: _s(j['familyId']),
       sections: secs,
@@ -238,7 +245,7 @@ class ProfileLayout {
       walletTransactions: _b(j['walletTransactions'], false),
       visibleBasicFields: {for (final e in (j['basicFields'] as List? ?? basicFieldIds)) '$e'},
       editable: {for (final e in (j['editable'] as List? ?? AccountField.defaults.toList())) '$e'}.intersection(AccountField.all),
-      talents: talentCatalog.values.toList(),
+      talents: resolvedTalents,
       publishedAt: _d(j['publishedAt']),
       updatedBy: _s(j['updatedBy']),
       version: _i(j['version']),
@@ -304,12 +311,15 @@ abstract final class ProfileEditRules {
     if (changes.containsKey(AccountField.bio)) {
       if ('${changes[AccountField.bio] ?? ''}'.trim().length > layout.bioMaxLength) return 'acct.v.bioLong';
     }
+    if (changes.containsKey(AccountField.bioEn)) {
+      if ('${changes[AccountField.bioEn] ?? ''}'.trim().length > layout.bioMaxLength) return 'acct.v.bioLong';
+    }
     if (changes.containsKey(AccountField.birthDate) && changes[AccountField.birthDate] != null) {
       final d = DateTime.tryParse('${changes[AccountField.birthDate]}');
       final today = now ?? DateTime.now();
       if (d == null || d.isAfter(today) || d.year < today.year - 40) return 'acct.v.birth';
     }
-    for (final f in [AccountField.confessionFather, AccountField.confessionChurch]) {
+    for (final f in [AccountField.confessionFather, AccountField.confessionChurch, AccountField.confessionFatherEn, AccountField.confessionChurchEn]) {
       if (changes.containsKey(f) && '${changes[f] ?? ''}'.trim().length > 60) return 'acct.v.tooLong';
     }
     if (changes.containsKey(AccountField.talents)) {
