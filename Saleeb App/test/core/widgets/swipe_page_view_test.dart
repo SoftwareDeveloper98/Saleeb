@@ -43,14 +43,15 @@ void main() {
       expect(find.text('Count: 1'), findsOneWidget);
     });
 
-    testWidgets('external tab selection animates the page view', (tester) async {
+    testWidgets('external tab selection jumps directly to the requested page', (tester) async {
       _setPhoneViewport(tester);
       await tester.pumpWidget(const _SwipeHarness());
 
       await tester.tap(find.byKey(const Key('select-third')));
-      await tester.pumpAndSettle();
+      await tester.pump();
 
       expect(find.text('Selected tab: 2'), findsOneWidget);
+      expect(tester.getCenter(find.text('Third branch')).dx, closeTo(195, 1));
     });
   });
 }
