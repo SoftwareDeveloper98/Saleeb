@@ -12,7 +12,7 @@ class SwipePageView extends StatefulWidget {
     required this.children,
     this.animationDuration = const Duration(milliseconds: 280),
     super.key,
-  }) : assert(children.isNotEmpty),
+  }) : assert(children.length > 0),
        assert(currentIndex >= 0 && currentIndex < children.length);
 
   final int currentIndex;
