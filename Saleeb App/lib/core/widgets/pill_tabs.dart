@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:saleeb_app/core/constants/app_colors.dart';
+import 'package:saleeb_app/core/feedback/touch_feedback.dart';
 import 'package:saleeb_app/core/theme/app_text_theme.dart';
 
 /// Horizontally scrollable filter pills (selected = wine, others = gold-cream).
@@ -29,7 +30,10 @@ class PillTabs extends StatelessWidget {
         itemBuilder: (_, i) {
           final active = i == selected;
           return GestureDetector(
-            onTap: () => onChanged(i),
+            onTap: () {
+              TouchFeedback.selection();
+              onChanged(i);
+            },
             child: AnimatedContainer(
               duration: const Duration(milliseconds: 200),
               padding: const EdgeInsets.symmetric(horizontal: 22),

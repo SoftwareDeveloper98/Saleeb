@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:saleeb_app/core/constants/app_colors.dart';
+import 'package:saleeb_app/core/feedback/touch_feedback.dart';
 
 /// Rounded, softly elevated surface with a tactile hover/press response.
 class SaleebCard extends StatefulWidget {
@@ -86,8 +87,14 @@ class _SaleebCardState extends State<SaleebCard> {
                 ),
               ),
               child: InkWell(
+                enableFeedback: false,
                 borderRadius: shape,
-                onTap: widget.onTap,
+                onTap: widget.onTap == null
+                    ? null
+                    : () {
+                        TouchFeedback.tap();
+                        widget.onTap!();
+                      },
                 onHover: _setHovered,
                 onHighlightChanged: _setPressed,
                 child: Padding(

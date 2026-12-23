@@ -6,6 +6,7 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:saleeb_app/app/injection_container.dart';
 import 'package:saleeb_app/core/dialogs/dialog_config.dart';
 import 'package:saleeb_app/core/dialogs/dialog_theme_manager.dart';
+import 'package:saleeb_app/core/feedback/touch_feedback.dart';
 import 'package:saleeb_app/core/error/failures.dart';
 import 'package:saleeb_app/core/l10n/l10n.dart';
 import 'package:saleeb_app/core/network/api_error.dart' show ApiUnsupportedFailure;
@@ -112,7 +113,7 @@ abstract final class AppDialogs {
     final dark = Theme.of(context).brightness == Brightness.dark;
     final style = mgr.resolve(kind, season: dialogSeasonOf(context), dark: dark, preview: preview);
     if (style.haptic) HapticFeedback.mediumImpact();
-    if (style.sound) SystemSound.play(SystemSoundType.alert);
+    if (style.sound) TouchFeedback.alert();
     final reduce = MediaQuery.disableAnimationsOf(context);
     return showGeneralDialog<T>(
       context: context,

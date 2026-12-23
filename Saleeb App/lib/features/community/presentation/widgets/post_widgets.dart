@@ -5,6 +5,7 @@ import 'package:saleeb_app/core/media/media_ref.dart';
 import 'package:saleeb_app/core/media/media_widgets.dart';
 import 'package:saleeb_app/core/constants/app_colors.dart';
 import 'package:saleeb_app/core/error/failures.dart';
+import 'package:saleeb_app/core/feedback/touch_feedback.dart';
 import 'package:saleeb_app/core/l10n/l10n.dart';
 import 'package:saleeb_app/core/people/person_info.dart';
 import 'package:saleeb_app/core/routing/deep_links.dart';
@@ -130,8 +131,12 @@ class ReactionButton extends StatelessWidget {
           : context.t('feed.react'),
       hint: context.t('feed.reactHint'),
       child: InkWell(
+        enableFeedback: false,
         borderRadius: BorderRadius.circular(16),
-        onTap: () => onReact(active ? myReaction : 'like'),
+        onTap: () {
+          TouchFeedback.selection();
+          onReact(active ? myReaction : 'like');
+        },
         onLongPress: () => _pick(context),
         onHover: (hovering) {
           if (hovering) _pick(context);

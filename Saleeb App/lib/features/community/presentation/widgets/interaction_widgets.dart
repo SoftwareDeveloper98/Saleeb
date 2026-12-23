@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:saleeb_app/app/injection_container.dart';
 import 'package:saleeb_app/core/constants/app_colors.dart';
+import 'package:saleeb_app/core/feedback/touch_feedback.dart';
 import 'package:saleeb_app/core/l10n/l10n.dart';
 import 'package:saleeb_app/core/performance/lifecycle_timer.dart';
 import 'package:saleeb_app/core/people/person_info.dart';
@@ -109,8 +110,12 @@ Future<String?> pickReaction(BuildContext context, ContentKind kind) async {
                   child: Tooltip(
                     message: r.name(ctx.isArabic),
                     child: InkWell(
+                      enableFeedback: false,
                       borderRadius: BorderRadius.circular(16),
-                      onTap: () => Navigator.of(ctx).pop(r.id),
+                      onTap: () {
+                        TouchFeedback.selection();
+                        Navigator.of(ctx).pop(r.id);
+                      },
                       child: SizedBox(
                         width: 72,
                         child: Padding(
@@ -382,8 +387,10 @@ class StudentCommentBar extends StatelessWidget {
       kind: kind,
       action: 'comment',
       child: InkWell(
+        enableFeedback: false,
         borderRadius: BorderRadius.circular(24),
         onTap: () async {
+          TouchFeedback.tap();
           if (await showPredefinedCommentSheet(context, kind, contentId)) onPosted();
         },
         child: Container(

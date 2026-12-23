@@ -14,6 +14,12 @@ class LocalStorage {
 
   static const _onboardingKey = 'onboarding_seen';
   static const _sessionKey = 'session_user_id';
+  static const _touchSoundsKey = 'touch_sounds_enabled';
+
+  bool get touchSoundsEnabled => _prefs.getBool(_touchSoundsKey) ?? true;
+
+  Future<void> setTouchSoundsEnabled(bool enabled) =>
+      _prefs.setBool(_touchSoundsKey, enabled);
 
   bool get onboardingSeen => _prefs.getBool(_onboardingKey) ?? false;
 

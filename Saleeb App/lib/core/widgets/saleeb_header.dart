@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:saleeb_app/core/constants/app_assets.dart';
 import 'package:saleeb_app/core/constants/app_colors.dart';
+import 'package:saleeb_app/core/feedback/touch_feedback.dart';
 import 'package:saleeb_app/core/constants/app_strings.dart';
 import 'package:saleeb_app/core/theme/app_text_theme.dart';
 import 'package:saleeb_app/core/widgets/animations.dart';
@@ -116,8 +117,12 @@ class _RoundIconButton extends StatelessWidget {
       shape: const CircleBorder(),
       elevation: 2,
       child: InkWell(
+        enableFeedback: false,
         customBorder: const CircleBorder(),
-        onTap: onTap,
+        onTap: () {
+          TouchFeedback.tap();
+          onTap();
+        },
         child: Padding(
           padding: const EdgeInsets.all(8),
           child: DirectionalIcon(icon, color: AppColors.wine, size: 22),

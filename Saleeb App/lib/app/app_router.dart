@@ -52,6 +52,7 @@ import 'package:saleeb_app/app/injection_container.dart';
 import 'package:saleeb_app/app/shells.dart';
 import 'package:saleeb_app/core/storage/local_storage.dart';
 import 'package:saleeb_app/core/widgets/animations.dart';
+import 'package:saleeb_app/core/widgets/swipe_page_view.dart';
 import 'package:saleeb_app/features/agpeya/presentation/pages/agpeya_pages.dart';
 import 'package:saleeb_app/features/bible/presentation/pages/bible_pages.dart';
 import 'package:saleeb_app/features/chat/domain/chat_domain.dart';
@@ -263,7 +264,12 @@ abstract final class AppRouter {
         ),
 
         // ---------------- Student shell ----------------
-        StatefulShellRoute.indexedStack(
+        StatefulShellRoute(
+          navigatorContainerBuilder: (_, shell, children) => SwipePageView(
+            currentIndex: shell.currentIndex,
+            onPageChanged: (index) => shell.goBranch(index),
+            children: children,
+          ),
           builder: (_, _, shell) => StudentShell(navigationShell: shell),
           branches: [
             StatefulShellBranch(
@@ -514,7 +520,12 @@ abstract final class AppRouter {
         _page(AppRoutes.staffAvatarReviews, (_) => const AvatarApprovalPage()),
 
         // ---------------- Servant shell ----------------
-        StatefulShellRoute.indexedStack(
+        StatefulShellRoute(
+          navigatorContainerBuilder: (_, shell, children) => SwipePageView(
+            currentIndex: shell.currentIndex,
+            onPageChanged: (index) => shell.goBranch(index),
+            children: children,
+          ),
           builder: (_, _, shell) => ServantShell(navigationShell: shell),
           branches: [
             StatefulShellBranch(
