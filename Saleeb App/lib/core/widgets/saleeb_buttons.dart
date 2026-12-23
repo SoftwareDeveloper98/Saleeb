@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:saleeb_app/core/constants/app_colors.dart';
 import 'package:saleeb_app/core/theme/app_text_theme.dart';
 import 'package:saleeb_app/core/feedback/touch_feedback.dart';
+import 'package:saleeb_app/core/theme/app_design.dart';
 
 /// Wine gradient button with a tactile press animation.
 class PrimaryButton extends StatefulWidget {
@@ -29,6 +30,7 @@ class PrimaryButton extends StatefulWidget {
 class _PrimaryButtonState extends State<PrimaryButton> {
   bool _down = false;
   bool _hovered = false;
+  bool _focused = false;
 
   bool get _enabled => widget.onPressed != null && !widget.loading;
 
@@ -39,84 +41,104 @@ class _PrimaryButtonState extends State<PrimaryButton> {
 
   @override
   Widget build(BuildContext context) {
-    final fg = widget.gold ? AppColors.textDark : AppColors.white;
+    final foreground = widget.gold
+        ? AppColors.onGoldGradient
+        : AppColors.onWineGradient;
     final reduceMotion = MediaQuery.disableAnimationsOf(context);
     return AnimatedScale(
       scale: !reduceMotion && _down && _enabled ? 0.975 : 1,
-      duration: reduceMotion
-          ? Duration.zero
-          : const Duration(milliseconds: 130),
+      duration: AppMotion.accessible(context, AppMotion.quick),
       curve: Curves.easeOutCubic,
       child: Opacity(
         opacity: widget.onPressed == null ? 0.5 : 1,
         child: MouseRegion(
           onEnter: (_) => _setHovered(true),
           onExit: (_) => _setHovered(false),
-          child: GestureDetector(
-            behavior: HitTestBehavior.opaque,
-            onTapDown: (_) => setState(() => _down = true),
-            onTapUp: (_) => setState(() => _down = false),
-            onTapCancel: () => setState(() => _down = false),
-            onTap: _enabled
-                ? () {
-                    TouchFeedback.tap();
-                    widget.onPressed!();
-                  }
-                : null,
-            child: AnimatedContainer(
-              duration: reduceMotion
-                  ? Duration.zero
-                  : const Duration(milliseconds: 180),
-              curve: Curves.easeOutCubic,
-              constraints: BoxConstraints(minHeight: widget.dense ? 42 : 54),
-              padding: const EdgeInsets.symmetric(horizontal: 22, vertical: 8),
-              decoration: BoxDecoration(
-                gradient: widget.gold
-                    ? AppColors.goldGradient
-                    : AppColors.wineGradient,
-                borderRadius: BorderRadius.circular(30),
-                border: Border.all(color: AppColors.gold, width: 1.5),
-                boxShadow: [
-                  BoxShadow(
-                    color: (widget.gold ? AppColors.gold : AppColors.wine)
-                        .withValues(alpha: _hovered ? 0.46 : 0.32),
-                    blurRadius: _hovered ? 18 : 12,
-                    offset: Offset(0, _hovered ? 7 : 5),
+          child: Semantics(
+            button: true,
+            enabled: _enabled,
+            label: widget.label,
+            child: Material(
+              color: Colors.transparent,
+              child: InkWell(
+                enableFeedback: false,
+                customBorder: const StadiumBorder(),
+                onFocusChange: (focused) {
+                  if (_focused != focused) setState(() => _focused = focused);
+                },
+                onHighlightChanged: (pressed) {
+                  if (_down != pressed) setState(() => _down = pressed);
+                },
+                onTap: _enabled
+                    ? () {
+                        TouchFeedback.tap();
+                        widget.onPressed!();
+                      }
+                    : null,
+                child: AnimatedContainer(
+                  duration: AppMotion.accessible(context, AppMotion.standard),
+                  curve: Curves.easeOutCubic,
+                  constraints: BoxConstraints(
+                    minHeight: widget.dense ? 48 : 54,
                   ),
-                ],
-              ),
-              alignment: Alignment.center,
-              child: widget.loading
-                  ? SizedBox(
-                      width: 22,
-                      height: 22,
-                      child: CircularProgressIndicator(
-                        strokeWidth: 2.5,
-                        color: fg,
-                      ),
-                    )
-                  : Row(
-                      mainAxisSize: MainAxisSize.min,
-                      mainAxisAlignment: MainAxisAlignment.center,
-                      children: [
-                        if (widget.icon != null) ...[
-                          Icon(widget.icon, color: fg, size: 22),
-                          const SizedBox(width: 8),
-                        ],
-                        Flexible(
-                          child: Text(
-                            widget.label,
-                            maxLines: 2,
-                            textAlign: TextAlign.center,
-                            overflow: TextOverflow.ellipsis,
-                            style: AppText.button.copyWith(
-                              color: fg,
-                              fontSize: widget.dense ? 14 : 16,
-                            ),
-                          ),
-                        ),
-                      ],
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: 22,
+                    vertical: 8,
+                  ),
+                  decoration: BoxDecoration(
+                    gradient: widget.gold
+                        ? AppColors.goldGradient
+                        : AppColors.wineGradient,
+                    borderRadius: BorderRadius.circular(AppRadii.pill),
+                    border: Border.all(
+                      color: _focused ? foreground : AppColors.gold,
+                      width: _focused ? 2.5 : 1.5,
                     ),
+                    boxShadow: [
+                      BoxShadow(
+                        color: (widget.gold ? AppColors.gold : AppColors.wine)
+                            .withValues(alpha: _hovered ? 0.46 : 0.32),
+                        blurRadius: _hovered ? 18 : 12,
+                        offset: Offset(0, _hovered ? 7 : 5),
+                      ),
+                    ],
+                  ),
+                  alignment: Alignment.center,
+                  child: widget.loading
+                      ? reduceMotion
+                          ? Icon(Icons.hourglass_top_rounded, color: foreground, size: 22)
+                          : SizedBox(
+                              width: 22,
+                              height: 22,
+                              child: CircularProgressIndicator(
+                                strokeWidth: 2.5,
+                                color: foreground,
+                              ),
+                            )
+                      : Row(
+                          mainAxisSize: MainAxisSize.min,
+                          mainAxisAlignment: MainAxisAlignment.center,
+                          children: [
+                            if (widget.icon != null) ...[
+                              Icon(widget.icon, color: foreground, size: 22),
+                              const SizedBox(width: 8),
+                            ],
+                            Flexible(
+                              child: Text(
+                                widget.label,
+                                maxLines: 2,
+                                textAlign: TextAlign.center,
+                                overflow: TextOverflow.ellipsis,
+                                style: AppText.button.copyWith(
+                                  color: foreground,
+                                  fontSize: widget.dense ? 14 : 16,
+                                ),
+                              ),
+                            ),
+                          ],
+                        ),
+                ),
+              ),
             ),
           ),
         ),

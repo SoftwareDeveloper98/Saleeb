@@ -47,7 +47,7 @@ class EmptyState extends StatelessWidget {
                   gradient: AppColors.goldGradient,
                   border: Border.all(color: AppColors.gold),
                 ),
-                child: Icon(icon, size: iconSize, color: AppColors.wine),
+                child: Icon(icon, size: iconSize, color: AppColors.onGoldGradient),
               ),
               SizedBox(height: tight ? 6 : compact ? 8 : 16),
               Text(

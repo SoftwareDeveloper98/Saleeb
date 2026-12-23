@@ -105,7 +105,12 @@ class _HomeSectionsViewState extends State<HomeSectionsView> {
       final w = switch (s.type) {
         HomeSectionType.verse => data.hasVerse ? _Verse(section: s, data: data, ar: ar) : const SizedBox.shrink(),
         HomeSectionType.nextMeeting => _Meeting(section: s, data: data, ar: ar, onTap: () => nav('qr')),
-        HomeSectionType.announcements => _Announcements(section: s, data: data, ar: ar),
+        HomeSectionType.announcements => _Announcements(
+          section: s,
+          data: data,
+          ar: ar,
+          showFallback: preview || roleId != 'student',
+        ),
         HomeSectionType.shortcuts => _Shortcuts(section: s, ar: ar, nav: nav),
         HomeSectionType.banner => _Banners(section: s, ar: ar, nav: nav, roleId: roleId, now: now),
         HomeSectionType.promoCards => _Promo(section: s, ar: ar, nav: nav),
@@ -279,32 +284,63 @@ class _Meeting extends StatelessWidget {
     final h12 = m.hour % 12 == 0 ? 12 : m.hour % 12;
     final title = section.title(ar);
     return SaleebCard(
-      child: Row(
-        children: [
-          Icon(homeIcon(section.icon, Icons.calendar_month_rounded), size: 44, color: AppColors.wine),
-          const SizedBox(width: 12),
-          Expanded(
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Text(title.isEmpty ? context.t('home.nextMeeting') : title, style: AppText.h3),
-                Text('${context.t('home.weekday.${m.weekday}')} ${ar ? digits.ar(h12) : '$h12'} ${context.t(m.hour < 12 ? 'home.am' : 'home.pm')}', style: AppText.bodyMuted),
-              ],
-            ),
-          ),
-          SizedBox(width: 138, child: PrimaryButton(label: context.t('home.checkIn'), icon: Icons.qr_code_2_rounded, dense: true, onPressed: onTap)),
-        ],
+      child: LayoutBuilder(
+        builder: (context, constraints) {
+          final details = Row(
+            children: [
+              Icon(homeIcon(section.icon, Icons.calendar_month_rounded), size: 42, color: AppColors.wine),
+              const SizedBox(width: 12),
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(title.isEmpty ? context.t('home.nextMeeting') : title, style: AppText.h3),
+                    Text(
+                      '${context.t('home.weekday.${m.weekday}')} ${ar ? digits.ar(h12) : '$h12'} ${context.t(m.hour < 12 ? 'home.am' : 'home.pm')}',
+                      style: AppText.bodyMuted,
+                    ),
+                  ],
+                ),
+              ),
+            ],
+          );
+          final action = PrimaryButton(
+            label: context.t('home.checkIn'),
+            icon: Icons.qr_code_2_rounded,
+            dense: true,
+            onPressed: onTap,
+          );
+          if (constraints.maxWidth < 440) {
+            return Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [details, const SizedBox(height: 12), action],
+            );
+          }
+          return Row(
+            children: [
+              Expanded(child: details),
+              const SizedBox(width: 12),
+              SizedBox(width: 150, child: action),
+            ],
+          );
+        },
       ),
     );
   }
 }
 
 class _Announcements extends StatelessWidget {
-  const _Announcements({required this.section, required this.data, required this.ar});
+  const _Announcements({
+    required this.section,
+    required this.data,
+    required this.ar,
+    required this.showFallback,
+  });
 
   final HomeSection section;
   final StudentHomeData data;
   final bool ar;
+  final bool showFallback;
 
   @override
   Widget build(BuildContext context) {
@@ -313,7 +349,7 @@ class _Announcements extends StatelessWidget {
     for (final i in items) {
       cards.add(_announce(i.title(ar), i.subtitle(ar), homeIcon(i.icon ?? section.icon, Icons.campaign_outlined)));
     }
-    if (cards.isEmpty && data.announcementTitle != null) {
+    if (showFallback && cards.isEmpty && data.announcementTitle != null) {
       cards.add(
         _announce(
           localizedText(data.announcementTitle!, data.announcementTitleEn),

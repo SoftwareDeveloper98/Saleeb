@@ -66,6 +66,7 @@ class SeasonBanner extends StatelessWidget {
         final title = !showTitle || c == null ? '' : pick(c.bannerTitleAr, c.bannerTitleEn, arabic: ar);
         final body = !showBody ? '' : (bOver.isNotEmpty ? bOver : (c == null ? '' : pick(c.bannerBodyAr, c.bannerBodyEn, arabic: ar)));
         final image = showImage ? (c?.bannerImage ?? s.theme.bannerImage) : null;
+        final foreground = AppColors.onWineGradient;
         return Padding(
           padding: padding,
           child: SaleebCard(
@@ -88,7 +89,7 @@ class SeasonBanner extends StatelessWidget {
                             Icon(Icons.auto_awesome_rounded, color: AppColors.goldLight, size: 18),
                             const SizedBox(width: 6),
                           ],
-                          Expanded(child: showName ? Text(name, style: AppText.body.copyWith(color: AppColors.goldLight, fontWeight: FontWeight.w700)) : const SizedBox.shrink()),
+                          Expanded(child: showName ? Text(name, style: AppText.body.copyWith(color: foreground, fontWeight: FontWeight.w700)) : const SizedBox.shrink()),
                           if (s.isPreviewing || s.isSimulating)
                             _Tag(context.t(s.isPreviewing ? 'season.previewTag' : 'season.simTag')),
                         ],
@@ -97,16 +98,16 @@ class SeasonBanner extends StatelessWidget {
                         const SizedBox(height: 6),
                         Text(
                           greeting.isNotEmpty ? greeting : context.t('season.genericGreeting'),
-                          style: AppText.h2.copyWith(color: AppColors.white),
+                          style: AppText.h2.copyWith(color: foreground),
                         ),
                       ],
                       if (title.isNotEmpty) ...[
                         const SizedBox(height: 6),
-                        Text(title, style: AppText.h3.copyWith(color: AppColors.white)),
+                        Text(title, style: AppText.h3.copyWith(color: foreground)),
                       ],
                       if (body.isNotEmpty) ...[
                         const SizedBox(height: 4),
-                        Text(body, style: AppText.body.copyWith(color: AppColors.white.withValues(alpha: 0.9))),
+                        Text(body, style: AppText.body.copyWith(color: foreground)),
                       ],
                       if (showLinks && c != null && !c.isEmpty) _Links(content: c, arabic: ar, kinds: linkKinds, max: maxLinks),
                     ],

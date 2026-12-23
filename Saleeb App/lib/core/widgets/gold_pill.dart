@@ -2,6 +2,7 @@ import 'dart:math' as math;
 
 import 'package:flutter/material.dart';
 import 'package:saleeb_app/core/constants/app_colors.dart';
+import 'package:saleeb_app/core/theme/app_design.dart';
 import 'package:saleeb_app/core/theme/app_text_theme.dart';
 
 /// Gold title pill flanked by little "sparkle" rays (header / section titles).
@@ -34,6 +35,7 @@ class GoldPill extends StatelessWidget {
       child: Text(
         text,
         style: (large ? AppText.h2 : AppText.chip).copyWith(
+          color: AppColors.onGoldGradient,
           fontWeight: FontWeight.w800,
         ),
       ),
@@ -94,7 +96,7 @@ class _RaysPainter extends CustomPainter {
       oldDelegate.mirrored != mirrored;
 }
 
-/// Section heading with gold hairlines on both sides.
+/// Clear section heading with a compact brand accent and optional action.
 class SectionTitle extends StatelessWidget {
   const SectionTitle(this.text, {this.trailing, super.key});
 
@@ -102,22 +104,51 @@ class SectionTitle extends StatelessWidget {
   final Widget? trailing;
 
   @override
-  Widget build(BuildContext context) {
-    final line = Expanded(
-      child: Container(
-        height: 1.2,
-        color: AppColors.gold.withValues(alpha: 0.6),
-      ),
-    );
-    return Row(
-      children: [
-        line,
-        const SizedBox(width: 10),
-        Text(text, style: AppText.h2),
-        const SizedBox(width: 10),
-        line,
-        if (trailing != null) ...[const SizedBox(width: 8), trailing!],
-      ],
-    );
-  }
+  Widget build(BuildContext context) => LayoutBuilder(
+    builder: (context, constraints) {
+      final largeText = MediaQuery.textScalerOf(context).scale(1) > 1.3;
+      final stackAction = trailing != null &&
+          (constraints.maxWidth < 440 || largeText);
+      final heading = Row(
+        children: [
+          Container(
+            width: 4,
+            height: 22,
+            decoration: BoxDecoration(
+              gradient: AppColors.wineGradient,
+              borderRadius: BorderRadius.circular(AppRadii.pill),
+            ),
+          ),
+          const SizedBox(width: AppSpace.sm),
+          Expanded(
+            child: Text(
+              text,
+              maxLines: 2,
+              overflow: TextOverflow.ellipsis,
+              style: AppText.h3.copyWith(fontWeight: FontWeight.w900),
+            ),
+          ),
+        ],
+      );
+      if (stackAction) {
+        return Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            heading,
+            const SizedBox(height: AppSpace.xs),
+            Align(alignment: AlignmentDirectional.centerEnd, child: trailing!),
+          ],
+        );
+      }
+      return Row(
+        children: [
+          Expanded(child: heading),
+          if (trailing != null) ...[
+            const SizedBox(width: AppSpace.sm),
+            trailing!,
+          ],
+        ],
+      );
+    },
+  );
 }

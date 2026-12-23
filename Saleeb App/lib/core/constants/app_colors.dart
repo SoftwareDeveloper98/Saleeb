@@ -24,6 +24,41 @@ abstract final class AppColors {
   static Color get goldLight => _p.accentLight;
   static Color get goldSoft => _p.accentSoft;
 
+  /// Foreground choices for the brand fills. Custom seasonal palettes can be
+  /// light or dark, so choose the strongest available readable color rather
+  /// than assuming white text is always legible.
+  static Color get onWine => _bestForeground([_p.primary]);
+  static Color get onAccent => _bestForeground([_p.accent]);
+  static Color get onWineGradient =>
+      _bestForeground([_p.primaryLight, _p.primary, _p.primaryDark]);
+  static Color get onGoldGradient =>
+      _bestForeground([_p.accentGradTop, _p.accentGradBottom]);
+
+  static Color _bestForeground(List<Color> backgrounds) {
+    const brandDark = Color(0xFF211A3C);
+    final candidates = [Colors.white, _p.textDark, brandDark];
+    var best = candidates.first;
+    var bestContrast = -1.0;
+    for (final candidate in candidates) {
+      final score = _minimumContrast(candidate, backgrounds);
+      if (score > bestContrast) {
+        best = candidate;
+        bestContrast = score;
+      }
+    }
+    return best;
+  }
+
+  static double _minimumContrast(Color foreground, List<Color> backgrounds) =>
+      backgrounds
+          .map((background) => _contrast(foreground, background))
+          .reduce((a, b) => a < b ? a : b);
+
+  static double _contrast(Color a, Color b) {
+    final luminances = [a.computeLuminance(), b.computeLuminance()]..sort();
+    return (luminances.last + 0.05) / (luminances.first + 0.05);
+  }
+
   // Surfaces
   static Color get cream => _p.background; // splash / logo background
   static Color get ivory => _p.surface;
@@ -32,8 +67,14 @@ abstract final class AppColors {
   static Color get lavender => _p.lavender;
 
   // Text
-  static Color get textDark => _p.textDark;
-  static Color get textMuted => _p.textMuted;
+  static Color get textDark =>
+      _minimumContrast(_p.textDark, [_p.surface, _p.background]) >= 4.5
+          ? _p.textDark
+          : _bestForeground([_p.surface, _p.background]);
+  static Color get textMuted =>
+      _minimumContrast(_p.textMuted, [_p.surface, _p.background]) >= 4.5
+          ? _p.textMuted
+          : textDark;
   static const white = Color(0xFFFFFFFF);
 
   // Status

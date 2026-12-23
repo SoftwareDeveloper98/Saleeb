@@ -1,14 +1,15 @@
 import 'package:flutter/material.dart';
 import 'package:saleeb_app/core/constants/app_colors.dart';
+import 'package:saleeb_app/core/theme/app_design.dart';
 import 'package:saleeb_app/core/theme/app_text_theme.dart';
 
 abstract final class AppTheme {
   static ThemeData get light {
     final scheme = ColorScheme.light(
       primary: AppColors.wine,
-      onPrimary: AppColors.white,
+      onPrimary: AppColors.onWine,
       secondary: AppColors.gold,
-      onSecondary: AppColors.textDark,
+      onSecondary: AppColors.onAccent,
       tertiary: AppColors.purple,
       onTertiary: AppColors.white,
       surface: AppColors.ivory,
@@ -18,7 +19,7 @@ abstract final class AppTheme {
     );
     final outline = AppColors.wine.withValues(alpha: 0.2);
     final rounded = RoundedRectangleBorder(
-      borderRadius: BorderRadius.circular(18),
+      borderRadius: BorderRadius.circular(AppRadii.control),
     );
 
     return ThemeData(
@@ -38,6 +39,24 @@ abstract final class AppTheme {
         scrolledUnderElevation: 0,
         titleTextStyle: AppText.h2,
       ),
+      cardTheme: CardThemeData(
+        color: AppColors.card,
+        surfaceTintColor: Colors.transparent,
+        shadowColor: AppColors.wine.withValues(alpha: 0.08),
+        elevation: 1,
+        margin: const EdgeInsets.all(4),
+        shape: RoundedRectangleBorder(
+          borderRadius: BorderRadius.circular(AppRadii.card),
+        ),
+      ),
+      listTileTheme: ListTileThemeData(
+        iconColor: AppColors.wine,
+        textColor: AppColors.textDark,
+        minVerticalPadding: AppSpace.sm,
+        shape: RoundedRectangleBorder(
+          borderRadius: BorderRadius.circular(AppRadii.control),
+        ),
+      ),
       dividerTheme: DividerThemeData(
         color: AppColors.gold.withValues(alpha: 0.25),
         thickness: 1,
@@ -47,30 +66,30 @@ abstract final class AppTheme {
         filled: true,
         fillColor: AppColors.ivory,
         contentPadding: const EdgeInsets.symmetric(
-          horizontal: 16,
-          vertical: 14,
+          horizontal: AppSpace.lg,
+          vertical: AppSpace.md,
         ),
         hintStyle: AppText.bodyMuted,
         labelStyle: AppText.bodyMuted,
         floatingLabelStyle: AppText.body.copyWith(color: AppColors.wine),
         border: OutlineInputBorder(
-          borderRadius: BorderRadius.circular(16),
+          borderRadius: BorderRadius.circular(AppRadii.control),
           borderSide: BorderSide(color: outline),
         ),
         enabledBorder: OutlineInputBorder(
-          borderRadius: BorderRadius.circular(16),
+          borderRadius: BorderRadius.circular(AppRadii.control),
           borderSide: BorderSide(color: outline),
         ),
         focusedBorder: OutlineInputBorder(
-          borderRadius: BorderRadius.circular(16),
+          borderRadius: BorderRadius.circular(AppRadii.control),
           borderSide: BorderSide(color: AppColors.wine, width: 1.8),
         ),
         errorBorder: OutlineInputBorder(
-          borderRadius: BorderRadius.circular(16),
+          borderRadius: BorderRadius.circular(AppRadii.control),
           borderSide: const BorderSide(color: AppColors.danger),
         ),
         focusedErrorBorder: OutlineInputBorder(
-          borderRadius: BorderRadius.circular(16),
+          borderRadius: BorderRadius.circular(AppRadii.control),
           borderSide: const BorderSide(color: AppColors.danger, width: 1.8),
         ),
       ),
@@ -103,9 +122,17 @@ abstract final class AppTheme {
           animationDuration: const Duration(milliseconds: 180),
         ),
       ),
+      iconButtonTheme: IconButtonThemeData(
+        style: IconButton.styleFrom(
+          minimumSize: const Size(48, 48),
+          padding: const EdgeInsets.all(12),
+        ),
+      ),
       textButtonTheme: TextButtonThemeData(
         style: TextButton.styleFrom(
           foregroundColor: AppColors.wine,
+          minimumSize: const Size(48, 48),
+          padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
           shape: rounded,
           textStyle: AppText.h3.copyWith(color: AppColors.wine),
           animationDuration: const Duration(milliseconds: 160),
@@ -117,7 +144,7 @@ abstract final class AppTheme {
         disabledColor: AppColors.lavender,
         secondarySelectedColor: AppColors.wine,
         labelStyle: AppText.chip,
-        secondaryLabelStyle: AppText.chip.copyWith(color: AppColors.white),
+        secondaryLabelStyle: AppText.chip.copyWith(color: AppColors.onWine),
         shape: const StadiumBorder(),
         side: BorderSide(color: AppColors.wine.withValues(alpha: 0.12)),
         padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),

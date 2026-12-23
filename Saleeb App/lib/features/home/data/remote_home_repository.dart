@@ -48,6 +48,9 @@ class RemoteHomeRepository implements HomeRepository {
         announcementBody: first?['description'] as String?,
         announcementTitleEn: '${first?['titleEn'] ?? ''}',
         announcementBodyEn: '${first?['descriptionEn'] ?? ''}',
+        upcomingEventId: first?['id']?.toString(),
+        upcomingEventStartsAt: DateTime.tryParse('${first?['startsAt'] ?? ''}')?.toLocal(),
+        upcomingEventLocation: first?['location'] as String?,
       ));
     } on Object catch (e) {
       return Result.err(apiFailure(e));

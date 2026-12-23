@@ -4,6 +4,7 @@ import 'package:go_router/go_router.dart';
 import 'package:saleeb_app/app/injection_container.dart';
 import 'package:saleeb_app/core/constants/app_colors.dart';
 import 'package:saleeb_app/core/error/failures.dart';
+import 'package:saleeb_app/core/feedback/touch_feedback.dart';
 import 'package:saleeb_app/app/app_routes.dart';
 import 'package:saleeb_app/core/l10n/l10n.dart';
 import 'package:saleeb_app/core/result/result.dart';
@@ -298,6 +299,7 @@ class _ChallengeBodyState extends State<_ChallengeBody> {
     if (!mounted) return;
     setState(() => _busy = false);
     final fail = r.failureOrNull;
+    if (fail == null) TouchFeedback.alert();
     showAppSnack(context, fail == null ? context.t(ok) : gamiFail(context, fail), error: fail != null);
   }
 
@@ -699,7 +701,6 @@ class GamiHomeCard extends StatelessWidget {
       load: () => _repo.overview(me),
       builder: (context, o) {
         if (!o.config.enabled) return const SizedBox.shrink();
-        final n = context.l10n.number;
         final now = gamiNow();
         final next = o.activeChallenges.where((v) => v.canJoin || v.canSubmit).firstOrNull ?? o.activeChallenges.firstOrNull;
         return Padding(
@@ -715,10 +716,15 @@ class GamiHomeCard extends StatelessWidget {
                     Icon(Icons.emoji_events_outlined, color: AppColors.gold),
                     const SizedBox(width: 8),
                     Expanded(child: Text(context.t('gami.title'), style: AppText.h3)),
-                    if (o.familyRank != null) Pill('#${n(o.familyRank!)}', color: AppColors.gold),
+                    Icon(Icons.auto_awesome_rounded, color: AppColors.gold),
                   ]),
                   const SizedBox(height: 8),
-                  PointsSummary(week: o.weekPoints, month: o.monthPoints, total: o.totalPoints, familyRank: o.familyRank, groupRank: o.groupRank),
+                  PointsSummary(week: o.weekPoints, month: o.monthPoints, total: o.totalPoints, familyRank: o.familyRank, groupRank: o.groupRank, showRanks: false),
+                  const SizedBox(height: 8),
+                  Text(
+                    context.t('gami.encouragement'),
+                    style: AppText.caption.copyWith(color: AppColors.textMuted),
+                  ),
                   if (next != null) ...[
                     const SizedBox(height: 8),
                     Row(children: [const Icon(Icons.flag_outlined, size: 18), const SizedBox(width: 6), Expanded(child: Text(next.challenge.title(context.isArabic), maxLines: 1, overflow: TextOverflow.ellipsis)), Text(endsIn(context, next.challenge.end, now), style: AppText.caption)]),

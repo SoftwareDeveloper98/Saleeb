@@ -10,9 +10,8 @@ import 'package:saleeb_app/core/constants/app_colors.dart';
 import 'package:saleeb_app/core/constants/app_strings.dart';
 import 'package:saleeb_app/core/l10n/l10n.dart';
 import 'package:saleeb_app/core/routing/nav.dart';
-import 'package:saleeb_app/core/theme/app_text_theme.dart';
-import 'package:saleeb_app/core/utils/arabic.dart';
 import 'package:saleeb_app/core/widgets/app_background.dart';
+import 'package:saleeb_app/core/widgets/home_welcome_banner.dart';
 import 'package:saleeb_app/core/widgets/saleeb_header.dart';
 import 'package:saleeb_app/core/widgets/skeleton.dart';
 import 'package:saleeb_app/core/widgets/state_views.dart';
@@ -22,6 +21,7 @@ import 'package:saleeb_app/features/auth/presentation/bloc/auth_bloc.dart';
 import 'package:saleeb_app/features/home/domain/entities/student_home.dart';
 import 'package:saleeb_app/features/hot_campaigns/presentation/hot_wheel_widget.dart';
 import 'package:saleeb_app/features/home/presentation/cubit/student_home_cubit.dart';
+import 'package:saleeb_app/features/home/presentation/widgets/student_home_discovery.dart';
 import 'package:saleeb_app/features/notifications/presentation/bloc/notifications_bloc.dart';
 import 'package:saleeb_app/features/rewards/presentation/cubit/points_cubit.dart';
 
@@ -33,6 +33,8 @@ class StudentHomePage extends StatefulWidget {
 }
 
 class _StudentHomePageState extends State<StudentHomePage> {
+  int _refreshVersion = 0;
+
   @override
   void initState() {
     super.initState();
@@ -58,6 +60,7 @@ class _StudentHomePageState extends State<StudentHomePage> {
           color: AppColors.wine,
           edgeOffset: 120,
           onRefresh: () async {
+            setState(() => _refreshVersion++);
             await context.read<StudentHomeCubit>().load(silent: true);
             if (context.mounted) await sl<HomeConfigCubit>().load(context.me);
             if (context.mounted) await context.read<PointsCubit>().refresh();
@@ -71,28 +74,47 @@ class _StudentHomePageState extends State<StudentHomePage> {
                 builder: (context, state) {
                   switch (state.status) {
                     case LoadStatus.loading:
-                      return const Padding(
-                        padding: EdgeInsets.all(16),
-                        child: Column(
-                          children: [
-                            SkeletonBox(height: 150, radius: 24),
-                            SizedBox(height: 12),
-                            SkeletonBox(height: 90, radius: 22),
-                            SizedBox(height: 12),
-                            SkeletonBox(height: 180, radius: 22),
-                          ],
-                        ),
+                      return Column(
+                        children: [
+                          const Padding(
+                            padding: EdgeInsets.all(16),
+                            child: Column(
+                              children: [
+                                SkeletonBox(height: 150, radius: 24),
+                                SizedBox(height: 12),
+                                SkeletonBox(height: 90, radius: 22),
+                                SizedBox(height: 12),
+                                SkeletonBox(height: 180, radius: 22),
+                              ],
+                            ),
+                          ),
+                          _favorites(context),
+                        ],
                       );
                     case LoadStatus.failure:
-                      return ConstrainedBox(
-                        constraints: const BoxConstraints(minHeight: 320),
-                        child: ErrorState(
-                          onRetry: () =>
-                              context.read<StudentHomeCubit>().load(),
-                        ),
+                      return Column(
+                        children: [
+                          ConstrainedBox(
+                            constraints: const BoxConstraints(minHeight: 320),
+                            child: ErrorState(
+                              onRetry: () =>
+                                  context.read<StudentHomeCubit>().load(),
+                            ),
+                          ),
+                          _favorites(context),
+                        ],
                       );
                     case LoadStatus.success:
-                      return _Content(data: state.data!);
+                      return Column(
+                        children: [
+                          StudentHomeSpotlights(
+                            data: state.data!,
+                            refreshVersion: _refreshVersion,
+                          ),
+                          _favorites(context),
+                          _Content(data: state.data!),
+                        ],
+                      );
                   }
                 },
               ),
@@ -108,6 +130,10 @@ class _StudentHomePageState extends State<StudentHomePage> {
       ),
     );
   }
+
+  Widget _favorites(BuildContext context) => StudentHomeFavorites(
+    key: ValueKey('favorites-${context.me.id}'),
+  );
 }
 
 class _Greeting extends StatelessWidget {
@@ -116,14 +142,15 @@ class _Greeting extends StatelessWidget {
     final user = context.watch<AuthBloc>().state.user;
     final unread = context.select((NotificationsBloc b) => b.state.unreadCount);
     final balance = context.select((PointsCubit c) => c.state.balance);
-    return Padding(
-      padding: const EdgeInsets.fromLTRB(16, 0, 16, 10),
-      child: Row(
-        children: [
-          Tooltip(
+    return Align(
+      alignment: Alignment.topCenter,
+      child: ConstrainedBox(
+        constraints: const BoxConstraints(maxWidth: 1120),
+        child: HomeWelcomeBanner(
+          avatar: Tooltip(
             message: context.t('profile.title'),
             child: InkWell(
-              borderRadius: BorderRadius.circular(28),
+              customBorder: const CircleBorder(),
               onTap: user == null ? null : () => context.push(AppRoutes.profile(user.id)),
               child: UserAvatar(
                 name: user?.displayName ?? '',
@@ -132,35 +159,22 @@ class _Greeting extends StatelessWidget {
               ),
             ),
           ),
-          const SizedBox(width: 10),
-          Expanded(
-            child: Text(
-              context.t('home.greeting', {'name': user?.displayName ?? ''}),
-              style: AppText.h2,
-              maxLines: 1,
-              overflow: TextOverflow.ellipsis,
+          greeting: context.t('home.greeting', {'name': user?.displayName ?? ''}),
+          message: context.t('home.studentPrompt'),
+          actions: [
+            HomeWelcomeIconAction(
+              icon: Icons.notifications_none_rounded,
+              label: context.t('common.tab.notifications'),
+              badge: unread,
+              onPressed: () => context.push(AppRoutes.studentNotifications),
             ),
-          ),
-          IconButton(
-            tooltip: context.t('common.tab.notifications'),
-            onPressed: () => context.push(AppRoutes.studentNotifications),
-            icon: Badge(
-              isLabelVisible: unread > 0,
-              label: Text(ar(unread)),
-              backgroundColor: AppColors.danger,
-              child: Icon(
-                Icons.notifications_none_rounded,
-                color: AppColors.wine,
-                size: 30,
-              ),
+            FamilyCurrencyChip(
+              amount: balance,
+              user: context.me,
+              onTap: () => context.go(AppRoutes.studentShop),
             ),
-          ),
-          FamilyCurrencyChip(
-            amount: balance,
-            user: context.me,
-            onTap: () => context.go(AppRoutes.studentShop),
-          ),
-        ],
+          ],
+        ),
       ),
     );
   }
@@ -175,10 +189,16 @@ class _Content extends StatelessWidget {
   Widget build(BuildContext context) {
     final role = context.read<AuthBloc>().state.user?.role.id ?? 'student';
     return BlocBuilder<HomeConfigCubit, HomeConfigState>(
-      builder: (context, state) => Column(
-        children: [
-          HomeSectionsView(config: state.loaded ? state.config : homeFallbackConfig, data: data, roleId: role),
-        ],
+      builder: (context, state) => Align(
+        alignment: Alignment.topCenter,
+        child: ConstrainedBox(
+          constraints: const BoxConstraints(maxWidth: 1120),
+          child: HomeSectionsView(
+            config: state.loaded ? state.config : homeFallbackConfig,
+            data: data,
+            roleId: role,
+          ),
+        ),
       ),
     );
   }

@@ -345,6 +345,8 @@ class _PostComposerState extends State<PostComposer> {
       if (ok) {
         _text.clear();
         _photo = null;
+        TouchFeedback.alert();
+        showAppSnack(context, context.t('comm.postShared'));
       }
     });
   }

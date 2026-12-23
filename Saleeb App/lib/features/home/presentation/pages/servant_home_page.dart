@@ -8,7 +8,7 @@ import 'package:saleeb_app/core/l10n/l10n.dart';
 import 'package:saleeb_app/core/theme/app_text_theme.dart';
 import 'package:saleeb_app/core/utils/arabic.dart';
 import 'package:saleeb_app/core/widgets/app_background.dart';
-import 'package:saleeb_app/core/widgets/gold_pill.dart';
+import 'package:saleeb_app/core/widgets/home_welcome_banner.dart';
 import 'package:saleeb_app/core/widgets/saleeb_buttons.dart';
 import 'package:saleeb_app/core/widgets/saleeb_card.dart';
 import 'package:saleeb_app/core/widgets/saleeb_header.dart';
@@ -20,11 +20,19 @@ import 'package:saleeb_app/features/attendance/presentation/cubit/sessions_cubit
 import 'package:saleeb_app/features/attendance/presentation/widgets/session_card.dart';
 import 'package:saleeb_app/features/auth/presentation/bloc/auth_bloc.dart';
 import 'package:saleeb_app/features/home/presentation/cubit/servant_home_cubit.dart';
+import 'package:saleeb_app/features/home/presentation/widgets/staff_home_pulse.dart';
 import 'package:saleeb_app/features/notifications/presentation/bloc/notifications_bloc.dart';
 import 'package:saleeb_app/features/seasons/presentation/season_banner.dart';
 
-class ServantHomePage extends StatelessWidget {
+class ServantHomePage extends StatefulWidget {
   const ServantHomePage({super.key});
+
+  @override
+  State<ServantHomePage> createState() => _ServantHomePageState();
+}
+
+class _ServantHomePageState extends State<ServantHomePage> {
+  int _pulseVersion = 0;
 
   @override
   Widget build(BuildContext context) {
@@ -36,20 +44,24 @@ class ServantHomePage extends StatelessWidget {
         child: RefreshIndicator(
           color: AppColors.wine,
           edgeOffset: 120,
-          onRefresh: () => context.read<ServantHomeCubit>().load(),
+          onRefresh: () async {
+            setState(() => _pulseVersion++);
+            await context.read<ServantHomeCubit>().load();
+          },
           child: ListView(
             padding: EdgeInsets.zero,
             children: [
               SaleebHeader(title: AppStrings.tagline),
               const SeasonBanner(),
-              Padding(
-                padding: const EdgeInsets.fromLTRB(16, 0, 16, 12),
-                child: Row(
-                  children: [
-                    Tooltip(
+              Align(
+                alignment: Alignment.topCenter,
+                child: ConstrainedBox(
+                  constraints: const BoxConstraints(maxWidth: 1120),
+                  child: HomeWelcomeBanner(
+                    avatar: Tooltip(
                       message: context.t('profile.title'),
                       child: InkWell(
-                        borderRadius: BorderRadius.circular(28),
+                        customBorder: const CircleBorder(),
                         onTap: user == null ? null : () => context.push(AppRoutes.profile(user.id)),
                         child: UserAvatar(
                           name: user?.displayName ?? '',
@@ -58,32 +70,22 @@ class ServantHomePage extends StatelessWidget {
                         ),
                       ),
                     ),
-                    const SizedBox(width: 10),
-                    Expanded(
-                      child: Text(
-                        context.t('home.greeting', {'name': user?.displayName ?? ''}),
-                        style: AppText.h2,
+                    greeting: context.t('home.greeting', {'name': user?.displayName ?? ''}),
+                    message: context.t('home.servantPrompt'),
+                    actions: [
+                      HomeWelcomeIconAction(
+                        icon: Icons.photo_camera_back_outlined,
+                        label: context.t('social.avatarApprovalTitle'),
+                        onPressed: () => context.push(AppRoutes.staffAvatarReviews),
                       ),
-                    ),
-                    IconButton(
-                      tooltip: context.t('social.avatarApprovalTitle'),
-                      onPressed: () => context.push(AppRoutes.staffAvatarReviews),
-                      icon: Icon(Icons.photo_camera_back_outlined, color: AppColors.wine),
-                    ),
-                    IconButton(
-                      onPressed: () =>
-                          context.go(AppRoutes.servantNotifications),
-                      icon: Badge(
-                        isLabelVisible: unread > 0,
-                        label: Text(ar(unread)),
-                        child: Icon(
-                          Icons.notifications_none_rounded,
-                          color: AppColors.wine,
-                          size: 30,
-                        ),
+                      HomeWelcomeIconAction(
+                        icon: Icons.notifications_none_rounded,
+                        label: context.t('common.tab.notifications'),
+                        badge: unread,
+                        onPressed: () => context.go(AppRoutes.servantNotifications),
                       ),
-                    ),
-                  ],
+                    ],
+                  ),
                 ),
               ),
               BlocBuilder<ServantHomeCubit, ServantHomeState>(
@@ -111,119 +113,129 @@ class ServantHomePage extends StatelessWidget {
                     case LoadStatus.success:
                       final active = state.activeSession;
                       final last = state.lastClosed;
-                      return Padding(
-                        padding: const EdgeInsets.symmetric(horizontal: 16),
-                        child: Column(
-                          children: [
-                            Row(
+                      return Align(
+                        alignment: Alignment.topCenter,
+                        child: ConstrainedBox(
+                          constraints: const BoxConstraints(maxWidth: 1000),
+                          child: Padding(
+                            padding: const EdgeInsets.symmetric(horizontal: 16),
+                            child: Column(
                               children: [
-                                Expanded(
-                                  child: _Metric(
-                                    icon: Icons.groups_rounded,
-                                    value: ar(state.studentCount),
-                                    label: context.t('home.servant.studentsCount'),
-                                  ),
+                                StaffHomePulse(key: ValueKey('staff-pulse-$_pulseVersion')),
+                                Row(
+                                  children: [
+                                    Expanded(
+                                      child: _Metric(
+                                        icon: Icons.groups_rounded,
+                                        value: ar(state.studentCount),
+                                        label: context.t('home.servant.studentsCount'),
+                                      ),
+                                    ),
+                                    const SizedBox(width: 10),
+                                    Expanded(
+                                      child: _Metric(
+                                        icon: Icons.insights_rounded,
+                                        value:
+                                            last == null || last.totalStudents == 0
+                                            ? '—'
+                                            : context.t('common.percent', {
+                                                'n': (last.attendedCount * 100 / last.totalStudents).round(),
+                                              }),
+                                        label: context.t('home.servant.lastAttendance'),
+                                      ),
+                                    ),
+                                  ],
                                 ),
-                                const SizedBox(width: 10),
-                                Expanded(
-                                  child: _Metric(
-                                    icon: Icons.insights_rounded,
-                                    value:
-                                        last == null || last.totalStudents == 0
-                                        ? '—'
-                                        : context.t('common.percent', {'n': (last.attendedCount * 100 / last.totalStudents).round()}),
-                                    label: context.t('home.servant.lastAttendance'),
-                                  ),
-                                ),
-                              ],
-                            ),
-                            const SizedBox(height: 14),
-                            SectionTitle(context.t('home.servant.session')),
-                            const SizedBox(height: 10),
-                            if (active == null)
-                              SaleebCard(
-                                child: Center(child: Text(context.t('home.servant.noUpcoming'))),
-                              )
-                            else ...[
-                              SessionCard(
-                                session: active,
-                                onTap: () => context.push(
-                                  AppRoutes.sessionDetail(active.id),
-                                ),
-                              ),
-                              const SizedBox(height: 10),
-                              PrimaryButton(
-                                label: active.isOpen
-                                    ? context.t('home.servant.startScan')
-                                    : context.t('home.servant.openSession'),
-                                icon: Icons.qr_code_scanner_rounded,
-                                onPressed: () async {
-                                  await context.push(
-                                    active.isOpen
-                                        ? AppRoutes.sessionScan(active.id)
-                                        : AppRoutes.sessionDetail(active.id),
-                                  );
-                                  if (context.mounted) {
-                                    context.read<ServantHomeCubit>().load();
-                                  }
-                                },
-                              ),
-                            ],
-                            const SizedBox(height: 16),
-                            SectionTitle(context.t('home.servant.shortcuts')),
-                            const SizedBox(height: 10),
-                            Row(
-                              children: [
-                                Expanded(
-                                  child: _Shortcut(
-                                    icon: Icons.groups_outlined,
-                                    label: context.t('common.tab.students'),
-                                    onTap: () =>
-                                        context.go(AppRoutes.servantStudents),
-                                  ),
-                                ),
-                                const SizedBox(width: 10),
-                                Expanded(
-                                  child: _Shortcut(
-                                    icon: Icons.fact_check_outlined,
-                                    label: context.t('home.servant.allSessions'),
-                                    onTap: () =>
-                                        context.go(AppRoutes.servantAttendance),
-                                  ),
-                                ),
-                                const SizedBox(width: 10),
-                                Expanded(
-                                  child: _Shortcut(
-                                    icon: Icons.account_circle_outlined,
-                                    label: context.t('common.tab.account'),
-                                    onTap: () =>
-                                        context.go(AppRoutes.servantProfile),
-                                  ),
-                                ),
-                              ],
-                            ),
-                            if (state.sessions.length > 1) ...[
-                              const SizedBox(height: 16),
-                              SectionTitle(context.t('home.servant.lastSessions')),
-                              const SizedBox(height: 10),
-                              for (final s
-                                  in state.sessions
-                                      .where(
-                                        (s) => s.status == SessionStatus.closed,
-                                      )
-                                      .take(2))
-                                Padding(
-                                  padding: const EdgeInsets.only(bottom: 10),
-                                  child: SessionCard(
-                                    session: s,
+                                const SizedBox(height: 14),
+                                SectionTitle(context.t('home.servant.session')),
+                                const SizedBox(height: 10),
+                                if (active == null)
+                                  SaleebCard(
+                                    child: Center(child: Text(context.t('home.servant.noUpcoming'))),
+                                  )
+                                else ...[
+                                  SessionCard(
+                                    session: active,
                                     onTap: () => context.push(
-                                      AppRoutes.sessionDetail(s.id),
+                                      AppRoutes.sessionDetail(active.id),
                                     ),
                                   ),
+                                  const SizedBox(height: 10),
+                                  PrimaryButton(
+                                    label: active.isOpen
+                                        ? context.t('home.servant.startScan')
+                                        : context.t('home.servant.openSession'),
+                                    icon: Icons.qr_code_scanner_rounded,
+                                    onPressed: () async {
+                                      await context.push(
+                                        active.isOpen
+                                            ? AppRoutes.sessionScan(active.id)
+                                            : AppRoutes.sessionDetail(active.id),
+                                      );
+                                      if (context.mounted) {
+                                        setState(() => _pulseVersion++);
+                                        context.read<ServantHomeCubit>().load();
+                                      }
+                                    },
+                                  ),
+                                ],
+                                const SizedBox(height: 16),
+                                SectionTitle(context.t('home.servant.shortcuts')),
+                                const SizedBox(height: 10),
+                                Row(
+                                  children: [
+                                    Expanded(
+                                      child: _Shortcut(
+                                        icon: Icons.groups_outlined,
+                                        label: context.t('common.tab.students'),
+                                        onTap: () =>
+                                            context.go(AppRoutes.servantStudents),
+                                      ),
+                                    ),
+                                    const SizedBox(width: 10),
+                                    Expanded(
+                                      child: _Shortcut(
+                                        icon: Icons.fact_check_outlined,
+                                        label: context.t('home.servant.allSessions'),
+                                        onTap: () =>
+                                            context.go(AppRoutes.servantAttendance),
+                                      ),
+                                    ),
+                                    const SizedBox(width: 10),
+                                    Expanded(
+                                      child: _Shortcut(
+                                        icon: Icons.account_circle_outlined,
+                                        label: context.t('common.tab.account'),
+                                        onTap: () =>
+                                            context.go(AppRoutes.servantProfile),
+                                      ),
+                                    ),
+                                  ],
                                 ),
-                            ],
-                            const SizedBox(height: 16),
-                          ],
+                                if (state.sessions.length > 1) ...[
+                                  const SizedBox(height: 16),
+                                  SectionTitle(context.t('home.servant.lastSessions')),
+                                  const SizedBox(height: 10),
+                                  for (final s
+                                      in state.sessions
+                                          .where(
+                                            (s) => s.status == SessionStatus.closed,
+                                          )
+                                          .take(2))
+                                    Padding(
+                                      padding: const EdgeInsets.only(bottom: 10),
+                                      child: SessionCard(
+                                        session: s,
+                                        onTap: () => context.push(
+                                          AppRoutes.sessionDetail(s.id),
+                                        ),
+                                      ),
+                                    ),
+                                ],
+                                const SizedBox(height: 16),
+                              ],
+                            ),
+                          ),
                         ),
                       );
                   }

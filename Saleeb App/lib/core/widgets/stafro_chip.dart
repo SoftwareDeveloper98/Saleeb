@@ -49,6 +49,7 @@ class StafroChip extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final style = (large ? AppText.h2 : AppText.chip).copyWith(
+      color: AppColors.onGoldGradient,
       fontWeight: FontWeight.w800,
     );
     return Material(
