@@ -12,6 +12,28 @@ void main() {
     expect(arStrings.keys.toSet(), enStrings.keys.toSet());
   });
 
+  test('Agpeya other-prayer topics have Arabic and English copy', () {
+    const topics = [
+      'repentance',
+      'beforeConfession',
+      'afterConfession',
+      'beforeCommunion',
+      'afterCommunion',
+      'beforeMeal',
+      'afterMeal',
+      'guidance',
+    ];
+    for (final topic in topics) {
+      for (final suffix in ['title', 'summary']) {
+        final key = 'agpeya.otherPrayers.$topic.$suffix';
+        expect(arStrings[key], isNotEmpty, reason: key);
+        expect(enStrings[key], isNotEmpty, reason: key);
+      }
+    }
+    expect(arStrings['agpeya.otherPrayers.notice'], contains('ليست نصوص الصلوات'));
+    expect(enStrings['agpeya.otherPrayers.notice'], contains('not the prayer texts'));
+  });
+
   test('placeholders match between languages', () {
     final ph = RegExp(r'\{(\w+)\}');
     for (final k in arStrings.keys) {

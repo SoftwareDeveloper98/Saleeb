@@ -62,6 +62,7 @@ abstract final class AppRoutes {
   static String bibleChapter(String code, int chapter, {int? verse}) =>
       '/shared/bible/$code/$chapter${verse == null ? '' : '?v=$verse'}';
   static const agpeya = '/shared/agpeya';
+  static const agpeyaOtherPrayers = '/shared/agpeya/other-prayers';
   static String agpeyaHour(String id) => '/shared/agpeya/$id';
   static const events = '/shared/events';
   static String event(String id) => '/shared/events/$id';

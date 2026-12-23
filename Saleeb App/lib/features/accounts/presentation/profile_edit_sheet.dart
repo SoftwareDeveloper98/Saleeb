@@ -54,6 +54,7 @@ class _ProfileEditSheetState extends State<ProfileEditSheet> {
   late bool _inside = _p.inServiceArea;
   late final Set<String> _talents = {..._p.talents};
   bool _busy = false;
+  bool _parentContactError = false;
 
   bool _hasTalent(Talent t) => _talents.contains(t.id) || _talents.contains(t.nameAr) || _talents.contains(t.nameEn);
 
@@ -78,13 +79,13 @@ class _ProfileEditSheetState extends State<ProfileEditSheet> {
     super.dispose();
   }
 
-  Widget _text(String key, String labelKey, ProfileField f, {TextInputType? type, String? Function(String?)? validator, int lines = 1, bool ltr = false, String? labelPrefix}) {
+  Widget _text(String key, String labelKey, ProfileField f, {TextInputType? type, String? Function(String?)? validator, int lines = 1, bool ltr = false, String? labelPrefix, ValueChanged<String>? onChanged}) {
     final label = labelPrefix == null ? context.t(labelKey) : context.t(labelPrefix, {'label': context.t(labelKey)});
     return Padding(
       padding: const EdgeInsets.only(bottom: 10),
       child: Directionality(
         textDirection: ltr ? TextDirection.ltr : Directionality.of(context),
-        child: TextFormField(controller: _c[key], enabled: _e.contains(f), keyboardType: type, maxLines: lines, decoration: InputDecoration(labelText: label), validator: validator),
+        child: TextFormField(controller: _c[key], enabled: _e.contains(f), keyboardType: type, maxLines: lines, decoration: InputDecoration(labelText: label), validator: validator, onChanged: onChanged),
       ),
     );
   }
@@ -97,7 +98,11 @@ class _ProfileEditSheetState extends State<ProfileEditSheet> {
   }
 
   Future<void> _save() async {
-    if (!(_key.currentState?.validate() ?? false)) return;
+    final canEditParentContacts = _e.contains(ProfileField.fatherPhone) || _e.contains(ProfileField.motherPhone);
+    final parentContactMissing = _student && canEditParentContacts &&
+        _c['father']!.text.trim().isEmpty && _c['mother']!.text.trim().isEmpty;
+    setState(() => _parentContactError = parentContactMissing);
+    if (parentContactMissing || !(_key.currentState?.validate() ?? false)) return;
     setState(() => _busy = true);
     final next = _p.copyWith(
       fullName: _c['name']!.text,
@@ -186,8 +191,13 @@ class _ProfileEditSheetState extends State<ProfileEditSheet> {
             _text('floor', 'prof.f.floor', ProfileField.address),
             _text('apt', 'prof.f.apartment', ProfileField.address),
             if (_student) ...[
-              _text('father', 'prof.f.fatherPhone', ProfileField.fatherPhone, type: TextInputType.phone, validator: _phoneV, ltr: true),
-              _text('mother', 'prof.f.motherPhone', ProfileField.motherPhone, type: TextInputType.phone, validator: _phoneV, ltr: true),
+              _text('father', 'prof.f.fatherPhone', ProfileField.fatherPhone, type: TextInputType.phone, validator: _phoneV, ltr: true, onChanged: (_) => setState(() => _parentContactError = false)),
+              _text('mother', 'prof.f.motherPhone', ProfileField.motherPhone, type: TextInputType.phone, validator: _phoneV, ltr: true, onChanged: (_) => setState(() => _parentContactError = false)),
+              if (_parentContactError)
+                Padding(
+                  padding: const EdgeInsetsDirectional.only(start: 12, bottom: 8),
+                  child: Text(context.t('auth.err.parentContact'), style: AppText.caption.copyWith(color: Theme.of(context).colorScheme.error)),
+                ),
             ],
             if (!widget.details.isSelf) _text('notes', 'prof.f.notes', ProfileField.notes, lines: 3),
             if (!widget.details.isSelf) _text('bioEn', 'prof.f.notes', ProfileField.notes, lines: 3, labelPrefix: 'common.englishField'),

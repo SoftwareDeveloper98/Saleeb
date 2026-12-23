@@ -252,8 +252,8 @@ class RemoteAccountsRepository implements AccountsRepository {
         'whatsAppPhone': p.whatsAppPhone,
         'serviceClass': p.serviceClass,
         'serviceClassYear': p.serviceClassYear,
-        'fatherPhone': p.fatherPhone,
-        'motherPhone': p.motherPhone,
+        'fatherPhone': p.fatherPhone.trim().isEmpty ? '' : ProfileValidator.digits(p.fatherPhone),
+        'motherPhone': p.motherPhone.trim().isEmpty ? '' : ProfileValidator.digits(p.motherPhone),
         'talents': p.talents,
       });
       _changes.value++;

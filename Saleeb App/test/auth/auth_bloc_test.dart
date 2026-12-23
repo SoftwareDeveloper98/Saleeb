@@ -375,6 +375,35 @@ void main() {
     );
 
     blocTest<RegisterCubit, RegisterState>(
+      'requires at least one parent or guardian mobile number',
+      build: build,
+      act: (c) => c.submit(
+        fullName: valid.fullName,
+        phone: valid.phone,
+        password: valid.password,
+        gradeId: valid.gradeId,
+        groupId: valid.groupId,
+        nationalId: valid.nationalId,
+        fatherPhone: '',
+        motherPhone: '',
+        confessionFather: valid.confessionFather,
+        confessionChurch: valid.confessionChurch,
+        isDeacon: valid.isDeacon,
+        outsideArea: valid.outsideArea,
+        whatsAppPhone: valid.whatsAppPhone,
+        registrationNotes: valid.registrationNotes,
+      ),
+      expect: () => [
+        const RegisterState(status: FormStatus.submitting),
+        const RegisterState(
+          status: FormStatus.failure,
+          failure: MissingParentContactFailure(),
+        ),
+      ],
+      verify: (_) => expect(auth.calls, isEmpty),
+    );
+
+    blocTest<RegisterCubit, RegisterState>(
       'rejects a weak password locally',
       build: build,
       act: (c) => c.submit(
@@ -478,7 +507,7 @@ void main() {
         groupId: valid.groupId,
         nationalId: valid.nationalId,
         fatherPhone: valid.fatherPhone,
-        motherPhone: valid.motherPhone,
+        motherPhone: '',
         confessionFather: valid.confessionFather,
         confessionChurch: valid.confessionChurch,
         isDeacon: valid.isDeacon,

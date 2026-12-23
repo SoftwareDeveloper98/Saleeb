@@ -54,6 +54,7 @@ import 'package:saleeb_app/core/storage/local_storage.dart';
 import 'package:saleeb_app/core/widgets/animations.dart';
 import 'package:saleeb_app/core/widgets/swipe_page_view.dart';
 import 'package:saleeb_app/features/agpeya/presentation/pages/agpeya_pages.dart';
+import 'package:saleeb_app/features/agpeya/presentation/pages/other_prayers_page.dart';
 import 'package:saleeb_app/features/bible/presentation/pages/bible_pages.dart';
 import 'package:saleeb_app/features/chat/domain/chat_domain.dart';
 import 'package:saleeb_app/features/chat/presentation/cubit/chat_cubits.dart';
@@ -473,6 +474,7 @@ abstract final class AppRouter {
           ),
         ),
         _page(AppRoutes.agpeya, (_) => const AgpeyaPage()),
+        _page(AppRoutes.agpeyaOtherPrayers, (_) => const AgpeyaOtherPrayersPage()),
         _pageS('/shared/agpeya/:hour', (_, s) => AgpeyaHourPage(hourId: s.pathParameters['hour']!)),
         _page(AppRoutes.events, (_) => const EventsPage()),
         _page(AppRoutes.tours, (_) => const TourReplayPage()),

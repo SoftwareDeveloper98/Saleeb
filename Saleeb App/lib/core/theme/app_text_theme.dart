@@ -66,6 +66,11 @@ abstract final class AppText {
 }
 
 abstract final class AppTextTheme {
+  static FontWeight _seasonalHeading(int offset) {
+    final weight = (AppText.headingWeight - offset).clamp(500, 900);
+    return FontWeight.values[(weight ~/ 100) - 1];
+  }
+
   static TextStyle _style(
     double size,
     FontWeight weight, {
@@ -74,7 +79,7 @@ abstract final class AppTextTheme {
   }) =>
       TextStyle(
         fontFamily: kAppFontFamily,
-        fontSize: size,
+        fontSize: size * AppText.fontScale,
         fontWeight: weight,
         height: height,
         color: color ?? AppColors.textDark,
@@ -87,16 +92,21 @@ abstract final class AppTextTheme {
       displayColor: AppColors.textDark,
     );
     return base.copyWith(
-      displayLarge: _style(38, FontWeight.w900, height: 1.12),
-      displayMedium: _style(32, FontWeight.w900, height: 1.15),
-      headlineLarge: _style(27, FontWeight.w900, height: 1.2),
-      headlineMedium: _style(22, FontWeight.w800, height: 1.25),
-      titleLarge: _style(19, FontWeight.w800),
-      titleMedium: _style(16, FontWeight.w700),
-      bodyLarge: _style(15, FontWeight.w500, height: 1.5),
-      bodyMedium: _style(14, FontWeight.w500, height: 1.45),
-      bodySmall: _style(12, FontWeight.w600, color: AppColors.textMuted),
-      labelLarge: _style(14, FontWeight.w800),
+      displayLarge: _style(36, FontWeight.w900, height: 1.12),
+      displayMedium: _style(30, FontWeight.w900, height: 1.16),
+      displaySmall: _style(26, FontWeight.w800, height: 1.2),
+      headlineLarge: _style(26, _seasonalHeading(0), height: 1.22),
+      headlineMedium: _style(22, _seasonalHeading(50), height: 1.28),
+      headlineSmall: _style(19, _seasonalHeading(100), height: 1.3),
+      titleLarge: _style(19, _seasonalHeading(100), height: 1.35),
+      titleMedium: _style(16, FontWeight.w700, height: 1.35),
+      titleSmall: _style(14, FontWeight.w700, height: 1.35),
+      bodyLarge: _style(16, FontWeight.w500, height: 1.55),
+      bodyMedium: _style(14, FontWeight.w500, height: 1.5),
+      bodySmall: _style(12, FontWeight.w500, height: 1.45, color: AppColors.textMuted),
+      labelLarge: _style(14, FontWeight.w700, height: 1.25),
+      labelMedium: _style(12, FontWeight.w600, height: 1.25),
+      labelSmall: _style(11, FontWeight.w600, height: 1.25),
     );
   }
 }

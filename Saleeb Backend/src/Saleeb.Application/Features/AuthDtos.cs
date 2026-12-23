@@ -14,8 +14,6 @@ public sealed record RegisterRequest(
     [Required] Guid? EgyptianFootballTeamId,
     [Required] Guid? InternationalFootballTeamId,
     [Required, RegularExpression(@"^\d{14}$", ErrorMessage = "National ID must be 14 digits.")] string NationalId,
-    [Required, RegularExpression(@"^\+?[0-9]{8,15}$", ErrorMessage = "Phone must be 8-15 digits.")] string FatherPhone,
-    [Required, RegularExpression(@"^\+?[0-9]{8,15}$", ErrorMessage = "Phone must be 8-15 digits.")] string MotherPhone,
     [Required, StringLength(200, MinimumLength = 2)] string ConfessionFather,
     [Required, StringLength(200, MinimumLength = 2)] string ConfessionChurch,
     [Required] bool? IsDeacon,
@@ -27,7 +25,9 @@ public sealed record RegisterRequest(
     [RegularExpression(@"^\d{4}-\d{2}-\d{2}$", ErrorMessage = "Birth date must use yyyy-MM-dd.")] string? BirthDate = null,
     [StringLength(200)] string? GuardianName = null,
     [RegularExpression(@"^\+?[0-9]{8,15}$", ErrorMessage = "Guardian phone must be 8-15 digits.")] string? GuardianPhone = null,
-    bool? GuardianConsent = null);
+    bool? GuardianConsent = null,
+    [RegularExpression(@"^\s*$|^\+?[0-9]{8,15}$", ErrorMessage = "Phone must be 8-15 digits.")] string? FatherPhone = null,
+    [RegularExpression(@"^\s*$|^\+?[0-9]{8,15}$", ErrorMessage = "Phone must be 8-15 digits.")] string? MotherPhone = null);
 
 public sealed record RegistrationSubmittedDto(Guid Id, string FullName, string NationalId, string Status);
 public sealed record GroupOption(Guid Id, string Name, string? NameEn = null);

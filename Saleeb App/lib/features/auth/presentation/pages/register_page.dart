@@ -251,6 +251,10 @@ class _RegisterPageState extends State<RegisterPage> {
       _birthDateError = _birthDate == null;
       _legalError = !_legalAccepted;
     });
+    if (_fatherPhone.text.trim().isEmpty && _motherPhone.text.trim().isEmpty) {
+      AppDialogs.warning(context, message: context.t('auth.err.parentContact'));
+      return;
+    }
     if (_password.text != _confirm.text) {
       AppDialogs.warning(context, message: context.t('auth.err.mismatch'));
       return;
@@ -415,22 +419,33 @@ class _RegisterPageState extends State<RegisterPage> {
                           ),
                           const SizedBox(height: 12),
                           SaleebTextField(
-                            label: context.t('auth.fatherPhone'),
+                            label: context.t('auth.fatherPhoneOptional'),
                             icon: Icons.phone_outlined,
                             controller: _fatherPhone,
                             keyboardType: TextInputType.phone,
                             textInputAction: TextInputAction.next,
-                            validator: _mobileError,
+                            onChanged: (_) => setState(() {}),
+                            validator: (v) => _mobileError(v, optional: true),
                           ),
                           const SizedBox(height: 12),
                           SaleebTextField(
-                            label: context.t('auth.motherPhone'),
+                            label: context.t('auth.motherPhoneOptional'),
                             icon: Icons.phone_outlined,
                             controller: _motherPhone,
                             keyboardType: TextInputType.phone,
                             textInputAction: TextInputAction.next,
-                            validator: _mobileError,
+                            onChanged: (_) => setState(() {}),
+                            validator: (v) => _mobileError(v, optional: true),
                           ),
+                          Padding(
+                            padding: const EdgeInsetsDirectional.only(start: 12, bottom: 4),
+                            child: Text(context.t('auth.parentContactHint'), style: AppText.caption),
+                          ),
+                          if (_attemptedSubmit && _fatherPhone.text.trim().isEmpty && _motherPhone.text.trim().isEmpty)
+                            Padding(
+                              padding: const EdgeInsetsDirectional.only(start: 12, bottom: 8),
+                              child: Text(context.t('auth.err.parentContact'), style: AppText.caption.copyWith(color: AppColors.danger)),
+                            ),
                           const SizedBox(height: 12),
                           SaleebTextField(
                             label: context.t('auth.nationalId'),

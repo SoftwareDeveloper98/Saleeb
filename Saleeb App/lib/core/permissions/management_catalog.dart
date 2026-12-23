@@ -117,7 +117,7 @@ abstract final class ManagementCatalog {
       id: 'accounts',
       icon: Icons.person_add_alt_1_outlined,
       gate: Permission.manageAccounts,
-      actions: ['view', 'create_secretary', 'create_assistant', 'create_servant', 'create_student', 'edit', 'edit_profile', 'edit_sensitive', 'view_national_id', 'copy', 'bulk_copy', 'export_sensitive', 'set_status', 'bulk_status', 'bulk_assign', 'view_history'],
+      actions: ['view', 'create_secretary', 'create_assistant', 'create_servant', 'create_student', 'import', 'download_template', 'export_real_data', 'edit', 'edit_profile', 'edit_sensitive', 'view_national_id', 'copy', 'bulk_copy', 'export_sensitive', 'set_status', 'bulk_status', 'bulk_assign', 'view_history'],
       dashRoute: '/dash/accounts',
       mobileRoute: '/staff/accounts',
       group: 'people',

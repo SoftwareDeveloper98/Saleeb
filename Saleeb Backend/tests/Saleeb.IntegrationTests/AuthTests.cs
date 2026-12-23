@@ -120,6 +120,32 @@ public class AuthTests
         Assert.False(created.OutsideArea);
         Assert.Equal("Test registration", created.RegistrationNotes);
 
+        var fatherOnly = await client.PostAsJsonAsync("/api/v1/auth/register", new
+        {
+            fullName = "Father Contact Only Student", phone = "01099990006", password = TestApp.Pw, gradeId = grade,
+            egyptianFootballTeamId = egyptianTeam, internationalFootballTeamId = internationalTeam,
+            nationalId = "30101010000004", fatherPhone = "01099990062", motherPhone = "",
+            confessionFather = "Father Mark", confessionChurch = "St Mark Church", isDeacon = false, outsideArea = false
+        });
+        Assert.Equal(HttpStatusCode.Created, fatherOnly.StatusCode);
+        var motherOnly = await client.PostAsJsonAsync("/api/v1/auth/register", new
+        {
+            fullName = "Mother Contact Only Student", phone = "01099990007", password = TestApp.Pw, gradeId = grade,
+            egyptianFootballTeamId = egyptianTeam, internationalFootballTeamId = internationalTeam,
+            nationalId = "30101010000005", fatherPhone = "", motherPhone = "01099990072",
+            confessionFather = "Father Mark", confessionChurch = "St Mark Church", isDeacon = false, outsideArea = false
+        });
+        Assert.Equal(HttpStatusCode.Created, motherOnly.StatusCode);
+        var noParentContact = await client.PostAsJsonAsync("/api/v1/auth/register", new
+        {
+            fullName = "No Contact Student", phone = "01099990008", password = TestApp.Pw, gradeId = grade,
+            egyptianFootballTeamId = egyptianTeam, internationalFootballTeamId = internationalTeam,
+            nationalId = "30101010000006", fatherPhone = "", motherPhone = "",
+            confessionFather = "Father Mark", confessionChurch = "St Mark Church", isDeacon = false, outsideArea = false
+        });
+        Assert.Equal(HttpStatusCode.BadRequest, noParentContact.StatusCode);
+        Assert.Contains("Please provide at least one parent/guardian mobile number.", await noParentContact.Content.ReadAsStringAsync());
+
         var invalidEgyptianChoice = await client.PostAsJsonAsync("/api/v1/auth/register", new
         {
             fullName = "Test Full Name Two", phone = "01099990003", password = TestApp.Pw, gradeId = grade,

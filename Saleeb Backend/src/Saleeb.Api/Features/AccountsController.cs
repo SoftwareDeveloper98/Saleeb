@@ -3,6 +3,7 @@ using Microsoft.AspNetCore.Mvc;
 using Saleeb.Application.Common;
 using Saleeb.Application.Features;
 using System.ComponentModel.DataAnnotations;
+using System.Text;
 
 namespace Saleeb.Api.Features;
 
@@ -28,6 +29,57 @@ public sealed class AccountsController : ControllerBase
     /// <summary>Approves a pending registration or rejects it with a required reason. Only the assigned servant/assistant or the family secretary/admin may decide.</summary>
     [HttpPost("{id:guid}/registration-review")]
     public async Task<IActionResult> ReviewRegistration(Guid id, RegistrationReviewRequest r, CancellationToken ct) => (await _svc.ReviewStudentRegistration(id, r, ct)).ToActionResult();
+
+    /// <summary>Downloads a fixed import template containing dummy values only. No account data is queried or exported.</summary>
+    [HttpGet("import/template")]
+    public async Task<IActionResult> DownloadImportTemplate([FromQuery] string format, CancellationToken ct)
+    {
+        await _svc.AuthorizeTemplateDownload(ct);
+        if (format is not ("csv" or "xlsx")) throw ApiException.Validation("format", "Format must be csv or xlsx.");
+        var bytes = AccountImportFiles.Template(format);
+        var mime = format == "csv" ? AccountImportFiles.CsvMime : AccountImportFiles.XlsxMime;
+        return File(bytes, mime, $"saleeb-users-template.{format}");
+    }
+
+    /// <summary>Previews one bounded CSV/XLSX file. Row details originate only from the uploaded file; existing user records are never returned.</summary>
+    [HttpPost("import/preview"), Consumes("multipart/form-data")]
+    [RequestSizeLimit(AccountImportFiles.MaxUploadBytes)]
+    public async Task<UserImportPreviewDto> PreviewImport([FromForm] IFormFile file, CancellationToken ct)
+    {
+        var rows = await ReadImport(file, ct);
+        return await _svc.PreviewImport(rows, ct);
+    }
+
+    /// <summary>Revalidates and imports the valid rows from the reviewed CSV/XLSX file.</summary>
+    [HttpPost("import"), Consumes("multipart/form-data")]
+    [RequestSizeLimit(AccountImportFiles.MaxUploadBytes)]
+    public async Task<UserImportResultDto> ImportUsers([FromForm] IFormFile file, CancellationToken ct)
+    {
+        var rows = await ReadImport(file, ct);
+        return await _svc.ImportUsers(rows, ct);
+    }
+
+    /// <summary>System-admin-only real-user-data export. Fields and filters are audited server-side.</summary>
+    [HttpPost("export-real-data")]
+    public async Task<IActionResult> ExportRealData([FromBody] UserDataExportRequest request, CancellationToken ct)
+    {
+        var rows = await _svc.ExportRealData(request, ct);
+        var bytes = request.Format == "xlsx"
+            ? AccountImportFiles.ExportXlsx(request.Fields, rows)
+            : AccountImportFiles.ExportCsv(request.Fields, rows);
+        var mime = request.Format == "xlsx" ? AccountImportFiles.XlsxMime : AccountImportFiles.CsvMime;
+        return File(bytes, mime, $"saleeb-users-export-{DateTime.UtcNow:yyyyMMdd-HHmmss}.{request.Format}");
+    }
+
+    private static async Task<List<UserImportRowInput>> ReadImport(IFormFile file, CancellationToken ct)
+    {
+        if (file == null || file.Length == 0) throw ApiException.Validation("file", "Choose a non-empty CSV or XLSX file.");
+        if (file.Length > AccountImportFiles.MaxUploadBytes) throw ApiException.Validation("file", "The upload exceeds the 5 MB limit.");
+        await using var stream = file.OpenReadStream();
+        try { return AccountImportFiles.Parse(stream, file.FileName); }
+        catch (InvalidDataException ex) { throw ApiException.Validation("file", ex.Message); }
+        catch (DecoderFallbackException) { throw ApiException.Validation("file", "The CSV file must be valid UTF-8 text."); }
+    }
 
     /// <summary>One account with profile fields. National id is only returned with permission accounts.view_national_id.</summary>
     [HttpGet("{id:guid}"), ProducesResponseType(typeof(AccountDetailDto), 200)]

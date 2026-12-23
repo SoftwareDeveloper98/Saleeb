@@ -1711,7 +1711,7 @@
         "tags": [
           "Auth"
         ],
-        "summary": "Submits a student registration for review. The account remains pending and receives 202 with no access or refresh tokens until an assigned servant, assistant secretary, family secretary, or admin approves it. Development/Testing only: legacy clients that omit `groupId` still receive the old direct-activation 201 session response.",
+        "summary": "Submits a student registration for review. Provide a father or mother mobile number; either field may be empty, but not both. The account remains pending and receives 202 with no access or refresh tokens until an assigned servant, assistant secretary, family secretary, or admin approves it. Development/Testing only: legacy clients that omit `groupId` still receive the old direct-activation 201 session response.",
         "requestBody": {
           "content": {
             "application/json": {
@@ -23331,6 +23331,203 @@
           }
         ]
       }
+    },
+    "/api/v1/accounts/import/template": {
+      "get": {
+        "tags": [
+          "Accounts"
+        ],
+        "summary": "Downloads a fixed CSV/XLSX user import template containing dummy values only.",
+        "responses": {
+          "200": {
+            "description": "Template file",
+            "content": {
+              "text/csv": {
+                "schema": {
+                  "type": "string",
+                  "format": "binary"
+                }
+              },
+              "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet": {
+                "schema": {
+                  "type": "string",
+                  "format": "binary"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Missing or invalid token"
+          },
+          "403": {
+            "description": "Role or permission does not allow this action"
+          }
+        },
+        "security": [
+          {
+            "Bearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "format",
+            "in": "query",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "enum": [
+                "csv",
+                "xlsx"
+              ]
+            }
+          }
+        ]
+      }
+    },
+    "/api/v1/accounts/import/preview": {
+      "post": {
+        "tags": [
+          "Accounts"
+        ],
+        "summary": "Validates all rows in a bounded CSV/XLSX upload, including at least one parent contact for students, and returns row-level preview errors. Existing account records are not returned.",
+        "responses": {
+          "200": {
+            "description": "Validated import preview",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Features.UserImportPreviewDto"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Missing or invalid token"
+          },
+          "403": {
+            "description": "Role or permission does not allow this action"
+          }
+        },
+        "security": [
+          {
+            "Bearer": []
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "multipart/form-data": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "file": {
+                    "type": "string",
+                    "format": "binary"
+                  }
+                },
+                "required": [
+                  "file"
+                ]
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/accounts/import": {
+      "post": {
+        "tags": [
+          "Accounts"
+        ],
+        "summary": "Revalidates the reviewed CSV/XLSX upload, including parent-contact requirements for students, and imports valid rows using account-management authorization.",
+        "responses": {
+          "200": {
+            "description": "Import result",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Features.UserImportResultDto"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Missing or invalid token"
+          },
+          "403": {
+            "description": "Role or permission does not allow this action"
+          }
+        },
+        "security": [
+          {
+            "Bearer": []
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "multipart/form-data": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "file": {
+                    "type": "string",
+                    "format": "binary"
+                  }
+                },
+                "required": [
+                  "file"
+                ]
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/accounts/export-real-data": {
+      "post": {
+        "tags": [
+          "Accounts"
+        ],
+        "summary": "System-Admin-only real user data export. Selected fields, filters, record count, and timestamp are audited.",
+        "responses": {
+          "200": {
+            "description": "Audited CSV or XLSX export",
+            "content": {
+              "text/csv": {
+                "schema": {
+                  "type": "string",
+                  "format": "binary"
+                }
+              },
+              "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet": {
+                "schema": {
+                  "type": "string",
+                  "format": "binary"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Missing or invalid token"
+          },
+          "403": {
+            "description": "Role or permission does not allow this action"
+          }
+        },
+        "security": [
+          {
+            "Bearer": []
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/Features.UserDataExportRequest"
+              }
+            }
+          }
+        }
+      }
     }
   },
   "components": {
@@ -28250,10 +28447,12 @@
             "type": "string"
           },
           "fatherPhone": {
-            "type": "string"
+            "type": "string",
+            "nullable": true
           },
           "motherPhone": {
-            "type": "string"
+            "type": "string",
+            "nullable": true
           },
           "confessionFather": {
             "type": "string"
@@ -31029,6 +31228,236 @@
           }
         },
         "additionalProperties": false
+      },
+      "Features.UserImportRowInput": {
+        "type": "object",
+        "properties": {
+          "rowNumber": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "role": {
+            "type": "string",
+            "nullable": true
+          },
+          "fullName": {
+            "type": "string",
+            "nullable": true
+          },
+          "phone": {
+            "type": "string",
+            "nullable": true
+          },
+          "email": {
+            "type": "string",
+            "nullable": true
+          },
+          "accountId": {
+            "type": "string",
+            "nullable": true
+          },
+          "password": {
+            "type": "string",
+            "nullable": true
+          },
+          "familyId": {
+            "type": "string",
+            "nullable": true
+          },
+          "groupIds": {
+            "type": "string",
+            "nullable": true
+          },
+          "active": {
+            "type": "string",
+            "nullable": true
+          },
+          "guardianName": {
+            "type": "string",
+            "nullable": true
+          },
+          "guardianPhone": {
+            "type": "string",
+            "nullable": true
+          },
+          "birthDate": {
+            "type": "string",
+            "nullable": true
+          },
+          "whatsAppPhone": {
+            "type": "string",
+            "nullable": true
+          },
+          "isDeacon": {
+            "type": "string",
+            "nullable": true
+          },
+          "outsideArea": {
+            "type": "string",
+            "nullable": true
+          },
+          "registrationNotes": {
+            "type": "string",
+            "nullable": true
+          },
+          "serviceClass": {
+            "type": "string",
+            "nullable": true
+          },
+          "serviceClassYear": {
+            "type": "string",
+            "nullable": true
+          },
+          "stageIds": {
+            "type": "string",
+            "nullable": true
+          },
+          "fatherPhone": {
+            "type": "string",
+            "nullable": true
+          },
+          "motherPhone": {
+            "type": "string",
+            "nullable": true
+          }
+        }
+      },
+      "Features.UserImportPreviewRowDto": {
+        "type": "object",
+        "properties": {
+          "rowNumber": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "fullName": {
+            "type": "string"
+          },
+          "role": {
+            "type": "string"
+          },
+          "phone": {
+            "type": "string"
+          },
+          "isValid": {
+            "type": "boolean"
+          },
+          "errors": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          }
+        }
+      },
+      "Features.UserImportPreviewDto": {
+        "type": "object",
+        "properties": {
+          "totalRows": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "validRows": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "invalidRows": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "rows": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/Features.UserImportPreviewRowDto"
+            }
+          }
+        }
+      },
+      "Features.UserImportErrorDto": {
+        "type": "object",
+        "properties": {
+          "rowNumber": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "fullName": {
+            "type": "string"
+          },
+          "role": {
+            "type": "string"
+          },
+          "phone": {
+            "type": "string"
+          },
+          "email": {
+            "type": "string",
+            "nullable": true
+          },
+          "errors": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          }
+        }
+      },
+      "Features.UserImportResultDto": {
+        "type": "object",
+        "properties": {
+          "imported": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "failed": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "errors": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/Features.UserImportErrorDto"
+            }
+          }
+        }
+      },
+      "Features.UserDataExportRequest": {
+        "type": "object",
+        "properties": {
+          "fields": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "format": {
+            "type": "string"
+          },
+          "familyId": {
+            "type": "string",
+            "format": "uuid",
+            "nullable": true
+          },
+          "stageId": {
+            "type": "string",
+            "format": "uuid",
+            "nullable": true
+          },
+          "groupId": {
+            "type": "string",
+            "format": "uuid",
+            "nullable": true
+          },
+          "role": {
+            "type": "string",
+            "nullable": true
+          },
+          "status": {
+            "type": "string",
+            "nullable": true
+          }
+        },
+        "required": [
+          "fields"
+        ]
       }
     },
     "securitySchemes": {

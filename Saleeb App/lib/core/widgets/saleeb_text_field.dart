@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:saleeb_app/core/constants/app_colors.dart';
 import 'package:saleeb_app/core/l10n/l10n.dart';
+import 'package:saleeb_app/core/theme/app_design.dart';
 import 'package:saleeb_app/core/theme/app_text_theme.dart';
 
 /// Rounded white input with the leading icon on the start side (RTL: right).
@@ -43,7 +44,7 @@ class _SaleebTextFieldState extends State<SaleebTextField> {
 
   OutlineInputBorder _border(Color color, [double width = 1.2]) =>
       OutlineInputBorder(
-        borderRadius: BorderRadius.circular(30),
+        borderRadius: BorderRadius.circular(AppRadii.control),
         borderSide: BorderSide(color: color, width: width),
       );
 
@@ -63,8 +64,9 @@ class _SaleebTextFieldState extends State<SaleebTextField> {
       style: AppText.body,
       cursorColor: AppColors.wine,
       decoration: InputDecoration(
-        hintText: widget.label,
-        hintStyle: AppText.bodyMuted,
+        labelText: widget.label,
+        labelStyle: AppText.bodyMuted,
+        floatingLabelStyle: AppText.caption.copyWith(color: AppColors.wine),
         counterText: '',
         filled: true,
         fillColor: AppColors.white.withValues(alpha: 0.85),
@@ -81,9 +83,10 @@ class _SaleebTextFieldState extends State<SaleebTextField> {
               )
             : null,
         contentPadding: const EdgeInsets.symmetric(
-          horizontal: 18,
-          vertical: 16,
+          horizontal: AppSpace.lg,
+          vertical: AppSpace.md,
         ),
+        errorMaxLines: 2,
         errorStyle: AppText.caption.copyWith(color: AppColors.danger),
         border: _border(AppColors.gold.withValues(alpha: 0.5)),
         enabledBorder: _border(AppColors.gold.withValues(alpha: 0.5)),
@@ -120,36 +123,51 @@ class SelectField extends StatelessWidget {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        Material(
-          color: AppColors.white.withValues(alpha: 0.85),
-          shape: StadiumBorder(
-            side: BorderSide(
-              color: errorText == null
-                  ? AppColors.gold.withValues(alpha: 0.5)
-                  : AppColors.danger,
-              width: 1.2,
+        Semantics(
+          button: true,
+          label: value ?? label,
+          child: Material(
+            color: AppColors.white.withValues(alpha: 0.85),
+            shape: RoundedRectangleBorder(
+              borderRadius: BorderRadius.circular(AppRadii.control),
+              side: BorderSide(
+                color: errorText == null
+                    ? AppColors.gold.withValues(alpha: 0.5)
+                    : AppColors.danger,
+                width: 1.2,
+              ),
             ),
-          ),
-          child: InkWell(
-            customBorder: const StadiumBorder(),
-            onTap: onTap,
-            child: Padding(
-              padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 15),
-              child: Row(
-                children: [
-                  leading ?? Icon(icon, color: AppColors.wine),
-                  const SizedBox(width: 12),
-                  Expanded(
-                    child: Text(
-                      value ?? label,
-                      style: value == null ? AppText.bodyMuted : AppText.body,
-                    ),
+            child: InkWell(
+              customBorder: RoundedRectangleBorder(
+                borderRadius: BorderRadius.circular(AppRadii.control),
+              ),
+              onTap: onTap,
+              child: Padding(
+                padding: const EdgeInsets.symmetric(
+                  horizontal: AppSpace.lg,
+                  vertical: AppSpace.md,
+                ),
+                child: ConstrainedBox(
+                  constraints: const BoxConstraints(minHeight: AppSpace.touchTarget),
+                  child: Row(
+                    children: [
+                      leading ?? Icon(icon, color: AppColors.wine),
+                      const SizedBox(width: AppSpace.md),
+                      Expanded(
+                        child: Text(
+                          value ?? label,
+                          style: value == null ? AppText.bodyMuted : AppText.body,
+                          maxLines: 2,
+                          overflow: TextOverflow.ellipsis,
+                        ),
+                      ),
+                      Icon(
+                        Icons.keyboard_arrow_down_rounded,
+                        color: AppColors.wine,
+                      ),
+                    ],
                   ),
-                  Icon(
-                    Icons.keyboard_arrow_down_rounded,
-                    color: AppColors.wine,
-                  ),
-                ],
+                ),
               ),
             ),
           ),
@@ -180,24 +198,34 @@ Future<String?> showOptionPicker(
     context: context,
     isScrollControlled: true,
     backgroundColor: AppColors.ivory,
+    showDragHandle: true,
     shape: const RoundedRectangleBorder(
-      borderRadius: BorderRadius.vertical(top: Radius.circular(26)),
+      borderRadius: BorderRadius.vertical(top: Radius.circular(AppRadii.sheet)),
     ),
     builder: (sheetContext) => StatefulBuilder(
       builder: (context, setSheetState) {
+        final media = MediaQuery.of(context);
+        final availableHeight = (media.size.height - media.viewInsets.bottom - media.padding.top)
+            .clamp(0.0, media.size.height)
+            .toDouble();
         final needle = search.text.trim().toLowerCase();
         final filtered = needle.isEmpty
             ? options
             : options.where((option) => option.label.toLowerCase().contains(needle)).toList();
         return SafeArea(
           child: SizedBox(
-            height: MediaQuery.sizeOf(context).height * 0.78,
+            height: availableHeight * 0.82,
             child: Padding(
-              padding: const EdgeInsetsDirectional.fromSTEB(16, 14, 16, 8),
+              padding: EdgeInsetsDirectional.fromSTEB(
+                AppSpace.lg,
+                AppSpace.md,
+                AppSpace.lg,
+                AppSpace.sm,
+              ),
               child: Column(
                 children: [
                   Text(title, style: AppText.h2),
-                  const SizedBox(height: 12),
+                  const SizedBox(height: AppSpace.md),
                   TextField(
                     controller: search,
                     onChanged: (_) => setSheetState(() {}),
@@ -210,7 +238,7 @@ Future<String?> showOptionPicker(
                       contentPadding: const EdgeInsets.symmetric(vertical: 12),
                     ),
                   ),
-                  const SizedBox(height: 8),
+                  const SizedBox(height: AppSpace.sm),
                   Expanded(
                     child: filtered.isEmpty
                         ? Center(child: Text(context.t('state.empty'), style: AppText.bodyMuted))

@@ -264,6 +264,7 @@ class _HomeBody extends StatelessWidget {
                 child: _HourCard(hour: h, suggested: false, wide: true),
               ),
             ),
+          const _OtherPrayersEntry(),
         ],
         if (!hours.any((h) => h.hasText)) ...[
           const SizedBox(height: 16),
@@ -282,6 +283,40 @@ class _HomeBody extends StatelessWidget {
 
 const double _kCardHeight = 152;
 const double _kWideCardHeight = 92;
+
+class _OtherPrayersEntry extends StatelessWidget {
+  const _OtherPrayersEntry();
+
+  @override
+  Widget build(BuildContext context) => SaleebCard(
+    borderColor: AppColors.gold,
+    padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
+    onTap: () => context.push(AppRoutes.agpeyaOtherPrayers),
+    child: Row(
+      children: [
+        const _IconBadge(hourId: 'veil', size: 48),
+        const SizedBox(width: 14),
+        Expanded(
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Text(
+                context.t('agpeya.otherPrayers.browse'),
+                style: AppText.h3.copyWith(color: AppColors.textDark),
+              ),
+              const SizedBox(height: 3),
+              Text(
+                context.t('agpeya.otherPrayers.count'),
+                style: AppText.caption.copyWith(color: AppColors.textMuted),
+              ),
+            ],
+          ),
+        ),
+        DirectionalIcon(Icons.chevron_right, color: AppColors.wine),
+      ],
+    ),
+  );
+}
 
 /// Round badge with the hour's icon: the same size and position on every card.
 class _IconBadge extends StatelessWidget {

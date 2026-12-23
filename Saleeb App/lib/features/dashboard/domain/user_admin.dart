@@ -112,6 +112,68 @@ class UserDraft {
   );
 }
 
+class UserImportPreviewRow {
+  const UserImportPreviewRow({
+    required this.rowNumber,
+    required this.fullName,
+    required this.role,
+    required this.phone,
+    required this.isValid,
+    required this.errors,
+  });
+
+  final int rowNumber;
+  final String fullName;
+  final String role;
+  final String phone;
+  final bool isValid;
+  final List<String> errors;
+}
+
+class UserImportPreview {
+  const UserImportPreview({
+    required this.totalRows,
+    required this.validRows,
+    required this.invalidRows,
+    required this.rows,
+  });
+
+  final int totalRows;
+  final int validRows;
+  final int invalidRows;
+  final List<UserImportPreviewRow> rows;
+}
+
+class UserImportFailure {
+  const UserImportFailure({
+    required this.rowNumber,
+    required this.fullName,
+    required this.role,
+    required this.phone,
+    required this.errors,
+    this.email,
+  });
+
+  final int rowNumber;
+  final String fullName;
+  final String role;
+  final String phone;
+  final String? email;
+  final List<String> errors;
+}
+
+class UserImportOutcome {
+  const UserImportOutcome({
+    required this.imported,
+    required this.failed,
+    required this.errors,
+  });
+
+  final int imported;
+  final int failed;
+  final List<UserImportFailure> errors;
+}
+
 class PendingStudentRegistration {
   const PendingStudentRegistration({
     required this.id, required this.fullName, required this.phone, required this.familyName,
@@ -170,6 +232,14 @@ abstract interface class UserAdminRepository {
   Future<Result<List<ManagedUser>>> list(AppUser actor);
 
   Future<Result<List<PendingStudentRegistration>>> pendingRegistrations(AppUser actor);
+
+  Future<Result<List<int>>> downloadImportTemplate(String format);
+
+  Future<Result<UserImportPreview>> previewImport(List<int> bytes, String fileName);
+
+  Future<Result<UserImportOutcome>> importUsers(List<int> bytes, String fileName);
+
+  Future<Result<List<int>>> exportRealUserData(Map<String, Object?> request);
 
   Future<Result<void>> reviewRegistration(AppUser actor, String id, {required bool approve, String? rejectionReason});
 

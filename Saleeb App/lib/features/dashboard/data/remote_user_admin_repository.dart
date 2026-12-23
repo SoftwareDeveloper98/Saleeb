@@ -56,6 +56,76 @@ class RemoteUserAdminRepository implements UserAdminRepository {
   Future<Result<List<ManagedUser>>> list(AppUser actor) => _run(() async => [for (final r in await _pages('accounts')) _user(r)]);
 
   @override
+  Future<Result<List<int>>> downloadImportTemplate(String format) => _run(() async {
+        final response = await _dio.get<List<int>>(
+          'accounts/import/template',
+          queryParameters: {'format': format},
+          options: Options(responseType: ResponseType.bytes),
+        );
+        return List<int>.from(response.data ?? const <int>[]);
+      });
+
+  Future<Map<String, dynamic>> _uploadImport(String path, List<int> bytes, String fileName) async {
+    final form = FormData.fromMap({
+      'file': MultipartFile.fromBytes(bytes, filename: fileName),
+    });
+    return (await _dio.post<Map<String, dynamic>>('accounts/$path', data: form)).data!;
+  }
+
+  @override
+  Future<Result<UserImportPreview>> previewImport(List<int> bytes, String fileName) => _run(() async {
+        final data = await _uploadImport('import/preview', bytes, fileName);
+        final rows = (data['rows'] as List? ?? const []).map((raw) {
+          final row = (raw as Map).cast<String, dynamic>();
+          return UserImportPreviewRow(
+            rowNumber: row['rowNumber'] as int? ?? 0,
+            fullName: '${row['fullName'] ?? ''}',
+            role: '${row['role'] ?? ''}',
+            phone: '${row['phone'] ?? ''}',
+            isValid: row['isValid'] == true,
+            errors: (row['errors'] as List? ?? const []).map((e) => '$e').toList(),
+          );
+        }).toList();
+        return UserImportPreview(
+          totalRows: data['totalRows'] as int? ?? rows.length,
+          validRows: data['validRows'] as int? ?? 0,
+          invalidRows: data['invalidRows'] as int? ?? 0,
+          rows: rows,
+        );
+      });
+
+  @override
+  Future<Result<UserImportOutcome>> importUsers(List<int> bytes, String fileName) => _run(() async {
+        final data = await _uploadImport('import', bytes, fileName);
+        final errors = (data['errors'] as List? ?? const []).map((raw) {
+          final row = (raw as Map).cast<String, dynamic>();
+          return UserImportFailure(
+            rowNumber: row['rowNumber'] as int? ?? 0,
+            fullName: '${row['fullName'] ?? ''}',
+            role: '${row['role'] ?? ''}',
+            phone: '${row['phone'] ?? ''}',
+            email: row['email'] as String?,
+            errors: (row['errors'] as List? ?? const []).map((e) => '$e').toList(),
+          );
+        }).toList();
+        return UserImportOutcome(
+          imported: data['imported'] as int? ?? 0,
+          failed: data['failed'] as int? ?? errors.length,
+          errors: errors,
+        );
+      });
+
+  @override
+  Future<Result<List<int>>> exportRealUserData(Map<String, Object?> request) => _run(() async {
+        final response = await _dio.post<List<int>>(
+          'accounts/export-real-data',
+          data: request,
+          options: Options(responseType: ResponseType.bytes),
+        );
+        return List<int>.from(response.data ?? const <int>[]);
+      });
+
+  @override
   Future<Result<List<PendingStudentRegistration>>> pendingRegistrations(AppUser actor) => _run(() async {
         final rows = (await _dio.get<List<dynamic>>('accounts/pending-registrations')).data ?? const [];
         return [

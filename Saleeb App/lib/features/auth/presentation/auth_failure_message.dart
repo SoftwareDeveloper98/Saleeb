@@ -8,6 +8,7 @@ String authFailureMessage(BuildContext context, Failure failure) {
   final key = switch (failure) {
     EmptyCredentialsFailure() => 'auth.err.empty',
     InvalidPhoneFailure() => 'auth.err.phone',
+    MissingParentContactFailure() => 'auth.err.parentContact',
     InvalidNationalIdFailure() => 'auth.err.nationalIdInvalid',
     NationalIdAlreadyRegisteredFailure() => 'auth.err.nationalIdExists',
     WeakPasswordFailure() => 'auth.err.weak',

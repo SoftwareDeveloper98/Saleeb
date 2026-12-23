@@ -19,10 +19,14 @@ public interface IAccountsService
     Task<ApiResult> Delete(Guid id, CancellationToken ct);
     Task<ApiResult> Reassign(ReassignRequest r, CancellationToken ct);
     Task<ApiResult> AuthorizeCopy(CopyLogRequest r, CancellationToken ct);
+    Task AuthorizeTemplateDownload(CancellationToken ct);
+    Task<UserImportPreviewDto> PreviewImport(List<UserImportRowInput> rows, CancellationToken ct);
+    Task<UserImportResultDto> ImportUsers(List<UserImportRowInput> rows, CancellationToken ct);
+    Task<List<UserDataExportRow>> ExportRealData(UserDataExportRequest request, CancellationToken ct);
     Task<List<AccountHistoryDto>> History(CancellationToken ct);
 }
 
-public sealed class AccountsService : ServiceBase, IAccountsService
+public sealed partial class AccountsService : ServiceBase, IAccountsService
 {
     private readonly IAppDbContext _db;
  private readonly IAccessService _a;
@@ -307,6 +311,14 @@ public sealed class AccountsService : ServiceBase, IAccountsService
         var famId = await _db.FamilyMembers.Where(m => m.UserId == id).Select(m => (Guid?)m.FamilyId).FirstOrDefaultAsync(ct);
         if (r.Phone != null && r.Phone != u.Phone && await _db.Users.AnyAsync(x => x.Phone == r.Phone && x.Id != id, ct)) throw ApiException.Conflict("This phone number is already registered.", "duplicate_phone");
         if (r.Email != null && r.Email != u.Email && await _db.Users.AnyAsync(x => x.Email == r.Email && x.Id != id, ct)) throw ApiException.Conflict("This email is already registered.", "duplicate_email");
+        if (u.Role == Roles.Student && (r.FatherPhone != null || r.MotherPhone != null) &&
+            (!string.IsNullOrWhiteSpace(u.FatherPhone) || !string.IsNullOrWhiteSpace(u.MotherPhone)))
+        {
+            var nextFatherPhone = r.FatherPhone ?? u.FatherPhone;
+            var nextMotherPhone = r.MotherPhone ?? u.MotherPhone;
+            if (string.IsNullOrWhiteSpace(nextFatherPhone) && string.IsNullOrWhiteSpace(nextMotherPhone))
+                throw ApiException.Validation("parentContact", "Please provide at least one parent/guardian mobile number.");
+        }
         var nid = r.NationalId?.Trim();
         if (!string.IsNullOrEmpty(nid) && nid != u.NationalId) await _a.RequirePermissionAsync("accounts.edit_sensitive", famId, ct);
         var customRoleChange = r.CustomRoleId == null ? null : await PrepareCustomRoleAsync(r.CustomRoleId, u.Role, ct);
