@@ -533,22 +533,24 @@ class CompetitionCard extends StatelessWidget {
 }
 
 class PointsSummary extends StatelessWidget {
-  const PointsSummary({required this.week, required this.month, required this.total, this.familyRank, this.groupRank, super.key});
+  const PointsSummary({required this.week, required this.month, required this.total, this.familyRank, this.groupRank, this.showRanks = true, super.key});
 
   final int week;
   final int month;
   final int total;
   final int? familyRank;
   final int? groupRank;
+  final bool showRanks;
 
   @override
   Widget build(BuildContext context) {
     final n = context.l10n.number;
+    final foreground = AppColors.onWineGradient;
     Widget cell(String label, String value, {IconData? icon}) => Expanded(
       child: Column(children: [
         if (icon != null) Icon(icon, color: AppColors.goldLight, size: 18),
-        Text(value, style: AppText.h2.copyWith(color: Colors.white)),
-        Text(label, style: AppText.caption.copyWith(color: Colors.white70), textAlign: TextAlign.center),
+        Text(value, style: AppText.h2.copyWith(color: foreground)),
+        Text(label, style: AppText.caption.copyWith(color: foreground), textAlign: TextAlign.center),
       ]),
     );
     return Container(
@@ -557,8 +559,10 @@ class PointsSummary extends StatelessWidget {
       child: Column(
         children: [
           Row(children: [cell(context.t('gami.thisWeek'), n(week), icon: Icons.bolt_rounded), cell(context.t('gami.thisMonth'), n(month), icon: Icons.calendar_month_rounded), cell(context.t('gami.allTime'), n(total), icon: Icons.stars_rounded)]),
-          const SizedBox(height: 10),
-          Row(children: [cell(context.t('gami.myFamilyRank'), familyRank == null ? '—' : '#${n(familyRank!)}'), cell(context.t('gami.myGroupRank'), groupRank == null ? '—' : '#${n(groupRank!)}')]),
+          if (showRanks) ...[
+            const SizedBox(height: 10),
+            Row(children: [cell(context.t('gami.myFamilyRank'), familyRank == null ? '—' : '#${n(familyRank!)}'), cell(context.t('gami.myGroupRank'), groupRank == null ? '—' : '#${n(groupRank!)}')]),
+          ],
         ],
       ),
     );
@@ -583,8 +587,25 @@ class CompetitionMap extends StatefulWidget {
 }
 
 class _CompetitionMapState extends State<CompetitionMap> with SingleTickerProviderStateMixin {
-  late final AnimationController _c = AnimationController(vsync: this, duration: const Duration(milliseconds: 1100))..forward();
+  late final AnimationController _c = AnimationController(
+    vsync: this,
+    duration: const Duration(milliseconds: 1100),
+  );
+  bool? _reduceMotion;
   String? _open;
+
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    final reduceMotion = MediaQuery.disableAnimationsOf(context);
+    if (_reduceMotion == reduceMotion) return;
+    _reduceMotion = reduceMotion;
+    if (reduceMotion) {
+      _c.value = 1;
+    } else {
+      _c.forward(from: 0);
+    }
+  }
 
   @override
   void dispose() {

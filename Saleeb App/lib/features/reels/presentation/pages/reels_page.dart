@@ -8,6 +8,7 @@ import 'package:go_router/go_router.dart';
 import 'package:saleeb_app/app/app_routes.dart';
 import 'package:saleeb_app/core/async/async_state.dart';
 import 'package:saleeb_app/core/constants/app_colors.dart';
+import 'package:saleeb_app/core/feedback/touch_feedback.dart';
 import 'package:saleeb_app/core/l10n/l10n.dart';
 import 'package:saleeb_app/core/media/media_picker.dart';
 import 'package:saleeb_app/core/media/media_ref.dart';
@@ -15,6 +16,7 @@ import 'package:saleeb_app/core/media/media_viewer.dart';
 import 'package:saleeb_app/core/routing/nav.dart';
 import 'package:saleeb_app/core/theme/app_text_theme.dart';
 import 'package:saleeb_app/core/widgets/animations.dart';
+import 'package:saleeb_app/core/widgets/app_snack.dart';
 import 'package:saleeb_app/core/widgets/app_image.dart';
 import 'package:saleeb_app/core/widgets/saleeb_buttons.dart';
 import 'package:saleeb_app/core/widgets/saleeb_header.dart';
@@ -475,7 +477,16 @@ class _ReelItemState extends State<_ReelItem> with WidgetsBindingObserver {
                     label: context.t(r.saved ? 'common.saved' : 'common.save'),
                     onTap: () async {
                       final f = await cubit.save(r.id);
-                      if (f != null && context.mounted) showFailure(context, f);
+                      if (!context.mounted) return;
+                      if (f != null) {
+                        showFailure(context, f);
+                      } else {
+                        TouchFeedback.alert();
+                        showAppSnack(
+                          context,
+                          context.t(r.saved ? 'comm.unsavedNow' : 'comm.savedNow'),
+                        );
+                      }
                     },
                   ),
                 ),
@@ -586,14 +597,28 @@ class _Action extends StatelessWidget {
     return Padding(
       padding: const EdgeInsets.symmetric(vertical: 8),
       child: InkWell(
-        onTap: onTap,
+        enableFeedback: false,
+        onTap: () {
+          TouchFeedback.selection();
+          onTap();
+        },
         onLongPress: onLongPress,
         borderRadius: BorderRadius.circular(30),
-        child: Column(
-          children: [
-            BounceOnChange(trigger: emoji ?? color, child: emoji != null ? Text(emoji!, style: const TextStyle(fontSize: 28)) : Icon(icon, color: color, size: 30)),
-            if (label.isNotEmpty) Text(label, style: AppText.caption.copyWith(color: Colors.white)),
-          ],
+        child: ConstrainedBox(
+          constraints: const BoxConstraints(minWidth: 48, minHeight: 48),
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              BounceOnChange(
+                trigger: emoji ?? color,
+                child: emoji != null
+                    ? Text(emoji!, style: const TextStyle(fontSize: 28))
+                    : Icon(icon, color: color, size: 30),
+              ),
+              if (label.isNotEmpty)
+                Text(label, style: AppText.caption.copyWith(color: Colors.white)),
+            ],
+          ),
         ),
       ),
     );

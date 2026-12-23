@@ -17,6 +17,9 @@ class StudentHomeData extends Equatable {
     this.tripInDays,
     this.announcementTitleEn = '',
     this.announcementBodyEn = '',
+    this.upcomingEventId,
+    this.upcomingEventStartsAt,
+    this.upcomingEventLocation,
   });
 
   final String displayName;
@@ -45,6 +48,11 @@ class StudentHomeData extends Equatable {
   final String announcementTitleEn;
   final String announcementBodyEn;
 
+  /// The closest published family event returned with the home summary.
+  final String? upcomingEventId;
+  final DateTime? upcomingEventStartsAt;
+  final String? upcomingEventLocation;
+
   @override
   List<Object?> get props => [
     displayName,
@@ -58,6 +66,11 @@ class StudentHomeData extends Equatable {
     nextMeeting,
     announcementTitle,
     announcementBody,
+    announcementTitleEn,
+    announcementBodyEn,
+    upcomingEventId,
+    upcomingEventStartsAt,
+    upcomingEventLocation,
     tripTitle,
     tripInDays,
   ];

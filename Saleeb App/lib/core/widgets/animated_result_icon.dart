@@ -19,9 +19,10 @@ class AnimatedResultIcon extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final tint = color ?? (success ? AppColors.success : AppColors.danger);
+    final reduceMotion = MediaQuery.disableAnimationsOf(context);
     return TweenAnimationBuilder<double>(
-      tween: Tween(begin: 0, end: 1),
-      duration: const Duration(milliseconds: 800),
+      tween: Tween(begin: reduceMotion ? 1 : 0, end: 1),
+      duration: reduceMotion ? Duration.zero : const Duration(milliseconds: 800),
       curve: Curves.easeOut,
       builder: (_, t, _) => CustomPaint(
         size: Size.square(size),

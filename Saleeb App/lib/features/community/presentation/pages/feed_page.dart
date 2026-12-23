@@ -10,6 +10,7 @@ import 'package:saleeb_app/core/async/paged_async_cubit.dart';
 import 'package:saleeb_app/core/auth/rbac.dart';
 import 'package:saleeb_app/core/constants/app_colors.dart';
 import 'package:saleeb_app/core/l10n/l10n.dart';
+import 'package:saleeb_app/core/feedback/touch_feedback.dart';
 import 'package:saleeb_app/core/routing/nav.dart';
 import 'package:saleeb_app/core/widgets/app_snack.dart';
 import 'package:saleeb_app/core/widgets/saleeb_header.dart';
@@ -42,6 +43,7 @@ class FeedPage extends StatelessWidget {
         if (f != null) {
           showFailure(context, f);
         } else {
+          if (r.valueOrNull == true) TouchFeedback.alert();
           showAppSnack(context, context.t(r.valueOrNull == true ? 'comm.savedNow' : 'comm.unsavedNow'));
         }
       case 'edit':
@@ -99,34 +101,44 @@ class FeedPage extends StatelessWidget {
                 separatorBuilder: (_, _) => const SizedBox(height: 12),
                 itemBuilder: (context, i) {
                   if (i == 0) {
-                    return Column(
-                      children: [
-                        if (busy) const LinearProgressIndicator(minHeight: 2),
-                        PublishGate(
-                          kind: ContentKind.community,
-                          child: PostComposer(
-                            onSubmit: (text, media) async {
-                              final f = await context.read<FeedCubit>().create(text, media);
-                              if (f != null && context.mounted) showFailure(context, f);
-                              return f == null;
-                            },
-                          ),
+                    return Center(
+                      child: ConstrainedBox(
+                        constraints: const BoxConstraints(maxWidth: 760),
+                        child: Column(
+                          children: [
+                            if (busy) const LinearProgressIndicator(minHeight: 2),
+                            PublishGate(
+                              kind: ContentKind.community,
+                              child: PostComposer(
+                                onSubmit: (text, media) async {
+                                  final f = await context.read<FeedCubit>().create(text, media);
+                                  if (f != null && context.mounted) showFailure(context, f);
+                                  return f == null;
+                                },
+                              ),
+                            ),
+                          ],
                         ),
-                      ],
+                      ),
                     );
                   }
                   if (i == posts.length + 1) return const PagedFooter<FeedCubit, FeedPost>();
                   final post = posts[i - 1];
-                  return PostCard(
-                    key: ValueKey(post.id),
-                    post: post,
-                    autoPlayVideo: true,
-                    onReact: (r) async {
-                      final f = await context.read<FeedCubit>().react(post.id, r);
-                      if (f != null && context.mounted) showFailure(context, f);
-                    },
-                    onOpen: () => context.push(AppRoutes.post(post.id)),
-                    onMenu: (a) => _menu(context, post, a),
+                  return Center(
+                    child: ConstrainedBox(
+                      constraints: const BoxConstraints(maxWidth: 760),
+                      child: PostCard(
+                        key: ValueKey(post.id),
+                        post: post,
+                        autoPlayVideo: true,
+                        onReact: (r) async {
+                          final f = await context.read<FeedCubit>().react(post.id, r);
+                          if (f != null && context.mounted) showFailure(context, f);
+                        },
+                        onOpen: () => context.push(AppRoutes.post(post.id)),
+                        onMenu: (a) => _menu(context, post, a),
+                      ),
+                    ),
                   );
                 },
               )),

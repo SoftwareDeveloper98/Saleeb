@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:saleeb_app/core/constants/app_colors.dart';
 import 'package:saleeb_app/core/feedback/touch_feedback.dart';
+import 'package:saleeb_app/core/theme/app_design.dart';
 import 'package:saleeb_app/core/theme/app_text_theme.dart';
 import 'package:saleeb_app/core/utils/arabic.dart';
 
@@ -84,7 +85,7 @@ class _NavButton extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final color = selected ? AppColors.white : AppColors.wine;
+    final color = selected ? AppColors.onWineGradient : AppColors.wine;
     return Tooltip(
       message: data.label,
       excludeFromSemantics: true,
@@ -92,67 +93,74 @@ class _NavButton extends StatelessWidget {
         label: data.label,
         button: true,
         selected: selected,
-        child: GestureDetector(
-          behavior: HitTestBehavior.opaque,
-          onTap: () {
-            TouchFeedback.selection();
-            onTap();
-          },
-          child: AnimatedContainer(
-            duration: const Duration(milliseconds: 220),
-            curve: Curves.easeOut,
-            padding: const EdgeInsets.symmetric(vertical: 8),
-            decoration: BoxDecoration(
-              gradient: selected ? AppColors.wineGradient : null,
-              borderRadius: BorderRadius.circular(24),
-              border: selected ? Border.all(color: AppColors.gold, width: 1.2) : null,
-            ),
-            child: Column(
-              mainAxisSize: MainAxisSize.min,
-              children: [
-                Stack(
-                  clipBehavior: Clip.none,
+        child: Material(
+          color: Colors.transparent,
+          child: InkWell(
+            enableFeedback: false,
+            borderRadius: BorderRadius.circular(AppRadii.control),
+            onTap: () {
+              TouchFeedback.selection();
+              onTap();
+            },
+            child: ConstrainedBox(
+              constraints: const BoxConstraints(minHeight: 48),
+              child: AnimatedContainer(
+                duration: AppMotion.accessible(context, AppMotion.standard),
+                curve: Curves.easeOut,
+                padding: const EdgeInsets.symmetric(vertical: 8),
+                decoration: BoxDecoration(
+                  gradient: selected ? AppColors.wineGradient : null,
+                  borderRadius: BorderRadius.circular(24),
+                  border: selected ? Border.all(color: AppColors.gold, width: 1.2) : null,
+                ),
+                child: Column(
+                  mainAxisSize: MainAxisSize.min,
                   children: [
-                    AnimatedScale(
-                      scale: selected ? 1.12 : 1,
-                      duration: const Duration(milliseconds: 220),
-                      child: Icon(data.icon, color: color, size: 26),
+                    Stack(
+                      clipBehavior: Clip.none,
+                      children: [
+                        AnimatedScale(
+                          scale: selected ? 1.12 : 1,
+                          duration: AppMotion.accessible(context, AppMotion.standard),
+                          child: Icon(data.icon, color: color, size: 26),
+                        ),
+                        if (data.badge > 0)
+                          PositionedDirectional(
+                            end: -6,
+                            top: -4,
+                            child: Container(
+                              constraints: const BoxConstraints(minWidth: 16),
+                              padding: const EdgeInsets.symmetric(horizontal: 4),
+                              decoration: BoxDecoration(
+                                color: AppColors.danger,
+                                borderRadius: BorderRadius.circular(9),
+                                border: Border.all(color: AppColors.white, width: 1),
+                              ),
+                              child: Text(
+                                data.badge > 9 ? '+${ar(9)}' : ar(data.badge),
+                                textAlign: TextAlign.center,
+                                style: AppText.caption.copyWith(color: AppColors.white, fontSize: 9, height: 1.4),
+                              ),
+                            ),
+                          ),
+                      ],
                     ),
-                    if (data.badge > 0)
-                      PositionedDirectional(
-                        end: -6,
-                        top: -4,
-                        child: Container(
-                          constraints: const BoxConstraints(minWidth: 16),
-                          padding: const EdgeInsets.symmetric(horizontal: 4),
-                          decoration: BoxDecoration(
-                            color: AppColors.danger,
-                            borderRadius: BorderRadius.circular(9),
-                            border: Border.all(color: AppColors.white, width: 1),
-                          ),
-                          child: Text(
-                            data.badge > 9 ? '+${ar(9)}' : ar(data.badge),
-                            textAlign: TextAlign.center,
-                            style: AppText.caption.copyWith(color: AppColors.white, fontSize: 9, height: 1.4),
-                          ),
+                    if (showLabel) ...[
+                      const SizedBox(height: 2),
+                      Text(
+                        data.label,
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                        style: AppText.caption.copyWith(
+                          color: selected ? AppColors.onWineGradient : AppColors.textDark,
+                          fontWeight: FontWeight.w700,
+                          fontSize: 11,
                         ),
                       ),
+                    ],
                   ],
                 ),
-                if (showLabel) ...[
-                  const SizedBox(height: 2),
-                  Text(
-                    data.label,
-                    maxLines: 1,
-                    overflow: TextOverflow.ellipsis,
-                    style: AppText.caption.copyWith(
-                      color: selected ? AppColors.white : AppColors.textDark,
-                      fontWeight: FontWeight.w700,
-                      fontSize: 11,
-                    ),
-                  ),
-                ],
-              ],
+              ),
             ),
           ),
         ),

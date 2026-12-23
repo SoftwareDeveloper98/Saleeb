@@ -154,7 +154,7 @@ class _DefaultErrorFallback extends StatelessWidget {
                     child: Icon(
                       Icons.error_outline_rounded,
                       size: 40,
-                      color: AppColors.wine,
+                      color: AppColors.onGoldGradient,
                     ),
                   ),
                   const SizedBox(height: 16),

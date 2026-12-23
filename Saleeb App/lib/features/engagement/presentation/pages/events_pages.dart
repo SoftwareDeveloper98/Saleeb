@@ -7,10 +7,12 @@ import 'package:saleeb_app/app/injection_container.dart';
 import 'package:saleeb_app/core/async/async_state.dart';
 import 'package:saleeb_app/core/auth/rbac.dart';
 import 'package:saleeb_app/core/constants/app_colors.dart';
+import 'package:saleeb_app/core/feedback/touch_feedback.dart';
 import 'package:saleeb_app/core/l10n/l10n.dart';
 import 'package:saleeb_app/core/routing/nav.dart';
 import 'package:saleeb_app/core/theme/app_text_theme.dart';
 import 'package:saleeb_app/core/widgets/animations.dart';
+import 'package:saleeb_app/core/widgets/app_snack.dart';
 import 'package:saleeb_app/core/widgets/saleeb_buttons.dart';
 import 'package:saleeb_app/core/widgets/saleeb_card.dart';
 import 'package:saleeb_app/core/widgets/saleeb_header.dart';
@@ -235,9 +237,23 @@ class EventDetailPage extends StatelessWidget {
                   label: context.t(e.isGoing(me.id) ? 'events.cancelRsvp' : (e.isFull ? 'events.full' : 'events.rsvp')),
                   onPressed: (e.isFull && !e.isGoing(me.id))
                       ? null
-                      : () async {
+                        : () async {
+                          final wasGoing = e.isGoing(me.id);
                           final f = await context.read<EventCubit>().toggle();
-                          if (f != null && context.mounted) showFailure(context, f);
+                          if (!context.mounted) return;
+                          if (f != null) {
+                            showFailure(context, f);
+                          } else {
+                            TouchFeedback.alert();
+                            showAppSnack(
+                              context,
+                              context.t(
+                                wasGoing
+                                    ? 'events.rsvpCancelled'
+                                    : 'events.rsvpSuccess',
+                              ),
+                            );
+                          }
                         },
                 ),
             ],

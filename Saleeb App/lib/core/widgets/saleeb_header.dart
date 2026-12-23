@@ -1,17 +1,17 @@
 import 'package:flutter/material.dart';
 import 'package:saleeb_app/core/constants/app_assets.dart';
 import 'package:saleeb_app/core/constants/app_colors.dart';
-import 'package:saleeb_app/core/feedback/touch_feedback.dart';
 import 'package:saleeb_app/core/constants/app_strings.dart';
+import 'package:saleeb_app/core/feedback/touch_feedback.dart';
+import 'package:saleeb_app/core/l10n/l10n.dart';
+import 'package:saleeb_app/core/theme/app_design.dart';
 import 'package:saleeb_app/core/theme/app_text_theme.dart';
-import 'package:saleeb_app/core/widgets/animations.dart';
 import 'package:saleeb_app/core/widgets/app_background.dart';
 import 'package:saleeb_app/core/widgets/app_image.dart';
 import 'package:saleeb_app/core/widgets/directional_icon.dart';
-import 'package:saleeb_app/core/widgets/gold_pill.dart';
 
-/// The curved wine top bar with the logo, title pill and optional subtitle that
-/// every inner screen of the references starts with.
+/// Compact branded page header shared by feature screens and home surfaces.
+/// It keeps the app identity while giving each page a clear, readable title.
 class SaleebHeader extends StatelessWidget {
   const SaleebHeader({
     required this.title,
@@ -29,128 +29,146 @@ class SaleebHeader extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final top = MediaQuery.paddingOf(context).top;
-    return Column(
-      mainAxisSize: MainAxisSize.min,
-      children: [
-        SizedBox(
-          height: top + 96,
-          child: Stack(
-            children: [
-              Positioned.fill(
-                child: ClipPath(
-                  clipper: const _CurveClipper(),
-                  child: DecoratedBox(
-                    decoration: BoxDecoration(gradient: AppColors.wineGradient),
-                  ),
-                ),
-              ),
-              Positioned(
-                top: top + 10,
-                left: 0,
-                right: 0,
-                child: Column(
-                  children: [
-                    PopIn(
-                      duration: 520,
-                      child: ClipRRect(
-                        borderRadius: BorderRadius.circular(11),
-                        child: const AppImage(
-                          AppAssets.icon,
-                          width: 44,
-                          height: 44,
-                          fit: BoxFit.contain,
-                        ),
-                      ),
-                    ),
-                    const SizedBox(height: 2),
-                    Text(
-                      AppStrings.appName,
-                      style: AppText.h3.copyWith(color: AppColors.purple),
-                    ),
-                  ],
-                ),
-              ),
-              if (onBack != null)
-                PositionedDirectional(
-                  start: 16,
-                  top: top + 10,
-                  child: _RoundIconButton(
-                    icon: Icons.arrow_back_rounded,
-                    onTap: onBack!,
-                  ),
-                ),
-              if (trailing != null)
-                PositionedDirectional(end: 16, top: top + 10, child: trailing!),
-            ],
-          ),
+    final hasBack = onBack != null;
+    return Container(
+      padding: EdgeInsetsDirectional.fromSTEB(
+        AppSpace.lg,
+        top + AppSpace.sm,
+        AppSpace.lg,
+        AppSpace.lg,
+      ),
+      decoration: BoxDecoration(
+        gradient: AppColors.wineGradient,
+        borderRadius: const BorderRadiusDirectional.only(
+          bottomStart: Radius.circular(AppRadii.hero),
+          bottomEnd: Radius.circular(AppRadii.hero),
         ),
-        const SizedBox(height: 4),
-        GoldPill(title),
-        if (subtitle != null) ...[
-          const SizedBox(height: 8),
-          Container(
-            padding: const EdgeInsets.symmetric(horizontal: 18, vertical: 4),
-            decoration: BoxDecoration(
-              color: AppColors.white.withValues(alpha: 0.6),
-              borderRadius: BorderRadius.circular(18),
-              border: Border.all(color: AppColors.gold.withValues(alpha: 0.3)),
-            ),
-            child: Text(subtitle!, style: AppText.bodyMuted),
+        boxShadow: [
+          BoxShadow(
+            color: AppColors.wine.withValues(alpha: 0.16),
+            blurRadius: 18,
+            offset: const Offset(0, 6),
           ),
         ],
-        const SizedBox(height: 10),
-      ],
-    );
-  }
-}
-
-class _RoundIconButton extends StatelessWidget {
-  const _RoundIconButton({required this.icon, required this.onTap});
-
-  final IconData icon;
-  final VoidCallback onTap;
-
-  @override
-  Widget build(BuildContext context) {
-    return Material(
-      color: AppColors.ivory,
-      shape: const CircleBorder(),
-      elevation: 2,
-      child: InkWell(
-        enableFeedback: false,
-        customBorder: const CircleBorder(),
-        onTap: () {
-          TouchFeedback.tap();
-          onTap();
-        },
-        child: Padding(
-          padding: const EdgeInsets.all(8),
-          child: DirectionalIcon(icon, color: AppColors.wine, size: 22),
-        ),
+      ),
+      child: Row(
+        crossAxisAlignment: CrossAxisAlignment.center,
+        children: [
+          if (hasBack)
+            _RoundIconButton(onTap: onBack!)
+          else
+            _BrandMark(),
+          const SizedBox(width: AppSpace.md),
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                if (!hasBack) ...[
+                  Text(
+                    AppStrings.appName,
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                    style: AppText.caption.copyWith(
+                      color: AppColors.onWineGradient,
+                      fontWeight: FontWeight.w700,
+                    ),
+                  ),
+                  const SizedBox(height: AppSpace.xs),
+                ],
+                Text(
+                  title,
+                  maxLines: 2,
+                  overflow: TextOverflow.ellipsis,
+                  style: AppText.h2.copyWith(
+                    color: AppColors.onWineGradient,
+                    fontWeight: FontWeight.w900,
+                  ),
+                ),
+                if (subtitle != null && subtitle!.trim().isNotEmpty) ...[
+                  const SizedBox(height: AppSpace.xs),
+                  Text(
+                    subtitle!,
+                    maxLines: 2,
+                    overflow: TextOverflow.ellipsis,
+                    style: AppText.caption.copyWith(
+                      color: AppColors.onWineGradient,
+                    ),
+                  ),
+                ],
+              ],
+            ),
+          ),
+          if (trailing != null) ...[
+            const SizedBox(width: AppSpace.sm),
+            IconTheme(
+              data: IconThemeData(color: AppColors.onWineGradient),
+              child: trailing!,
+            ),
+          ],
+        ],
       ),
     );
   }
 }
 
-class _CurveClipper extends CustomClipper<Path> {
-  const _CurveClipper();
+class _BrandMark extends StatelessWidget {
+  @override
+  Widget build(BuildContext context) => Container(
+    width: 44,
+    height: 44,
+    padding: const EdgeInsets.all(AppSpace.xs),
+    decoration: BoxDecoration(
+      color: AppColors.white.withValues(alpha: 0.16),
+      borderRadius: BorderRadius.circular(AppRadii.control),
+      border: Border.all(color: AppColors.white.withValues(alpha: 0.28)),
+    ),
+    child: const AppImage(
+      AppAssets.icon,
+      width: 36,
+      height: 36,
+      fit: BoxFit.contain,
+    ),
+  );
+}
+
+class _RoundIconButton extends StatelessWidget {
+  const _RoundIconButton({required this.onTap});
+
+  final VoidCallback onTap;
 
   @override
-  Path getClip(Size size) {
-    return Path()
-      ..lineTo(size.width, 0)
-      ..lineTo(size.width, size.height * 0.62)
-      ..quadraticBezierTo(
-        size.width / 2,
-        -size.height * 0.1,
-        0,
-        size.height * 0.62,
-      )
-      ..close();
-  }
-
-  @override
-  bool shouldReclip(covariant CustomClipper<Path> oldClipper) => false;
+  Widget build(BuildContext context) => Tooltip(
+    message: context.t('common.back'),
+    child: Material(
+      color: AppColors.white.withValues(alpha: 0.16),
+      shape: RoundedRectangleBorder(
+        borderRadius: BorderRadius.circular(AppRadii.control),
+        side: BorderSide(color: AppColors.white.withValues(alpha: 0.28)),
+      ),
+      child: InkWell(
+        enableFeedback: false,
+        customBorder: RoundedRectangleBorder(
+          borderRadius: BorderRadius.circular(AppRadii.control),
+        ),
+        onTap: () {
+          TouchFeedback.tap();
+          onTap();
+        },
+        child: const SizedBox(
+          width: 48,
+          height: 48,
+          child: Center(
+            child: DirectionalIcon(
+              Icons.arrow_back_rounded,
+              color: AppColors.onWineGradient,
+              size: 22,
+            ),
+          ),
+        ),
+      ),
+    ),
+  );
 }
 
 /// A full inner screen: gradient background, [SaleebHeader] and a body.

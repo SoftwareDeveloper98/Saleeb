@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:saleeb_app/core/constants/app_colors.dart';
 import 'package:saleeb_app/core/feedback/touch_feedback.dart';
+import 'package:saleeb_app/core/theme/app_design.dart';
 
 /// Rounded, softly elevated surface with a tactile hover/press response.
 class SaleebCard extends StatefulWidget {
@@ -9,7 +10,7 @@ class SaleebCard extends StatefulWidget {
     this.padding = const EdgeInsets.all(14),
     this.margin = EdgeInsets.zero,
     this.onTap,
-    this.radius = 22,
+    this.radius = AppRadii.card,
     this.gradient,
     this.borderColor,
     super.key,
@@ -54,14 +55,10 @@ class _SaleebCardState extends State<SaleebCard> {
       padding: widget.margin,
       child: AnimatedScale(
         scale: scale,
-        duration: reduceMotion
-            ? Duration.zero
-            : const Duration(milliseconds: 160),
+        duration: AppMotion.accessible(context, AppMotion.quick),
         curve: Curves.easeOutCubic,
         child: AnimatedContainer(
-          duration: reduceMotion
-              ? Duration.zero
-              : const Duration(milliseconds: 200),
+          duration: AppMotion.accessible(context, AppMotion.standard),
           curve: Curves.easeOutCubic,
           decoration: BoxDecoration(
             borderRadius: shape,

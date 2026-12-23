@@ -268,7 +268,13 @@ void main() {
         'sections': _sections(),
         'nextSessionAt': '2026-12-25T17:00:00Z',
         'upcomingEvents': [
-          {'title': 'Christmas Party', 'description': 'Bring a friend'},
+          {
+            'id': 'event-1',
+            'title': 'Christmas Party',
+            'description': 'Bring a friend',
+            'startsAt': '2026-12-26T17:00:00Z',
+            'location': 'Main hall',
+          },
           {'title': 'Second'},
         ],
       });
@@ -282,6 +288,9 @@ void main() {
       expect(home.nextMeeting, DateTime.utc(2026, 12, 25, 17).toLocal());
       expect(home.announcementTitle, 'Christmas Party');
       expect(home.announcementBody, 'Bring a friend');
+      expect(home.upcomingEventId, 'event-1');
+      expect(home.upcomingEventStartsAt, DateTime.utc(2026, 12, 26, 17).toLocal());
+      expect(home.upcomingEventLocation, 'Main hall');
     });
 
     test('concurrent home reads share one in-flight API request', () async {

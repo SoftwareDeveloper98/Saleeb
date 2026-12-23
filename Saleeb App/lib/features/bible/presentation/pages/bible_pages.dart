@@ -514,8 +514,8 @@ class _TestamentSwitch extends StatelessWidget {
                       '${labels[i]} · ${context.l10n.number(counts[i])}',
                       style: AppText.chip.copyWith(
                         color: i == selected
-                            ? AppColors.white
-                            : (p.dark ? p.text : AppColors.textDark),
+                            ? AppColors.onWineGradient
+                            : (p.dark ? p.text : AppColors.onGoldGradient),
                         fontWeight: FontWeight.w800,
                       ),
                     ),

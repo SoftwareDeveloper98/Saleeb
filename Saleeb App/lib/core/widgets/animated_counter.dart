@@ -18,6 +18,9 @@ class AnimatedCounter extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    if (MediaQuery.disableAnimationsOf(context)) {
+      return Text('$prefix${ar(value)}$suffix', style: style);
+    }
     return TweenAnimationBuilder<int>(
       tween: IntTween(begin: 0, end: value),
       duration: const Duration(milliseconds: 900),
