@@ -1,7 +1,6 @@
 import 'dart:math' as math;
 
 import 'package:flutter/material.dart';
-import 'package:flutter/services.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:saleeb_app/app/injection_container.dart';
 import 'package:go_router/go_router.dart';
@@ -10,6 +9,7 @@ import 'package:saleeb_app/core/constants/app_colors.dart';
 import 'package:saleeb_app/features/dashboard/presentation/dash_modules.dart';
 import 'package:saleeb_app/features/lucky_wheel/domain/wheel_models.dart';
 import 'package:saleeb_app/core/error/failures.dart';
+import 'package:saleeb_app/core/feedback/touch_feedback.dart';
 import 'package:saleeb_app/core/l10n/l10n.dart';
 import 'package:saleeb_app/core/result/result.dart';
 import 'package:saleeb_app/core/routing/nav.dart';
@@ -135,7 +135,7 @@ class _WheelScaffoldState extends State<_WheelScaffold> with SingleTickerProvide
     await _anim.forward();
     if (!mounted || !context.mounted) return;
     _rest = target;
-    if (style.sound) SystemSound.play(SystemSoundType.click);
+    if (style.sound) TouchFeedback.tap();
     setState(() {
       _spinning = false;
       _celebrate = prize.isTryAgain ? false : (style.confetti && !reduce);

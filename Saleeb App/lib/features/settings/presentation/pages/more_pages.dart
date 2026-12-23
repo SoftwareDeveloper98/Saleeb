@@ -7,6 +7,7 @@ import 'package:saleeb_app/app/app_routes.dart';
 import 'package:saleeb_app/app/injection_container.dart';
 import 'package:saleeb_app/core/config/app_flavor.dart';
 import 'package:saleeb_app/core/config/app_config.dart';
+import 'package:saleeb_app/core/feedback/touch_feedback.dart';
 import 'package:saleeb_app/core/constants/app_colors.dart';
 import 'package:saleeb_app/core/l10n/l10n.dart';
 import 'package:saleeb_app/core/routing/deep_links.dart';
@@ -148,6 +149,22 @@ class _SettingsPageState extends State<SettingsPage> {
                       context.read<LocaleCubit>().setLocale(v.first == 'ar' ? AppLocales.ar : AppLocales.en),
                 ),
               ],
+            ),
+          ),
+          SaleebCard(
+            margin: const EdgeInsets.only(bottom: 12),
+            child: SwitchListTile(
+              contentPadding: EdgeInsets.zero,
+              enableFeedback: false,
+              title: Text(context.t('settings.touchSounds'), style: AppText.h3),
+              subtitle: Text(context.t('settings.touchSoundsHint')),
+              value: _storage.touchSoundsEnabled,
+              onChanged: (enabled) async {
+                TouchFeedback.selection();
+                await _storage.setTouchSoundsEnabled(enabled);
+                TouchFeedback.setSoundsEnabled(enabled);
+                if (mounted) setState(() {});
+              },
             ),
           ),
           SaleebCard(

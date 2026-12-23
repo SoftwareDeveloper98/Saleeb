@@ -116,31 +116,59 @@ class _Home extends StatelessWidget {
       onRefresh: onRefresh,
       child: ShopBody(
         children: [
-          Wrap(
-            alignment: WrapAlignment.spaceBetween,
-            crossAxisAlignment: WrapCrossAlignment.center,
-            runSpacing: 8,
-            spacing: 8,
-            children: [
-              Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Text(home.config.title(ar), style: AppText.h2),
-                  Text(context.t('shop.yourBalance'), style: AppText.caption),
-                ],
+          Container(
+            padding: const EdgeInsets.all(20),
+            decoration: BoxDecoration(
+              gradient: LinearGradient(
+                begin: AlignmentDirectional.topStart,
+                end: AlignmentDirectional.bottomEnd,
+                colors: [hexColor(home.config.accent), AppColors.wine],
               ),
-              Wrap(
-                spacing: 8,
-                runSpacing: 8,
-                crossAxisAlignment: WrapCrossAlignment.center,
-                children: [
-                  _BalancePill(currency: cur, balance: home.balance, onTap: () => context.push(ShopRoutes.wallet)),
-                  OutlinedButton.icon(onPressed: () => context.push(ShopRoutes.orders), icon: const Icon(Icons.receipt_long_outlined, size: 18), label: Text(context.t('shop.myOrders'))),
-                ],
-              ),
-            ],
+              borderRadius: BorderRadius.circular(28),
+              boxShadow: [BoxShadow(color: AppColors.wine.withValues(alpha: 0.18), blurRadius: 22, offset: const Offset(0, 10))],
+            ),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Row(
+                  children: [
+                    Expanded(
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          Text(context.t('shop.discover'), style: AppText.caption.copyWith(color: Colors.white.withValues(alpha: 0.82), fontWeight: FontWeight.w700)),
+                          const SizedBox(height: 4),
+                          Text(home.config.title(ar), style: AppText.h2.copyWith(color: Colors.white, fontWeight: FontWeight.w900)),
+                        ],
+                      ),
+                    ),
+                    Container(
+                      width: 46,
+                      height: 46,
+                      decoration: BoxDecoration(color: Colors.white.withValues(alpha: 0.16), borderRadius: BorderRadius.circular(16)),
+                      child: const Icon(Icons.auto_awesome_rounded, color: Colors.white, size: 25),
+                    ),
+                  ],
+                ),
+                const SizedBox(height: 18),
+                Wrap(
+                  spacing: 8,
+                  runSpacing: 8,
+                  crossAxisAlignment: WrapCrossAlignment.center,
+                  children: [
+                    _BalancePill(currency: cur, balance: home.balance, onTap: () => context.push(ShopRoutes.wallet), light: true),
+                    OutlinedButton.icon(
+                      style: OutlinedButton.styleFrom(foregroundColor: Colors.white, side: BorderSide(color: Colors.white.withValues(alpha: 0.55)), backgroundColor: Colors.white.withValues(alpha: 0.08)),
+                      onPressed: () => context.push(ShopRoutes.orders),
+                      icon: const Icon(Icons.receipt_long_outlined, size: 18),
+                      label: Text(context.t('shop.myOrders')),
+                    ),
+                  ],
+                ),
+              ],
+            ),
           ),
-          const SizedBox(height: 12),
+          const SizedBox(height: 16),
           if (home.offers.isNotEmpty) _OffersRow(home: home),
           if (featured != null && home.offers.isEmpty) _Featured(product: featured, home: home),
           const SizedBox(height: 8),
@@ -187,6 +215,19 @@ class _Home extends StatelessWidget {
                   }
                 },
               ),
+          Padding(
+            padding: const EdgeInsetsDirectional.only(top: 8, bottom: 10),
+            child: Row(
+              children: [
+                Expanded(child: Text(context.t('shop.browse'), style: AppText.h2.copyWith(fontWeight: FontWeight.w900))),
+                Container(
+                  padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 5),
+                  decoration: BoxDecoration(color: AppColors.lavender.withValues(alpha: 0.65), borderRadius: BorderRadius.circular(20)),
+                  child: Text(context.l10n.number(list.length), style: AppText.caption.copyWith(fontWeight: FontWeight.w800, color: AppColors.wine)),
+                ),
+              ],
+            ),
+          ),
           if (list.isEmpty)
             Padding(padding: const EdgeInsets.all(40), child: Center(child: Text(context.t('shop.empty'), style: AppText.bodyMuted)))
           else
@@ -210,27 +251,29 @@ class _Home extends StatelessWidget {
 }
 
 class _BalancePill extends StatelessWidget {
-  const _BalancePill({required this.currency, required this.balance, required this.onTap});
+  const _BalancePill({required this.currency, required this.balance, required this.onTap, this.light = false});
 
   final ShopCurrency currency;
   final int balance;
   final VoidCallback onTap;
+  final bool light;
 
   @override
   Widget build(BuildContext context) {
     final c = hexColor(currency.color);
+    final foreground = light ? Colors.white : c;
     return InkWell(
       borderRadius: BorderRadius.circular(24),
       onTap: onTap,
       child: Container(
         padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 8),
-        decoration: BoxDecoration(color: c.withValues(alpha: 0.14), borderRadius: BorderRadius.circular(24), border: Border.all(color: c)),
+        decoration: BoxDecoration(color: light ? Colors.white.withValues(alpha: 0.16) : c.withValues(alpha: 0.14), borderRadius: BorderRadius.circular(24), border: Border.all(color: light ? Colors.white.withValues(alpha: 0.45) : c)),
         child: Row(
           mainAxisSize: MainAxisSize.min,
           children: [
-            CurrencyAmount(currency, balance, style: AppText.h3.copyWith(fontWeight: FontWeight.w800), size: 28),
+            CurrencyAmount(currency, balance, style: AppText.h3.copyWith(fontWeight: FontWeight.w800, color: foreground), size: 28),
             const SizedBox(width: 6),
-            const Icon(Icons.account_balance_wallet_outlined, size: 18),
+            Icon(Icons.account_balance_wallet_outlined, size: 18, color: foreground),
           ],
         ),
       ),
@@ -250,7 +293,16 @@ class _Chip extends StatelessWidget {
   @override
   Widget build(BuildContext context) => Padding(
     padding: const EdgeInsetsDirectional.only(end: 6),
-    child: ChoiceChip(avatar: image != null && image!.isNotEmpty ? ClipOval(child: AppImage(image!, width: 24, height: 24, variant: ImageVariant.thumb)) : (icon == null ? null : Icon(icon, size: 16)), label: Text(label), selected: selected, onSelected: (_) => onTap()),
+    child: ChoiceChip(
+      avatar: image != null && image!.isNotEmpty ? ClipOval(child: AppImage(image!, width: 24, height: 24, variant: ImageVariant.thumb)) : (icon == null ? null : Icon(icon, size: 16)),
+      label: Text(label, style: TextStyle(fontWeight: selected ? FontWeight.w800 : FontWeight.w600, color: selected ? Colors.white : AppColors.textDark)),
+      selected: selected,
+      selectedColor: AppColors.wine,
+      backgroundColor: AppColors.card,
+      side: BorderSide(color: selected ? AppColors.wine : AppColors.wine.withValues(alpha: 0.12)),
+      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(18)),
+      onSelected: (_) => onTap(),
+    ),
   );
 }
 
@@ -273,6 +325,10 @@ class ProductCard extends StatelessWidget {
       opacity: out ? 0.6 : 1,
       child: Card(
         clipBehavior: Clip.antiAlias,
+        elevation: 2,
+        shadowColor: AppColors.wine.withValues(alpha: 0.12),
+        color: AppColors.card,
+        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(22)),
         child: InkWell(
           onTap: () => context.push(ShopRoutes.product(product.id)),
           child: Column(
@@ -282,7 +338,12 @@ class ProductCard extends StatelessWidget {
                 child: Stack(
                   fit: StackFit.expand,
                   children: [
-                    product.images.isEmpty ? Container(color: AppColors.lavender, child: const Icon(Icons.card_giftcard, size: 40)) : AppImage(product.images.first, fit: BoxFit.cover),
+                    product.images.isEmpty
+                        ? Container(
+                            decoration: BoxDecoration(gradient: LinearGradient(colors: [AppColors.lavender, AppColors.goldSoft])),
+                            child: Icon(Icons.redeem_rounded, size: 48, color: AppColors.wine.withValues(alpha: 0.78)),
+                          )
+                        : AppImage(product.images.first, fit: BoxFit.cover),
                     if (quote.discounted) PositionedDirectional(top: 8, start: 8, child: _Badge('-${context.l10n.number(quote.percentOff)}%', AppColors.danger)),
                     if (out) Positioned.fill(child: Container(color: Colors.black38, alignment: Alignment.center, child: Text(context.t('shop.soldOut'), style: AppText.h3.copyWith(color: Colors.white)))),
                     if (low) PositionedDirectional(bottom: 8, end: 8, child: _Badge(context.t('shop.fewLeft', {'n': context.l10n.number(product.quantity!)}), const Color(0xFFB26A00))),
@@ -419,19 +480,23 @@ class _OffersRow extends StatelessWidget {
                       width: 280,
                       margin: const EdgeInsetsDirectional.only(end: 10),
                       padding: const EdgeInsets.all(12),
-                      decoration: BoxDecoration(gradient: LinearGradient(colors: [AppColors.goldSoft, AppColors.goldLight]), borderRadius: BorderRadius.circular(18)),
+                      decoration: BoxDecoration(
+                        gradient: LinearGradient(begin: AlignmentDirectional.topStart, end: AlignmentDirectional.bottomEnd, colors: [AppColors.wine, AppColors.purple]),
+                        borderRadius: BorderRadius.circular(20),
+                        boxShadow: [BoxShadow(color: AppColors.wine.withValues(alpha: 0.16), blurRadius: 14, offset: const Offset(0, 6))],
+                      ),
                       child: Row(
                         children: [
-                          if (p != null && p.images.isNotEmpty) ClipRRect(borderRadius: BorderRadius.circular(12), child: AppImage(p.images.first, width: 64, height: 64)) else const Icon(Icons.local_offer, size: 40),
+                          if (p != null && p.images.isNotEmpty) ClipRRect(borderRadius: BorderRadius.circular(12), child: AppImage(p.images.first, width: 64, height: 64)) else const Icon(Icons.local_offer_rounded, size: 40, color: Colors.white),
                           const SizedBox(width: 10),
                           Expanded(
                             child: Column(
                               crossAxisAlignment: CrossAxisAlignment.start,
                               mainAxisAlignment: MainAxisAlignment.center,
                               children: [
-                                Text(o.title(ar), maxLines: 1, overflow: TextOverflow.ellipsis, style: AppText.h3),
-                                Text(p?.name(ar) ?? '', maxLines: 1, overflow: TextOverflow.ellipsis, style: AppText.caption),
-                                Row(children: [const Icon(Icons.timer_outlined, size: 14), const SizedBox(width: 4), OfferCountdown(end: o.end!, style: AppText.caption.copyWith(fontWeight: FontWeight.w800))]),
+                                Text(o.title(ar), maxLines: 1, overflow: TextOverflow.ellipsis, style: AppText.h3.copyWith(color: Colors.white)),
+                                Text(p?.name(ar) ?? '', maxLines: 1, overflow: TextOverflow.ellipsis, style: AppText.caption.copyWith(color: Colors.white.withValues(alpha: 0.78))),
+                                Row(children: [const Icon(Icons.timer_outlined, size: 14, color: Colors.white), const SizedBox(width: 4), OfferCountdown(end: o.end!, style: AppText.caption.copyWith(color: Colors.white, fontWeight: FontWeight.w800))]),
                               ],
                             ),
                           ),

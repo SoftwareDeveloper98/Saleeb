@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:saleeb_app/core/constants/app_colors.dart';
 import 'package:saleeb_app/core/theme/app_text_theme.dart';
+import 'package:saleeb_app/core/feedback/touch_feedback.dart';
 
 /// Wine gradient button with a tactile press animation.
 class PrimaryButton extends StatefulWidget {
@@ -56,7 +57,12 @@ class _PrimaryButtonState extends State<PrimaryButton> {
             onTapDown: (_) => setState(() => _down = true),
             onTapUp: (_) => setState(() => _down = false),
             onTapCancel: () => setState(() => _down = false),
-            onTap: _enabled ? widget.onPressed : null,
+            onTap: _enabled
+                ? () {
+                    TouchFeedback.tap();
+                    widget.onPressed!();
+                  }
+                : null,
             child: AnimatedContainer(
               duration: reduceMotion
                   ? Duration.zero
@@ -143,8 +149,14 @@ class SecondaryButton extends StatelessWidget {
         ),
       ),
       child: InkWell(
+        enableFeedback: false,
         customBorder: const StadiumBorder(),
-        onTap: onPressed,
+        onTap: onPressed == null
+            ? null
+            : () {
+                TouchFeedback.tap();
+                onPressed!();
+              },
         child: Container(
           constraints: const BoxConstraints(minHeight: 50),
           padding: const EdgeInsets.symmetric(horizontal: 22, vertical: 8),

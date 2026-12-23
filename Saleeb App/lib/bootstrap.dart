@@ -13,6 +13,8 @@ import 'package:saleeb_app/core/config/app_config.dart';
 import 'package:saleeb_app/core/config/app_flavor.dart';
 import 'package:saleeb_app/core/logging/logger_service.dart';
 import 'package:saleeb_app/core/network/api_health.dart';
+import 'package:saleeb_app/core/storage/local_storage.dart';
+import 'package:saleeb_app/core/feedback/touch_feedback.dart';
 import 'package:saleeb_app/core/widgets/app_image.dart';
 
 /// Shared start-up used by every flavor entry point.
@@ -47,6 +49,9 @@ Future<void> bootstrap(AppFlavor flavor) async {
       ]);
       AppImage.configureCache();
       await configureDependencies(logger: logger);
+      TouchFeedback.configure(
+        soundsEnabled: sl<LocalStorage>().touchSoundsEnabled,
+      );
       logger.info('[BOOT] dependencies ready');
       runApp(const SaleebApp());
     },
