@@ -110,5 +110,14 @@ public class PaginationValidationTests
         Assert.Contains("/api/v1/auth/login", paths);
         Assert.Contains("/api/v1/families/{familyId}/shop/me/orders", paths);
         Assert.Contains("/api/v1/families/{familyId}/gamification/leaderboard", paths);
+
+        foreach (var route in new[] { "/api/v1/accounts/import/preview", "/api/v1/accounts/import" })
+        {
+            var uploadSchema = j.GetProperty("paths").GetProperty(route).GetProperty("post")
+                .GetProperty("requestBody").GetProperty("content")
+                .GetProperty("multipart/form-data").GetProperty("schema");
+            Assert.Equal("binary", uploadSchema.GetProperty("properties").GetProperty("file")
+                .GetProperty("format").GetString());
+        }
     }
 }

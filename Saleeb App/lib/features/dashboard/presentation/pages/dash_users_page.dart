@@ -183,6 +183,7 @@ class _DashUsersPageState extends State<DashUsersPage> {
     );
     if (file == null || !mounted) return;
     final bytes = await file.readAsBytes();
+    if (!mounted) return;
     if (bytes.isEmpty || bytes.length > 5 * 1024 * 1024) {
       showAppSnackSafe(context, context.t('users.import.fileSizeError'));
       return;

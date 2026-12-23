@@ -44,7 +44,7 @@ public sealed class AccountsController : ControllerBase
     /// <summary>Previews one bounded CSV/XLSX file. Row details originate only from the uploaded file; existing user records are never returned.</summary>
     [HttpPost("import/preview"), Consumes("multipart/form-data")]
     [RequestSizeLimit(AccountImportFiles.MaxUploadBytes)]
-    public async Task<UserImportPreviewDto> PreviewImport([FromForm] IFormFile file, CancellationToken ct)
+    public async Task<UserImportPreviewDto> PreviewImport(IFormFile file, CancellationToken ct)
     {
         var rows = await ReadImport(file, ct);
         return await _svc.PreviewImport(rows, ct);
@@ -53,7 +53,7 @@ public sealed class AccountsController : ControllerBase
     /// <summary>Revalidates and imports the valid rows from the reviewed CSV/XLSX file.</summary>
     [HttpPost("import"), Consumes("multipart/form-data")]
     [RequestSizeLimit(AccountImportFiles.MaxUploadBytes)]
-    public async Task<UserImportResultDto> ImportUsers([FromForm] IFormFile file, CancellationToken ct)
+    public async Task<UserImportResultDto> ImportUsers(IFormFile file, CancellationToken ct)
     {
         var rows = await ReadImport(file, ct);
         return await _svc.ImportUsers(rows, ct);
