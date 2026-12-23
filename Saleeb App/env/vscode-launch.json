@@ -13,7 +13,7 @@
       ]
     },
     {
-      "name": "Production + local API (Android emulator)",
+      "name": "Production + local API (Android emulator or phone on USB)",
       "request": "launch",
       "type": "dart",
       "program": "lib/main_production.dart",

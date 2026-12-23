@@ -1,4 +1,7 @@
+import java.net.URI
 import java.util.Base64
+import java.util.Properties
+import java.util.concurrent.TimeUnit
 
 plugins {
     id("com.android.application")
@@ -85,4 +88,66 @@ kotlin {
 
 flutter {
     source = "../.."
+}
+
+// ---------------------------------------------------------------------------
+// Local API over USB/emulator: `adb reverse`
+//
+// When API_BASE_URL points at 127.0.0.1/localhost (env/production.emulator.json),
+// every debug build forwards that port from each connected Android device —
+// emulator or real phone on USB — to this PC with `adb reverse`. The app then
+// reaches the API on the PC without 10.0.2.2, the PC's Wi-Fi IP or a firewall
+// rule. Best effort: it never fails the build, it only prints what it did.
+// ---------------------------------------------------------------------------
+fun adbExecutable(): String {
+    val exe = if (System.getProperty("os.name").lowercase().contains("win")) "adb.exe" else "adb"
+    val props = Properties()
+    rootProject.file("local.properties").takeIf { it.isFile }?.inputStream()?.use { props.load(it) }
+    val sdk = props.getProperty("sdk.dir") ?: System.getenv("ANDROID_HOME") ?: System.getenv("ANDROID_SDK_ROOT")
+    val candidate = sdk?.let { File(it, "platform-tools/$exe") }
+    return if (candidate != null && candidate.isFile) candidate.absolutePath else exe
+}
+
+fun runAdb(adb: String, vararg args: String): String? = try {
+    val process = ProcessBuilder(listOf(adb) + args).redirectErrorStream(true).start()
+    val out = process.inputStream.bufferedReader().readText()
+    if (process.waitFor(15, TimeUnit.SECONDS) && process.exitValue() == 0) out else null
+} catch (e: Exception) {
+    null
+}
+
+val localApiPort: Int? = dartDefines["API_BASE_URL"]?.let { raw ->
+    try {
+        val uri = URI(raw)
+        if (uri.host == "127.0.0.1" || uri.host == "localhost") (if (uri.port > 0) uri.port else 80) else null
+    } catch (e: Exception) {
+        null
+    }
+}
+
+val adbReverseLocalApi = tasks.register("adbReverseLocalApi") {
+    description = "Forwards the local API port from connected Android devices to this PC (adb reverse)."
+    onlyIf { localApiPort != null }
+    doLast {
+        val port = localApiPort ?: return@doLast
+        val adb = adbExecutable()
+        val devices = runAdb(adb, "devices")
+            ?.lines()
+            ?.drop(1)
+            ?.map { it.trim().split(Regex("\\s+")) }
+            ?.filter { it.size >= 2 && it[1] == "device" }
+            ?.map { it[0] }
+            .orEmpty()
+        if (devices.isEmpty()) {
+            logger.lifecycle("adb reverse: no Android device connected; run `adb reverse tcp:$port tcp:$port` after connecting one.")
+        }
+        for (id in devices) {
+            val ok = runAdb(adb, "-s", id, "reverse", "tcp:$port", "tcp:$port") != null
+            logger.lifecycle(if (ok) "adb reverse: $id 127.0.0.1:$port -> this PC :$port" else "adb reverse: failed for $id; run `adb -s $id reverse tcp:$port tcp:$port`.")
+        }
+    }
+}
+
+tasks.matching { it.name == "assembleDebug" || it.name == "installDebug" }.configureEach {
+    finalizedBy(adbReverseLocalApi)
 }

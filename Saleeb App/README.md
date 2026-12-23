@@ -49,7 +49,7 @@ Start the API first (see `env/README.md`): open `Saleeb Backend\Saleeb.sln` in V
 ```bash
 flutter clean
 flutter pub get
-# Android emulator + local API on :5299
+# Android emulator or phone on USB + local API on :5299 (127.0.0.1 via adb reverse, set up by the debug build)
 flutter run -t lib/main_production.dart --dart-define-from-file=env/production.emulator.json
 # Chrome (web port 8080 = the CORS origin the local API allows)
 flutter run -d chrome --web-port 8080 -t lib/main_production.dart --dart-define-from-file=env/production.localhost.json

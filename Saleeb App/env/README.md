@@ -4,8 +4,8 @@ Every `*.json` file below is a JSON object passed to Flutter with `--dart-define
 
 | File | API | Device |
 |---|---|---|
-| `production.emulator.json` | API on this PC (`:5299`, SQL Server `.` → `OsretSaleeb`) | Android emulator (`10.0.2.2`) |
-| `production.local.json` | same as above (kept for existing run configurations) | Android emulator |
+| `production.emulator.json` | API on this PC (`:5299`, SQL Server `.` → `OsretSaleeb`) via `127.0.0.1` + `adb reverse` | Android emulator **or a phone on USB** |
+| `production.local.json` | same as above (kept for existing run configurations) | Android emulator or phone on USB |
 | `production.localhost.json` | API on this PC (`:5299`) | Chrome / Web on `http://localhost:8080` |
 | `production.device.json` | API on this PC over the LAN (`--urls http://0.0.0.0:5299`) | real phone (same Wi-Fi) |
 | `production.release.json` | deployed API | release build; intentionally fails preflight until the owner sets the actual production endpoints |
@@ -53,6 +53,8 @@ flutter run -t lib/main_production.dart --dart-define-from-file=env/production.e
 flutter run -d chrome --web-port 8080 -t lib/main_production.dart --dart-define-from-file=env/production.localhost.json
 flutter run -t lib/main_production.dart --dart-define-from-file=env/production.device.json
 ```
+**How the emulator / USB phone reaches the API.** `production.emulator.json` uses `http://127.0.0.1:5299`. Every debug build runs `adb reverse tcp:5299 tcp:5299` for each connected Android device (`android/app/build.gradle.kts`, task `adbReverseLocalApi`; the build output prints `adb reverse: <device> 127.0.0.1:5299 -> this PC :5299`), so the device's `127.0.0.1:5299` is this PC's port 5299. This needs no Wi-Fi IP and no firewall rule, and it also works when the emulator's `10.0.2.2` network is broken. If you connect a device after building, or reboot it, run `adb reverse tcp:5299 tcp:5299` once (or use `scripts\run_app_android_emulator.bat`, which does it). A login or request that ends in `connectionTimeout` means the device cannot reach the PC: check that the API is running (`http://localhost:5299/health/ready` on the PC) and that `adb reverse --list` shows `tcp:5299`. `production.device.json` (phone over Wi-Fi without USB) needs the PC's real Wi-Fi IP in place of `192.168.1.50`, the API started with `scripts\run_backend.bat` (all interfaces) and port 5299 allowed in Windows Firewall.
+
 Plain `flutter run` (default `main.dart`, also production) without a `--dart-define-from-file` stops at startup with `API_BASE_URL is required` (the log shows `[ENV] flavor=production api=(none)`). On start the console prints `[ENV] flavor=production api=...` and then `[API] .../health/ready -> 200 Healthy`; `unreachable` means the API is not running, the URL/IP is wrong or the port is blocked.
 
 In debug runs the console also shows colored timestamped logs for startup config (`[ENV]`, `[BOOT]`), lifecycle (`[LIFE]`), BLoC events/transitions, every HTTP request/response/error (redacted) and uncaught Flutter/platform/zone errors. Release and profile builds stay silent; add `--dart-define=ENABLE_LOGGING=false` to silence debug logs as well.
