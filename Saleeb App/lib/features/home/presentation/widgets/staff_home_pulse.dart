@@ -225,7 +225,7 @@ class _PulseCard extends StatelessWidget {
                 ),
               ),
             ),
-            const DirectionalIcon(Icons.chevron_right_rounded, size: 18, color: AppColors.textMuted),
+            DirectionalIcon(Icons.chevron_right_rounded, size: 18, color: AppColors.textMuted),
           ],
         ),
         const SizedBox(height: AppSpace.sm),
