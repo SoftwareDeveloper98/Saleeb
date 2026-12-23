@@ -17,6 +17,7 @@ abstract final class AppSpace {
 }
 
 abstract final class AppRadii {
+  static const double xs = 4;
   static const double control = 16;
   static const double card = 22;
   static const double hero = 28;

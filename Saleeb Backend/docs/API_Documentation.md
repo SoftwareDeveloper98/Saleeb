@@ -658,7 +658,7 @@ Downloads a fixed CSV/XLSX user import template containing dummy values only.
 Validates all rows in a bounded CSV/XLSX upload, including at least one parent contact for students, and returns row-level preview errors. Existing account records are not returned.
 
 - **Auth:** Bearer token
-- **Request body** (`application/json`): `object`
+- **Request body** (`multipart/form-data`): `object`
 - **Responses:** `200` → `UserImportPreviewDto`, `401`, `403`
 
 <details><summary>Models</summary>
@@ -690,7 +690,7 @@ Validates all rows in a bounded CSV/XLSX upload, including at least one parent c
 Revalidates the reviewed CSV/XLSX upload, including parent-contact requirements for students, and imports valid rows using account-management authorization.
 
 - **Auth:** Bearer token
-- **Request body** (`application/json`): `object`
+- **Request body** (`multipart/form-data`): `object`
 - **Responses:** `200` → `UserImportResultDto`, `401`, `403`
 
 <details><summary>Models</summary>
@@ -1897,7 +1897,7 @@ Restores the defaults: name, subtitle and the logo shipped with the app (admin).
 Uploads or replaces the logo (admin). PNG, JPEG or WebP, up to 2 MB, 64–4096 px per side.
 
 - **Auth:** Bearer token
-- **Request body** (`application/json`): `object`
+- **Request body** (`multipart/form-data`): `object`
 - **Responses:** `200` → `BrandingDto`, `401`, `403`
 
 <details><summary>Models</summary>
@@ -7126,7 +7126,7 @@ What a student would see for this kind right now.
 Uploads one file (form field `file`; optional `familyId`). Limits: images 5 MB, videos 50 MB (configurable under Storage). Students may upload images/videos only into their own family. Rate limited (policy "write").
 
 - **Auth:** Bearer token
-- **Request body** (`application/json`): `object`
+- **Request body** (`multipart/form-data`): `object`
 - **Responses:** `201` → `MediaDto`, `401`, `403`
 
 <details><summary>Models</summary>
@@ -9007,7 +9007,7 @@ The published My-Account layout of a family (any member).
 ### `POST /api/v1/public/account-deletion-requests/form`
 
 - **Auth:** Public
-- **Request body** (`application/json`): `object`
+- **Request body** (`application/x-www-form-urlencoded`): `object`
 - **Responses:** `200`
 
 ---

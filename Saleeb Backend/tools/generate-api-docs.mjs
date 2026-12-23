@@ -99,11 +99,12 @@ function paramLine(p) {
   return `\`${p.name}\` (${where}, ${schemaType(p.schema)}${req})${desc}`;
 }
 
-function requestBodyModel(op) {
+function requestBodyInfo(op) {
   const content = op.requestBody?.content;
   if (!content) return null;
-  const media = content['application/json'] ?? content[Object.keys(content)[0]];
-  return media?.schema ?? null;
+  const mediaType = content['application/json'] ? 'application/json' : Object.keys(content)[0];
+  if (!mediaType) return null;
+  return { mediaType, schema: content[mediaType]?.schema ?? null };
 }
 
 function responseText(code, response) {
@@ -205,10 +206,10 @@ for (const tag of tagNames) {
 
     const models = [];
     const seen = new Set();
-    const body = requestBodyModel(op);
+    const body = requestBodyInfo(op);
     if (body) {
-      meta.push(`- **Request body** (\`application/json\`): \`${schemaType(body)}\``);
-      collectModels(body, models, seen);
+      meta.push(`- **Request body** (\`${body.mediaType}\`): \`${schemaType(body.schema)}\``);
+      collectModels(body.schema, models, seen);
     }
     const responses = Object.entries(op.responses ?? {});
     if (responses.length) meta.push(`- **Responses:** ${responses.map(([code, r]) => responseText(code, r)).join(', ')}`);

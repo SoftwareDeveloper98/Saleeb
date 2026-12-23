@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:saleeb_app/core/constants/app_colors.dart';
+import 'package:saleeb_app/core/theme/app_design.dart';
 import 'package:saleeb_app/core/theme/app_text_theme.dart';
 import 'package:saleeb_app/core/theme/app_theme.dart';
 import 'package:saleeb_app/core/theme/season_palette.dart';
@@ -34,6 +35,10 @@ void main() {
   });
 
   group('shared design system', () {
+    test('compact radii token is available for native control shapes', () {
+      expect(AppRadii.xs, 4);
+    });
+
     test('native controls use the existing brand surfaces and touch sizing', () {
       final theme = AppTheme.light;
       expect(theme.materialTapTargetSize, MaterialTapTargetSize.padded);
