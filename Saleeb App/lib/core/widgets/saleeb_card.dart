@@ -7,7 +7,7 @@ import 'package:saleeb_app/core/theme/app_design.dart';
 class SaleebCard extends StatefulWidget {
   const SaleebCard({
     required this.child,
-    this.padding = const EdgeInsets.all(14),
+    this.padding = const EdgeInsets.all(AppSpace.lg),
     this.margin = EdgeInsets.zero,
     this.onTap,
     this.radius = AppRadii.card,

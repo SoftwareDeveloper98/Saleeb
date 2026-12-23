@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:saleeb_app/core/constants/app_colors.dart';
+import 'package:saleeb_app/core/theme/app_text_theme.dart';
 import 'package:saleeb_app/core/theme/app_theme.dart';
 import 'package:saleeb_app/core/theme/season_palette.dart';
 
@@ -29,6 +30,27 @@ void main() {
         greaterThanOrEqualTo(4.5),
       );
       expect(_contrast(AppColors.textDark, AppColors.goldLight), greaterThanOrEqualTo(4.5));
+    });
+  });
+
+  group('shared design system', () {
+    test('native controls use the existing brand surfaces and touch sizing', () {
+      final theme = AppTheme.light;
+      expect(theme.materialTapTargetSize, MaterialTapTargetSize.padded);
+      expect(theme.bottomSheetTheme.backgroundColor, AppColors.ivory);
+      expect(theme.navigationBarTheme.backgroundColor, AppColors.ivory);
+      expect(theme.textSelectionTheme.cursorColor, AppColors.wine);
+      expect(theme.bottomSheetTheme.showDragHandle, isTrue);
+    });
+
+    test('Material typography follows the seasonal type scale', () {
+      final oldWeight = AppText.headingWeight;
+      final oldScale = AppText.fontScale;
+      addTearDown(() => AppText.configure(headingWeight: oldWeight, fontScale: oldScale));
+      AppText.configure(headingWeight: 700, fontScale: 1.1);
+      final textTheme = AppTextTheme.light;
+      expect(textTheme.bodyLarge!.fontSize, 17.6);
+      expect(textTheme.headlineLarge!.fontWeight, FontWeight.w700);
     });
   });
 }

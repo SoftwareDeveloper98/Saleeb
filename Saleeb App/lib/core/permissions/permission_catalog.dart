@@ -128,6 +128,7 @@ abstract final class PermissionCatalog {
     'gamification.cross_family_manage',
     'org.change_secretary',
     'accounts.create_secretary',
+    'accounts.export_real_data',
     'families.delete',
     'shop.currency_manage_settings',
     'gamification.settings_manage',

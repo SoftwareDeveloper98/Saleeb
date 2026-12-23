@@ -59,9 +59,14 @@ class RegisterStudent implements UseCase<RegistrationReceipt, RegisterParams> {
       return const Result.err(InvalidNationalIdFailure());
     }
     final phone = Validators.normalizePhone(params.phone);
+    final fatherRaw = params.fatherPhone.trim();
+    final motherRaw = params.motherPhone.trim();
+    if (fatherRaw.isEmpty && motherRaw.isEmpty) {
+      return const Result.err(MissingParentContactFailure());
+    }
     if (!Validators.isValidEgyptianMobile(phone) ||
-        !Validators.isValidEgyptianMobile(Validators.normalizePhone(params.fatherPhone)) ||
-        !Validators.isValidEgyptianMobile(Validators.normalizePhone(params.motherPhone)) ||
+        (fatherRaw.isNotEmpty && !Validators.isValidEgyptianMobile(Validators.normalizePhone(fatherRaw))) ||
+        (motherRaw.isNotEmpty && !Validators.isValidEgyptianMobile(Validators.normalizePhone(motherRaw))) ||
         (params.whatsAppPhone?.trim().isNotEmpty == true &&
             !Validators.isValidEgyptianMobile(Validators.normalizePhone(params.whatsAppPhone!)))) {
       return const Result.err(InvalidPhoneFailure());

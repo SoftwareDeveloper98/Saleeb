@@ -89,6 +89,8 @@ public sealed class AuthService : ServiceBase, IAuthService
         if (r.FullName.Trim().Split((char[]?)null, StringSplitOptions.RemoveEmptyEntries).Length != 4)
             throw ApiException.Validation("fullName", "Enter the student's full four-part name.");
         _pw.Validate(r.Password);
+        if (string.IsNullOrWhiteSpace(r.FatherPhone) && string.IsNullOrWhiteSpace(r.MotherPhone))
+            throw ApiException.Validation("parentContact", "Please provide at least one parent/guardian mobile number.");
         // Legal/age gate: production requires current-version Terms + Privacy acceptance and guardian consent for minors.
         var acceptedVersion = string.IsNullOrWhiteSpace(r.AcceptedLegalVersion) ? null : r.AcceptedLegalVersion.Trim();
         if (acceptedVersion != null && !string.Equals(acceptedVersion, _legal.Version, StringComparison.Ordinal))
@@ -154,8 +156,8 @@ public sealed class AuthService : ServiceBase, IAuthService
             DisplayName = r.FullName.Trim(),
             Phone = phone,
             NationalId = nationalId,
-            FatherPhone = r.FatherPhone.Trim(),
-            MotherPhone = r.MotherPhone.Trim(),
+            FatherPhone = string.IsNullOrWhiteSpace(r.FatherPhone) ? null : r.FatherPhone.Trim(),
+            MotherPhone = string.IsNullOrWhiteSpace(r.MotherPhone) ? null : r.MotherPhone.Trim(),
             WhatsAppPhone = string.IsNullOrWhiteSpace(r.WhatsAppPhone) ? null : r.WhatsAppPhone.Trim(),
             ConfessionFather = r.ConfessionFather.Trim(),
             ConfessionChurch = r.ConfessionChurch.Trim(),

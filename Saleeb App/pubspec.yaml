@@ -51,6 +51,8 @@ dependencies:
   # Media
   video_player: ^2.10.0 # in-app reels playback (network + asset)
   image_picker: ^1.1.2 # choose photos/videos from the gallery or camera
+  file_selector: ^1.0.3 # secure cross-platform user import and file downloads
+  cross_file: ^0.3.5+5
 
 dev_dependencies:
   flutter_test:

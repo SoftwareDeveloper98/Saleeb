@@ -13,7 +13,7 @@ Limits of the source:
   Psalm 133, Psalm 118 (I-XIX), the three midnight Gospels, the litanies and the
   watch rubrics. They are kept in English (`"lang": "en"`, shown left-to-right),
   never translated or invented.
-* "Other Prayers" (confession, communion, meals...) is English only: not bundled.
+* The upstream "Other Prayers" collection (confession, communion, meals...) is English only and is not bundled. The app currently provides a localized topic index for repentance, confession, communion, meals, and guidance, using user-supplied summaries; it does not contain or present those summaries as prayer text. Add actual Arabic/English wording only when supplied from an authorized source, and record its provenance before bundling it.
 * Midnight sections carry `"service": 1|2|3` (the three watches); sections without it
   are shown in every service.
 

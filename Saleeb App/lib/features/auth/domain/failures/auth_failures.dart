@@ -12,6 +12,10 @@ final class InvalidPhoneFailure extends AuthFailure {
   const InvalidPhoneFailure();
 }
 
+final class MissingParentContactFailure extends AuthFailure {
+  const MissingParentContactFailure();
+}
+
 final class InvalidNationalIdFailure extends AuthFailure {
   const InvalidNationalIdFailure();
 }

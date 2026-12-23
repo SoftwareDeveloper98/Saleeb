@@ -1,6 +1,7 @@
 import 'dart:math' as math;
 
 import 'package:flutter/material.dart';
+import 'package:saleeb_app/core/theme/app_design.dart';
 
 /// Shared breakpoints for phones, tablets and desktop/web layouts.
 abstract final class SaleebBreakpoints {
@@ -24,7 +25,11 @@ extension SaleebResponsiveContext on BuildContext {
     return (width / minTileWidth).floor().clamp(1, maxColumns).toInt();
   }
 
-  double pageGutter({double compact = 16, double medium = 24, double expanded = 32}) {
+  double pageGutter({
+    double compact = AppSpace.page,
+    double medium = AppSpace.xl,
+    double expanded = AppSpace.xxl,
+  }) {
     final width = viewportWidth;
     if (width < SaleebBreakpoints.compact) return compact;
     if (width < SaleebBreakpoints.expanded) return medium;
@@ -86,8 +91,8 @@ class ResponsiveGrid extends StatelessWidget {
     required this.children,
     this.minTileWidth = 260,
     this.maxColumns = 4,
-    this.mainAxisSpacing = 12,
-    this.crossAxisSpacing = 12,
+    this.mainAxisSpacing = AppSpace.md,
+    this.crossAxisSpacing = AppSpace.md,
     this.childAspectRatio = 1.4,
     this.padding,
     super.key,

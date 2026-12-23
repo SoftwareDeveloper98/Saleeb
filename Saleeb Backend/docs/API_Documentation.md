@@ -1,6 +1,6 @@
 # Osrety — API Reference
 
-> Generated from the live OpenAPI document (`docs/swagger.json`, 454 operations) by `tools/generate-api-docs.mjs`. Live docs: `/swagger` (enabled in Development/Testing, disabled in Production by default; set `Swagger__Enabled=true` to expose it).
+> Generated from the live OpenAPI document (`docs/swagger.json`, 458 operations) by `tools/generate-api-docs.mjs`. Live docs: `/swagger` (enabled in Development/Testing, disabled in Production by default; set `Swagger__Enabled=true` to expose it).
 
 ## Conventions
 
@@ -49,7 +49,7 @@
 | Area | Endpoints |
 |---|---|
 | About | 3 |
-| Accounts | 13 |
+| Accounts | 17 |
 | Agpeya | 2 |
 | Attendance | 12 |
 | Auth | 12 |
@@ -86,7 +86,7 @@
 | Students | 2 |
 | Tour | 20 |
 | Wheel | 21 |
-| **Total** | **454** |
+| **Total** | **458** |
 
 
 ---
@@ -645,6 +645,101 @@ Recent account actions (accounts.view_history).
 
 </details>
 
+### `GET /api/v1/accounts/import/template`
+
+Downloads a fixed CSV/XLSX user import template containing dummy values only.
+
+- **Auth:** Bearer token
+- **Parameters:** `format` (query, "csv" \| "xlsx", required)
+- **Responses:** `200` → `binary`, `401`, `403`
+
+### `POST /api/v1/accounts/import/preview`
+
+Validates all rows in a bounded CSV/XLSX upload, including at least one parent contact for students, and returns row-level preview errors. Existing account records are not returned.
+
+- **Auth:** Bearer token
+- **Request body** (`application/json`): `object`
+- **Responses:** `200` → `UserImportPreviewDto`, `401`, `403`
+
+<details><summary>Models</summary>
+
+**`UserImportPreviewDto`**
+
+| Field | Type | Required | Notes |
+|---|---|---|---|
+| totalRows | integer (int32) |  |  |
+| validRows | integer (int32) |  |  |
+| invalidRows | integer (int32) |  |  |
+| rows | UserImportPreviewRowDto[] |  |  |
+
+**`UserImportPreviewRowDto`**
+
+| Field | Type | Required | Notes |
+|---|---|---|---|
+| rowNumber | integer (int32) |  |  |
+| fullName | string |  |  |
+| role | string |  |  |
+| phone | string |  |  |
+| isValid | boolean |  |  |
+| errors | string[] |  |  |
+
+</details>
+
+### `POST /api/v1/accounts/import`
+
+Revalidates the reviewed CSV/XLSX upload, including parent-contact requirements for students, and imports valid rows using account-management authorization.
+
+- **Auth:** Bearer token
+- **Request body** (`application/json`): `object`
+- **Responses:** `200` → `UserImportResultDto`, `401`, `403`
+
+<details><summary>Models</summary>
+
+**`UserImportResultDto`**
+
+| Field | Type | Required | Notes |
+|---|---|---|---|
+| imported | integer (int32) |  |  |
+| failed | integer (int32) |  |  |
+| errors | UserImportErrorDto[] |  |  |
+
+**`UserImportErrorDto`**
+
+| Field | Type | Required | Notes |
+|---|---|---|---|
+| rowNumber | integer (int32) |  |  |
+| fullName | string |  |  |
+| role | string |  |  |
+| phone | string |  |  |
+| email | string \\| null |  |  |
+| errors | string[] |  |  |
+
+</details>
+
+### `POST /api/v1/accounts/export-real-data`
+
+System-Admin-only real user data export. Selected fields, filters, record count, and timestamp are audited.
+
+- **Auth:** Bearer token
+- **Request body** (`application/json`): `UserDataExportRequest`
+- **Responses:** `200` → `binary`, `401`, `403`
+
+<details><summary>Models</summary>
+
+**`UserDataExportRequest`**
+
+| Field | Type | Required | Notes |
+|---|---|---|---|
+| fields | string[] | yes |  |
+| format | string |  |  |
+| familyId | guid \\| null |  |  |
+| stageId | guid \\| null |  |  |
+| groupId | guid \\| null |  |  |
+| role | string \\| null |  |  |
+| status | string \\| null |  |  |
+
+</details>
+
 ---
 
 ## Agpeya
@@ -1167,7 +1262,7 @@ Revokes the given refresh token (idempotent).
 
 ### `POST /api/v1/auth/register`
 
-Submits a student registration for review. The account remains pending and receives 202 with no access or refresh tokens until an assigned servant, assistant secretary, family secretary, or admin approves it. Development/Testing only: legacy clients that omit `groupId` still receive the old direct-activation 201 session response.
+Submits a student registration for review. Provide a father or mother mobile number; either field may be empty, but not both. The account remains pending and receives 202 with no access or refresh tokens until an assigned servant, assistant secretary, family secretary, or admin approves it. Development/Testing only: legacy clients that omit `groupId` still receive the old direct-activation 201 session response.
 
 - **Auth:** Public
 - **Request body** (`application/json`): `RegisterRequest`
@@ -1186,8 +1281,8 @@ Submits a student registration for review. The account remains pending and recei
 | egyptianFootballTeamId | guid \\| null |  |  |
 | internationalFootballTeamId | guid \\| null |  |  |
 | nationalId | string |  |  |
-| fatherPhone | string |  |  |
-| motherPhone | string |  |  |
+| fatherPhone | string \\| null |  |  |
+| motherPhone | string \\| null |  |  |
 | confessionFather | string |  |  |
 | confessionChurch | string |  |  |
 | isDeacon | boolean \\| null |  |  |

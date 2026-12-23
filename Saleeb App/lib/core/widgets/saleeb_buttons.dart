@@ -79,11 +79,13 @@ class _PrimaryButtonState extends State<PrimaryButton> {
                   duration: AppMotion.accessible(context, AppMotion.standard),
                   curve: Curves.easeOutCubic,
                   constraints: BoxConstraints(
-                    minHeight: widget.dense ? 48 : 54,
+                    minHeight: widget.dense
+                        ? AppSpace.touchTarget
+                        : AppSpace.touchTarget + AppSpace.xs + 2,
                   ),
                   padding: const EdgeInsets.symmetric(
-                    horizontal: 22,
-                    vertical: 8,
+                    horizontal: AppSpace.xl,
+                    vertical: AppSpace.sm,
                   ),
                   decoration: BoxDecoration(
                     gradient: widget.gold
@@ -121,7 +123,7 @@ class _PrimaryButtonState extends State<PrimaryButton> {
                           children: [
                             if (widget.icon != null) ...[
                               Icon(widget.icon, color: foreground, size: 22),
-                              const SizedBox(width: 8),
+                              const SizedBox(width: AppSpace.sm),
                             ],
                             Flexible(
                               child: Text(
@@ -170,36 +172,44 @@ class SecondaryButton extends StatelessWidget {
           width: 1.5,
         ),
       ),
-      child: InkWell(
-        enableFeedback: false,
-        customBorder: const StadiumBorder(),
-        onTap: onPressed == null
-            ? null
-            : () {
-                TouchFeedback.tap();
-                onPressed!();
-              },
-        child: Container(
-          constraints: const BoxConstraints(minHeight: 50),
-          padding: const EdgeInsets.symmetric(horizontal: 22, vertical: 8),
-          alignment: Alignment.center,
-          child: Row(
-            mainAxisSize: MainAxisSize.min,
-            children: [
-              if (icon != null) ...[
-                Icon(icon, color: AppColors.wine, size: 20),
-                const SizedBox(width: 8),
-              ],
-              Flexible(
-                child: Text(
-                  label,
-                  maxLines: 2,
-                  textAlign: TextAlign.center,
-                  overflow: TextOverflow.ellipsis,
-                  style: AppText.h3.copyWith(color: AppColors.wine),
+      child: Semantics(
+        button: true,
+        enabled: onPressed != null,
+        label: label,
+        child: InkWell(
+          enableFeedback: false,
+          customBorder: const StadiumBorder(),
+          onTap: onPressed == null
+              ? null
+              : () {
+                  TouchFeedback.tap();
+                  onPressed!();
+                },
+          child: Container(
+            constraints: const BoxConstraints(minHeight: AppSpace.touchTarget),
+            padding: const EdgeInsets.symmetric(
+              horizontal: AppSpace.xl,
+              vertical: AppSpace.sm,
+            ),
+            alignment: Alignment.center,
+            child: Row(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                if (icon != null) ...[
+                  Icon(icon, color: AppColors.wine, size: 20),
+                  const SizedBox(width: AppSpace.sm),
+                ],
+                Flexible(
+                  child: Text(
+                    label,
+                    maxLines: 2,
+                    textAlign: TextAlign.center,
+                    overflow: TextOverflow.ellipsis,
+                    style: AppText.h3.copyWith(color: AppColors.wine),
+                  ),
                 ),
-              ),
-            ],
+              ],
+            ),
           ),
         ),
       ),
