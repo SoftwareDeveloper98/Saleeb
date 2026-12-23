@@ -163,7 +163,7 @@ class _StudentHomeFavoritesState extends State<StudentHomeFavorites> {
     if (!_loaded) return const SizedBox.shrink();
     final textScale = MediaQuery.textScalerOf(context)
         .scale(1)
-        .clamp(1.0, 2.0)
+        .clamp(1.0, 1.6)
         .toDouble();
     final byId = {for (final item in _favoriteModules) item.id: item};
     final favorites = <_FavoriteModule>[
@@ -191,46 +191,63 @@ class _StudentHomeFavoritesState extends State<StudentHomeFavorites> {
           ),
           if (favorites.isEmpty)
             Padding(
-              padding: const EdgeInsets.only(top: AppSpace.sm),
+              padding: const EdgeInsets.only(top: 10),
               child: Text(context.t('home.favoritesEmpty'), style: AppText.bodyMuted),
             )
           else
             Padding(
-              padding: const EdgeInsets.only(top: AppSpace.sm),
+              padding: const EdgeInsets.only(top: 10),
               child: LayoutBuilder(
                 builder: (context, constraints) {
-                  final columns = ((constraints.maxWidth + AppSpace.sm) / 124)
+                  const gap = 10.0;
+                  final columns = ((constraints.maxWidth + gap) / (118 + gap))
                       .floor()
-                      .clamp(2, 6)
+                      .clamp(3, 8)
                       .toInt();
+                  final tileWidth =
+                      (constraints.maxWidth - gap * (columns - 1)) / columns;
+                  final iconSize = tileWidth >= 120 ? 38.0 : 32.0;
+                  final tileHeight =
+                      (iconSize + 16 + 4 + 2 * 15 * textScale + 8)
+                          .clamp(86.0, 190.0)
+                          .toDouble();
                   return GridView.builder(
                     shrinkWrap: true,
                     physics: const NeverScrollableScrollPhysics(),
                     itemCount: favorites.length,
                     gridDelegate: SliverGridDelegateWithFixedCrossAxisCount(
                       crossAxisCount: columns,
-                      crossAxisSpacing: AppSpace.sm,
-                      mainAxisSpacing: AppSpace.sm,
-                      mainAxisExtent: 82 * textScale,
+                      crossAxisSpacing: gap,
+                      mainAxisSpacing: gap,
+                      mainAxisExtent: tileHeight,
                     ),
                     itemBuilder: (context, index) {
                       final item = favorites[index];
                       return SaleebCard(
                         onTap: () => openHomeRoute(context, item.route),
-                        padding: const EdgeInsets.all(AppSpace.sm),
+                        padding: const EdgeInsets.symmetric(
+                          horizontal: 6,
+                          vertical: 8,
+                        ),
                         child: Column(
                           mainAxisAlignment: MainAxisAlignment.center,
                           children: [
-                            Icon(item.icon, size: 24, color: AppColors.wine),
-                            const SizedBox(height: AppSpace.xs),
-                            Text(
-                              context.t(item.labelKey),
-                              maxLines: 2,
-                              overflow: TextOverflow.ellipsis,
-                              textAlign: TextAlign.center,
-                              style: AppText.caption.copyWith(
-                                color: AppColors.textDark,
-                                fontWeight: FontWeight.w800,
+                            Icon(
+                              item.icon,
+                              size: iconSize,
+                              color: AppColors.wine,
+                            ),
+                            const SizedBox(height: 4),
+                            Flexible(
+                              child: Text(
+                                context.t(item.labelKey),
+                                maxLines: 2,
+                                overflow: TextOverflow.ellipsis,
+                                textAlign: TextAlign.center,
+                                style: AppText.chip.copyWith(
+                                  color: AppColors.textDark,
+                                  fontWeight: FontWeight.w800,
+                                ),
                               ),
                             ),
                           ],

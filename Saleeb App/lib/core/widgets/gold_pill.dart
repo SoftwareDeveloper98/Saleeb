@@ -118,26 +118,29 @@ class SectionTitle extends StatelessWidget {
       final largeText = MediaQuery.textScalerOf(context).scale(1) > 1.3;
       final stackAction = trailing != null &&
           (largeText || (!preferInlineTrailing && constraints.maxWidth < 440));
-      final heading = Row(
-        children: [
-          Container(
-            width: 4,
-            height: 22,
-            decoration: BoxDecoration(
-              gradient: AppColors.wineGradient,
-              borderRadius: BorderRadius.circular(AppRadii.pill),
+      final heading = ConstrainedBox(
+        constraints: const BoxConstraints(minHeight: kMinInteractiveDimension),
+        child: Row(
+          children: [
+            Container(
+              width: 4,
+              height: 22,
+              decoration: BoxDecoration(
+                gradient: AppColors.wineGradient,
+                borderRadius: BorderRadius.circular(AppRadii.pill),
+              ),
             ),
-          ),
-          const SizedBox(width: AppSpace.sm),
-          Expanded(
-            child: Text(
-              text,
-              maxLines: 2,
-              overflow: TextOverflow.ellipsis,
-              style: AppText.h3.copyWith(fontWeight: FontWeight.w900),
+            const SizedBox(width: AppSpace.sm),
+            Expanded(
+              child: Text(
+                text,
+                maxLines: 2,
+                overflow: TextOverflow.ellipsis,
+                style: AppText.h3.copyWith(fontWeight: FontWeight.w900),
+              ),
             ),
-          ),
-        ],
+          ],
+        ),
       );
       if (stackAction) {
         return Column(
