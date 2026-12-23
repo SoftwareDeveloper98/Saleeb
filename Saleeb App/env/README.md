@@ -8,10 +8,10 @@ Every `*.json` file below is a JSON object passed to Flutter with `--dart-define
 | `production.local.json` | same as above (kept for existing run configurations) | Android emulator |
 | `production.localhost.json` | API on this PC (`:5299`) | Chrome / Web on `http://localhost:8080` |
 | `production.device.json` | API on this PC over the LAN (`--urls http://0.0.0.0:5299`) | real phone (same Wi-Fi) |
-| `production.release.json` | deployed API (Hostinger, https) | release build |
+| `production.release.json` | deployed API | release build; intentionally fails preflight until the owner sets the actual production endpoints |
 | `production.json` | template: replace the host in `API_BASE_URL` | deployed build |
 
-Keys: `APP_FLAVOR` (always `production`), `API_BASE_URL` (ends with `/api/v1/`), `WEB_BASE_URL`, `WEB_HOST`.
+Keys: `APP_FLAVOR` (always `production`), `API_BASE_URL` (ends with `/api/v1/`), `WEB_BASE_URL` (HTTPS origin), `WEB_HOST` (matching DNS hostname).
 
 ## 1. Start the .NET API on this PC (SQL Server `.` → `OsretSaleeb`)
 
@@ -70,7 +70,7 @@ flutter build web --release -t lib/main_production.dart --dart-define-from-file=
 python -m http.server 8080 --directory build\web
 ```
 
-Open `http://localhost:8080` (keep port 8080: it is the only CORS origin the local API allows). Python's static server has no SPA rewrite, so refresh deep links from the root URL. For a real release build against a deployed API, set the real API and web domains in `env/production.release.json`, then run the fail-closed checks in [docs/RELEASE_READINESS.md](../docs/RELEASE_READINESS.md). Do not build for publication while that file or the platform association metadata contains placeholders. On a public server keep `Seed__DemoData` off.
+Open `http://localhost:8080` (keep port 8080: it is the only CORS origin the local API allows). Python's static server has no SPA rewrite, so refresh deep links from the root URL. For a public release build, first set the owner-approved production API and website values in `env/production.release.json` and all required platform association identities. Then run the fail-closed checks in [docs/RELEASE_READINESS.md](../docs/RELEASE_READINESS.md). The preflight consumes that exact JSON file. Do not build for publication while it or the platform association metadata contains placeholders. On a public server keep demo seeding off.
 
 ## 4. Current status (read this)
 - **There is no mock layer.** Every repository registered in `lib/app/injection_container.dart` is a `Remote*` implementation that talks to this API; a failed call shows a `Failure` state instead of local data.
