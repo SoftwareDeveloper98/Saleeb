@@ -22,7 +22,7 @@ public sealed class StudentsService : ServiceBase, IStudentsService
         if ((await _a.ScopeAsync(ct)).IsStudent) throw ApiException.Forbidden();
         if (familyId.HasValue) await _a.EnsureFamilyAsync(familyId.Value, ct);
         var ids = await _a.StudentIdsInScopeAsync(familyId, ct);
-        var q = _db.Users.Where(u => ids.Contains(u.Id) && u.Role == Roles.Student);
+        var q = _db.Users.AsNoTracking().Where(u => ids.Contains(u.Id) && u.Role == Roles.Student && u.Status == "active");
         var now = DateTime.UtcNow;
         if (groupId.HasValue)
         {
@@ -45,7 +45,7 @@ public sealed class StudentsService : ServiceBase, IStudentsService
         var s = await _a.ScopeAsync(ct);
         if (s.IsStudent && id != s.UserId) throw ApiException.NotFound("Student");
         if (!s.IsStudent) await _a.EnsureStudentAsync(id, null, ct);
-        var u = await _db.Users.FirstOrDefaultAsync(x => x.Id == id && x.Role == Roles.Student, ct) ?? throw ApiException.NotFound("Student");
+        var u = await _db.Users.AsNoTracking().FirstOrDefaultAsync(x => x.Id == id && x.Role == Roles.Student, ct) ?? throw ApiException.NotFound("Student");
         var fam = await _db.FamilyMembers.Where(m => m.UserId == id).Select(m => m.FamilyId).FirstOrDefaultAsync(ct);
         var famInfo = await _db.Families.Where(f => f.Id == fam).Select(f => new { f.Name, f.NameEn }).FirstOrDefaultAsync(ct);
         var famName = famInfo?.Name ?? "";

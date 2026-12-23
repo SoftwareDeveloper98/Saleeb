@@ -15,5 +15,7 @@ public sealed class StorageOptions
     public string PublicBaseUrl { get; set; } = "";
     public long MaxImageBytes { get; set; } = 5 * 1024 * 1024;
     public long MaxVideoBytes { get; set; } = 50 * 1024 * 1024;
+    public int MaxFilesPerUser { get; set; } = 500;
+    public long MaxBytesPerUser { get; set; } = 512L * 1024 * 1024;
 }
 

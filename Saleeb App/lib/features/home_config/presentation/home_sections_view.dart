@@ -1,5 +1,3 @@
-import 'dart:async';
-
 import 'package:flutter/material.dart';
 import 'package:saleeb_app/core/widgets/directional_icon.dart';
 import 'package:saleeb_app/features/gamification/presentation/student/gami_student_pages.dart' show GamiHomeCard;
@@ -7,6 +5,7 @@ import 'package:saleeb_app/app/injection_container.dart';
 import 'package:saleeb_app/core/constants/app_assets.dart';
 import 'package:saleeb_app/core/constants/app_colors.dart';
 import 'package:saleeb_app/core/l10n/l10n.dart';
+import 'package:saleeb_app/core/performance/lifecycle_timer.dart';
 import 'package:saleeb_app/core/theme/app_text_theme.dart';
 import 'package:saleeb_app/core/utils/arabic.dart' as digits;
 import 'package:saleeb_app/core/widgets/app_image.dart';
@@ -65,24 +64,28 @@ class HomeSectionsView extends StatefulWidget {
 }
 
 class _HomeSectionsViewState extends State<HomeSectionsView> {
-  Timer? _tick;
+  LifecyclePeriodicTimer? _tick;
 
   @override
   void initState() {
     super.initState();
     if (widget.now == null) {
-      _tick = Timer.periodic(const Duration(seconds: 30), (_) {
-        if (!mounted) return;
-        // Live page only: pick up a newly published layout, then re-judge the clock.
-        if (widget.onNavigate == null && sl.isRegistered<HomeConfigCubit>()) sl<HomeConfigCubit>().refresh();
-        setState(() {});
-      });
+      _tick = LifecyclePeriodicTimer(
+        interval: const Duration(seconds: 60),
+        skipWhileBusy: true,
+        onTick: () {
+          if (!mounted) return;
+          // Live page only: pick up a newly published layout, then re-judge the clock.
+          if (widget.onNavigate == null && sl.isRegistered<HomeConfigCubit>()) sl<HomeConfigCubit>().refresh();
+          setState(() {});
+        },
+      );
     }
   }
 
   @override
   void dispose() {
-    _tick?.cancel();
+    _tick?.dispose();
     super.dispose();
   }
 

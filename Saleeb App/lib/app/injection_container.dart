@@ -40,6 +40,12 @@ import 'package:saleeb_app/features/attendance/data/remote_attendance_repository
 import 'package:saleeb_app/features/notifications/data/remote_notifications_repository.dart';
 import 'package:saleeb_app/core/network/secure_token_store.dart';
 import 'package:saleeb_app/features/auth/data/repositories/remote_auth_repository.dart';
+import 'package:saleeb_app/features/auth/data/repositories/remote_student_registration_repository.dart';
+import 'package:saleeb_app/features/auth/domain/repositories/student_registration_repository.dart';
+import 'package:saleeb_app/features/legal/data/remote_legal_repository.dart';
+import 'package:saleeb_app/features/legal/domain/repositories/legal_repository.dart';
+import 'package:saleeb_app/features/settings/data/remote_account_deletion_repository.dart';
+import 'package:saleeb_app/features/settings/domain/account_deletion_repository.dart';
 import 'package:saleeb_app/core/clipboard/clipboard_service.dart';
 import 'package:saleeb_app/core/media/media_library.dart';
 import 'package:saleeb_app/core/async/paged_async_cubit.dart';
@@ -307,6 +313,13 @@ void _registerRepositories() {
     ..registerLazySingleton<AuthRepository>(
       () => RemoteAuthRepository(sl<Dio>(), sl<TokenStore>(), deviceId: 'saleeb-${AppFlavor.current.id}'),
     )
+    ..registerLazySingleton<StudentRegistrationRepository>(
+      () => RemoteStudentRegistrationRepository(sl<Dio>()),
+    )
+    ..registerLazySingleton<LegalRepository>(() => RemoteLegalRepository(sl<Dio>()))
+    ..registerLazySingleton<AccountDeletionRepository>(
+      () => RemoteAccountDeletionRepository(sl<Dio>()),
+    )
     ..registerSingleton<ClipboardService>(const SystemClipboardService())
     ..registerLazySingleton<AccountsRepository>(() => RemoteAccountsRepository(sl<Dio>()))
     ..registerLazySingleton<ResetRepository>(() => RemoteResetRepository(sl<Dio>()))
@@ -368,7 +381,7 @@ void _registerUseCases() {
     ..registerLazySingleton(() => RestoreSession(sl()))
     ..registerLazySingleton(() => LogIn(sl()))
     ..registerLazySingleton(() => ChangePassword(sl()))
-    ..registerLazySingleton(() => RegisterStudent(sl()))
+    ..registerLazySingleton(() => RegisterStudent(sl(), extended: sl()))
     ..registerLazySingleton(() => LogOut(sl()))
     ..registerLazySingleton(() => GetGrades(sl()))
     ..registerLazySingleton(() => GetRegistrationGroups(sl()))

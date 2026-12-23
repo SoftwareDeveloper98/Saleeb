@@ -87,7 +87,7 @@ public sealed class CommunityService : ServiceBase, ICommunityService
             if (!await PublishPolicy.StudentMayAsync(_db, familyId, s.UserId, publishingKind, ct)) throw ApiException.Forbidden("You are not allowed to publish. Ask a servant.");
         }
         else await _a.RequirePermissionAsync(publishingKind == "reels" ? "community.reels_create" : "community.create", familyId, ct);
-        var post = new Post { FamilyId = familyId, AuthorId = s.UserId, Kind = w.Kind, Text = w.Text?.Trim(), TextEn = string.IsNullOrWhiteSpace(w.TextEn) ? null : w.TextEn.Trim(), MediaUrl = w.MediaUrl, DurationSeconds = w.DurationSeconds, ThumbnailUrl = string.IsNullOrWhiteSpace(w.ThumbnailUrl) ? null : w.ThumbnailUrl.Trim(), CreatedBy = s.UserId };
+        var post = new Post { FamilyId = familyId, AuthorId = s.UserId, Kind = w.Kind, Text = w.Text?.Trim(), TextEn = string.IsNullOrWhiteSpace(w.TextEn) ? null : w.TextEn.Trim(), MediaUrl = MediaReference.Validate(w.MediaUrl, "mediaUrl"), DurationSeconds = w.DurationSeconds, ThumbnailUrl = MediaReference.Validate(w.ThumbnailUrl, "thumbnailUrl"), CreatedBy = s.UserId };
         _db.Posts.Add(post); await _db.SaveChangesAsync(ct);
         return Created("", await One(post.Id, familyId, ct));
     }
@@ -128,10 +128,10 @@ public sealed class CommunityService : ServiceBase, ICommunityService
         var own = p.AuthorId == s.UserId && (s.IsStudent || await _a.CanPermitAsync("community.edit_own", familyId, ct));
         if (!own) await _a.RequirePermissionAsync("community.edit_any", familyId, ct);
         if (string.IsNullOrWhiteSpace(w.Text) && string.IsNullOrWhiteSpace(w.MediaUrl)) throw ApiException.Validation("text", "A post needs text or media.");
-        p.Text = w.Text?.Trim(); p.MediaUrl = w.MediaUrl; p.UpdatedBy = s.UserId;
+        p.Text = w.Text?.Trim(); p.MediaUrl = MediaReference.Validate(w.MediaUrl, "mediaUrl"); p.UpdatedBy = s.UserId;
         if (w.TextEn != null) p.TextEn = string.IsNullOrWhiteSpace(w.TextEn) ? null : w.TextEn.Trim();
         if (w.DurationSeconds.HasValue) p.DurationSeconds = w.DurationSeconds;
-        if (w.ThumbnailUrl != null) p.ThumbnailUrl = string.IsNullOrWhiteSpace(w.ThumbnailUrl) ? null : w.ThumbnailUrl.Trim();
+        if (w.ThumbnailUrl != null) p.ThumbnailUrl = MediaReference.Validate(w.ThumbnailUrl, "thumbnailUrl");
         await _db.SaveChangesAsync(ct); return await One(id, familyId, ct);
     }
 
@@ -180,10 +180,10 @@ public sealed class CommunityService : ServiceBase, ICommunityService
         await Load(familyId, id, ct); var me = _a.UserId;
         if (string.IsNullOrWhiteSpace(w.Text)) throw ApiException.Validation("text", "Comment cannot be empty.");
         if (w.ParentId.HasValue && !await _db.PostComments.AnyAsync(c => c.Id == w.ParentId && c.PostId == id, ct)) throw ApiException.Validation("parentId", "Parent comment not found.");
-        var c = new PostComment { PostId = id, AuthorId = me, ParentId = w.ParentId, Text = w.Text.Trim(), CreatedBy = me };
+        var c = new PostComment { PostId = id, AuthorId = me, ParentId = w.ParentId, Text = w.Text.Trim(), TextEn = string.IsNullOrWhiteSpace(w.TextEn) ? null : w.TextEn.Trim(), CreatedBy = me };
         _db.PostComments.Add(c); await _db.SaveChangesAsync(ct);
         var author = await _db.Users.Where(u => u.Id == me).Select(u => new { Name = u.DisplayName ?? u.FullName, u.Role }).FirstAsync(ct);
-        return Created("", new CommentDto(c.Id, id, me, author.Name, c.ParentId, c.Text, c.CreatedAt, true, AuthorRole: author.Role));
+        return Created("", new CommentDto(c.Id, id, me, author.Name, c.ParentId, c.Text, c.CreatedAt, true, TextEn: c.TextEn, AuthorRole: author.Role));
     }
 
     public async Task<ApiResult> DeleteComment(Guid familyId, Guid id, Guid commentId, CancellationToken ct)

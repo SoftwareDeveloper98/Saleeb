@@ -48,14 +48,37 @@ public sealed class MediaService : ServiceBase, IMediaService
         var head = new byte[16];
         var n = await file.Content.ReadAsync(head, ct);
         if (n < 12 || !MagicOk(ext, head)) throw ApiException.Validation("file", "File content does not match its type.");
+
+        // Per-user storage quota (active assets only; deleted uploads no longer count).
+        var owned = _db.MediaAssets.Where(m => m.OwnerId == s.UserId);
+        var existingFiles = await owned.CountAsync(ct);
+        var existingBytes = await owned.SumAsync(m => (long?)m.Size, ct) ?? 0;
+        if (_st.MaxFilesPerUser > 0 && existingFiles >= _st.MaxFilesPerUser)
+            throw new ApiException(409, "storage_quota_exceeded", "Upload limit reached. Delete old media before uploading more.");
+        if (_st.MaxBytesPerUser > 0 && existingBytes + file.Length > _st.MaxBytesPerUser)
+            throw new ApiException(409, "storage_quota_exceeded", "Storage quota reached. Delete old media before uploading more.");
+
         var stored = $"{Guid.NewGuid():N}{ext}";
         var dir = Path.GetFullPath(_st.Path); Directory.CreateDirectory(dir);
-        await using (var fs = new FileStream(Path.Combine(dir, stored), FileMode.CreateNew))
+        long storedSize;
+        if (info.Kind == "image")
         {
+            // Buffer images, strip EXIF/XMP/text metadata (GPS, device identifiers), then write.
+            using var buffer = new MemoryStream((int)Math.Min(Math.Max(file.Length, n), 8 * 1024 * 1024));
+            buffer.Write(head, 0, n);
+            await file.Content.CopyToAsync(buffer, ct);
+            var sanitized = MediaMetadataSanitizer.Sanitize(ext, buffer.ToArray());
+            storedSize = sanitized.Length;
+            await File.WriteAllBytesAsync(Path.Combine(dir, stored), sanitized, ct);
+        }
+        else
+        {
+            await using var fs = new FileStream(Path.Combine(dir, stored), FileMode.CreateNew);
             await fs.WriteAsync(head.AsMemory(0, n), ct);          // the header bytes already consumed for the magic-number check
             await file.Content.CopyToAsync(fs, ct);
+            storedSize = file.Length;
         }
-        var m = new MediaAsset { OwnerId = s.UserId, FamilyId = familyId, FileName = Path.GetFileName(file.FileName), StoredName = stored, ContentType = info.Mime, Size = file.Length, Kind = info.Kind, CreatedBy = s.UserId };
+        var m = new MediaAsset { OwnerId = s.UserId, FamilyId = familyId, FileName = Path.GetFileName(file.FileName), StoredName = stored, ContentType = info.Mime, Size = storedSize, Kind = info.Kind, CreatedBy = s.UserId };
         _db.MediaAssets.Add(m); await _db.SaveChangesAsync(ct);
         var url = Url(publicBaseUrl, stored);
         return Created(url, new MediaDto(m.Id, url, m.FileName, m.ContentType, m.Size, m.Kind));

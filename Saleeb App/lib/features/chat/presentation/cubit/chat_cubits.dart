@@ -25,8 +25,8 @@ class ChatRoomCubit extends AsyncCubit<ChatRoom> {
   @override
   Future<Result<ChatRoom>> fetch() => repo.room(viewer, conversationId);
 
-  Future<Failure?> send(String text, {String? media}) =>
-      mutate(() => repo.send(viewer, conversationId, text, media: media));
+  Future<Failure?> send(String text, {String? media, String? textEn}) =>
+      mutate(() => repo.send(viewer, conversationId, text, media: media, textEn: textEn));
 
   Future<Failure?> react(String messageId, String? emoji) =>
       mutate(() => repo.react(viewer, messageId, emoji));
@@ -52,6 +52,6 @@ class ContactsCubit extends AsyncCubit<List<PersonInfo>> {
 
   Future<Result<String>> startPrivate(String otherId) => repo.startPrivate(viewer, otherId);
 
-  Future<Result<String>> createGroup(String title, List<String> ids) =>
-      repo.createGroup(viewer, title, ids);
+  Future<Result<String>> createGroup(String title, List<String> ids, {String? titleEn}) =>
+      repo.createGroup(viewer, title, ids, titleEn: titleEn);
 }

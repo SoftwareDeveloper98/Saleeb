@@ -158,17 +158,24 @@ public sealed class LegacyEngagementService : ServiceBase, ILegacyEngagementServ
         await gate.WaitAsync(ct);
         try
         {
-            var now = _clock.UtcNow;
-            var progress = await _db.LegacyChallengeProgresses.FirstOrDefaultAsync(p => p.ChallengeId == c.Id && p.StudentId == s.UserId, ct);
-            if (progress == null) throw ApiException.Conflict("Join the challenge first.", "not_joined");
-            if (progress.CompletedAt.HasValue) throw ApiException.Conflict("The challenge is already completed.", "already_completed");
-            if (now >= c.EndsAt) throw ApiException.Conflict("The challenge has ended.", "challenge_ended");
-            progress.CompletedAt = now; progress.UpdatedBy = s.UserId;
-            await using var tx = await _db.Database.BeginTransactionAsync(ct);
-            await _db.SaveChangesAsync(ct);
-            if (c.Points > 0) await _points.AwardAsync(c.FamilyId, s.UserId, c.Points, $"Challenge: {c.Title}", "challenge", c.Id, null, ct, $"Challenge: {await TitleEnAsync(c.Id, ct) ?? c.Title}");
-            await tx.CommitAsync(ct);
-            return new LegacyCompleteDto(c.Points, true);
+            var strategy = _db.Database.CreateExecutionStrategy();
+            LegacyCompleteDto? result = null;
+            await strategy.ExecuteAsync(async () =>
+            {
+                _db.ChangeTracker.Clear();
+                var now = _clock.UtcNow;
+                var progress = await _db.LegacyChallengeProgresses.FirstOrDefaultAsync(p => p.ChallengeId == c.Id && p.StudentId == s.UserId, ct);
+                if (progress == null) throw ApiException.Conflict("Join the challenge first.", "not_joined");
+                if (progress.CompletedAt.HasValue) throw ApiException.Conflict("The challenge is already completed.", "already_completed");
+                if (now >= c.EndsAt) throw ApiException.Conflict("The challenge has ended.", "challenge_ended");
+                await using var tx = await _db.Database.BeginTransactionAsync(ct);
+                progress.CompletedAt = now; progress.UpdatedBy = s.UserId;
+                await _db.SaveChangesAsync(ct);
+                if (c.Points > 0) await _points.AwardAsync(c.FamilyId, s.UserId, c.Points, $"Challenge: {c.Title}", "challenge", c.Id, null, ct, $"Challenge: {await TitleEnAsync(c.Id, ct) ?? c.Title}");
+                await tx.CommitAsync(ct);
+                result = new LegacyCompleteDto(c.Points, true);
+            });
+            return result!;
         }
         finally { gate.Release(); }
     }
@@ -192,18 +199,25 @@ public sealed class LegacyEngagementService : ServiceBase, ILegacyEngagementServ
         await gate.WaitAsync(ct);
         try
         {
-            var now = _clock.UtcNow; var key = DayKey(now);
-            if (await _db.LegacySpins.AnyAsync(x => x.StudentId == s.UserId && x.DayKey == key, ct)) throw ApiException.Conflict("You already spun today.", "already_spun");
-            var idx = RandomNumberGenerator.GetInt32(SpinSegments.Length);
-            var points = SpinSegments[idx];
-            var spin = new LegacySpin { FamilyId = fam, StudentId = s.UserId, DayKey = key, SegmentIndex = idx, Points = points, At = now, CreatedBy = s.UserId };
-            _db.LegacySpins.Add(spin);
-            await using var tx = await _db.Database.BeginTransactionAsync(ct);
-            try { await _db.SaveChangesAsync(ct); }
-            catch (DbUpdateException) { _db.ChangeTracker.Clear(); throw ApiException.Conflict("You already spun today.", "already_spun"); }
-            if (points > 0) await _points.AwardAsync(fam, s.UserId, points, "Daily spin", "spin", spin.Id, null, ct);
-            await tx.CommitAsync(ct);
-            return new LegacySpinResultDto(idx, points);
+            var strategy = _db.Database.CreateExecutionStrategy();
+            LegacySpinResultDto? result = null;
+            await strategy.ExecuteAsync(async () =>
+            {
+                _db.ChangeTracker.Clear();
+                var now = _clock.UtcNow; var key = DayKey(now);
+                if (await _db.LegacySpins.AnyAsync(x => x.StudentId == s.UserId && x.DayKey == key, ct)) throw ApiException.Conflict("You already spun today.", "already_spun");
+                var idx = RandomNumberGenerator.GetInt32(SpinSegments.Length);
+                var points = SpinSegments[idx];
+                var spin = new LegacySpin { FamilyId = fam, StudentId = s.UserId, DayKey = key, SegmentIndex = idx, Points = points, At = now, CreatedBy = s.UserId };
+                _db.LegacySpins.Add(spin);
+                await using var tx = await _db.Database.BeginTransactionAsync(ct);
+                try { await _db.SaveChangesAsync(ct); }
+                catch (DbUpdateException) { _db.ChangeTracker.Clear(); throw ApiException.Conflict("You already spun today.", "already_spun"); }
+                if (points > 0) await _points.AwardAsync(fam, s.UserId, points, "Daily spin", "spin", spin.Id, null, ct);
+                await tx.CommitAsync(ct);
+                result = new LegacySpinResultDto(idx, points);
+            });
+            return result!;
         }
         finally { gate.Release(); }
     }

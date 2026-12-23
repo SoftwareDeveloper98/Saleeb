@@ -1,6 +1,7 @@
 import 'package:dio/dio.dart';
 import 'package:flutter/foundation.dart';
 import 'package:saleeb_app/core/error/failures.dart';
+import 'package:saleeb_app/core/media/media_upload.dart';
 import 'package:saleeb_app/core/network/api_error.dart';
 import 'package:saleeb_app/core/result/result.dart';
 import 'package:saleeb_app/features/auth/domain/entities/app_user.dart';
@@ -285,7 +286,12 @@ class RemoteGamiRepository implements GamiRepository {
   @override
   Future<Result<ChallengeView>> submit(AppUser student, String challengeId, {String note = '', String noteEn = '', List<String> evidence = const []}) async {
     final r = await _run(() async {
-      await _dio.post<void>('${_g(_fam(student))}/challenges/$challengeId/submissions', data: {'text': note.isEmpty ? null : note, 'textEn': noteEn.isEmpty ? null : noteEn, 'mediaUrl': evidence.isEmpty ? null : evidence.first});
+      final uploaded = evidence.isEmpty ? null : await resolveMediaUrl(_dio, evidence.first, familyId: _fam(student));
+      await _dio.post<void>('${_g(_fam(student))}/challenges/$challengeId/submissions', data: {
+        'text': note.isEmpty ? null : note,
+        if (noteEn.isNotEmpty) 'textEn': noteEn,
+        'mediaUrl': uploaded,
+      });
     });
     if (r.isErr) return Result.err(r.failureOrNull!);
     _touch();
@@ -600,7 +606,7 @@ class RemoteGamiRepository implements GamiRepository {
             status: _subStatus(r['status'] as String?),
             submittedAt: _dt(r['createdAt']),
           ),
-          challenge: Challenge(id: '${r['challengeId']}', familyId: familyId, titleAr: '${r['challengeTitle']}', start: _dt(r['createdAt']), end: _dt(r['createdAt']), points: (r['points'] as num?)?.toInt() ?? 0, createdAt: _dt(r['createdAt'])),
+          challenge: Challenge(id: '${r['challengeId']}', familyId: familyId, titleAr: '${r['challengeTitle']}', titleEn: '${r['challengeTitleEn'] ?? ''}', start: _dt(r['createdAt']), end: _dt(r['createdAt']), points: (r['points'] as num?)?.toInt() ?? 0, createdAt: _dt(r['createdAt'])),
           student: PersonLite(id: '${r['studentId']}', name: '${r['studentName']}'),
         ),
     ];
@@ -663,8 +669,8 @@ class RemoteGamiRepository implements GamiRepository {
     return [for (final r in rows) PersonLite(id: '${r['id']}', name: '${r['name']}', avatar: r['avatar'] as String?, groupName: '${r['className'] ?? ''}')];
   });
 
-  Future<PointsTx> _award(AppUser actor, String familyId, String studentId, int amount, String reason, PointsKind kind) async {
-    final r = (await _dio.post<Map<String, dynamic>>('${_g(familyId)}/points', data: {'studentId': studentId, 'amount': amount, 'reason': reason})).data!;
+  Future<PointsTx> _award(AppUser actor, String familyId, String studentId, int amount, String reason, PointsKind kind, {String reasonEn = ''}) async {
+    final r = (await _dio.post<Map<String, dynamic>>('${_g(familyId)}/points', data: {'studentId': studentId, 'amount': amount, 'reason': reason, if (reasonEn.trim().isNotEmpty) 'reasonEn': reasonEn.trim()})).data!;
     _touch();
     return _tx(r, familyId, kind: kind, issuer: actor.id);
   }
@@ -675,6 +681,7 @@ class RemoteGamiRepository implements GamiRepository {
     studentId: '${r['studentId']}',
     amount: (r['amount'] as num).toInt(),
     reason: '${r['reason'] ?? ''}',
+    reasonEn: '${r['reasonEn'] ?? ''}',
     kind: kind ?? switch ('${r['sourceType']}') {
       'challenge' => PointsKind.challenge,
       'competition' => PointsKind.competition,
@@ -687,19 +694,19 @@ class RemoteGamiRepository implements GamiRepository {
   );
 
   @override
-  Future<Result<PointsTx>> distribute(AppUser actor, String familyId, String studentId, int amount, String reason) =>
-      amount <= 0 ? Future.value(const Result.err(ValidationFailure('gami.v.amount'))) : _run(() => _award(actor, familyId, studentId, amount, reason, PointsKind.manual));
+  Future<Result<PointsTx>> distribute(AppUser actor, String familyId, String studentId, int amount, String reason, {String reasonEn = ''}) =>
+      amount <= 0 ? Future.value(const Result.err(ValidationFailure('gami.v.amount'))) : _run(() => _award(actor, familyId, studentId, amount, reason, PointsKind.manual, reasonEn: reasonEn));
 
   @override
-  Future<Result<PointsTx>> adjust(AppUser actor, String familyId, String studentId, int amount, String reason) =>
-      amount == 0 ? Future.value(const Result.err(ValidationFailure('gami.v.amount'))) : _run(() => _award(actor, familyId, studentId, amount, reason, PointsKind.manual));
+  Future<Result<PointsTx>> adjust(AppUser actor, String familyId, String studentId, int amount, String reason, {String reasonEn = ''}) =>
+      amount == 0 ? Future.value(const Result.err(ValidationFailure('gami.v.amount'))) : _run(() => _award(actor, familyId, studentId, amount, reason, PointsKind.manual, reasonEn: reasonEn));
 
   @override
-  Future<Result<PointsTx>> reverse(AppUser actor, String txId, String reason) async {
+  Future<Result<PointsTx>> reverse(AppUser actor, String txId, String reason, {String reasonEn = ''}) async {
     final fam = actor.familyId;
     if (fam == null || fam.isEmpty) return const Result.err(ValidationFailure('gami.v.family'));
     return _run(() async {
-      final r = (await _dio.post<Map<String, dynamic>>('${_g(fam)}/points/$txId/reverse', data: {'reason': reason})).data!;
+      final r = (await _dio.post<Map<String, dynamic>>('${_g(fam)}/points/$txId/reverse', data: {'reason': reason, if (reasonEn.trim().isNotEmpty) 'reasonEn': reasonEn.trim()})).data!;
       _touch();
       return _tx(r, fam, issuer: actor.id);
     });

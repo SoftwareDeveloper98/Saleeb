@@ -45,7 +45,7 @@ public sealed class DashboardService : ServiceBase, IDashboardService
         var topStudents = top.Select(t => new DashboardCountDto(topNames.GetValueOrDefault(t.Id, ""), t.Pts)).ToList();
         var recent = await _db.Users.Where(u => ids.Contains(u.Id)).OrderByDescending(u => u.CreatedAt).Take(5).Select(u => new DashboardPersonDto(u.Id, u.DisplayName ?? u.FullName, u.Avatar, "")).ToListAsync(ct);
         return new DashboardDto(await ids.CountAsync(ct), await _db.Users.CountAsync(u => ids.Contains(u.Id) && u.Status == "active", ct),
-            await _db.FamilyMembers.CountAsync(m => m.FamilyId == familyId && (m.RoleInFamily == Roles.Servant || m.RoleInFamily == Roles.AssistantSecretary), ct), await groups.CountAsync(ct),
+            await _db.FamilyMembers.CountAsync(m => m.FamilyId == familyId && (m.RoleInFamily == Roles.Servant || m.RoleInFamily == Roles.AssistantSecretary) && _db.Users.Any(u => u.Id == m.UserId && u.Status == "active"), ct), await groups.CountAsync(ct),
             await _db.AttendanceSessions.CountAsync(s => s.FamilyId == familyId && s.ScheduledAt >= since && s.ScheduledAt <= now && groups.Contains(s.GroupId), ct), total == 0 ? 0 : Math.Round(100.0 * present / total, 1),
             await _db.PointsTransactions.Where(t => t.FamilyId == familyId && t.Amount > 0 && t.CreatedAt >= since && ids.Contains(t.StudentId)).SumAsync(t => (int?)t.Amount, ct) ?? 0,
             await _db.ChallengeSubmissions.CountAsync(x => x.FamilyId == familyId && x.Status == "pending" && ids.Contains(x.StudentId), ct),

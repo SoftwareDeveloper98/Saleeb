@@ -32,6 +32,9 @@ class _ProfileEditSheetState extends State<ProfileEditSheet> {
     'nid': TextEditingController(text: _p.nationalId),
     'cf': TextEditingController(text: _p.confessionFather),
     'cc': TextEditingController(text: _p.confessionChurch),
+    'cfEn': TextEditingController(text: _p.confessionFatherEn),
+    'ccEn': TextEditingController(text: _p.confessionChurchEn),
+    'bioEn': TextEditingController(text: _p.bioEn),
     'whatsApp': TextEditingController(text: _p.whatsAppPhone),
     'serviceClass': TextEditingController(text: _p.serviceClass),
     'serviceClassYear': TextEditingController(text: _p.serviceClassYear),
@@ -75,13 +78,16 @@ class _ProfileEditSheetState extends State<ProfileEditSheet> {
     super.dispose();
   }
 
-  Widget _text(String key, String labelKey, ProfileField f, {TextInputType? type, String? Function(String?)? validator, int lines = 1, bool ltr = false}) => Padding(
-    padding: const EdgeInsets.only(bottom: 10),
-    child: Directionality(
-      textDirection: ltr ? TextDirection.ltr : Directionality.of(context),
-      child: TextFormField(controller: _c[key], enabled: _e.contains(f), keyboardType: type, maxLines: lines, decoration: InputDecoration(labelText: context.t(labelKey)), validator: validator),
-    ),
-  );
+  Widget _text(String key, String labelKey, ProfileField f, {TextInputType? type, String? Function(String?)? validator, int lines = 1, bool ltr = false, String? labelPrefix}) {
+    final label = labelPrefix == null ? context.t(labelKey) : context.t(labelPrefix, {'label': context.t(labelKey)});
+    return Padding(
+      padding: const EdgeInsets.only(bottom: 10),
+      child: Directionality(
+        textDirection: ltr ? TextDirection.ltr : Directionality.of(context),
+        child: TextFormField(controller: _c[key], enabled: _e.contains(f), keyboardType: type, maxLines: lines, decoration: InputDecoration(labelText: label), validator: validator),
+      ),
+    );
+  }
 
   Widget _switch(String labelKey, bool v, ProfileField f, void Function(bool) on) => SwitchListTile(contentPadding: EdgeInsets.zero, title: Text(context.t(labelKey)), value: v, onChanged: _e.contains(f) ? (x) => setState(() => on(x)) : null);
 
@@ -100,6 +106,8 @@ class _ProfileEditSheetState extends State<ProfileEditSheet> {
       nationalId: widget.details.canViewNationalId ? _c['nid']!.text : '',
       confessionFather: _c['cf']!.text,
       confessionChurch: _c['cc']!.text,
+      confessionFatherEn: _c['cfEn']!.text.trim(),
+      confessionChurchEn: _c['ccEn']!.text.trim(),
       whatsAppPhone: _c['whatsApp']!.text,
       serviceClass: _c['serviceClass']!.text,
       serviceClassYear: _c['serviceClassYear']!.text,
@@ -108,6 +116,7 @@ class _ProfileEditSheetState extends State<ProfileEditSheet> {
       attendsRegularly: _attends,
       inServiceArea: _inside,
       notes: _c['notes']!.text,
+      bioEn: _c['bioEn']!.text.trim(),
       address: UserAddress(building: _c['building']!.text.trim(), street: _c['street']!.text.trim(), branchesFrom: _c['branches']!.text.trim(), landmark: _c['landmark']!.text.trim(), floor: _c['floor']!.text.trim(), apartment: _c['apt']!.text.trim()),
       fatherPhone: _c['father']!.text,
       motherPhone: _c['mother']!.text,
@@ -140,6 +149,8 @@ class _ProfileEditSheetState extends State<ProfileEditSheet> {
             if (widget.details.canViewNationalId) _text('nid', 'prof.f.nationalId', ProfileField.nationalId, type: TextInputType.number, ltr: true, validator: (v) => (v ?? '').trim().isEmpty || ProfileValidator.isNationalId(ProfileValidator.digits(v!)) ? null : context.t('prof.err.nationalId')),
             _text('cf', 'prof.f.confessionFather', ProfileField.confessionFather),
             _text('cc', 'prof.f.confessionChurch', ProfileField.confessionChurch),
+            _text('cfEn', 'prof.f.confessionFather', ProfileField.confessionFather, labelPrefix: 'common.englishField'),
+            _text('ccEn', 'prof.f.confessionChurch', ProfileField.confessionChurch, labelPrefix: 'common.englishField'),
             if (_e.contains(ProfileField.talents)) ...[
               const SizedBox(height: 8),
               Text(context.t('acct.s.talents'), style: AppText.h3),
@@ -179,6 +190,7 @@ class _ProfileEditSheetState extends State<ProfileEditSheet> {
               _text('mother', 'prof.f.motherPhone', ProfileField.motherPhone, type: TextInputType.phone, validator: _phoneV, ltr: true),
             ],
             if (!widget.details.isSelf) _text('notes', 'prof.f.notes', ProfileField.notes, lines: 3),
+            if (!widget.details.isSelf) _text('bioEn', 'prof.f.notes', ProfileField.notes, lines: 3, labelPrefix: 'common.englishField'),
             const SizedBox(height: 8),
             PrimaryButton(label: context.t('common.save'), loading: _busy, onPressed: _save),
           ],

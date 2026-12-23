@@ -158,7 +158,7 @@ class _StudentTile extends StatelessWidget {
         Expanded(
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
-            children: [Text(s.name, style: AppText.h3), Text('${s.gradeName} · ${s.className}', style: AppText.caption)],
+            children: [Text(s.name, style: AppText.h3), Text('${s.displayGradeName} · ${s.displayClassName}', style: AppText.caption)],
           ),
         ),
         Text(context.l10n.number(s.balance), style: AppText.h3.copyWith(color: AppColors.wine)),
@@ -217,13 +217,13 @@ class StaffStudentPage extends StatelessWidget {
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
                   Text(d.row.name, style: AppText.h2),
-                  Text('${d.row.gradeName} · ${d.row.className}', style: AppText.bodyMuted),
+                  Text('${d.row.displayGradeName} · ${d.row.displayClassName}', style: AppText.bodyMuted),
                   const Divider(height: 20),
-                  Text('${context.t('staff.family')}: ${d.familyName}', style: AppText.body),
+                  Text('${context.t('staff.family')}: ${d.displayFamilyName}', style: AppText.body),
                   Text('${context.t('staff.guardian')}: ${d.guardianName}', style: AppText.body),
                   if (d.birthDate.isNotEmpty)
                     Text('${context.t('staff.birth')}: ${context.l10n.date(DateTime.parse(d.birthDate))}', style: AppText.body),
-                  if (d.talents.isNotEmpty) Text('${context.t('staff.talents')}: ${d.talents.join('، ')}', style: AppText.body),
+                  if (d.talents.isNotEmpty) Text('${context.t('staff.talents')}: ${d.talents.join(context.t('common.listSeparator'))}', style: AppText.body),
                 ],
               ),
             ),
@@ -298,7 +298,7 @@ class StaffGroupsPage extends StatelessWidget {
                       Expanded(
                         child: Column(
                           crossAxisAlignment: CrossAxisAlignment.start,
-                          children: [Text(g.title, style: AppText.h3), if (g.subtitle.isNotEmpty) Text(g.subtitle, style: AppText.caption)],
+                          children: [Text(g.displayTitle, style: AppText.h3), if (g.displaySubtitle.isNotEmpty) Text(g.displaySubtitle, style: AppText.caption)],
                         ),
                       ),
                       Text(context.t('staff.studentCount', {'n': context.l10n.number(g.count)}), style: AppText.caption),
@@ -334,8 +334,8 @@ class StaffGroupPage extends StatelessWidget {
           builder: (context, d, _) => ListView(
             padding: const EdgeInsets.all(16),
             children: [
-              Text(d.group.title, style: AppText.h1),
-              if (d.group.subtitle.isNotEmpty) Text(d.group.subtitle, style: AppText.bodyMuted),
+              Text(d.group.displayTitle, style: AppText.h1),
+              if (d.group.displaySubtitle.isNotEmpty) Text(d.group.displaySubtitle, style: AppText.bodyMuted),
               if (d.servants.isNotEmpty) ...[
                 const SizedBox(height: 10),
                 Text(context.t('staff.servants'), style: AppText.h3),

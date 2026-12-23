@@ -126,15 +126,15 @@ class AccountHeader extends StatelessWidget {
           children: [
             Text(v.fullName, style: AppText.h1.copyWith(fontSize: wide ? 24 : 19)),
             const SizedBox(height: 4),
-            Text(v.bio.isEmpty ? context.t('acct.bioEmpty') : v.bio, style: v.bio.isEmpty ? AppText.bodyMuted : AppText.body),
+            Text(v.displayBio.isEmpty ? context.t('acct.bioEmpty') : v.displayBio, style: v.displayBio.isEmpty ? AppText.bodyMuted : AppText.body),
             const SizedBox(height: 8),
             Wrap(
               spacing: 8,
               runSpacing: 6,
               children: [
-                if (v.familyName.isNotEmpty) _Pill(Icons.family_restroom, v.familyName),
-                if (v.stageName.isNotEmpty) _Pill(Icons.school_outlined, v.stageName),
-                if (v.groupName.isNotEmpty) _Pill(Icons.groups_2_outlined, v.groupName),
+                if (v.familyName.isNotEmpty) _Pill(Icons.family_restroom, v.displayFamilyName),
+                if (v.stageName.isNotEmpty) _Pill(Icons.school_outlined, v.displayStageName),
+                if (v.groupName.isNotEmpty) _Pill(Icons.groups_2_outlined, v.displayGroupName),
                 _Pill(Icons.people_alt_outlined, '${context.l10n.number(v.friendCount)} ${context.t('social.friends')}'),
               ],
             ),

@@ -72,7 +72,7 @@ public sealed class OrgStructureService : ServiceBase, IOrgStructureService
         var sort = new Dictionary<string, System.Linq.Expressions.Expression<Func<Group, object?>>> { ["name"] = g => g.Name, ["order"] = g => g.Order };
         q = q.OrderByKey(p, sort, "order");
         var now = DateTime.UtcNow;
-        return await q.ToPagedAsync(p, g => new GroupDto(g.Id, g.FamilyId, g.StageId, g.Name, g.Order, _db.GroupAssignments.Count(a => a.GroupId == g.Id && a.AssignmentRole == "student" && (a.To == null || a.To > now)), g.Status, g.NameEn), ct);
+        return await q.ToPagedAsync(p, g => new GroupDto(g.Id, g.FamilyId, g.StageId, g.Name, g.Order, _db.GroupAssignments.Count(a => a.GroupId == g.Id && a.AssignmentRole == "student" && (a.To == null || a.To > now) && _db.Users.Any(u => u.Id == a.UserId && u.Status == "active")), g.Status, g.NameEn), ct);
     }
 
 

@@ -151,7 +151,7 @@ public sealed class OrgFamiliesService : ServiceBase, IOrgFamiliesService
 
     private async Task<FamilyStatsDto> StatsAsync(Guid familyId, CancellationToken ct)
     {
-        var byRole = await _db.FamilyMembers.Where(m => m.FamilyId == familyId).GroupBy(m => m.RoleInFamily).Select(g => new { g.Key, N = g.Count() }).ToListAsync(ct);
+        var byRole = await _db.FamilyMembers.Where(m => m.FamilyId == familyId && _db.Users.Any(u => u.Id == m.UserId && u.Status == "active")).GroupBy(m => m.RoleInFamily).Select(g => new { g.Key, N = g.Count() }).ToListAsync(ct);
         int N(string r) => byRole.FirstOrDefault(x => x.Key == r)?.N ?? 0;
         var classes = await _db.Groups.CountAsync(g => g.FamilyId == familyId, ct);
         var points = await _db.PointsTransactions.Where(t => t.FamilyId == familyId).SumAsync(t => (int?)t.Amount, ct) ?? 0;

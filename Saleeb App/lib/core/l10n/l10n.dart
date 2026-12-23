@@ -133,6 +133,11 @@ String localizedText(String ar, String en) => localizeDigits(
   !AppLocales.isArabic && en.trim().isNotEmpty ? en : ar,
 );
 
+/// Translation in an explicit [locale], independent of the active UI locale.
+/// Use for values persisted per language (for example bilingual clone names).
+String trFor(Locale locale, String key, [Map<String, Object?>? args]) =>
+    AppLocalizations(locale).t(key, args);
+
 /// Normalizes decimal digits in display text to the active locale's script.
 /// Arabic uses Arabic-Indic digits; English uses Latin digits. Other text and
 /// punctuation are preserved exactly.

@@ -25,6 +25,16 @@ import 'package:saleeb_app/features/community/presentation/widgets/interaction_w
 
 
 
+/// Localizes a report reason: a known report code (`spam`, `other`...) uses the
+/// `report.*` translations, free text keeps the additive English copy in
+/// English, and Arabic falls back to the original text when no key exists.
+String reportReasonLabel(BuildContext context, String reason, {String reasonEn = ''}) {
+  final key = 'report.$reason';
+  final translated = context.t(key);
+  final ar = translated == key ? reason : translated;
+  return localizedText(ar, reasonEn.trim());
+}
+
 /// Shows a failure as a localized snackbar. Validation messages are
 /// translation keys.
 void showFailure(BuildContext context, Failure failure) {
@@ -234,7 +244,7 @@ class PostCard extends StatelessWidget {
             ],
           ),
           const SizedBox(height: 8),
-          Text(post.text, style: AppText.body, maxLines: expanded ? null : 6, overflow: expanded ? null : TextOverflow.ellipsis),
+          Text(post.displayText, style: AppText.body, maxLines: expanded ? null : 6, overflow: expanded ? null : TextOverflow.ellipsis),
           for (final (i, m) in post.media.indexed) ...[
             const SizedBox(height: 8),
             if (autoPlayVideo && MediaRef.isVideo(m))

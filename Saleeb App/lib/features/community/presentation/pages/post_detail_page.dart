@@ -217,7 +217,7 @@ class _CommentTile extends StatelessWidget {
                       Text(l.relative(comment.createdAt), style: AppText.caption),
                     ],
                   ),
-                  Text(comment.predefined && !context.isArabic ? (comment.textEn ?? comment.text) : comment.text, style: AppText.body),
+                  Text(comment.displayText, style: AppText.body),
                   Row(
                     children: [
                       TextButton(

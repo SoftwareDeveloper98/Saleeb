@@ -97,9 +97,9 @@ Widget buildAccountSection(BuildContext context, ProfileSection s, MyAccountView
           children: [
             if (f.contains('fullName')) _Row(context.t('acct.f.fullName'), v.fullName),
             if (f.contains('birthDate')) _Row(context.t('acct.f.birthDate'), birth),
-            if (f.contains('stage')) _Row(context.t('acct.f.stage'), v.stageName),
-            if (f.contains('group')) _Row(context.t('acct.f.group'), v.groupName),
-            if (f.contains('family')) _Row(context.t('acct.f.family'), v.familyName),
+            if (f.contains('stage')) _Row(context.t('acct.f.stage'), v.displayStageName),
+            if (f.contains('group')) _Row(context.t('acct.f.group'), v.displayGroupName),
+            if (f.contains('family')) _Row(context.t('acct.f.family'), v.displayFamilyName),
           ],
         ),
       );
@@ -107,7 +107,7 @@ Widget buildAccountSection(BuildContext context, ProfileSection s, MyAccountView
       return AccountCard(
         section: s,
         trailing: onEdit != null && (l.canEdit(AccountField.confessionFather) || l.canEdit(AccountField.confessionChurch)) ? IconButton(onPressed: onEdit, icon: const Icon(Icons.edit_outlined, size: 18)) : null,
-        child: Column(children: [_Row(context.t('acct.f.confessionFather'), v.confessionFather), _Row(context.t('acct.f.confessionChurch'), v.confessionChurch)]),
+        child: Column(children: [_Row(context.t('acct.f.confessionFather'), v.displayConfessionFather), _Row(context.t('acct.f.confessionChurch'), v.displayConfessionChurch)]),
       );
     case ProfileSection.talents:
       final names = [

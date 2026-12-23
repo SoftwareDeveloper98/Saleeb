@@ -76,8 +76,8 @@ class SeasonThemesPage extends StatelessWidget {
                                 ...t.toJson(),
                                 'id': 'custom_${DateTime.now().microsecondsSinceEpoch}',
                                 'builtIn': false,
-                                'nameAr': '${t.nameAr} (نسخة)',
-                                'nameEn': '${t.nameEn} (copy)',
+                                'nameAr': '${t.nameAr} ${trFor(AppLocales.ar, 'common.copySuffix')}',
+                                'nameEn': '${t.nameEn} ${trFor(AppLocales.en, 'common.copySuffix')}',
                               });
                               final r = await cubit.saveTheme(me, copy);
                               if (!context.mounted) return;

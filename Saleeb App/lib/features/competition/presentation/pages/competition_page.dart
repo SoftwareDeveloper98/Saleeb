@@ -1,6 +1,7 @@
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter/material.dart';
 import 'package:saleeb_app/core/constants/app_colors.dart';
+import 'package:saleeb_app/core/l10n/l10n.dart';
 import 'package:saleeb_app/core/theme/app_text_theme.dart';
 import 'package:saleeb_app/core/utils/arabic.dart';
 import 'package:saleeb_app/core/widgets/pill_tabs.dart';
@@ -19,7 +20,7 @@ class CompetitionPage extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return SaleebPage(
-      title: 'خريطة المنافسة',
+      title: context.t('competition.title'),
       child: BlocBuilder<CompetitionCubit, CompetitionState>(
         builder: (context, state) {
           final cubit = context.read<CompetitionCubit>();
@@ -57,7 +58,7 @@ class _Board extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final e = board.entries;
-    if (e.isEmpty) return const EmptyState(title: 'مفيش ترتيب لسه');
+    if (e.isEmpty) return EmptyState(title: context.t('competition.empty'));
     final top = e.take(3).toList();
     // Reading order in RTL: 2nd, 1st, 3rd (like the reference podium).
     final podium = [
@@ -112,7 +113,7 @@ class _Board extends StatelessWidget {
                 gradient: AppColors.goldGradient,
                 child: Column(
                   children: [
-                    Text('مركزك الحالي', style: AppText.caption),
+                    Text(context.t('competition.currentRank'), style: AppText.caption),
                     Text(
                       board.myRank == null ? '—' : ar(board.myRank),
                       style: AppText.display.copyWith(color: AppColors.wine),
@@ -126,17 +127,17 @@ class _Board extends StatelessWidget {
               child: SaleebCard(
                 child: Column(
                   children: [
-                    Text('هدفك القادم', style: AppText.caption),
+                    Text(context.t('competition.nextGoal'), style: AppText.caption),
                     Text(
                       next == null
-                          ? 'أنت في القمة!'
-                          : 'المركز ${ar(next.rank)}',
+                          ? context.t('competition.atTop')
+                          : context.t('competition.rankN', {'n': next.rank}),
                       style: AppText.h2,
                       textAlign: TextAlign.center,
                     ),
                     if (mine != null && next != null)
                       Text(
-                        'فاضل ${ar(next.points - mine.points + 1)} استافرو',
+                        context.t('competition.pointsToNext', {'n': next.points - mine.points + 1}),
                         style: AppText.caption,
                       ),
                   ],
@@ -178,7 +179,7 @@ class _PodiumSpot extends StatelessWidget {
           child: Text(ar(entry.rank), style: AppText.chip),
         ),
         Text(entry.name, style: AppText.chip),
-        Text('${ar(entry.points)} نقطة', style: AppText.caption),
+        Text(context.t('competition.points', {'n': entry.points}), style: AppText.caption),
       ],
     );
   }
@@ -210,7 +211,7 @@ class _Station extends StatelessWidget {
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
                     Text(
-                      entry.isMe ? 'أنت هنا' : entry.name,
+                      entry.isMe ? context.t('competition.youAreHere') : entry.name,
                       style: AppText.chip,
                       maxLines: 1,
                       overflow: TextOverflow.ellipsis,

@@ -130,7 +130,7 @@ class _UserDetailsPageState extends State<UserDetailsPage> {
     final r = d.row;
     final student = r.role == UserRole.student;
     final a = p.address;
-    final addr = [if (a.building.isNotEmpty) '${context.t('prof.f.building')} ${a.building}', a.street, if (a.branchesFrom.isNotEmpty) '${context.t('prof.f.branchesFrom')} ${a.branchesFrom}', a.landmark, if (a.floor.isNotEmpty) '${context.t('prof.f.floor')} ${a.floor}', if (a.apartment.isNotEmpty) '${context.t('prof.f.apartment')} ${a.apartment}'].where((e) => e.trim().isNotEmpty).join('، ');
+    final addr = [if (a.building.isNotEmpty) '${context.t('prof.f.building')} ${a.building}', a.street, if (a.branchesFrom.isNotEmpty) '${context.t('prof.f.branchesFrom')} ${a.branchesFrom}', a.landmark, if (a.floor.isNotEmpty) '${context.t('prof.f.floor')} ${a.floor}', if (a.apartment.isNotEmpty) '${context.t('prof.f.apartment')} ${a.apartment}'].where((e) => e.trim().isNotEmpty).join(context.t('common.listSeparator'));
     return ListView(
       padding: widget.embedded ? EdgeInsets.zero : const EdgeInsets.all(16),
       children: [
@@ -165,12 +165,12 @@ class _UserDetailsPageState extends State<UserDetailsPage> {
           ),
         ),
         _card('prof.s.org', [
-          _row(context.t('prof.f.family'), d.familyName),
-          if (d.stageNames.isNotEmpty) _row(context.t('prof.f.stage'), d.stageNames.join('، ')),
-          if (d.groupNames.isNotEmpty) _row(context.t('prof.f.group'), d.groupNames.join('، ')),
+          _row(context.t('prof.f.family'), d.displayFamilyName),
+          if (d.stageNames.isNotEmpty) _row(context.t('prof.f.stage'), d.stageNames.join(context.t('common.listSeparator'))),
+          if (d.groupNames.isNotEmpty) _row(context.t('prof.f.group'), d.displayGroupNames.join(context.t('common.listSeparator'))),
           if (r.role != UserRole.secretary) _row(context.t('prof.f.secretary'), d.secretaryName),
-          if (d.assistantNames.isNotEmpty) _row(context.t('prof.f.assistants'), d.assistantNames.join('، ')),
-          if (d.servantNames.isNotEmpty) _row(context.t('prof.f.servant'), d.servantNames.join('، ')),
+          if (d.assistantNames.isNotEmpty) _row(context.t('prof.f.assistants'), d.assistantNames.join(context.t('common.listSeparator'))),
+          if (d.servantNames.isNotEmpty) _row(context.t('prof.f.servant'), d.servantNames.join(context.t('common.listSeparator'))),
           _row(context.t('prof.f.accountId'), r.accountId, ltr: true),
           if (r.email != null) _row(context.t('acct.email'), r.email!, ltr: true),
           if (r.phone != null) _row(context.t('prof.loginPhone'), r.phone!, ltr: true),
@@ -180,8 +180,8 @@ class _UserDetailsPageState extends State<UserDetailsPage> {
           _row(context.t('prof.f.birthDate'), _date(p.birthDate)),
           _row(context.t('prof.f.phone'), p.phone, ltr: true),
           if (d.canViewNationalId) _row(context.t('prof.f.nationalId'), p.nationalId, ltr: true),
-          _row(context.t('prof.f.confessionFather'), p.confessionFather),
-          _row(context.t('prof.f.confessionChurch'), p.confessionChurch),
+          _row(context.t('prof.f.confessionFather'), p.displayConfessionFather),
+          _row(context.t('prof.f.confessionChurch'), p.displayConfessionChurch),
           if (!student) _row(context.t('acct.serviceClass'), p.serviceClass),
           if (!student) _row(context.t('acct.serviceClassYear'), p.serviceClassYear),
           if (!student && p.whatsAppPhone.isNotEmpty) _row(context.t('acct.whatsApp'), p.whatsAppPhone, ltr: true),
@@ -204,7 +204,7 @@ class _UserDetailsPageState extends State<UserDetailsPage> {
             _row(context.t('prof.f.motherPhone'), p.motherPhone, ltr: true),
             Text(context.t('prof.contactsOnly'), style: AppText.caption),
           ]),
-        if (!d.isSelf) _card('prof.f.notes', [_row(context.t('prof.f.notes'), p.notes)]),
+        if (!d.isSelf) _card('prof.f.notes', [_row(context.t('prof.f.notes'), p.displayBio)]),
       ],
     );
   }

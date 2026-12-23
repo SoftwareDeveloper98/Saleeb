@@ -4,6 +4,7 @@ import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 import 'package:saleeb_app/core/constants/app_colors.dart';
 import 'package:saleeb_app/core/l10n/l10n.dart';
+import 'package:saleeb_app/core/performance/lifecycle_timer.dart';
 import 'package:saleeb_app/core/theme/app_text_theme.dart';
 import 'package:saleeb_app/core/widgets/app_image.dart';
 import 'package:saleeb_app/core/widgets/directional_icon.dart';
@@ -35,7 +36,7 @@ class CategoryBannerSection extends StatefulWidget {
 
 class _CategoryBannerSectionState extends State<CategoryBannerSection> {
   late final PageController _pc = PageController();
-  Timer? _timer;
+  LifecyclePeriodicTimer? _timer;
   Timer? _resume;
   bool _touching = false;
   int _index = 0;
@@ -69,19 +70,25 @@ class _CategoryBannerSectionState extends State<CategoryBannerSection> {
 
   @override
   void dispose() {
-    _timer?.cancel();
+    _timer?.dispose();
+    _timer = null;
     _resume?.cancel();
     _pc.dispose();
     super.dispose();
   }
 
   void _arm() {
-    _timer?.cancel();
+    _timer?.dispose();
+    _timer = null;
     if (!_b.autoPlay || _n < 2 || _reduced) return;
-    _timer = Timer.periodic(Duration(seconds: _b.intervalSeconds), (_) {
-      if (_touching || !mounted || !_pc.hasClients) return;
-      _go((_index + 1) % _n);
-    });
+    _timer = LifecyclePeriodicTimer(
+      interval: Duration(seconds: _b.intervalSeconds),
+      tickOnResume: false,
+      onTick: () {
+        if (_touching || !mounted || !_pc.hasClients) return;
+        _go((_index + 1) % _n);
+      },
+    );
   }
 
   void _go(int i) {

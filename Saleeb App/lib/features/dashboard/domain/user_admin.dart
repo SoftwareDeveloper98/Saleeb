@@ -1,3 +1,4 @@
+import 'package:saleeb_app/core/l10n/l10n.dart';
 import 'package:saleeb_app/core/result/result.dart';
 import 'package:saleeb_app/features/auth/domain/entities/app_user.dart';
 
@@ -118,6 +119,7 @@ class PendingStudentRegistration {
     this.nationalId, this.guardianName, this.guardianPhone, this.fatherPhone, this.motherPhone,
     this.confessionFather, this.confessionChurch, this.isDeacon = false, this.outsideArea = false,
     this.whatsAppPhone, this.registrationNotes,
+    this.familyNameEn = '', this.stageNameEn = '', this.groupNameEn = '',
   });
 
   final String id, fullName, phone, familyName, stageName, groupName;
@@ -125,13 +127,25 @@ class PendingStudentRegistration {
   final String? nationalId, guardianName, guardianPhone, fatherPhone, motherPhone;
   final String? confessionFather, confessionChurch, whatsAppPhone, registrationNotes;
   final bool isDeacon, outsideArea;
+
+  /// Additive English copies; empty falls back to the Arabic/base value.
+  final String familyNameEn, stageNameEn, groupNameEn;
+
+  String get displayFamilyName => localizedText(familyName, familyNameEn);
+  String get displayStageName => localizedText(stageName, stageNameEn);
+  String get displayGroupName => localizedText(groupName, groupNameEn);
 }
 
 class Option {
-  const Option(this.id, this.name);
+  const Option(this.id, this.name, {this.nameEn = ''});
 
   final String id;
   final String name;
+
+  /// Additive English copy; empty falls back to the Arabic/base value.
+  final String nameEn;
+
+  String get displayName => localizedText(name, nameEn);
 }
 
 /// Lists used by the form's dropdowns.

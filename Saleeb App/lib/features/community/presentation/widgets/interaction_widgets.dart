@@ -1,10 +1,9 @@
-import 'dart:async';
-
 import 'package:flutter/material.dart';
 import 'package:saleeb_app/app/injection_container.dart';
 import 'package:saleeb_app/core/constants/app_colors.dart';
 import 'package:saleeb_app/core/feedback/touch_feedback.dart';
 import 'package:saleeb_app/core/l10n/l10n.dart';
+import 'package:saleeb_app/core/performance/lifecycle_timer.dart';
 import 'package:saleeb_app/core/people/person_info.dart';
 import 'package:saleeb_app/core/permissions/authorization_service.dart';
 import 'package:saleeb_app/core/routing/nav.dart';
@@ -22,6 +21,53 @@ import 'package:saleeb_app/features/social/domain/social_domain.dart' show Socia
 /// added are remembered the first time its catalog is loaded.
 final Map<String, String> _emojiCache = {for (final r in defaultReactions) r.id: r.emoji};
 final Map<String, ReactionDef> _reactionCache = {for (final r in defaultReactions) r.id: r};
+
+/// One slow, lifecycle-aware refresh per family for every mounted interaction
+/// or publish gate. Many posts each mount several gates; polling per widget
+/// would multiply timers and requests even though the settings are family-wide.
+final _interactionWatch = _InteractionWatch();
+
+class _InteractionWatch {
+  final Map<String, _InteractionWatchEntry> _entries = {};
+
+  void add(String familyId, VoidCallback listener) {
+    _entries.putIfAbsent(familyId, _InteractionWatchEntry.new).listeners.add(listener);
+  }
+
+  void remove(String familyId, VoidCallback listener) {
+    final entry = _entries[familyId];
+    if (entry == null) return;
+    entry.listeners.remove(listener);
+    if (entry.listeners.isEmpty) {
+      entry.dispose();
+      _entries.remove(familyId);
+    }
+  }
+}
+
+class _InteractionWatchEntry {
+  _InteractionWatchEntry() {
+    _timer = LifecyclePeriodicTimer(
+      interval: const Duration(seconds: 60),
+      onTick: _notify,
+    );
+  }
+
+  final Set<VoidCallback> listeners = {};
+  LifecyclePeriodicTimer? _timer;
+
+  void _notify() {
+    for (final listener in List<VoidCallback>.of(listeners)) {
+      listener();
+    }
+  }
+
+  void dispose() {
+    _timer?.dispose();
+    _timer = null;
+    listeners.clear();
+  }
+}
 
 String emojiOfReaction(String id) => _emojiCache[id] ?? '👍';
 
@@ -378,10 +424,12 @@ class PublishGate extends StatefulWidget {
 }
 
 class _PublishGateState extends State<PublishGate> {
-  late Future<bool> _can;
   late AuthorizationService _authorization;
-  late Timer _refreshTimer;
+  bool? _canValue;
+  bool _busy = false;
+  bool _again = false;
   String? _userId;
+  String? _watchFamily;
 
   Future<bool> _check() {
     final me = context.me;
@@ -393,40 +441,69 @@ class _PublishGateState extends State<PublishGate> {
     );
   }
 
+  Future<void> _refresh() async {
+    if (!mounted) return;
+    if (_busy) {
+      _again = true;
+      return;
+    }
+    _busy = true;
+    try {
+      do {
+        _again = false;
+        final next = await _check();
+        if (!mounted) return;
+        if (_canValue != next) setState(() => _canValue = next);
+      } while (_again && mounted);
+    } finally {
+      _busy = false;
+    }
+  }
+
+  void _syncWatch() {
+    final me = context.me;
+    final family = me.isStudent ? (me.familyId ?? '') : null;
+    if (family == _watchFamily) return;
+    if (_watchFamily != null) _interactionWatch.remove(_watchFamily!, _onWatch);
+    _watchFamily = family;
+    if (family != null) _interactionWatch.add(family, _onWatch);
+  }
+
+  void _onPermissionUpdate() => _refresh();
+
+  void _onWatch() => _refresh();
+
   @override
   void initState() {
     super.initState();
     _authorization = sl<AuthorizationService>();
     _authorization.addListener(_onPermissionUpdate);
-    _can = _check();
-    _refreshTimer = Timer.periodic(const Duration(seconds: 10), (_) {
-      if (mounted) setState(() => _can = _check());
-    });
-  }
-
-  void _onPermissionUpdate() {
-    if (!mounted) return;
-    setState(() => _can = _check());
+    _syncWatch();
+    _refresh();
   }
 
   @override
   void didUpdateWidget(covariant PublishGate oldWidget) {
     super.didUpdateWidget(oldWidget);
-    if (oldWidget.kind != widget.kind || _userId != context.me.id) _can = _check();
+    final userChanged = _userId != context.me.id;
+    if (userChanged) _canValue = null;
+    if (oldWidget.kind != widget.kind || userChanged) {
+      _syncWatch();
+      _refresh();
+    }
   }
 
   @override
   void dispose() {
-    _refreshTimer.cancel();
+    final family = _watchFamily;
+    if (family != null) _interactionWatch.remove(family, _onWatch);
     _authorization.removeListener(_onPermissionUpdate);
     super.dispose();
   }
 
   @override
-  Widget build(BuildContext context) => FutureBuilder<bool>(
-    future: _can,
-    builder: (context, snap) => snap.data == true ? widget.child : const SizedBox.shrink(),
-  );
+  Widget build(BuildContext context) =>
+      _canValue == true ? widget.child : const SizedBox.shrink();
 }
 
 /// Student interaction switches control only the student actions the API gates.
@@ -444,9 +521,11 @@ class StudentInteractionGate extends StatefulWidget {
 }
 
 class _StudentInteractionGateState extends State<StudentInteractionGate> {
-  late Future<bool> _allowed;
-  late Timer _refreshTimer;
+  bool? _allowedValue;
+  bool _busy = false;
+  bool _again = false;
   String? _userId;
+  String? _watchFamily;
 
   Future<bool> _check() async {
     final viewer = context.me;
@@ -456,35 +535,64 @@ class _StudentInteractionGateState extends State<StudentInteractionGate> {
     return settings.valueOrNull?.allows(widget.kind, widget.action) == true;
   }
 
+  Future<void> _refresh() async {
+    if (!mounted) return;
+    if (_busy) {
+      _again = true;
+      return;
+    }
+    _busy = true;
+    try {
+      do {
+        _again = false;
+        final next = await _check();
+        if (!mounted) return;
+        if (_allowedValue != next) setState(() => _allowedValue = next);
+      } while (_again && mounted);
+    } finally {
+      _busy = false;
+    }
+  }
+
+  void _syncWatch() {
+    final viewer = context.me;
+    final family = viewer.isStudent ? (viewer.familyId ?? '') : null;
+    if (family == _watchFamily) return;
+    if (_watchFamily != null) _interactionWatch.remove(_watchFamily!, _onWatch);
+    _watchFamily = family;
+    if (family != null) _interactionWatch.add(family, _onWatch);
+  }
+
+  void _onWatch() => _refresh();
+
   @override
   void initState() {
     super.initState();
-    _allowed = _check();
-    _refreshTimer = Timer.periodic(const Duration(seconds: 10), (_) {
-      if (mounted && context.me.isStudent) setState(() => _allowed = _check());
-    });
+    _syncWatch();
+    _refresh();
   }
 
   @override
   void didUpdateWidget(covariant StudentInteractionGate oldWidget) {
     super.didUpdateWidget(oldWidget);
-    if (oldWidget.kind != widget.kind || oldWidget.action != widget.action || _userId != context.me.id) {
-      _allowed = _check();
+    final userChanged = _userId != context.me.id;
+    if (userChanged) _allowedValue = null;
+    if (oldWidget.kind != widget.kind || oldWidget.action != widget.action || userChanged) {
+      _syncWatch();
+      _refresh();
     }
   }
 
   @override
   void dispose() {
-    _refreshTimer.cancel();
+    final family = _watchFamily;
+    if (family != null) _interactionWatch.remove(family, _onWatch);
     super.dispose();
   }
 
   @override
   Widget build(BuildContext context) {
     if (!context.me.isStudent) return widget.child;
-    return FutureBuilder<bool>(
-      future: _allowed,
-      builder: (context, snapshot) => snapshot.data == true ? widget.child : const SizedBox.shrink(),
-    );
+    return _allowedValue == true ? widget.child : const SizedBox.shrink();
   }
 }

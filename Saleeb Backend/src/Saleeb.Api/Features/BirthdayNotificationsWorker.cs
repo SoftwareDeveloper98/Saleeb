@@ -1,5 +1,6 @@
 using Microsoft.Extensions.DependencyInjection;
 using Saleeb.Application.Features;
+using Saleeb.Application.Services;
 
 namespace Saleeb.Api.Features;
 
@@ -24,10 +25,20 @@ public sealed class BirthdayNotificationsWorker : BackgroundService
             try
             {
                 using var scope = _scopes.CreateScope();
-                var created = await scope.ServiceProvider
-                    .GetRequiredService<BirthdayNotificationDispatcher>()
-                    .DispatchTodayAsync(stoppingToken);
-                if (created > 0) _log.LogInformation("Birthday notification sweep created {Count} inbox notification(s)", created);
+                var lease = scope.ServiceProvider.GetRequiredService<WorkerLeaseStore>();
+                var owner = await lease.TryAcquireAsync("worker:birthday-notifications", TimeSpan.FromMinutes(5), stoppingToken);
+                if (owner is null) continue;
+                try
+                {
+                    var created = await scope.ServiceProvider
+                        .GetRequiredService<BirthdayNotificationDispatcher>()
+                        .DispatchTodayAsync(stoppingToken);
+                    if (created > 0) _log.LogInformation("Birthday notification sweep created {Count} inbox notification(s)", created);
+                }
+                finally
+                {
+                    await lease.ReleaseAsync("worker:birthday-notifications", owner, CancellationToken.None);
+                }
             }
             catch (OperationCanceledException) when (stoppingToken.IsCancellationRequested)
             {

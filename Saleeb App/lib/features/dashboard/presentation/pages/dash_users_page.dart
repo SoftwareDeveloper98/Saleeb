@@ -153,8 +153,8 @@ class _DashUsersPageState extends State<DashUsersPage> {
     final tab = hasStaff ? _tab : 0;
     final canCreateStudent = Rbac.has(me, Permission.manageStudents);
     final canCreateStaff = Rbac.has(me, Permission.manageUsers);
-    final gradeName = {for (final g in _lookups?.grades ?? const <Option>[]) g.id: g.name};
-    final className = {for (final g in _lookups?.classes ?? const <Option>[]) g.id: g.name};
+    final gradeName = {for (final g in _lookups?.grades ?? const <Option>[]) g.id: g.displayName};
+    final className = {for (final g in _lookups?.classes ?? const <Option>[]) g.id: g.displayName};
     final shownStudents = _grade == null ? students : [for (final s in students) if (s.gradeId == _grade) s];
 
     Widget actions(ManagedUser u) {
@@ -216,7 +216,7 @@ class _DashUsersPageState extends State<DashUsersPage> {
                       child: ExpansionTile(
                         leading: const Icon(Icons.hourglass_top_rounded, color: AppColors.warning),
                         title: Text(p.fullName),
-                        subtitle: Text('${p.phone} · ${p.familyName} · ${p.stageName} / ${p.groupName}'),
+                        subtitle: Text('${p.phone} · ${p.displayFamilyName} · ${p.displayStageName} / ${p.displayGroupName}'),
                         childrenPadding: const EdgeInsetsDirectional.fromSTEB(16, 0, 16, 12),
                         children: [
                           for (final line in <String>[
@@ -256,7 +256,7 @@ class _DashUsersPageState extends State<DashUsersPage> {
               DropdownButton<String?>(
                 value: _grade,
                 hint: Text(context.t('dash.allGrades')),
-                items: [DropdownMenuItem<String?>(value: null, child: Text(context.t('dash.allGrades'))), for (final g in _lookups?.grades ?? const <Option>[]) DropdownMenuItem(value: g.id, child: Text(g.name))],
+                items: [DropdownMenuItem<String?>(value: null, child: Text(context.t('dash.allGrades'))), for (final g in _lookups?.grades ?? const <Option>[]) DropdownMenuItem(value: g.id, child: Text(g.displayName))],
                 onChanged: (v) => setState(() => _grade = v),
               ),
             ],
@@ -398,7 +398,7 @@ class _UserDialogState extends State<_UserDialog> {
       initialValue: opts.any((o) => o.id == value) ? value : null,
       isExpanded: true,
       decoration: InputDecoration(labelText: label, isDense: true, border: OutlineInputBorder(borderRadius: BorderRadius.circular(10))),
-      items: [for (final o in opts) DropdownMenuItem<String?>(value: o.id, child: Text(o.name, overflow: TextOverflow.ellipsis))],
+      items: [for (final o in opts) DropdownMenuItem<String?>(value: o.id, child: Text(o.displayName, overflow: TextOverflow.ellipsis))],
       onChanged: set,
     ),
   );
@@ -470,7 +470,7 @@ class _UserDialogState extends State<_UserDialog> {
                 child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
                   Text(context.t('users.assignedClasses'), style: AppText.caption),
                   Wrap(spacing: 6, children: [
-                    for (final c in l.classes) FilterChip(label: Text(c.name), selected: _classIds.contains(c.id), onSelected: (v) => setState(() => v ? _classIds.add(c.id) : _classIds.remove(c.id))),
+                    for (final c in l.classes) FilterChip(label: Text(c.displayName), selected: _classIds.contains(c.id), onSelected: (v) => setState(() => v ? _classIds.add(c.id) : _classIds.remove(c.id))),
                   ]),
                 ]),
               ),

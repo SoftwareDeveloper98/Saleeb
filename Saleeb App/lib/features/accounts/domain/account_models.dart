@@ -1,3 +1,4 @@
+import 'package:saleeb_app/core/l10n/l10n.dart';
 import 'package:saleeb_app/features/accounts/domain/user_profile.dart';
 import 'package:saleeb_app/features/auth/domain/entities/app_user.dart';
 
@@ -108,6 +109,8 @@ class AccountRow {
     this.managerName = '',
     this.stageNames = const [],
     this.groupNames = const [],
+    this.familyNameEn = '',
+    this.groupNamesEn = const [],
     this.managerNames = const [],
   });
 
@@ -115,6 +118,25 @@ class AccountRow {
   final List<String> stageNames;
   final List<String> groupNames;
   final List<String> managerNames;
+
+  /// Additive English copies; empty falls back to the Arabic/base value.
+  final String familyNameEn;
+  final List<String> groupNamesEn;
+
+  String get displayFamilyName => localizedText(familyName, familyNameEn);
+
+  String displayGroupNameAt(int i) => localizedText(
+    groupNames[i],
+    i < groupNamesEn.length ? groupNamesEn[i] : '',
+  );
+
+  /// Localized stage › group list, as shown on cards and pickers.
+  String get displayPlacement {
+    if (groupNames.isEmpty) return placement;
+    return [
+      for (var i = 0; i < groupNames.length; i++) displayGroupNameAt(i),
+    ].join(tr('common.listSeparator'));
+  }
 
   final String? familyId;
   final List<String> stageIds;
@@ -202,12 +224,12 @@ class AccountFacets {
     final managers = <String, String>{};
     final roles = <UserRole>{};
     for (final r in rows) {
-      if (r.familyId != null) families[r.familyId!] = r.familyName;
+      if (r.familyId != null) families[r.familyId!] = r.displayFamilyName;
       for (var i = 0; i < r.stageIds.length && i < r.stageNames.length; i++) {
         stages[r.stageIds[i]] = r.stageNames[i];
       }
       for (var i = 0; i < r.groupIds.length && i < r.groupNames.length; i++) {
-        groups[r.groupIds[i]] = r.groupNames[i];
+        groups[r.groupIds[i]] = r.displayGroupNameAt(i);
       }
       for (var i = 0; i < r.managerIds.length && i < r.managerNames.length; i++) {
         managers[r.managerIds[i]] = r.managerNames[i];
@@ -249,6 +271,8 @@ class UserDetails {
     required this.copyIncludesSensitive,
     required this.editableFields,
     this.permissionSummary = const [],
+    this.familyNameEn = '',
+    this.groupNamesEn = const [],
   });
 
   final AccountRow row;
@@ -259,6 +283,17 @@ class UserDetails {
   final String familyName;
   final List<String> stageNames;
   final List<String> groupNames;
+
+  /// Additive English copies; empty falls back to the Arabic/base value.
+  final String familyNameEn;
+  final List<String> groupNamesEn;
+
+  String get displayFamilyName => localizedText(familyName, familyNameEn);
+
+  List<String> get displayGroupNames => [
+    for (var i = 0; i < groupNames.length; i++)
+      localizedText(groupNames[i], i < groupNamesEn.length ? groupNamesEn[i] : ''),
+  ];
   final String secretaryName;
   final List<String> assistantNames;
   final List<String> servantNames;
@@ -373,6 +408,9 @@ class ResetRequest {
     this.notes = const [],
     this.canProcess = false,
     this.expiresAt,
+    this.familyNameEn = '',
+    this.stageNameEn = '',
+    this.groupNameEn = '',
   });
 
   final String id;
@@ -386,6 +424,15 @@ class ResetRequest {
   final String familyName;
   final String stageName;
   final String groupName;
+
+  /// Additive English copies; empty falls back to the Arabic/base value.
+  final String familyNameEn;
+  final String stageNameEn;
+  final String groupNameEn;
+
+  String get displayFamilyName => localizedText(familyName, familyNameEn);
+  String get displayStageName => localizedText(stageName, stageNameEn);
+  String get displayGroupName => localizedText(groupName, groupNameEn);
 
   /// The direct (first-tier) responsible people.
   final List<String> managerNames;

@@ -1,6 +1,7 @@
 import 'package:dio/dio.dart';
 import 'package:flutter/foundation.dart';
 import 'package:saleeb_app/core/error/failures.dart';
+import 'package:saleeb_app/core/l10n/l10n.dart';
 import 'package:saleeb_app/core/network/api_error.dart';
 import 'package:saleeb_app/core/performance/paging.dart';
 import 'package:saleeb_app/core/result/result.dart';
@@ -43,6 +44,7 @@ class RemoteAccountsRepository implements AccountsRepository {
 
   static AccountRow rowFrom(Map<String, dynamic> j) {
     final groups = [for (final g in (j['groupNames'] as List? ?? const [])) '$g'];
+    final groupsEn = [for (final g in (j['groupNamesEn'] as List? ?? const [])) '$g'];
     return AccountRow(
       id: '${j['id']}',
       accountId: '${j['accountId'] ?? ''}',
@@ -53,10 +55,12 @@ class RemoteAccountsRepository implements AccountsRepository {
       phone: j['phone'] as String?,
       familyId: j['familyId'] as String?,
       familyName: '${j['familyName'] ?? ''}',
-      placement: groups.join('، '),
+      familyNameEn: '${j['familyNameEn'] ?? ''}',
+      placement: groups.join(tr('common.listSeparator')),
       mustChangePassword: j['mustChangePassword'] == true,
       canEdit: true,
       groupNames: groups,
+      groupNamesEn: groupsEn,
     );
   }
 
@@ -100,15 +104,16 @@ class RemoteAccountsRepository implements AccountsRepository {
 
   @override
   Future<Result<AccountFormOptions>> options(AppUser actor) => _run(() async {
-        final families = [for (final f in await _pages('families')) OrgOption('${f['id']}', '${f['name']}')];
+        final families = [for (final f in await _pages('families')) OrgOption('${f['id']}', localizedText('${f['name']}', '${f['nameEn'] ?? ''}'))];
         final stages = <OrgOption>[];
         final groups = <OrgOption>[];
         for (final f in families) {
           for (final s in ((await _dio.get<List<dynamic>>('families/${f.id}/stages')).data!)) {
-            stages.add(OrgOption('${(s as Map)['id']}', '${s['name']}', parentId: f.id));
+            final m = (s as Map).cast<String, dynamic>();
+            stages.add(OrgOption('${m['id']}', localizedText('${m['name']}', '${m['nameEn'] ?? ''}'), parentId: f.id));
           }
           for (final g in await _pages('families/${f.id}/groups')) {
-            groups.add(OrgOption('${g['id']}', '${g['name']}', parentId: '${g['stageId']}', extra: [f.id]));
+            groups.add(OrgOption('${g['id']}', localizedText('${g['name']}', '${g['nameEn'] ?? ''}'), parentId: '${g['stageId']}', extra: [f.id]));
           }
         }
         final servants = [
@@ -190,11 +195,16 @@ class RemoteAccountsRepository implements AccountsRepository {
             serviceClass: '${d['serviceClass'] ?? ''}',
             serviceClassYear: '${d['serviceClassYear'] ?? ''}',
             talents: [for (final t in (d['talents'] as List? ?? const [])) '$t'],
+            confessionFatherEn: '${d['confessionFatherEn'] ?? ''}',
+            confessionChurchEn: '${d['confessionChurchEn'] ?? ''}',
+            bioEn: '${d['bioEn'] ?? ''}',
           ),
           isSelf: row.id == actor.id,
           familyName: row.familyName,
+          familyNameEn: row.familyNameEn,
           stageNames: const [],
           groupNames: row.groupNames,
+          groupNamesEn: row.groupNamesEn,
           secretaryName: '',
           assistantNames: const [],
           servantNames: const [],
@@ -231,6 +241,9 @@ class RemoteAccountsRepository implements AccountsRepository {
         'nationalId': p.nationalId.isEmpty ? cur['nationalId'] : p.nationalId,
         'confessionFather': p.confessionFather,
         'confessionChurch': p.confessionChurch,
+        'confessionFatherEn': p.confessionFatherEn,
+        'confessionChurchEn': p.confessionChurchEn,
+        'bioEn': p.bioEn,
         'isDeacon': p.isDeacon,
         'outsideArea': !p.inServiceArea,
         'bio': p.notes,
@@ -306,8 +319,8 @@ class RemoteAccountsRepository implements AccountsRepository {
           ExportField.role: texts.role(det.row.role.id),
           ExportField.accountId: det.row.accountId,
           ExportField.status: texts.status(det.row.active),
-          ExportField.family: det.familyName,
-          ExportField.group: det.groupNames.join(', '),
+          ExportField.family: det.displayFamilyName,
+          ExportField.group: det.displayGroupNames.join(', '),
           ...UserExport.profileValues(p, student: isStudent, yesNo: texts.yesNo, area: texts.area),
           if (nid) ExportField.nationalId: p.nationalId,
         }, isStudent: isStudent));

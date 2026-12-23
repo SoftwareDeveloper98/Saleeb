@@ -1,10 +1,9 @@
-import 'dart:async';
-
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 import 'package:saleeb_app/app/injection_container.dart';
 import 'package:saleeb_app/core/constants/app_colors.dart';
 import 'package:saleeb_app/core/l10n/l10n.dart';
+import 'package:saleeb_app/core/performance/lifecycle_timer.dart';
 import 'package:saleeb_app/core/routing/nav.dart';
 import 'package:saleeb_app/core/theme/app_text_theme.dart';
 import 'package:saleeb_app/core/widgets/app_image.dart';
@@ -49,7 +48,7 @@ class _ShopOfferBannerState extends State<ShopOfferBanner> with SingleTickerProv
   late final AnimationController _glow = AnimationController(vsync: this, duration: const Duration(milliseconds: 2400));
   final _page = PageController(viewportFraction: 0.96);
   int _i = 0;
-  Timer? _refresh;
+  LifecyclePeriodicTimer? _refresh;
 
   @override
   void initState() {
@@ -60,7 +59,11 @@ class _ShopOfferBannerState extends State<ShopOfferBanner> with SingleTickerProv
   void _startRefreshing() {
     _load();
     // A cheap safety net: offers can also START while the page is open.
-    _refresh ??= Timer.periodic(const Duration(seconds: 30), (_) => _load());
+    _refresh ??= LifecyclePeriodicTimer(
+      interval: const Duration(seconds: 60),
+      skipWhileBusy: true,
+      onTick: _load,
+    );
   }
 
   @override
@@ -68,7 +71,7 @@ class _ShopOfferBannerState extends State<ShopOfferBanner> with SingleTickerProv
     super.didUpdateWidget(oldWidget);
     if (oldWidget.preview == widget.preview) return;
     if (widget.preview) {
-      _refresh?.cancel();
+      _refresh?.dispose();
       _refresh = null;
     } else {
       _startRefreshing();
@@ -87,7 +90,7 @@ class _ShopOfferBannerState extends State<ShopOfferBanner> with SingleTickerProv
 
   @override
   void dispose() {
-    _refresh?.cancel();
+    _refresh?.dispose();
     _glow.dispose();
     _page.dispose();
     super.dispose();

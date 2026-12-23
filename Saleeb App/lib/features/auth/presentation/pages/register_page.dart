@@ -20,6 +20,8 @@ import 'package:saleeb_app/core/widgets/stafro_chip.dart';
 import 'package:saleeb_app/features/auth/domain/entities/football_team_option.dart';
 import 'package:saleeb_app/features/auth/presentation/auth_failure_message.dart';
 import 'package:saleeb_app/features/auth/presentation/cubit/register_cubit.dart';
+import 'package:saleeb_app/features/legal/domain/entities/legal_document.dart';
+import 'package:saleeb_app/features/legal/presentation/legal_page.dart';
 
 class RegisterPage extends StatefulWidget {
   const RegisterPage({super.key});
@@ -39,16 +41,23 @@ class _RegisterPageState extends State<RegisterPage> {
   final _confessionFather = TextEditingController();
   final _confessionChurch = TextEditingController();
   final _registrationNotes = TextEditingController();
+  final _guardianName = TextEditingController();
+  final _guardianPhone = TextEditingController();
   final _password = TextEditingController();
   final _confirm = TextEditingController();
   String? _gradeId;
   String? _groupId;
   String? _egyptianTeamId;
   String? _internationalTeamId;
+  DateTime? _birthDate;
   bool _gradeError = false;
   bool _groupError = false;
   bool _egyptianTeamError = false;
   bool _internationalTeamError = false;
+  bool _birthDateError = false;
+  bool _legalAccepted = false;
+  bool _legalError = false;
+  bool _guardianConsent = false;
   bool _attemptedSubmit = false;
   bool? _isDeacon;
   bool? _outsideArea;
@@ -64,9 +73,42 @@ class _RegisterPageState extends State<RegisterPage> {
     _confessionFather.dispose();
     _confessionChurch.dispose();
     _registrationNotes.dispose();
+    _guardianName.dispose();
+    _guardianPhone.dispose();
     _password.dispose();
     _confirm.dispose();
     super.dispose();
+  }
+
+  bool get _isMinor {
+    final birth = _birthDate;
+    if (birth == null) return false;
+    final now = DateTime.now();
+    var age = now.year - birth.year;
+    if (now.month < birth.month || (now.month == birth.month && now.day < birth.day)) {
+      age--;
+    }
+    return age < 18;
+  }
+
+  String get _isoBirthDate {
+    final d = _birthDate!;
+    return '${d.year.toString().padLeft(4, '0')}-${d.month.toString().padLeft(2, '0')}-${d.day.toString().padLeft(2, '0')}';
+  }
+
+  Future<void> _pickBirthDate() async {
+    final now = DateTime.now();
+    final picked = await showDatePicker(
+      context: context,
+      initialDate: _birthDate ?? DateTime(now.year - 15, now.month, now.day),
+      firstDate: DateTime(1900),
+      lastDate: now,
+    );
+    if (!mounted || picked == null) return;
+    setState(() {
+      _birthDate = picked;
+      _birthDateError = false;
+    });
   }
 
   Future<void> _pickGrade(RegisterState state) async {
@@ -199,19 +241,47 @@ class _RegisterPageState extends State<RegisterPage> {
 
   void _submit() {
     final valid = _formKey.currentState?.validate() ?? false;
+    final isMinor = _isMinor;
     setState(() {
       _attemptedSubmit = true;
       _gradeError = _gradeId == null;
       _groupError = _groupId == null;
       _egyptianTeamError = _egyptianTeamId == null;
       _internationalTeamError = _internationalTeamId == null;
+      _birthDateError = _birthDate == null;
+      _legalError = !_legalAccepted;
     });
     if (_password.text != _confirm.text) {
       AppDialogs.warning(context, message: context.t('auth.err.mismatch'));
       return;
     }
+    if (_birthDate == null) {
+      AppDialogs.warning(context, message: context.t('auth.err.birthDate'));
+      return;
+    }
+    if (!_legalAccepted) {
+      AppDialogs.warning(context, message: context.t('auth.err.legalConsent'));
+      return;
+    }
+    final guardianName = _guardianName.text.trim();
+    final guardianPhone = _guardianPhone.text.trim();
+    if (isMinor) {
+      if (guardianName.length < 2) {
+        AppDialogs.warning(context, message: context.t('auth.err.guardianName'));
+        return;
+      }
+      if (!RegExp(r'^\+?[0-9]{8,15}$').hasMatch(guardianPhone)) {
+        AppDialogs.warning(context, message: context.t('auth.err.guardianPhone'));
+        return;
+      }
+      if (!_guardianConsent) {
+        AppDialogs.warning(context, message: context.t('auth.err.guardianConsent'));
+        return;
+      }
+    }
     if (!valid || _gradeId == null || _groupId == null || _egyptianTeamId == null || _internationalTeamId == null || _isDeacon == null || _outsideArea == null) return;
-    context.read<RegisterCubit>().submit(
+    final cubit = context.read<RegisterCubit>();
+    cubit.submit(
       fullName: _name.text,
       phone: _phone.text,
       password: _password.text,
@@ -228,6 +298,11 @@ class _RegisterPageState extends State<RegisterPage> {
       outsideArea: _outsideArea!,
       whatsAppPhone: _whatsAppPhone.text,
       registrationNotes: _registrationNotes.text,
+      acceptedLegalVersion: cubit.state.legalVersion,
+      birthDate: _isoBirthDate,
+      guardianName: isMinor ? guardianName : null,
+      guardianPhone: isMinor ? guardianPhone : null,
+      guardianConsent: isMinor ? true : null,
     );
   }
 
@@ -367,6 +442,14 @@ class _RegisterPageState extends State<RegisterPage> {
                             validator: (v) => Validators.isValidNationalId(v ?? '') ? null : context.t('auth.err.nationalIdInvalid'),
                           ),
                           const SizedBox(height: 12),
+                          SelectField(
+                            label: context.t('auth.birthDate'),
+                            icon: Icons.cake_outlined,
+                            value: _birthDate == null ? null : context.l10n.date(_birthDate!),
+                            errorText: _birthDateError ? context.t('auth.err.birthDate') : null,
+                            onTap: _pickBirthDate,
+                          ),
+                          const SizedBox(height: 12),
                           SaleebTextField(
                             label: context.t('auth.whatsAppPhone'),
                             icon: Icons.chat_outlined,
@@ -403,6 +486,42 @@ class _RegisterPageState extends State<RegisterPage> {
                             value: _outsideArea,
                             onChanged: (value) => setState(() => _outsideArea = value),
                           ),
+                          if (_isMinor) ...[
+                            const SizedBox(height: 12),
+                            Align(
+                              alignment: AlignmentDirectional.centerStart,
+                              child: Text(
+                                context.t('auth.minorNotice'),
+                                style: AppText.caption.copyWith(color: AppColors.wine),
+                              ),
+                            ),
+                            const SizedBox(height: 8),
+                            SaleebTextField(
+                              label: context.t('auth.guardianName'),
+                              icon: Icons.family_restroom_outlined,
+                              controller: _guardianName,
+                              textInputAction: TextInputAction.next,
+                              validator: (v) => (v ?? '').trim().length >= 2 ? null : context.t('auth.err.guardianName'),
+                            ),
+                            const SizedBox(height: 12),
+                            SaleebTextField(
+                              label: context.t('auth.guardianPhone'),
+                              icon: Icons.phone_outlined,
+                              controller: _guardianPhone,
+                              keyboardType: TextInputType.phone,
+                              textInputAction: TextInputAction.next,
+                              validator: (v) => RegExp(r'^\+?[0-9]{8,15}$').hasMatch((v ?? '').trim())
+                                  ? null
+                                  : context.t('auth.err.guardianPhone'),
+                            ),
+                            CheckboxListTile(
+                              contentPadding: EdgeInsets.zero,
+                              controlAffinity: ListTileControlAffinity.leading,
+                              value: _guardianConsent,
+                              onChanged: (v) => setState(() => _guardianConsent = v ?? false),
+                              title: Text(context.t('auth.guardianConsent'), style: AppText.body),
+                            ),
+                          ],
                           const SizedBox(height: 12),
                           SaleebTextField(
                             label: context.t('auth.registrationNotes'),
@@ -479,7 +598,43 @@ class _RegisterPageState extends State<RegisterPage> {
                             errorText: _internationalTeamError ? context.t('auth.err.footballTeam') : null,
                             onTap: () => _pickTeam(title: context.t('auth.internationalFootballTeam'), teams: state.internationalTeams.where((team) => team.kind == 'club').toList(), egyptian: false),
                           ),
-                          const SizedBox(height: 20),
+                          const SizedBox(height: 12),
+                          CheckboxListTile(
+                            contentPadding: EdgeInsets.zero,
+                            controlAffinity: ListTileControlAffinity.leading,
+                            value: _legalAccepted,
+                            onChanged: (v) => setState(() {
+                              _legalAccepted = v ?? false;
+                              _legalError = false;
+                            }),
+                            title: Text(context.t('auth.legalAgree'), style: AppText.body),
+                          ),
+                          Wrap(
+                            spacing: 4,
+                            children: [
+                              TextButton(
+                                onPressed: () => openLegalPage(context, LegalDocument.privacyKey),
+                                child: Text(context.t('settings.privacyPolicy')),
+                              ),
+                              TextButton(
+                                onPressed: () => openLegalPage(context, LegalDocument.termsKey),
+                                child: Text(context.t('settings.termsOfUse')),
+                              ),
+                              TextButton(
+                                onPressed: () => openLegalPage(context, LegalDocument.communityStandardsKey),
+                                child: Text(context.t('settings.communityStandards')),
+                              ),
+                            ],
+                          ),
+                          if (_legalError)
+                            Align(
+                              alignment: AlignmentDirectional.centerStart,
+                              child: Text(
+                                context.t('auth.err.legalConsent'),
+                                style: AppText.caption.copyWith(color: AppColors.danger),
+                              ),
+                            ),
+                          const SizedBox(height: 8),
                           PrimaryButton(
                             label: context.t('auth.register'),
                             loading: state.status.isSubmitting,

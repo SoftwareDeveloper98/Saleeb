@@ -1,4 +1,5 @@
 import 'package:equatable/equatable.dart';
+import 'package:saleeb_app/core/l10n/l10n.dart';
 
 class Guardian extends Equatable {
   const Guardian({
@@ -53,6 +54,12 @@ class StudentProfile extends Equatable {
     this.confessionFather,
     this.talents = const [],
     this.guardian,
+    this.bio = '',
+    this.bioEn = '',
+    this.gradeNameEn = '',
+    this.classNameEn = '',
+    this.familyNameEn = '',
+    this.confessionFatherEn = '',
   });
 
   final String id;
@@ -70,6 +77,20 @@ class StudentProfile extends Equatable {
   final String? confessionFather;
   final List<String> talents;
   final Guardian? guardian;
+
+  /// Additive English copies; empty falls back to the Arabic/base value.
+  final String bio;
+  final String bioEn;
+  final String gradeNameEn;
+  final String classNameEn;
+  final String familyNameEn;
+  final String confessionFatherEn;
+
+  String get displayBio => localizedText(bio, bioEn);
+  String get displayGradeName => localizedText(gradeName, gradeNameEn);
+  String get displayClassName => localizedText(className, classNameEn);
+  String get displayFamilyName => localizedText(familyName, familyNameEn);
+  String get displayConfessionFather => localizedText(confessionFather ?? '', confessionFatherEn);
 
   int get unlockedCount => achievements.where((a) => a.unlocked).length;
 
@@ -100,13 +121,19 @@ class ProfileUpdate extends Equatable {
     this.birthDate,
     this.confessionFather,
     this.talents = const [],
+    this.confessionFatherEn,
+    this.bio,
+    this.bioEn,
   });
 
   final String fullName;
   final DateTime? birthDate;
   final String? confessionFather;
   final List<String> talents;
+  final String? confessionFatherEn;
+  final String? bio;
+  final String? bioEn;
 
   @override
-  List<Object?> get props => [fullName, birthDate, confessionFather, talents];
+  List<Object?> get props => [fullName, birthDate, confessionFather, talents, confessionFatherEn, bio, bioEn];
 }

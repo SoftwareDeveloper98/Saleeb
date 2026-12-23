@@ -154,6 +154,13 @@ class _ModerationManagementPageState extends State<ModerationManagementPage> {
 
   IconData _icon(String t) => switch (t) { 'post' => Icons.article_outlined, 'comment' => Icons.chat_bubble_outline, 'profile' => Icons.person_outline, _ => Icons.perm_media_outlined };
 
+  String _reasonLabel(BuildContext context, String reason, String reasonEn) {
+    final key = 'report.$reason';
+    final translated = context.t(key);
+    final ar = translated == key ? reason : translated;
+    return localizedText(ar, reasonEn.trim());
+  }
+
   Color _color(ReportStatus s) => switch (s) { ReportStatus.pending => Colors.orange, ReportStatus.actioned => AppColors.success, ReportStatus.dismissed => Colors.grey };
 
   Widget _card(BuildContext context, ModerationReport r) => SaleebCard(
@@ -166,7 +173,12 @@ class _ModerationManagementPageState extends State<ModerationManagementPage> {
           children: [
             Icon(_icon(r.targetType), color: AppColors.wine),
             const SizedBox(width: 8),
-            Expanded(child: Text('${context.t('mod.type.${r.targetType}')} · ${context.t('report.${r.reason}')}', style: AppText.h3)),
+            Expanded(
+              child: Text(
+                '${context.t('mod.type.${r.targetType}')} · ${_reasonLabel(context, r.reason, r.reasonEn)}',
+                style: AppText.h3,
+              ),
+            ),
             StatusChip(context.t('mod.status.${r.status.name}'), _color(r.status)),
           ],
         ),

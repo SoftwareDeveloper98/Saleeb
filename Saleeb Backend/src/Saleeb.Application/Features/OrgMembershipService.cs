@@ -29,7 +29,7 @@ public sealed class OrgMembershipService : ServiceBase, IOrgMembershipService
         var ids = await _a.GroupIdsInScopeAsync(familyId, ct);
         if (!await ids.AnyAsync(i => i == groupId, ct)) throw ApiException.NotFound("Group");
         var now = DateTime.UtcNow;
-        var q = from a in _db.GroupAssignments join u in _db.Users on a.UserId equals u.Id where a.GroupId == groupId && (a.To == null || a.To > now) select new { a, u };
+        var q = from a in _db.GroupAssignments join u in _db.Users on a.UserId equals u.Id where a.GroupId == groupId && (a.To == null || a.To > now) && u.Status == "active" select new { a, u };
         if (!string.IsNullOrWhiteSpace(role)) q = q.Where(x => x.a.AssignmentRole == role);
         if (!string.IsNullOrWhiteSpace(p.Q)) q = q.Where(x => EF.Functions.Like(x.u.FullName, Text.Like(p.Q!), "\\"));
         q = p.Desc ? q.OrderByDescending(x => x.u.FullName) : q.OrderBy(x => x.u.FullName);
@@ -162,7 +162,7 @@ public sealed class OrgMembershipService : ServiceBase, IOrgMembershipService
         if (s.IsStudent) throw ApiException.Forbidden();
         var gids = await _a.GroupIdsInScopeAsync(familyId, ct);
         var now = DateTime.UtcNow;
-        var groups = await _db.Groups.Where(g => gids.Contains(g.Id)).OrderBy(g => g.Order).Select(g => new { g.Id, g.StageId, g.Name, g.NameEn, Students = _db.GroupAssignments.Count(a => a.GroupId == g.Id && a.AssignmentRole == "student" && (a.To == null || a.To > now)), Servants = _db.GroupAssignments.Count(a => a.GroupId == g.Id && a.AssignmentRole == "servant" && (a.To == null || a.To > now)) }).ToListAsync(ct);
+        var groups = await _db.Groups.Where(g => gids.Contains(g.Id)).OrderBy(g => g.Order).Select(g => new { g.Id, g.StageId, g.Name, g.NameEn, Students = _db.GroupAssignments.Count(a => a.GroupId == g.Id && a.AssignmentRole == "student" && (a.To == null || a.To > now) && _db.Users.Any(u => u.Id == a.UserId && u.Status == "active")), Servants = _db.GroupAssignments.Count(a => a.GroupId == g.Id && a.AssignmentRole == "servant" && (a.To == null || a.To > now) && _db.Users.Any(u => u.Id == a.UserId && u.Status == "active")) }).ToListAsync(ct);
         var stages = await _db.Stages.Where(x => x.FamilyId == familyId).OrderBy(x => x.Order).ToListAsync(ct);
         return stages.Select(st => new OrgTreeStage(st.Id, st.Name, groups.Where(g => g.StageId == st.Id).Select(g => new OrgTreeGroup(g.Id, g.Name, g.Students, g.Servants, g.NameEn)).ToList(), st.NameEn)).Where(st => s.Role is Roles.Admin or Roles.Secretary || st.Groups.Count > 0).ToList();
     }

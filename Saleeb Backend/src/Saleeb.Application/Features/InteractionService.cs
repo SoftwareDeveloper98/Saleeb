@@ -64,8 +64,8 @@ public sealed class InteractionService : ServiceBase, IInteractionService
     internal const string SettingsKey = "interaction.settings";
     internal const string DefaultKey = "interaction.publishDefault";
     private static readonly string[] Kinds = { "community", "reel" };
-    private readonly IAppDbContext _db; private readonly IAccessService _a; private readonly IClock _clock; private readonly INotifier _notify;
-    public InteractionService(IAppDbContext db, IAccessService a, IClock c, INotifier notify) { _db = db; _a = a; _clock = c; _notify = notify; }
+    private readonly IAppDbContext _db; private readonly IAccessService _a; private readonly IClock _clock; private readonly INotifier _notify; private readonly ContentStore _store;
+    public InteractionService(IAppDbContext db, IAccessService a, IClock c, INotifier notify, ContentStore store) { _db = db; _a = a; _clock = c; _notify = notify; _store = store; }
 
     private static bool B(JsonNode? n, bool d) => n is JsonValue v && v.TryGetValue<bool>(out var b) ? b : d;
     private static string S(JsonNode? n, string d = "") => n is JsonValue v && v.TryGetValue<string>(out var s) ? s : d;
@@ -84,9 +84,9 @@ public sealed class InteractionService : ServiceBase, IInteractionService
 
     private async Task<JsonObject> Load(Guid fam, CancellationToken ct)
     {
-        var row = await _db.ContentSettings.FirstOrDefaultAsync(c => c.FamilyId == fam && c.Key == SettingsKey, ct);
+        var saved = await _store.SettingAsync(fam, SettingsKey, ct);
         var def = DefaultSettings(fam);
-        if (row != null && JsonNode.Parse(row.Json) is JsonObject saved) foreach (var kv in saved.ToList()) def[kv.Key] = kv.Value?.DeepClone();
+        foreach (var kv in saved.ToList()) def[kv.Key] = kv.Value?.DeepClone();
         def["familyId"] = fam.ToString(); return def;
     }
 
@@ -110,9 +110,8 @@ public sealed class InteractionService : ServiceBase, IInteractionService
         if (!oldRoles.SequenceEqual(roles.OrderBy(x => x)) && (await _a.ScopeAsync(ct)).Role != Roles.Admin) throw ApiException.Forbidden("Only the admin decides which roles may grant publishing.");
         var next = new JsonObject { ["familyId"] = familyId.ToString(), ["grantRoles"] = new JsonArray(roles.Select(r => (JsonNode?)JsonValue.Create(r)).ToArray()), ["reactions"] = JsonNode.Parse(reactions.ToJsonString()) };
         foreach (var k in new[] { "communityReact", "communityShare", "communitySave", "communityComment", "reelsReact", "reelsShare", "reelsSave", "reelsComment" }) next[k] = B(body[k], B(cur[k], true));
-        var row = await _db.ContentSettings.FirstOrDefaultAsync(c => c.FamilyId == familyId && c.Key == SettingsKey, ct);
-        if (row == null) { row = new ContentSetting { FamilyId = familyId, Key = SettingsKey, CreatedBy = _a.UserId }; _db.ContentSettings.Add(row); }
-        row.Json = next.ToJsonString(); row.UpdatedBy = _a.UserId; Audit(familyId, "interaction", familyId.ToString(), "settings.save", ""); await _db.SaveChangesAsync(ct);
+        Audit(familyId, "interaction", familyId.ToString(), "settings.save", "");
+        await _store.SetSettingAsync(familyId, SettingsKey, next, ct);
         return await Load(familyId, ct);
     }
 
@@ -176,8 +175,7 @@ public sealed class InteractionService : ServiceBase, IInteractionService
     public async Task<JsonObject> FamilyDefault(Guid familyId, CancellationToken ct)
     {
         await _a.EnsureFamilyAsync(familyId, ct);
-        var row = await _db.ContentSettings.FirstOrDefaultAsync(c => c.FamilyId == familyId && c.Key == DefaultKey, ct);
-        var o = row != null && JsonNode.Parse(row.Json) is JsonObject j ? j : new JsonObject();
+        var o = await _store.SettingAsync(familyId, DefaultKey, ct);
         return new JsonObject { ["community"] = B(o["community"], false), ["reels"] = B(o["reels"], false), ["profile"] = B(o["profile"], false) };
     }
 
@@ -191,9 +189,7 @@ public sealed class InteractionService : ServiceBase, IInteractionService
         var cur = await FamilyDefault(familyId, ct);
         void Change(string key, bool? v) { if (v == null) return; var before = B(cur[key], false); if (before != v) Audit(familyId, "publishing", "*", "publish." + key, $"{before}|{v}|family"); cur[key] = v; }
         Change("community", w.Community); Change("reels", w.Reels); Change("profile", w.ProfileContent);
-        var row = await _db.ContentSettings.FirstOrDefaultAsync(c => c.FamilyId == familyId && c.Key == DefaultKey, ct);
-        if (row == null) { row = new ContentSetting { FamilyId = familyId, Key = DefaultKey, CreatedBy = _a.UserId }; _db.ContentSettings.Add(row); }
-        row.Json = cur.ToJsonString(); row.UpdatedBy = _a.UserId; await _db.SaveChangesAsync(ct); return NoContent();
+        await _store.SetSettingAsync(familyId, DefaultKey, cur, ct); return NoContent();
     }
 
     public async Task<List<PublishAuditDto>> PublishAudit(Guid familyId, CancellationToken ct)

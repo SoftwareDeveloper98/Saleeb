@@ -77,7 +77,7 @@ class _ConversationsPageState extends State<ConversationsPage> {
               builder: (context, all, busy) {
                 final list = _query.isEmpty
                     ? all
-                    : all.where((c) => c.title.contains(_query) || (c.lastMessage ?? '').contains(_query)).toList();
+                    : all.where((c) => c.title.contains(_query) || c.titleEn.contains(_query) || (c.lastMessage ?? '').contains(_query)).toList();
                 if (list.isEmpty) {
                   return Center(child: Text(context.t('state.empty'), style: AppText.bodyMuted));
                 }
@@ -111,7 +111,7 @@ class _ConversationsPageState extends State<ConversationsPage> {
                                 child: Column(
                                   crossAxisAlignment: CrossAxisAlignment.start,
                                   children: [
-                                    Text(c.title, style: AppText.h3, overflow: TextOverflow.ellipsis),
+                                    Text(c.displayTitle, style: AppText.h3, overflow: TextOverflow.ellipsis),
                                     Text(
                                       c.lastMessage ?? context.t('chat.noMessages'),
                                       style: AppText.bodyMuted,
@@ -317,7 +317,7 @@ class _ChatRoomPageState extends State<ChatRoomPage> {
   @override
   Widget build(BuildContext context) {
     final activeRoom = context.select<ChatRoomCubit, ChatRoom?>((c) => c.state.data);
-    final title = activeRoom?.conversation.title ?? '';
+    final title = activeRoom?.conversation.displayTitle ?? '';
     return SaleebPage(
       title: title.isEmpty ? context.t('chat.title') : title,
       onBack: context.backOrHome,
@@ -362,7 +362,7 @@ class _ChatRoomPageState extends State<ChatRoomPage> {
           Expanded(
             child: AsyncView<ChatRoomCubit, ChatRoom>(
               builder: (context, room, busy) {
-                final msgs = _filter.isEmpty ? room.messages : room.messages.where((m) => m.text.contains(_filter)).toList();
+                final msgs = _filter.isEmpty ? room.messages : room.messages.where((m) => m.text.contains(_filter) || m.textEn.contains(_filter)).toList();
                 if (msgs.isEmpty) {
                   return Center(child: Text(context.t('chat.noMessages'), style: AppText.bodyMuted));
                 }
@@ -534,7 +534,7 @@ class _Bubble extends StatelessWidget {
                     child: MediaTile(media: message.media!, height: 140, width: 200, radius: 12),
                   ),
                 if (message.text.isNotEmpty)
-                  Text(message.text, style: AppText.body.copyWith(color: mine ? AppColors.white : AppColors.textDark)),
+                  Text(message.displayText, style: AppText.body.copyWith(color: mine ? AppColors.white : AppColors.textDark)),
                 const SizedBox(height: 2),
                 Row(
                   mainAxisSize: MainAxisSize.min,

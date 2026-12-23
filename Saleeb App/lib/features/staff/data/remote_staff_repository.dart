@@ -43,6 +43,8 @@ class RemoteStaffRepository implements StaffRepository {
     name: '${m['name'] ?? ''}',
     gradeName: '${m['gradeName'] ?? ''}',
     className: '${m['className'] ?? ''}',
+    gradeNameEn: '${m['gradeNameEn'] ?? m['stageNameEn'] ?? ''}',
+    classNameEn: '${m['classNameEn'] ?? m['groupNameEn'] ?? ''}',
     balance: (m['balance'] as num?)?.toInt() ?? 0,
     avatar: m['avatar'] as String?,
   );
@@ -57,6 +59,7 @@ class RemoteStaffRepository implements StaffRepository {
     return StudentDetail(
       row: _row((d['row'] as Map).cast<String, dynamic>()),
       familyName: '${d['familyName'] ?? ''}',
+      familyNameEn: '${d['familyNameEn'] ?? ''}',
       guardianName: '',
       guardianPhone: '',
       birthDate: birth == null ? '' : '${birth.year}-${birth.month.toString().padLeft(2, '0')}-${birth.day.toString().padLeft(2, '0')}',
@@ -78,7 +81,14 @@ class RemoteStaffRepository implements StaffRepository {
     for (final f in await _pages('families')) {
       final d = (await _dio.get<Map<String, dynamic>>('families/${f['id']}')).data!;
       final students = ((d['stats'] as Map?)?['students'] as num?)?.toInt() ?? 0;
-      out.add(GroupRow(id: '${f['id']}', title: '${f['name']}', subtitle: '${f['tagline'] ?? ''}', count: students));
+      out.add(GroupRow(
+        id: '${f['id']}',
+        title: '${f['name']}',
+        titleEn: '${f['nameEn'] ?? ''}',
+        subtitle: '${f['tagline'] ?? ''}',
+        subtitleEn: '${f['taglineEn'] ?? ''}',
+        count: students,
+      ));
     }
     return out;
   });
@@ -88,15 +98,36 @@ class RemoteStaffRepository implements StaffRepository {
     final f = (await _dio.get<Map<String, dynamic>>('families/$id')).data!;
     final students = [for (final m in await _pages('students', query: {'familyId': id})) _row(m)];
     final servants = [for (final m in await _pages('accounts', query: {'familyId': id, 'role': 'servant'})) '${m['fullName']}'];
-    return GroupDetail(group: GroupRow(id: id, title: '${f['name']}', subtitle: '${f['tagline'] ?? ''}', count: students.length), students: students, servants: servants);
+    return GroupDetail(
+      group: GroupRow(
+        id: id,
+        title: '${f['name']}',
+        titleEn: '${f['nameEn'] ?? ''}',
+        subtitle: '${f['tagline'] ?? ''}',
+        subtitleEn: '${f['taglineEn'] ?? ''}',
+        count: students.length,
+      ),
+      students: students,
+      servants: servants,
+    );
   });
 
   @override
   Future<Result<List<GroupRow>>> classes(String actorId) => _run(() async {
-    final stages = {for (final s in ((await _dio.get<List<dynamic>>('families/$_fam/stages')).data!)) '${(s as Map)['id']}': '${s['name']}'};
+    final stages = {for (final s in ((await _dio.get<List<dynamic>>('families/$_fam/stages')).data!)) '${(s as Map)['id']}': ('${s['name']}', '${s['nameEn'] ?? ''}')};
     return [
       for (final g in await _pages('families/$_fam/groups'))
-        GroupRow(id: '${g['id']}', title: '${g['name']}', subtitle: stages['${g['stageId']}'] ?? '', count: (g['studentCount'] as num?)?.toInt() ?? 0),
+        () {
+          final st = stages['${g['stageId']}'];
+          return GroupRow(
+            id: '${g['id']}',
+            title: '${g['name']}',
+            titleEn: '${g['nameEn'] ?? ''}',
+            subtitle: st?.$1 ?? '',
+            subtitleEn: st?.$2 ?? '',
+            count: (g['studentCount'] as num?)?.toInt() ?? 0,
+          );
+        }(),
     ];
   });
 
@@ -106,7 +137,11 @@ class RemoteStaffRepository implements StaffRepository {
     final g = groups.firstWhere((x) => '${x['id']}' == id, orElse: () => throw _NoFamily());
     final students = [for (final m in await _pages('students', query: {'groupId': id})) _row(m)];
     final servants = [for (final m in await _pages('families/$_fam/groups/$id/members', query: {'role': 'servant'})) '${m['name']}'];
-    return GroupDetail(group: GroupRow(id: id, title: '${g['name']}', subtitle: '', count: students.length), students: students, servants: servants);
+    return GroupDetail(
+      group: GroupRow(id: id, title: '${g['name']}', titleEn: '${g['nameEn'] ?? ''}', subtitle: '', count: students.length),
+      students: students,
+      servants: servants,
+    );
   });
 }
 

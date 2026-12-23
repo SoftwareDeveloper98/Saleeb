@@ -487,8 +487,8 @@ class _AccountsPageState extends State<AccountsPage> {
               const SizedBox(height: 4),
               Text('${context.t(r.role.labelKey)} · ${r.accountId}', style: AppText.bodyMuted),
               if (r.email != null || r.phone != null) Text([if (r.email != null) r.email!, if (r.phone != null) r.phone!].join(' · '), style: AppText.caption),
-              if (widget.familyId == null && r.familyName.isNotEmpty) Padding(padding: const EdgeInsets.only(top: 2), child: Row(children: [Icon(Icons.family_restroom, size: 14, color: AppColors.wine), const SizedBox(width: 4), Text(r.familyName, style: AppText.caption.copyWith(fontWeight: FontWeight.w700))])),
-              if (r.placement.isNotEmpty) Text(r.placement, style: AppText.caption),
+              if (widget.familyId == null && r.displayFamilyName.isNotEmpty) Padding(padding: const EdgeInsets.only(top: 2), child: Row(children: [Icon(Icons.family_restroom, size: 14, color: AppColors.wine), const SizedBox(width: 4), Text(r.displayFamilyName, style: AppText.caption.copyWith(fontWeight: FontWeight.w700))])),
+              if (r.displayPlacement.isNotEmpty) Text(r.displayPlacement, style: AppText.caption),
               if (r.mustChangePassword) Padding(padding: const EdgeInsets.only(top: 4), child: StatusChip(context.t('acct.mustChange'), AppColors.wine)),
               if (!_selecting)
                 Row(mainAxisAlignment: MainAxisAlignment.end, children: [

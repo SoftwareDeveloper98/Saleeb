@@ -83,7 +83,7 @@ class _PermissionEditorPageState extends State<PermissionEditorPage> {
     final defs = {for (final k in _pending.keys) k: PermissionCatalog.byKey(k)!};
     final sens = [for (final d in defs.values) if (d.sensitive) d];
     if (sens.isNotEmpty) {
-      final ok = await AppDialogs.confirm(context, title: context.t('acc.sensitive.title'), message: context.t('acc.sensitive.body', {'list': sens.map(_name).join('، ')}), destructive: true);
+      final ok = await AppDialogs.confirm(context, title: context.t('acc.sensitive.title'), message: context.t('acc.sensitive.body', {'list': sens.map(_name).join(context.t('common.listSeparator'))}), destructive: true);
       if (!ok) return;
     }
     setState(() => _busy = true);
@@ -146,7 +146,7 @@ class _PermissionEditorPageState extends State<PermissionEditorPage> {
     final sens = [for (final k in pick.permissions.keys) if (PermissionCatalog.byKey(k)?.sensitive ?? false) _name(PermissionCatalog.byKey(k)!)];
     var confirmed = false;
     if (sens.isNotEmpty) {
-      confirmed = await AppDialogs.confirm(context, title: context.t('acc.sensitive.title'), message: context.t('acc.sensitive.body', {'list': sens.join('، ')}), destructive: true);
+      confirmed = await AppDialogs.confirm(context, title: context.t('acc.sensitive.title'), message: context.t('acc.sensitive.body', {'list': sens.join(context.t('common.listSeparator'))}), destructive: true);
     }
     final r = await _mgr.applyTemplate(me, t.id, pick.id, confirmed: confirmed, reason: _reason.text);
     if (!mounted) return;
@@ -382,7 +382,7 @@ class _PermissionEditorPageState extends State<PermissionEditorPage> {
           padding: const EdgeInsets.fromLTRB(12, 8, 12, 4),
           child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
             Text('${context.t(t.role.labelKey)} · ${accFamilyName(t.familyId ?? '')} · ${context.t('acc.direct', {'n': direct})}', style: AppText.bodyMuted),
-            if (groups.isNotEmpty) Text(groups.map(_groupName).join('، '), style: AppText.caption),
+            if (groups.isNotEmpty) Text(groups.map(_groupName).join(context.t('common.listSeparator')), style: AppText.caption),
             const SizedBox(height: 8),
             TextField(decoration: InputDecoration(prefixIcon: const Icon(Icons.search), hintText: context.t('acc.searchPerm'), isDense: true, border: const OutlineInputBorder()), onChanged: (v) => setState(() => _search = v)),
           ]),

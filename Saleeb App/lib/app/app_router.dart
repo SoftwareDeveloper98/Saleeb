@@ -98,6 +98,7 @@ import 'package:saleeb_app/features/auth/presentation/cubit/login_cubit.dart';
 import 'package:saleeb_app/features/auth/presentation/cubit/register_cubit.dart';
 import 'package:saleeb_app/features/auth/presentation/pages/login_page.dart';
 import 'package:saleeb_app/features/auth/presentation/pages/register_page.dart';
+import 'package:saleeb_app/features/legal/domain/repositories/legal_repository.dart';
 import 'package:saleeb_app/features/home/domain/usecases/get_student_home.dart';
 import 'package:saleeb_app/features/home/presentation/cubit/servant_home_cubit.dart';
 import 'package:saleeb_app/features/home/presentation/cubit/student_home_cubit.dart';
@@ -204,6 +205,7 @@ abstract final class AppRouter {
               getGrades: sl<GetGrades>(),
               getFootballTeams: sl<GetFootballTeams>(),
               getGroups: sl<GetRegistrationGroups>(),
+              legalRepository: sl<LegalRepository>(),
             )..loadRegistrationOptions(),
             child: const RegisterPage(),
           ),

@@ -1,7 +1,9 @@
 
-import 'package:google_fonts/google_fonts.dart';
 import 'package:flutter/material.dart';
 import 'package:saleeb_app/core/constants/app_colors.dart';
+
+/// Bundled Cairo font family (variable weight, SIL Open Font License 1.1).
+const String kAppFontFamily = 'Cairo';
 
 /// Cairo keeps Arabic expressive and legible; heavier display styles bring a
 /// more confident, youthful hierarchy without sacrificing reading comfort.
@@ -23,7 +25,8 @@ abstract final class AppText {
     FontWeight weight,
     Color color,
   ) =>
-      GoogleFonts.cairo(
+      TextStyle(
+        fontFamily: kAppFontFamily,
         fontSize: size * fontScale,
         fontWeight: weight,
         color: color,
@@ -63,68 +66,37 @@ abstract final class AppText {
 }
 
 abstract final class AppTextTheme {
+  static TextStyle _style(
+    double size,
+    FontWeight weight, {
+    double? height,
+    Color? color,
+  }) =>
+      TextStyle(
+        fontFamily: kAppFontFamily,
+        fontSize: size,
+        fontWeight: weight,
+        height: height,
+        color: color ?? AppColors.textDark,
+      );
+
   static TextTheme get light {
-    final base = GoogleFonts.cairoTextTheme().apply(
+    final base = Typography.material2021().black.apply(
+      fontFamily: kAppFontFamily,
       bodyColor: AppColors.textDark,
       displayColor: AppColors.textDark,
     );
     return base.copyWith(
-      displayLarge: GoogleFonts.cairo(
-        fontSize: 38,
-        fontWeight: FontWeight.w900,
-        height: 1.12,
-        color: AppColors.textDark,
-      ),
-      displayMedium: GoogleFonts.cairo(
-        fontSize: 32,
-        fontWeight: FontWeight.w900,
-        height: 1.15,
-        color: AppColors.textDark,
-      ),
-      headlineLarge: GoogleFonts.cairo(
-        fontSize: 27,
-        fontWeight: FontWeight.w900,
-        height: 1.2,
-        color: AppColors.textDark,
-      ),
-      headlineMedium: GoogleFonts.cairo(
-        fontSize: 22,
-        fontWeight: FontWeight.w800,
-        height: 1.25,
-        color: AppColors.textDark,
-      ),
-      titleLarge: GoogleFonts.cairo(
-        fontSize: 19,
-        fontWeight: FontWeight.w800,
-        color: AppColors.textDark,
-      ),
-      titleMedium: GoogleFonts.cairo(
-        fontSize: 16,
-        fontWeight: FontWeight.w700,
-        color: AppColors.textDark,
-      ),
-      bodyLarge: GoogleFonts.cairo(
-        fontSize: 15,
-        fontWeight: FontWeight.w500,
-        height: 1.5,
-        color: AppColors.textDark,
-      ),
-      bodyMedium: GoogleFonts.cairo(
-        fontSize: 14,
-        fontWeight: FontWeight.w500,
-        height: 1.45,
-        color: AppColors.textDark,
-      ),
-      bodySmall: GoogleFonts.cairo(
-        fontSize: 12,
-        fontWeight: FontWeight.w600,
-        color: AppColors.textMuted,
-      ),
-      labelLarge: GoogleFonts.cairo(
-        fontSize: 14,
-        fontWeight: FontWeight.w800,
-        color: AppColors.textDark,
-      ),
+      displayLarge: _style(38, FontWeight.w900, height: 1.12),
+      displayMedium: _style(32, FontWeight.w900, height: 1.15),
+      headlineLarge: _style(27, FontWeight.w900, height: 1.2),
+      headlineMedium: _style(22, FontWeight.w800, height: 1.25),
+      titleLarge: _style(19, FontWeight.w800),
+      titleMedium: _style(16, FontWeight.w700),
+      bodyLarge: _style(15, FontWeight.w500, height: 1.5),
+      bodyMedium: _style(14, FontWeight.w500, height: 1.45),
+      bodySmall: _style(12, FontWeight.w600, color: AppColors.textMuted),
+      labelLarge: _style(14, FontWeight.w800),
     );
   }
 }

@@ -4,6 +4,7 @@ import 'package:dio/dio.dart';
 import 'package:firebase_core/firebase_core.dart';
 import 'package:firebase_messaging/firebase_messaging.dart';
 import 'package:flutter/foundation.dart';
+import 'package:saleeb_app/core/l10n/l10n.dart';
 import 'package:saleeb_app/core/logging/logger_service.dart';
 import 'package:saleeb_app/core/push/push_service.dart';
 import 'package:saleeb_app/core/push/push_token_api.dart';
@@ -192,9 +193,24 @@ class FirebasePushService implements PushService {
 
   void _handleForegroundMessage(RemoteMessage message) {
     final notification = message.notification;
-    final title = notification?.title ?? message.data['title']?.toString() ?? '';
-    final body = notification?.body ?? message.data['body']?.toString() ?? '';
-    final link = message.data['link']?.toString();
+    final arabic = AppLocales.isArabic;
+    final data = message.data;
+    String pick(String ar, String en) {
+      final arValue = ar.trim();
+      final enValue = en.trim();
+      if (arabic) return arValue.isNotEmpty ? arValue : enValue;
+      return enValue.isNotEmpty ? enValue : arValue;
+    }
+
+    final title = pick(
+      notification?.title ?? data['title']?.toString() ?? '',
+      data['titleEn']?.toString() ?? '',
+    );
+    final body = pick(
+      notification?.body ?? data['body']?.toString() ?? '',
+      data['bodyEn']?.toString() ?? '',
+    );
+    final link = data['link']?.toString();
     if (title.isNotEmpty || body.isNotEmpty) onForegroundMessage?.call(title, body, link);
   }
 

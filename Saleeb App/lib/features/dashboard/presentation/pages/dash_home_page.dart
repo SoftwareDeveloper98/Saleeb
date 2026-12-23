@@ -232,7 +232,7 @@ class _DashHomePageState extends State<DashHomePage> {
         leading: canMove ? ReorderableDragStartListener(index: i, child: const Icon(Icons.drag_indicator_rounded)) : Icon(_typeIcons[s.type]),
         title: Text(_name(s), maxLines: 1, overflow: TextOverflow.ellipsis),
         subtitle: Text([context.t('home.type.${s.type.name}'), if (_hasItems(s.type)) context.t('home.itemsCount', {'n': '${s.items.length}'}),
-          if (s.type == HomeSectionType.offers) context.t('home.offersSummary', {'n': '${s.num_(HomeSettings.maxItems, 6)}'}), if (s.audience.isNotEmpty) s.audience.map((a) => context.t('role.$a')).join('، '), if (s.startsAt != null || s.endsAt != null) context.t('home.scheduled')].join(' · '), maxLines: 2, overflow: TextOverflow.ellipsis),
+          if (s.type == HomeSectionType.offers) context.t('home.offersSummary', {'n': '${s.num_(HomeSettings.maxItems, 6)}'}), if (s.audience.isNotEmpty) s.audience.map((a) => context.t('role.$a')).join(context.t('common.listSeparator')), if (s.startsAt != null || s.endsAt != null) context.t('home.scheduled')].join(' · '), maxLines: 2, overflow: TextOverflow.ellipsis),
         trailing: Wrap(
           crossAxisAlignment: WrapCrossAlignment.center,
           children: [

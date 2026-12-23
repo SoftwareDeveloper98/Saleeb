@@ -62,7 +62,7 @@ public sealed class AttendanceService : ServiceBase, IAttendanceService
         var now = DateTime.UtcNow;
         return s => new SessionDto(s.Id, s.GroupId, _db.Groups.Where(g => g.Id == s.GroupId).Select(g => g.Name).FirstOrDefault() ?? "", s.Title, s.ScheduledAt, s.Status,
             _db.AttendanceRecords.Count(r => r.SessionId == s.Id && r.Status == "present"), _db.AttendanceRecords.Count(r => r.SessionId == s.Id && r.Status == "late"), _db.AttendanceRecords.Count(r => r.SessionId == s.Id && r.Status == "excused"),
-            _db.GroupAssignments.Count(a => a.GroupId == s.GroupId && a.AssignmentRole == "student" && (a.To == null || a.To > now)), s.TitleEn, _db.Groups.Where(g => g.Id == s.GroupId).Select(g => g.NameEn).FirstOrDefault());
+            _db.GroupAssignments.Count(a => a.GroupId == s.GroupId && a.AssignmentRole == "student" && (a.To == null || a.To > now) && _db.Users.Any(u => u.Id == a.UserId && u.Status == "active")), s.TitleEn, _db.Groups.Where(g => g.Id == s.GroupId).Select(g => g.NameEn).FirstOrDefault());
     }
 
     public async Task<ApiResult> CreateSession(Guid familyId, SessionWrite w, CancellationToken ct)
@@ -82,6 +82,7 @@ public sealed class AttendanceService : ServiceBase, IAttendanceService
         var now = DateTime.UtcNow;
         var roster = await (from a in _db.GroupAssignments where a.GroupId == s.GroupId && a.AssignmentRole == "student" && (a.To == null || a.To > now)
                             join u in _db.Users on a.UserId equals u.Id
+                            where u.Status == "active"
                             join r in _db.AttendanceRecords.Where(x => x.SessionId == sessionId) on u.Id equals r.StudentId into rr from r in rr.DefaultIfEmpty()
                             orderby u.FullName
                             select new RosterRow(u.Id, u.DisplayName ?? u.FullName, u.Avatar, r == null ? null : r.Status, r == null ? null : r.Method, r == null ? null : r.RecordedAt)).ToListAsync(ct);
@@ -190,7 +191,7 @@ public sealed class AttendanceService : ServiceBase, IAttendanceService
     }
 
 
-    private Task<bool> InGroupAsync(Guid studentId, Guid groupId, CancellationToken ct) => _db.GroupAssignments.AnyAsync(a => a.UserId == studentId && a.GroupId == groupId && a.AssignmentRole == "student" && a.To == null, ct);
+    private Task<bool> InGroupAsync(Guid studentId, Guid groupId, CancellationToken ct) => _db.GroupAssignments.AnyAsync(a => a.UserId == studentId && a.GroupId == groupId && a.AssignmentRole == "student" && a.To == null && _db.Users.Any(u => u.Id == studentId && u.Status == "active"), ct);
 
 
     private async Task<AttendanceRecord> UpsertAsync(AttendanceSession s, Guid studentId, string status, string method, CancellationToken ct)

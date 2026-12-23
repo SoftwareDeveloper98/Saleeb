@@ -79,7 +79,7 @@ class _SkeletonBoxState extends State<SkeletonBox>
 /// ListView, this remains safe inside cards, dialogs, and other scrollables.
 class SkeletonScreen extends StatelessWidget {
   const SkeletonScreen({
-    this.count = 4,
+    this.count = 2,
     this.itemHeight = 96,
     this.padding = const EdgeInsets.all(16),
     this.spacing = 12,

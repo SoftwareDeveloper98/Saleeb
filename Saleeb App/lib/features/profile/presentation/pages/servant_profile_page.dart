@@ -18,8 +18,8 @@ class ServantProfilePage extends StatelessWidget {
   Widget build(BuildContext context) {
     final user = context.watch<AuthBloc>().state.user;
     return SaleebPage(
-      title: 'حسابي',
-      subtitle: 'حساب خادم',
+      title: context.t('profile.myAccount'),
+      subtitle: context.t('profile.servantAccount'),
       child: ListView(
         padding: const EdgeInsets.fromLTRB(16, 8, 16, 24),
         children: [
@@ -52,7 +52,7 @@ class ServantProfilePage extends StatelessWidget {
           ),
           const SizedBox(height: 14),
           SecondaryButton(
-            label: 'تسجيل الخروج',
+            label: context.t('settings.logout'),
             icon: Icons.logout_rounded,
             onPressed: () =>
                 context.read<AuthBloc>().add(const AuthLogoutRequested()),

@@ -1,4 +1,5 @@
 import 'package:equatable/equatable.dart';
+import 'package:saleeb_app/core/l10n/l10n.dart';
 import 'package:saleeb_app/core/result/result.dart';
 
 class StudentRow extends Equatable {
@@ -9,6 +10,8 @@ class StudentRow extends Equatable {
     required this.className,
     required this.balance,
     this.avatar,
+    this.gradeNameEn = '',
+    this.classNameEn = '',
   });
 
   final String id;
@@ -17,6 +20,13 @@ class StudentRow extends Equatable {
   final String className;
   final int balance;
   final String? avatar;
+
+  /// Additive English copies; empty falls back to the Arabic/base value.
+  final String gradeNameEn;
+  final String classNameEn;
+
+  String get displayGradeName => localizedText(gradeName, gradeNameEn);
+  String get displayClassName => localizedText(className, classNameEn);
 
   @override
   List<Object?> get props => [id, balance];
@@ -33,6 +43,7 @@ class StudentDetail extends Equatable {
     required this.absent,
     required this.talents,
     required this.canAwardPoints,
+    this.familyNameEn = '',
   });
 
   final StudentRow row;
@@ -45,17 +56,29 @@ class StudentDetail extends Equatable {
   final List<String> talents;
   final bool canAwardPoints;
 
+  /// Additive English copy; empty falls back to the Arabic/base value.
+  final String familyNameEn;
+
+  String get displayFamilyName => localizedText(familyName, familyNameEn);
+
   @override
   List<Object?> get props => [row, present, absent];
 }
 
 class GroupRow extends Equatable {
-  const GroupRow({required this.id, required this.title, required this.subtitle, required this.count});
+  const GroupRow({required this.id, required this.title, required this.subtitle, required this.count, this.titleEn = '', this.subtitleEn = ''});
 
   final String id;
   final String title;
   final String subtitle;
   final int count;
+
+  /// Additive English copies; empty falls back to the Arabic/base value.
+  final String titleEn;
+  final String subtitleEn;
+
+  String get displayTitle => localizedText(title, titleEn);
+  String get displaySubtitle => localizedText(subtitle, subtitleEn);
 
   @override
   List<Object?> get props => [id, count];

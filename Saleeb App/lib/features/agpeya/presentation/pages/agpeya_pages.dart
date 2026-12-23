@@ -1,5 +1,3 @@
-import 'dart:async';
-
 import 'package:flutter/material.dart';
 import 'package:saleeb_app/core/widgets/skeleton.dart';
 import 'package:saleeb_app/core/widgets/directional_icon.dart';
@@ -10,6 +8,7 @@ import 'package:saleeb_app/app/injection_container.dart';
 import 'package:saleeb_app/core/async/async_state.dart';
 import 'package:saleeb_app/core/constants/app_colors.dart';
 import 'package:saleeb_app/core/error/failures.dart';
+import 'package:saleeb_app/core/performance/lifecycle_timer.dart';
 import 'package:saleeb_app/core/l10n/l10n.dart';
 import 'package:saleeb_app/core/result/result.dart';
 import 'package:saleeb_app/core/routing/nav.dart';
@@ -111,20 +110,23 @@ class AgpeyaPage extends StatefulWidget {
 }
 
 class _AgpeyaPageState extends State<AgpeyaPage> {
-  Timer? _tick;
+  LifecyclePeriodicTimer? _tick;
 
   @override
   void initState() {
     super.initState();
     // Re-evaluate the suggested hour while the page stays open (hour boundaries).
-    _tick = Timer.periodic(const Duration(seconds: 30), (_) {
-      if (mounted) setState(() {});
-    });
+    _tick = LifecyclePeriodicTimer(
+      interval: const Duration(seconds: 60),
+      onTick: () {
+        if (mounted) setState(() {});
+      },
+    );
   }
 
   @override
   void dispose() {
-    _tick?.cancel();
+    _tick?.dispose();
     super.dispose();
   }
 

@@ -36,14 +36,11 @@ public sealed class AuthController : ControllerBase
     public async Task<IActionResult> Logout(RefreshRequest r, CancellationToken ct) => (await _svc.Logout(r, ct)).ToActionResult();
 
 
-    /// <summary>Submits a student registration for review. The account remains pending and receives no access or refresh tokens until an assigned servant, assistant secretary, family secretary, or admin approves it.</summary>
+    /// <summary>Submits a student registration for review. The account remains pending and receives 202 with no access or refresh tokens until an assigned servant, assistant secretary, family secretary, or admin approves it. Development/Testing only: legacy clients that omit `groupId` still receive the old direct-activation 201 session response.</summary>
     [HttpPost("register"), AllowAnonymous, EnableRateLimiting("auth")]
     [ProducesResponseType(typeof(RegistrationSubmittedDto), 202)]
-    public async Task<ActionResult<RegistrationSubmittedDto>> Register(RegisterRequest r, CancellationToken ct)
-    {
-        var res = await _svc.Register(r, ct);
-        return Accepted(res);
-    }
+    [ProducesResponseType(typeof(AuthResponse), 201)]
+    public async Task<IActionResult> Register(RegisterRequest r, CancellationToken ct) => (await _svc.Register(r, ct)).ToActionResult();
 
 
     /// <summary>Public list of stages a new student can register in ("grades" in the Flutter app).</summary>

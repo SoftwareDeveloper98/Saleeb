@@ -75,7 +75,7 @@ public sealed class ShopCatalogService : ServiceBase, IShopCatalogService
     {
         await _a.EnsureFamilyAsync(familyId, ct); await _a.RequirePermissionAsync("shop.products_create", familyId, ct);
         await ValidateProductAsync(familyId, w, ct);
-        var pr = new ShopProduct { FamilyId = familyId, CategoryId = w.CategoryId, NameAr = w.NameAr, NameEn = w.NameEn, Description = w.Description, DescriptionEn = string.IsNullOrWhiteSpace(w.DescriptionEn) ? null : w.DescriptionEn, Image = w.Image, Price = w.Price, Stock = w.Stock, Status = w.Status, CreatedBy = _a.UserId };
+        var pr = new ShopProduct { FamilyId = familyId, CategoryId = w.CategoryId, NameAr = w.NameAr, NameEn = w.NameEn, Description = w.Description, DescriptionEn = string.IsNullOrWhiteSpace(w.DescriptionEn) ? null : w.DescriptionEn, Image = MediaReference.Validate(w.Image, "image"), Price = w.Price, Stock = w.Stock, Status = w.Status, CreatedBy = _a.UserId };
         _db.ShopProducts.Add(pr); await _db.SaveChangesAsync(ct);
         return Created("", ToDto(pr));
     }
@@ -86,7 +86,7 @@ public sealed class ShopCatalogService : ServiceBase, IShopCatalogService
         await _a.EnsureFamilyAsync(familyId, ct); await _a.RequirePermissionAsync("shop.products_edit", familyId, ct);
         await ValidateProductAsync(familyId, w, ct);
         var pr = await _db.ShopProducts.FirstOrDefaultAsync(x => x.Id == id && x.FamilyId == familyId, ct) ?? throw ApiException.NotFound("Product");
-        pr.CategoryId = w.CategoryId; pr.NameAr = w.NameAr; pr.NameEn = w.NameEn; pr.Description = w.Description; pr.Image = w.Image; pr.Price = w.Price; pr.Stock = w.Stock; pr.Status = w.Status; pr.UpdatedBy = _a.UserId;
+        pr.CategoryId = w.CategoryId; pr.NameAr = w.NameAr; pr.NameEn = w.NameEn; pr.Description = w.Description; pr.Image = MediaReference.Validate(w.Image, "image"); pr.Price = w.Price; pr.Stock = w.Stock; pr.Status = w.Status; pr.UpdatedBy = _a.UserId;
         if (w.DescriptionEn != null) pr.DescriptionEn = string.IsNullOrWhiteSpace(w.DescriptionEn) ? null : w.DescriptionEn;
         if (!string.IsNullOrEmpty(w.RowVersion))
         {   // the client edited a snapshot it read earlier: refuse if the row (stock/price) changed since, e.g. a purchase
@@ -178,7 +178,7 @@ public sealed class ShopCatalogService : ServiceBase, IShopCatalogService
         if (stored is not ("draft" or "active" or "disabled" or "archived")) throw ApiException.Validation("status", "Status must be draft, active, disabled or archived.");
         o.ProductId = w.ProductId; o.CategoryId = w.CategoryId; o.DiscountPercent = w.DiscountedPrice != null ? 0 : w.DiscountPercent; o.DiscountedPrice = w.DiscountedPrice;
         o.StartsAt = w.StartsAt.ToUniversalTime(); o.EndsAt = w.EndsAt.ToUniversalTime(); o.Stored = stored; o.Published = stored == "active";
-        o.TitleAr = w.TitleAr?.Trim() ?? ""; o.TitleEn = w.TitleEn?.Trim() ?? ""; o.DescAr = w.DescAr; o.DescEn = w.DescEn; o.Image = w.Image;
+        o.TitleAr = w.TitleAr?.Trim() ?? ""; o.TitleEn = w.TitleEn?.Trim() ?? ""; o.DescAr = w.DescAr; o.DescEn = w.DescEn; o.Image = MediaReference.Validate(w.Image, "image");
         o.GradeIdsJson = w.GradeIds is { Count: > 0 } ? System.Text.Json.JsonSerializer.Serialize(w.GradeIds) : null; o.MaxPerUser = w.MaxPerUser; o.Limit = w.Limit; o.ShowOnDashboard = w.ShowOnDashboard;
         return stored;
     }

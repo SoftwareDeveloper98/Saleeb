@@ -149,7 +149,7 @@ public sealed class ChatService : ServiceBase, IChatService
             if (otherId != Guid.Empty && await IsBlocked(me, otherId, ct))
                 throw ApiException.NotFound("Conversation");
         }
-        var msg = new ChatMessage { ConversationId = c.Id, SenderId = me, Text = text, TextEn = string.IsNullOrWhiteSpace(r.TextEn) ? null : r.TextEn.Trim(), MediaUrl = string.IsNullOrWhiteSpace(r.Media) ? null : r.Media, CreatedAt = now, CreatedBy = me };
+        var msg = new ChatMessage { ConversationId = c.Id, SenderId = me, Text = text, TextEn = string.IsNullOrWhiteSpace(r.TextEn) ? null : r.TextEn.Trim(), MediaUrl = MediaReference.Validate(r.Media, "media"), CreatedAt = now, CreatedBy = me };
         _db.ChatMessages.Add(msg);
         c.LastMessageAt = now;
         var mem = await _db.ConversationMembers.FirstAsync(m => m.ConversationId == c.Id && m.UserId == me, ct);
@@ -192,8 +192,16 @@ public sealed class ChatService : ServiceBase, IChatService
         if (!await CanChat(me, other, ct)) throw ApiException.Validation("otherId", "safety.chatNotAllowed");
         var existing = await _db.Conversations.Where(c => c.Type == "private"
             && _db.ConversationMembers.Any(m => m.ConversationId == c.Id && m.UserId == me.Id)
-            && _db.ConversationMembers.Any(m => m.ConversationId == c.Id && m.UserId == otherId)).Select(c => (Guid?)c.Id).FirstOrDefaultAsync(ct);
-        if (existing != null) return new IdDto(existing.Value);
+            && _db.ConversationMembers.Any(m => m.ConversationId == c.Id && m.UserId == otherId))
+            .OrderByDescending(c => c.CreatedAt).Select(c => new { c.Id, c.CreatedAt }).FirstOrDefaultAsync(ct);
+        if (existing != null)
+        {
+            // Reuse the open thread; once a message in it is under moderation review, starting a
+            // chat begins a fresh thread instead of burying new messages under flagged history.
+            var flagged = await _db.ContentReports.AnyAsync(r => r.TargetType == "chat_message" && r.Status == "open"
+                && _db.ChatMessages.Any(m => m.Id == r.TargetId && m.ConversationId == existing.Id), ct);
+            if (!flagged) return new IdDto(existing.Id);
+        }
         var conv = new Conversation { Type = "private", CreatedBy = me.Id };
         _db.Conversations.Add(conv);
         _db.ConversationMembers.AddRange(new ConversationMember { ConversationId = conv.Id, UserId = me.Id }, new ConversationMember { ConversationId = conv.Id, UserId = otherId });

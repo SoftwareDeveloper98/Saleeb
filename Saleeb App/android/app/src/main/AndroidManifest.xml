@@ -1,5 +1,5 @@
 <manifest xmlns:android="http://schemas.android.com/apk/res/android">
-    <!-- google_fonts (Cairo) downloads fonts at runtime and Dio talks to the future API. -->
+    <!-- Dio talks to the Saleeb API; the Cairo font is bundled in assets/fonts. -->
     <uses-permission android:name="android.permission.INTERNET"/>
     <!-- QR attendance scanner (mobile_scanner). Requested at runtime by the plugin. -->
     <uses-permission android:name="android.permission.CAMERA"/>

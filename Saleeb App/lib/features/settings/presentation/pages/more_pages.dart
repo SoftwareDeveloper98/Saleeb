@@ -9,6 +9,7 @@ import 'package:saleeb_app/core/config/app_flavor.dart';
 import 'package:saleeb_app/core/config/app_config.dart';
 import 'package:saleeb_app/core/feedback/touch_feedback.dart';
 import 'package:saleeb_app/core/constants/app_colors.dart';
+import 'package:saleeb_app/core/error/failures.dart';
 import 'package:saleeb_app/core/l10n/l10n.dart';
 import 'package:saleeb_app/core/routing/deep_links.dart';
 import 'package:saleeb_app/core/routing/nav.dart';
@@ -19,14 +20,18 @@ import 'package:saleeb_app/core/widgets/animations.dart';
 import 'package:saleeb_app/core/widgets/saleeb_buttons.dart';
 import 'package:saleeb_app/core/widgets/saleeb_card.dart';
 import 'package:saleeb_app/core/widgets/saleeb_header.dart';
+import 'package:saleeb_app/core/widgets/saleeb_text_field.dart';
 import 'package:saleeb_app/core/widgets/user_avatar.dart';
 import 'package:saleeb_app/core/widgets/osrety_brand.dart';
 import 'package:saleeb_app/features/auth/presentation/bloc/auth_bloc.dart';
 import 'package:saleeb_app/features/chat/domain/chat_domain.dart';
 import 'package:saleeb_app/features/family_content/presentation/content_widgets.dart' show ContentAsync;
+import 'package:saleeb_app/features/legal/domain/entities/legal_document.dart';
+import 'package:saleeb_app/features/legal/presentation/legal_page.dart';
 import 'package:saleeb_app/features/social/domain/social_domain.dart';
 import 'package:saleeb_app/features/seasons/presentation/season_cubit.dart';
 import 'package:saleeb_app/features/settings/domain/about_info.dart';
+import 'package:saleeb_app/features/settings/domain/account_deletion_repository.dart';
 import 'package:saleeb_app/features/community/presentation/widgets/post_widgets.dart';
 
 /// Entry point to every feature that has no tab of its own.
@@ -110,6 +115,16 @@ class _SettingsPageState extends State<SettingsPage> {
   static const _prefKeys = ['attendance', 'community', 'chat', 'events', 'rewards'];
 
   bool _pref(String k) => (_storage.readJson('notif_pref_$k') as bool?) ?? true;
+
+  Future<void> _deleteAccount() async {
+    final confirmed = await showDialog<bool>(
+      context: context,
+      builder: (_) => const _DeleteAccountDialog(),
+    );
+    if (confirmed == true && mounted) {
+      context.read<AuthBloc>().add(const AuthLogoutRequested());
+    }
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -268,13 +283,164 @@ class _SettingsPageState extends State<SettingsPage> {
               ],
             ),
           ),
+          SaleebCard(
+            margin: const EdgeInsets.only(bottom: 12),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Row(
+                  children: [
+                    Icon(Icons.gavel_outlined, color: AppColors.wine),
+                    const SizedBox(width: 12),
+                    Expanded(child: Text(context.t('settings.legal'), style: AppText.h3)),
+                  ],
+                ),
+                const SizedBox(height: 4),
+                ListTile(
+                  contentPadding: EdgeInsets.zero,
+                  dense: true,
+                  title: Text(context.t('settings.privacyPolicy')),
+                  trailing: const DirectionalIcon(Icons.chevron_right),
+                  onTap: () => openLegalPage(context, LegalDocument.privacyKey),
+                ),
+                ListTile(
+                  contentPadding: EdgeInsets.zero,
+                  dense: true,
+                  title: Text(context.t('settings.termsOfUse')),
+                  trailing: const DirectionalIcon(Icons.chevron_right),
+                  onTap: () => openLegalPage(context, LegalDocument.termsKey),
+                ),
+                ListTile(
+                  contentPadding: EdgeInsets.zero,
+                  dense: true,
+                  title: Text(context.t('settings.communityStandards')),
+                  trailing: const DirectionalIcon(Icons.chevron_right),
+                  onTap: () => openLegalPage(context, LegalDocument.communityStandardsKey),
+                ),
+              ],
+            ),
+          ),
           PrimaryButton(
             label: context.t('settings.logout'),
             icon: Icons.logout,
             onPressed: () => context.read<AuthBloc>().add(const AuthLogoutRequested()),
           ),
+          const SizedBox(height: 12),
+          SaleebCard(
+            margin: const EdgeInsets.only(bottom: 12),
+            onTap: _deleteAccount,
+            child: Row(
+              children: [
+                const Icon(Icons.delete_forever_outlined, color: AppColors.danger),
+                const SizedBox(width: 12),
+                Expanded(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Text(
+                        context.t('settings.deleteAccount'),
+                        style: AppText.h3.copyWith(color: AppColors.danger),
+                      ),
+                      const SizedBox(height: 2),
+                      Text(context.t('settings.deleteAccountNote'), style: AppText.caption),
+                    ],
+                  ),
+                ),
+                const DirectionalIcon(Icons.chevron_right),
+              ],
+            ),
+          ),
         ],
       ),
+    );
+  }
+}
+
+class _DeleteAccountDialog extends StatefulWidget {
+  const _DeleteAccountDialog();
+
+  @override
+  State<_DeleteAccountDialog> createState() => _DeleteAccountDialogState();
+}
+
+class _DeleteAccountDialogState extends State<_DeleteAccountDialog> {
+  final _password = TextEditingController();
+  bool _busy = false;
+  String? _error;
+
+  @override
+  void dispose() {
+    _password.dispose();
+    super.dispose();
+  }
+
+  Future<void> _submit() async {
+    if (_busy) return;
+    if (_password.text.isEmpty) {
+      setState(() => _error = context.t('settings.deleteAccountRequired'));
+      return;
+    }
+    setState(() {
+      _busy = true;
+      _error = null;
+    });
+    final result = await sl<AccountDeletionRepository>().deleteAccount(
+      password: _password.text,
+      confirm: true,
+    );
+    if (!mounted) return;
+    if (result.isOk) {
+      Navigator.of(context).pop(true);
+      return;
+    }
+    final failure = result.failureOrNull;
+    setState(() {
+      _busy = false;
+      _error = failure is UnauthorizedFailure || failure is ValidationFailure
+          ? context.t('settings.deleteAccountWrongPassword')
+          : context.t('settings.deleteAccountFailed');
+    });
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return AlertDialog(
+      title: Text(context.t('settings.deleteAccountTitle')),
+      content: SingleChildScrollView(
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Text(context.t('settings.deleteAccountWarning'), style: AppText.body),
+            const SizedBox(height: 12),
+            SaleebTextField(
+              label: context.t('settings.deleteAccountPassword'),
+              icon: Icons.lock_outline_rounded,
+              controller: _password,
+              obscure: true,
+              enabled: !_busy,
+              onSubmitted: (_) => _submit(),
+            ),
+            if (_error != null) ...[
+              const SizedBox(height: 8),
+              Text(_error!, style: AppText.caption.copyWith(color: AppColors.danger)),
+            ],
+          ],
+        ),
+      ),
+      actions: [
+        TextButton(
+          onPressed: _busy ? null : () => Navigator.of(context).pop(false),
+          child: Text(context.t('common.cancel')),
+        ),
+        FilledButton(
+          style: FilledButton.styleFrom(backgroundColor: AppColors.danger),
+          onPressed: _busy ? null : _submit,
+          child: _busy
+              ? const SizedBox(width: 18, height: 18, child: CircularProgressIndicator(strokeWidth: 2))
+              : Text(context.t('settings.deleteAccountConfirm')),
+        ),
+      ],
     );
   }
 }

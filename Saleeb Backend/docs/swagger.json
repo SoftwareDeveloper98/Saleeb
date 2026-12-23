@@ -1,8 +1,8 @@
 {
   "openapi": "3.0.1",
   "info": {
-    "title": "Saleeb API",
-    "description": "Backend for the Saleeb (أسرة صليب) Flutter application. All lists are paginated server-side. Errors use RFC 7807 with `code`, `errors` and `traceId`.",
+    "title": "Osrety API",
+    "description": "Backend for the Osrety (أسرتي) Flutter application. All lists are paginated server-side. Errors use RFC 7807 with `code`, `errors` and `traceId`.",
     "version": "v1"
   },
   "paths": {
@@ -35,7 +35,7 @@
         },
         "security": [
           {
-            "Bearer": [ ]
+            "Bearer": []
           }
         ]
       },
@@ -83,7 +83,7 @@
         },
         "security": [
           {
-            "Bearer": [ ]
+            "Bearer": []
           }
         ]
       }
@@ -118,7 +118,7 @@
         },
         "security": [
           {
-            "Bearer": [ ]
+            "Bearer": []
           }
         ]
       }
@@ -232,7 +232,7 @@
         },
         "security": [
           {
-            "Bearer": [ ]
+            "Bearer": []
           }
         ]
       },
@@ -280,7 +280,113 @@
         },
         "security": [
           {
-            "Bearer": [ ]
+            "Bearer": []
+          }
+        ]
+      }
+    },
+    "/api/v1/accounts/pending-registrations": {
+      "get": {
+        "tags": [
+          "Accounts"
+        ],
+        "summary": "Student registrations awaiting review within the caller's family/group responsibility.",
+        "parameters": [
+          {
+            "name": "familyId",
+            "in": "query",
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "groupId",
+            "in": "query",
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/Features.PendingStudentRegistrationDto"
+                  }
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Missing or invalid token"
+          },
+          "403": {
+            "description": "Role or permission does not allow this action"
+          }
+        },
+        "security": [
+          {
+            "Bearer": []
+          }
+        ]
+      }
+    },
+    "/api/v1/accounts/{id}/registration-review": {
+      "post": {
+        "tags": [
+          "Accounts"
+        ],
+        "summary": "Approves a pending registration or rejects it with a required reason. Only the assigned servant/assistant or the family secretary/admin may decide.",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/Features.RegistrationReviewRequest"
+              }
+            },
+            "text/json": {
+              "schema": {
+                "$ref": "#/components/schemas/Features.RegistrationReviewRequest"
+              }
+            },
+            "application/*+json": {
+              "schema": {
+                "$ref": "#/components/schemas/Features.RegistrationReviewRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "OK"
+          },
+          "401": {
+            "description": "Missing or invalid token"
+          },
+          "403": {
+            "description": "Role or permission does not allow this action"
+          }
+        },
+        "security": [
+          {
+            "Bearer": []
           }
         ]
       }
@@ -322,7 +428,7 @@
         },
         "security": [
           {
-            "Bearer": [ ]
+            "Bearer": []
           }
         ]
       },
@@ -381,7 +487,7 @@
         },
         "security": [
           {
-            "Bearer": [ ]
+            "Bearer": []
           }
         ]
       },
@@ -414,7 +520,7 @@
         },
         "security": [
           {
-            "Bearer": [ ]
+            "Bearer": []
           }
         ]
       }
@@ -468,7 +574,7 @@
         },
         "security": [
           {
-            "Bearer": [ ]
+            "Bearer": []
           }
         ]
       }
@@ -510,7 +616,7 @@
         },
         "security": [
           {
-            "Bearer": [ ]
+            "Bearer": []
           }
         ]
       }
@@ -564,7 +670,7 @@
         },
         "security": [
           {
-            "Bearer": [ ]
+            "Bearer": []
           }
         ]
       }
@@ -607,7 +713,7 @@
         },
         "security": [
           {
-            "Bearer": [ ]
+            "Bearer": []
           }
         ]
       }
@@ -650,7 +756,7 @@
         },
         "security": [
           {
-            "Bearer": [ ]
+            "Bearer": []
           }
         ]
       }
@@ -684,7 +790,7 @@
         },
         "security": [
           {
-            "Bearer": [ ]
+            "Bearer": []
           }
         ]
       }
@@ -718,7 +824,7 @@
         },
         "security": [
           {
-            "Bearer": [ ]
+            "Bearer": []
           }
         ]
       }
@@ -759,7 +865,7 @@
         },
         "security": [
           {
-            "Bearer": [ ]
+            "Bearer": []
           }
         ]
       }
@@ -883,7 +989,7 @@
         },
         "security": [
           {
-            "Bearer": [ ]
+            "Bearer": []
           }
         ]
       },
@@ -942,7 +1048,7 @@
         },
         "security": [
           {
-            "Bearer": [ ]
+            "Bearer": []
           }
         ]
       }
@@ -993,7 +1099,7 @@
         },
         "security": [
           {
-            "Bearer": [ ]
+            "Bearer": []
           }
         ]
       }
@@ -1037,7 +1143,7 @@
         },
         "security": [
           {
-            "Bearer": [ ]
+            "Bearer": []
           }
         ]
       }
@@ -1081,7 +1187,7 @@
         },
         "security": [
           {
-            "Bearer": [ ]
+            "Bearer": []
           }
         ]
       }
@@ -1160,7 +1266,7 @@
         },
         "security": [
           {
-            "Bearer": [ ]
+            "Bearer": []
           }
         ]
       }
@@ -1191,7 +1297,7 @@
         },
         "security": [
           {
-            "Bearer": [ ]
+            "Bearer": []
           }
         ]
       }
@@ -1241,7 +1347,7 @@
         },
         "security": [
           {
-            "Bearer": [ ]
+            "Bearer": []
           }
         ]
       }
@@ -1325,7 +1431,7 @@
         },
         "security": [
           {
-            "Bearer": [ ]
+            "Bearer": []
           }
         ]
       }
@@ -1367,7 +1473,7 @@
         },
         "security": [
           {
-            "Bearer": [ ]
+            "Bearer": []
           }
         ]
       },
@@ -1426,7 +1532,7 @@
         },
         "security": [
           {
-            "Bearer": [ ]
+            "Bearer": []
           }
         ]
       }
@@ -1484,7 +1590,7 @@
         },
         "security": [
           {
-            "Bearer": [ ]
+            "Bearer": []
           }
         ]
       }
@@ -1494,8 +1600,8 @@
         "tags": [
           "Auth"
         ],
-        "summary": "Signs in with phone, email or account id + password.",
-        "description": "Locks the account for 10 minutes after 5 consecutive failures. Rate limited per IP. Errors: 400 validation, 401 invalid credentials, 423 locked.",
+        "summary": "Signs in with the user's 14-digit National ID and password only.",
+        "description": "Phone numbers, emails, usernames, and legacy account codes are not accepted for sign-in.",
         "requestBody": {
           "content": {
             "application/json": {
@@ -1605,7 +1711,7 @@
         "tags": [
           "Auth"
         ],
-        "summary": "Registers a new student (self-registration) and signs them in. The stage (gradeId) decides the family; the student is placed in the stage's first group when one exists.",
+        "summary": "Submits a student registration for review. The account remains pending and receives 202 with no access or refresh tokens until an assigned servant, assistant secretary, family secretary, or admin approves it. Development/Testing only: legacy clients that omit `groupId` still receive the old direct-activation 201 session response.",
         "requestBody": {
           "content": {
             "application/json": {
@@ -1626,6 +1732,16 @@
           }
         },
         "responses": {
+          "202": {
+            "description": "Accepted",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Features.RegistrationSubmittedDto"
+                }
+              }
+            }
+          },
           "201": {
             "description": "Created",
             "content": {
@@ -1662,6 +1778,80 @@
         }
       }
     },
+    "/api/v1/auth/grades/{gradeId}/groups": {
+      "get": {
+        "tags": [
+          "Auth"
+        ],
+        "summary": "Active classes under a public-registration academic year.",
+        "parameters": [
+          {
+            "name": "gradeId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/Features.GroupOption"
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/auth/teams": {
+      "get": {
+        "tags": [
+          "Auth"
+        ],
+        "summary": "Searchable public football-club catalog for registration. `category` is `egyptian` or `international`; the international category contains a curated worldwide shortlist of 150 clubs. Each option includes an API-relative `logoUrl` served by the versioned public assets route.",
+        "parameters": [
+          {
+            "name": "category",
+            "in": "query",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "search",
+            "in": "query",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/Features.FootballTeamOption"
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/api/v1/auth/me": {
       "get": {
         "tags": [
@@ -1688,7 +1878,38 @@
         },
         "security": [
           {
-            "Bearer": [ ]
+            "Bearer": []
+          }
+        ]
+      }
+    },
+    "/api/v1/auth/me/qr": {
+      "get": {
+        "tags": [
+          "Auth"
+        ],
+        "summary": "Universal personal QR code for the signed-in account (any role).",
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Features.UserQrDto"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Missing or invalid token"
+          },
+          "403": {
+            "description": "Role or permission does not allow this action"
+          }
+        },
+        "security": [
+          {
+            "Bearer": []
           }
         ]
       }
@@ -1738,7 +1959,7 @@
         },
         "security": [
           {
-            "Bearer": [ ]
+            "Bearer": []
           }
         ]
       }
@@ -1851,7 +2072,7 @@
         },
         "security": [
           {
-            "Bearer": [ ]
+            "Bearer": []
           }
         ]
       }
@@ -1901,7 +2122,7 @@
         },
         "security": [
           {
-            "Bearer": [ ]
+            "Bearer": []
           }
         ]
       }
@@ -1952,7 +2173,7 @@
         },
         "security": [
           {
-            "Bearer": [ ]
+            "Bearer": []
           }
         ]
       }
@@ -1997,7 +2218,7 @@
         },
         "security": [
           {
-            "Bearer": [ ]
+            "Bearer": []
           }
         ]
       }
@@ -2061,7 +2282,7 @@
         },
         "security": [
           {
-            "Bearer": [ ]
+            "Bearer": []
           }
         ]
       }
@@ -2115,7 +2336,7 @@
         },
         "security": [
           {
-            "Bearer": [ ]
+            "Bearer": []
           }
         ]
       }
@@ -2169,7 +2390,7 @@
         },
         "security": [
           {
-            "Bearer": [ ]
+            "Bearer": []
           }
         ]
       }
@@ -2212,7 +2433,7 @@
         },
         "security": [
           {
-            "Bearer": [ ]
+            "Bearer": []
           }
         ]
       }
@@ -2264,7 +2485,7 @@
         },
         "security": [
           {
-            "Bearer": [ ]
+            "Bearer": []
           }
         ]
       }
@@ -2321,7 +2542,7 @@
         },
         "security": [
           {
-            "Bearer": [ ]
+            "Bearer": []
           }
         ]
       }
@@ -2364,7 +2585,7 @@
         },
         "security": [
           {
-            "Bearer": [ ]
+            "Bearer": []
           }
         ]
       }
@@ -2432,7 +2653,7 @@
         },
         "security": [
           {
-            "Bearer": [ ]
+            "Bearer": []
           }
         ]
       },
@@ -2461,7 +2682,7 @@
         },
         "security": [
           {
-            "Bearer": [ ]
+            "Bearer": []
           }
         ]
       }
@@ -2512,7 +2733,7 @@
         },
         "security": [
           {
-            "Bearer": [ ]
+            "Bearer": []
           }
         ]
       }
@@ -2545,7 +2766,7 @@
         },
         "security": [
           {
-            "Bearer": [ ]
+            "Bearer": []
           }
         ]
       }
@@ -2587,7 +2808,7 @@
         },
         "security": [
           {
-            "Bearer": [ ]
+            "Bearer": []
           }
         ]
       }
@@ -2647,7 +2868,70 @@
         },
         "security": [
           {
-            "Bearer": [ ]
+            "Bearer": []
+          }
+        ]
+      }
+    },
+    "/api/v1/chat/families/{familyId}/messages/{id}/report": {
+      "post": {
+        "tags": [
+          "Chat"
+        ],
+        "summary": "Reports a message to the moderation queue for a family the caller may access.",
+        "parameters": [
+          {
+            "name": "familyId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/Features.ReportWrite"
+              }
+            },
+            "text/json": {
+              "schema": {
+                "$ref": "#/components/schemas/Features.ReportWrite"
+              }
+            },
+            "application/*+json": {
+              "schema": {
+                "$ref": "#/components/schemas/Features.ReportWrite"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "OK"
+          },
+          "401": {
+            "description": "Missing or invalid token"
+          },
+          "403": {
+            "description": "Role or permission does not allow this action"
+          }
+        },
+        "security": [
+          {
+            "Bearer": []
           }
         ]
       }
@@ -2701,7 +2985,7 @@
         },
         "security": [
           {
-            "Bearer": [ ]
+            "Bearer": []
           }
         ]
       }
@@ -2734,7 +3018,7 @@
         },
         "security": [
           {
-            "Bearer": [ ]
+            "Bearer": []
           }
         ]
       }
@@ -2783,7 +3067,7 @@
         },
         "security": [
           {
-            "Bearer": [ ]
+            "Bearer": []
           }
         ]
       }
@@ -2832,7 +3116,7 @@
         },
         "security": [
           {
-            "Bearer": [ ]
+            "Bearer": []
           }
         ]
       }
@@ -2874,7 +3158,7 @@
         },
         "security": [
           {
-            "Bearer": [ ]
+            "Bearer": []
           }
         ]
       }
@@ -2958,7 +3242,7 @@
         },
         "security": [
           {
-            "Bearer": [ ]
+            "Bearer": []
           }
         ]
       },
@@ -3006,7 +3290,7 @@
         },
         "security": [
           {
-            "Bearer": [ ]
+            "Bearer": []
           }
         ]
       }
@@ -3047,7 +3331,7 @@
         },
         "security": [
           {
-            "Bearer": [ ]
+            "Bearer": []
           }
         ]
       },
@@ -3098,7 +3382,7 @@
         },
         "security": [
           {
-            "Bearer": [ ]
+            "Bearer": []
           }
         ]
       },
@@ -3131,7 +3415,7 @@
         },
         "security": [
           {
-            "Bearer": [ ]
+            "Bearer": []
           }
         ]
       }
@@ -3231,7 +3515,7 @@
         },
         "security": [
           {
-            "Bearer": [ ]
+            "Bearer": []
           }
         ]
       },
@@ -3279,7 +3563,7 @@
         },
         "security": [
           {
-            "Bearer": [ ]
+            "Bearer": []
           }
         ]
       }
@@ -3320,7 +3604,7 @@
         },
         "security": [
           {
-            "Bearer": [ ]
+            "Bearer": []
           }
         ]
       },
@@ -3372,7 +3656,7 @@
         },
         "security": [
           {
-            "Bearer": [ ]
+            "Bearer": []
           }
         ]
       },
@@ -3405,7 +3689,7 @@
         },
         "security": [
           {
-            "Bearer": [ ]
+            "Bearer": []
           }
         ]
       }
@@ -3459,7 +3743,7 @@
         },
         "security": [
           {
-            "Bearer": [ ]
+            "Bearer": []
           }
         ]
       }
@@ -3522,7 +3806,7 @@
         },
         "security": [
           {
-            "Bearer": [ ]
+            "Bearer": []
           }
         ]
       }
@@ -3606,7 +3890,7 @@
         },
         "security": [
           {
-            "Bearer": [ ]
+            "Bearer": []
           }
         ]
       },
@@ -3653,7 +3937,7 @@
         },
         "security": [
           {
-            "Bearer": [ ]
+            "Bearer": []
           }
         ]
       }
@@ -3694,7 +3978,7 @@
         },
         "security": [
           {
-            "Bearer": [ ]
+            "Bearer": []
           }
         ]
       },
@@ -3745,7 +4029,7 @@
         },
         "security": [
           {
-            "Bearer": [ ]
+            "Bearer": []
           }
         ]
       },
@@ -3778,7 +4062,7 @@
         },
         "security": [
           {
-            "Bearer": [ ]
+            "Bearer": []
           }
         ]
       }
@@ -3862,7 +4146,7 @@
         },
         "security": [
           {
-            "Bearer": [ ]
+            "Bearer": []
           }
         ]
       },
@@ -3910,7 +4194,7 @@
         },
         "security": [
           {
-            "Bearer": [ ]
+            "Bearer": []
           }
         ]
       }
@@ -3951,7 +4235,7 @@
         },
         "security": [
           {
-            "Bearer": [ ]
+            "Bearer": []
           }
         ]
       },
@@ -3984,7 +4268,7 @@
         },
         "security": [
           {
-            "Bearer": [ ]
+            "Bearer": []
           }
         ]
       }
@@ -4099,7 +4383,7 @@
         },
         "security": [
           {
-            "Bearer": [ ]
+            "Bearer": []
           }
         ]
       },
@@ -4147,7 +4431,7 @@
         },
         "security": [
           {
-            "Bearer": [ ]
+            "Bearer": []
           }
         ]
       }
@@ -4188,7 +4472,7 @@
         },
         "security": [
           {
-            "Bearer": [ ]
+            "Bearer": []
           }
         ]
       },
@@ -4240,7 +4524,7 @@
         },
         "security": [
           {
-            "Bearer": [ ]
+            "Bearer": []
           }
         ]
       },
@@ -4273,7 +4557,7 @@
         },
         "security": [
           {
-            "Bearer": [ ]
+            "Bearer": []
           }
         ]
       }
@@ -4327,7 +4611,7 @@
         },
         "security": [
           {
-            "Bearer": [ ]
+            "Bearer": []
           }
         ]
       }
@@ -4369,7 +4653,7 @@
         },
         "security": [
           {
-            "Bearer": [ ]
+            "Bearer": []
           }
         ]
       },
@@ -4421,7 +4705,7 @@
         },
         "security": [
           {
-            "Bearer": [ ]
+            "Bearer": []
           }
         ]
       }
@@ -4475,7 +4759,7 @@
         },
         "security": [
           {
-            "Bearer": [ ]
+            "Bearer": []
           }
         ]
       }
@@ -4538,7 +4822,7 @@
         },
         "security": [
           {
-            "Bearer": [ ]
+            "Bearer": []
           }
         ]
       }
@@ -4592,7 +4876,7 @@
         },
         "security": [
           {
-            "Bearer": [ ]
+            "Bearer": []
           }
         ]
       }
@@ -4655,7 +4939,7 @@
         },
         "security": [
           {
-            "Bearer": [ ]
+            "Bearer": []
           }
         ]
       }
@@ -4709,7 +4993,7 @@
         },
         "security": [
           {
-            "Bearer": [ ]
+            "Bearer": []
           }
         ]
       }
@@ -4772,7 +5056,7 @@
         },
         "security": [
           {
-            "Bearer": [ ]
+            "Bearer": []
           }
         ]
       }
@@ -4782,7 +5066,7 @@
         "tags": [
           "Community"
         ],
-        "summary": "Feed, pinned first then newest. Hidden posts are visible only to their author and moderators. Filter: kind (text|photo|video), authorId. Search in text.",
+        "summary": "Feed, pinned first then newest. kind=reel (or reels) returns photo/video posts newest-first for the Reels player; aroundId centers the first page on a reel for shared links. Other kind filters are text|photo|video. Hidden posts are visible only to their author and moderators.",
         "parameters": [
           {
             "name": "familyId",
@@ -4858,6 +5142,14 @@
               "type": "string",
               "format": "uuid"
             }
+          },
+          {
+            "name": "aroundId",
+            "in": "query",
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
           }
         ],
         "responses": {
@@ -4880,7 +5172,7 @@
         },
         "security": [
           {
-            "Bearer": [ ]
+            "Bearer": []
           }
         ]
       },
@@ -4888,7 +5180,7 @@
         "tags": [
           "Community"
         ],
-        "summary": "Creates a post. Staff need community.create; students need a publish grant (StudentPublishGrant) given by staff.",
+        "summary": "Creates a post. Text posts require community.create; photo/video posts (Reels) require community.reels_create for staff or the student's independent Reels publishing grant.",
         "parameters": [
           {
             "name": "familyId",
@@ -4939,7 +5231,7 @@
         },
         "security": [
           {
-            "Bearer": [ ]
+            "Bearer": []
           }
         ]
       }
@@ -4990,7 +5282,7 @@
         },
         "security": [
           {
-            "Bearer": [ ]
+            "Bearer": []
           }
         ]
       },
@@ -5058,7 +5350,7 @@
         },
         "security": [
           {
-            "Bearer": [ ]
+            "Bearer": []
           }
         ]
       },
@@ -5100,7 +5392,7 @@
         },
         "security": [
           {
-            "Bearer": [ ]
+            "Bearer": []
           }
         ]
       }
@@ -5153,7 +5445,7 @@
         },
         "security": [
           {
-            "Bearer": [ ]
+            "Bearer": []
           }
         ]
       }
@@ -5204,7 +5496,7 @@
         },
         "security": [
           {
-            "Bearer": [ ]
+            "Bearer": []
           }
         ]
       },
@@ -5253,7 +5545,7 @@
         },
         "security": [
           {
-            "Bearer": [ ]
+            "Bearer": []
           }
         ]
       }
@@ -5355,7 +5647,7 @@
         },
         "security": [
           {
-            "Bearer": [ ]
+            "Bearer": []
           }
         ]
       },
@@ -5423,7 +5715,7 @@
         },
         "security": [
           {
-            "Bearer": [ ]
+            "Bearer": []
           }
         ]
       }
@@ -5476,7 +5768,7 @@
         },
         "security": [
           {
-            "Bearer": [ ]
+            "Bearer": []
           }
         ]
       }
@@ -5546,7 +5838,7 @@
         },
         "security": [
           {
-            "Bearer": [ ]
+            "Bearer": []
           }
         ]
       }
@@ -5646,7 +5938,7 @@
         },
         "security": [
           {
-            "Bearer": [ ]
+            "Bearer": []
           }
         ]
       },
@@ -5705,7 +5997,7 @@
         },
         "security": [
           {
-            "Bearer": [ ]
+            "Bearer": []
           }
         ]
       }
@@ -5775,7 +6067,7 @@
         },
         "security": [
           {
-            "Bearer": [ ]
+            "Bearer": []
           }
         ]
       }
@@ -5845,7 +6137,7 @@
         },
         "security": [
           {
-            "Bearer": [ ]
+            "Bearer": []
           }
         ]
       }
@@ -5890,7 +6182,7 @@
         },
         "security": [
           {
-            "Bearer": [ ]
+            "Bearer": []
           }
         ]
       }
@@ -5935,7 +6227,7 @@
         },
         "security": [
           {
-            "Bearer": [ ]
+            "Bearer": []
           }
         ]
       },
@@ -5994,7 +6286,7 @@
         },
         "security": [
           {
-            "Bearer": [ ]
+            "Bearer": []
           }
         ]
       }
@@ -6046,7 +6338,7 @@
         },
         "security": [
           {
-            "Bearer": [ ]
+            "Bearer": []
           }
         ]
       }
@@ -6087,7 +6379,7 @@
         },
         "security": [
           {
-            "Bearer": [ ]
+            "Bearer": []
           }
         ]
       },
@@ -6126,7 +6418,7 @@
         },
         "security": [
           {
-            "Bearer": [ ]
+            "Bearer": []
           }
         ]
       }
@@ -6168,7 +6460,7 @@
         },
         "security": [
           {
-            "Bearer": [ ]
+            "Bearer": []
           }
         ]
       }
@@ -6203,7 +6495,7 @@
         },
         "security": [
           {
-            "Bearer": [ ]
+            "Bearer": []
           }
         ]
       }
@@ -6244,7 +6536,7 @@
         },
         "security": [
           {
-            "Bearer": [ ]
+            "Bearer": []
           }
         ]
       },
@@ -6302,7 +6594,7 @@
         },
         "security": [
           {
-            "Bearer": [ ]
+            "Bearer": []
           }
         ]
       }
@@ -6362,7 +6654,7 @@
         },
         "security": [
           {
-            "Bearer": [ ]
+            "Bearer": []
           }
         ]
       }
@@ -6406,7 +6698,7 @@
         },
         "security": [
           {
-            "Bearer": [ ]
+            "Bearer": []
           }
         ]
       }
@@ -6457,7 +6749,7 @@
         },
         "security": [
           {
-            "Bearer": [ ]
+            "Bearer": []
           }
         ]
       }
@@ -6529,7 +6821,7 @@
         },
         "security": [
           {
-            "Bearer": [ ]
+            "Bearer": []
           }
         ]
       },
@@ -6561,7 +6853,7 @@
         },
         "security": [
           {
-            "Bearer": [ ]
+            "Bearer": []
           }
         ]
       }
@@ -6605,7 +6897,7 @@
         },
         "security": [
           {
-            "Bearer": [ ]
+            "Bearer": []
           }
         ]
       }
@@ -6668,7 +6960,7 @@
         },
         "security": [
           {
-            "Bearer": [ ]
+            "Bearer": []
           }
         ]
       }
@@ -6712,7 +7004,7 @@
         },
         "security": [
           {
-            "Bearer": [ ]
+            "Bearer": []
           }
         ]
       }
@@ -6756,7 +7048,7 @@
         },
         "security": [
           {
-            "Bearer": [ ]
+            "Bearer": []
           }
         ]
       }
@@ -6800,7 +7092,7 @@
         },
         "security": [
           {
-            "Bearer": [ ]
+            "Bearer": []
           }
         ]
       }
@@ -6844,7 +7136,7 @@
         },
         "security": [
           {
-            "Bearer": [ ]
+            "Bearer": []
           }
         ]
       }
@@ -6907,7 +7199,7 @@
         },
         "security": [
           {
-            "Bearer": [ ]
+            "Bearer": []
           }
         ]
       }
@@ -6960,7 +7252,7 @@
         },
         "security": [
           {
-            "Bearer": [ ]
+            "Bearer": []
           }
         ]
       }
@@ -6994,7 +7286,7 @@
         },
         "security": [
           {
-            "Bearer": [ ]
+            "Bearer": []
           }
         ]
       }
@@ -7028,7 +7320,7 @@
         },
         "security": [
           {
-            "Bearer": [ ]
+            "Bearer": []
           }
         ]
       },
@@ -7079,7 +7371,7 @@
         },
         "security": [
           {
-            "Bearer": [ ]
+            "Bearer": []
           }
         ]
       }
@@ -7123,7 +7415,7 @@
         },
         "security": [
           {
-            "Bearer": [ ]
+            "Bearer": []
           }
         ]
       }
@@ -7167,7 +7459,7 @@
         },
         "security": [
           {
-            "Bearer": [ ]
+            "Bearer": []
           }
         ]
       }
@@ -7209,7 +7501,7 @@
         },
         "security": [
           {
-            "Bearer": [ ]
+            "Bearer": []
           }
         ]
       }
@@ -7253,7 +7545,7 @@
         },
         "security": [
           {
-            "Bearer": [ ]
+            "Bearer": []
           }
         ]
       }
@@ -7297,7 +7589,7 @@
         },
         "security": [
           {
-            "Bearer": [ ]
+            "Bearer": []
           }
         ]
       }
@@ -7332,7 +7624,7 @@
         },
         "security": [
           {
-            "Bearer": [ ]
+            "Bearer": []
           }
         ]
       }
@@ -7374,7 +7666,7 @@
         },
         "security": [
           {
-            "Bearer": [ ]
+            "Bearer": []
           }
         ]
       }
@@ -7415,7 +7707,7 @@
         },
         "security": [
           {
-            "Bearer": [ ]
+            "Bearer": []
           }
         ]
       }
@@ -7456,7 +7748,7 @@
         },
         "security": [
           {
-            "Bearer": [ ]
+            "Bearer": []
           }
         ]
       }
@@ -7500,7 +7792,7 @@
         },
         "security": [
           {
-            "Bearer": [ ]
+            "Bearer": []
           }
         ]
       }
@@ -7550,7 +7842,7 @@
         },
         "security": [
           {
-            "Bearer": [ ]
+            "Bearer": []
           }
         ]
       }
@@ -7594,7 +7886,7 @@
         },
         "security": [
           {
-            "Bearer": [ ]
+            "Bearer": []
           }
         ]
       }
@@ -7644,7 +7936,7 @@
         },
         "security": [
           {
-            "Bearer": [ ]
+            "Bearer": []
           }
         ]
       }
@@ -7751,7 +8043,7 @@
         },
         "security": [
           {
-            "Bearer": [ ]
+            "Bearer": []
           }
         ]
       },
@@ -7810,7 +8102,7 @@
         },
         "security": [
           {
-            "Bearer": [ ]
+            "Bearer": []
           }
         ]
       }
@@ -7880,7 +8172,7 @@
         },
         "security": [
           {
-            "Bearer": [ ]
+            "Bearer": []
           }
         ]
       },
@@ -7922,7 +8214,7 @@
         },
         "security": [
           {
-            "Bearer": [ ]
+            "Bearer": []
           }
         ]
       }
@@ -7975,7 +8267,7 @@
         },
         "security": [
           {
-            "Bearer": [ ]
+            "Bearer": []
           }
         ]
       }
@@ -8026,7 +8318,7 @@
         },
         "security": [
           {
-            "Bearer": [ ]
+            "Bearer": []
           }
         ]
       },
@@ -8068,7 +8360,7 @@
         },
         "security": [
           {
-            "Bearer": [ ]
+            "Bearer": []
           }
         ]
       }
@@ -8170,7 +8462,7 @@
         },
         "security": [
           {
-            "Bearer": [ ]
+            "Bearer": []
           }
         ]
       },
@@ -8231,7 +8523,7 @@
         },
         "security": [
           {
-            "Bearer": [ ]
+            "Bearer": []
           }
         ]
       }
@@ -8275,7 +8567,7 @@
         },
         "security": [
           {
-            "Bearer": [ ]
+            "Bearer": []
           }
         ]
       }
@@ -8319,7 +8611,7 @@
         },
         "security": [
           {
-            "Bearer": [ ]
+            "Bearer": []
           }
         ]
       }
@@ -8373,7 +8665,7 @@
         },
         "security": [
           {
-            "Bearer": [ ]
+            "Bearer": []
           }
         ]
       }
@@ -8426,7 +8718,7 @@
         },
         "security": [
           {
-            "Bearer": [ ]
+            "Bearer": []
           }
         ]
       }
@@ -8498,7 +8790,7 @@
         },
         "security": [
           {
-            "Bearer": [ ]
+            "Bearer": []
           }
         ]
       }
@@ -8568,7 +8860,7 @@
         },
         "security": [
           {
-            "Bearer": [ ]
+            "Bearer": []
           }
         ]
       }
@@ -8622,7 +8914,7 @@
         },
         "security": [
           {
-            "Bearer": [ ]
+            "Bearer": []
           }
         ]
       }
@@ -8667,7 +8959,7 @@
         },
         "security": [
           {
-            "Bearer": [ ]
+            "Bearer": []
           }
         ]
       },
@@ -8726,7 +9018,7 @@
         },
         "security": [
           {
-            "Bearer": [ ]
+            "Bearer": []
           }
         ]
       }
@@ -8770,7 +9062,7 @@
         },
         "security": [
           {
-            "Bearer": [ ]
+            "Bearer": []
           }
         ]
       }
@@ -8878,7 +9170,7 @@
         },
         "security": [
           {
-            "Bearer": [ ]
+            "Bearer": []
           }
         ]
       },
@@ -8937,7 +9229,7 @@
         },
         "security": [
           {
-            "Bearer": [ ]
+            "Bearer": []
           }
         ]
       }
@@ -9007,7 +9299,7 @@
         },
         "security": [
           {
-            "Bearer": [ ]
+            "Bearer": []
           }
         ]
       },
@@ -9049,7 +9341,7 @@
         },
         "security": [
           {
-            "Bearer": [ ]
+            "Bearer": []
           }
         ]
       }
@@ -9109,7 +9401,7 @@
         },
         "security": [
           {
-            "Bearer": [ ]
+            "Bearer": []
           }
         ]
       }
@@ -9225,7 +9517,7 @@
         },
         "security": [
           {
-            "Bearer": [ ]
+            "Bearer": []
           }
         ]
       },
@@ -9284,7 +9576,7 @@
         },
         "security": [
           {
-            "Bearer": [ ]
+            "Bearer": []
           }
         ]
       }
@@ -9354,7 +9646,7 @@
         },
         "security": [
           {
-            "Bearer": [ ]
+            "Bearer": []
           }
         ]
       },
@@ -9396,7 +9688,7 @@
         },
         "security": [
           {
-            "Bearer": [ ]
+            "Bearer": []
           }
         ]
       }
@@ -9449,7 +9741,7 @@
         },
         "security": [
           {
-            "Bearer": [ ]
+            "Bearer": []
           }
         ]
       }
@@ -9519,7 +9811,7 @@
         },
         "security": [
           {
-            "Bearer": [ ]
+            "Bearer": []
           }
         ]
       }
@@ -9627,7 +9919,7 @@
         },
         "security": [
           {
-            "Bearer": [ ]
+            "Bearer": []
           }
         ]
       }
@@ -9697,7 +9989,7 @@
         },
         "security": [
           {
-            "Bearer": [ ]
+            "Bearer": []
           }
         ]
       }
@@ -9758,7 +10050,7 @@
         },
         "security": [
           {
-            "Bearer": [ ]
+            "Bearer": []
           }
         ]
       },
@@ -9856,7 +10148,7 @@
         },
         "security": [
           {
-            "Bearer": [ ]
+            "Bearer": []
           }
         ]
       }
@@ -9926,7 +10218,7 @@
         },
         "security": [
           {
-            "Bearer": [ ]
+            "Bearer": []
           }
         ]
       }
@@ -9993,7 +10285,7 @@
         },
         "security": [
           {
-            "Bearer": [ ]
+            "Bearer": []
           }
         ]
       }
@@ -10038,7 +10330,7 @@
         },
         "security": [
           {
-            "Bearer": [ ]
+            "Bearer": []
           }
         ]
       },
@@ -10097,7 +10389,7 @@
         },
         "security": [
           {
-            "Bearer": [ ]
+            "Bearer": []
           }
         ]
       }
@@ -10167,7 +10459,7 @@
         },
         "security": [
           {
-            "Bearer": [ ]
+            "Bearer": []
           }
         ]
       },
@@ -10209,7 +10501,7 @@
         },
         "security": [
           {
-            "Bearer": [ ]
+            "Bearer": []
           }
         ]
       }
@@ -10262,7 +10554,7 @@
         },
         "security": [
           {
-            "Bearer": [ ]
+            "Bearer": []
           }
         ]
       }
@@ -10308,7 +10600,7 @@
         },
         "security": [
           {
-            "Bearer": [ ]
+            "Bearer": []
           }
         ]
       }
@@ -10350,7 +10642,7 @@
         },
         "security": [
           {
-            "Bearer": [ ]
+            "Bearer": []
           }
         ]
       }
@@ -10392,7 +10684,7 @@
         },
         "security": [
           {
-            "Bearer": [ ]
+            "Bearer": []
           }
         ]
       }
@@ -10436,7 +10728,7 @@
         },
         "security": [
           {
-            "Bearer": [ ]
+            "Bearer": []
           }
         ]
       }
@@ -10496,7 +10788,7 @@
         },
         "security": [
           {
-            "Bearer": [ ]
+            "Bearer": []
           }
         ]
       }
@@ -10547,7 +10839,7 @@
         },
         "security": [
           {
-            "Bearer": [ ]
+            "Bearer": []
           }
         ]
       }
@@ -10591,7 +10883,7 @@
         },
         "security": [
           {
-            "Bearer": [ ]
+            "Bearer": []
           }
         ]
       }
@@ -10633,7 +10925,7 @@
         },
         "security": [
           {
-            "Bearer": [ ]
+            "Bearer": []
           }
         ]
       },
@@ -10691,7 +10983,7 @@
         },
         "security": [
           {
-            "Bearer": [ ]
+            "Bearer": []
           }
         ]
       }
@@ -10745,7 +11037,7 @@
         },
         "security": [
           {
-            "Bearer": [ ]
+            "Bearer": []
           }
         ]
       }
@@ -10838,7 +11130,7 @@
         },
         "security": [
           {
-            "Bearer": [ ]
+            "Bearer": []
           }
         ]
       }
@@ -10897,7 +11189,7 @@
         },
         "security": [
           {
-            "Bearer": [ ]
+            "Bearer": []
           }
         ]
       }
@@ -10998,7 +11290,7 @@
         },
         "security": [
           {
-            "Bearer": [ ]
+            "Bearer": []
           }
         ]
       },
@@ -11056,7 +11348,7 @@
         },
         "security": [
           {
-            "Bearer": [ ]
+            "Bearer": []
           }
         ]
       }
@@ -11127,7 +11419,7 @@
         },
         "security": [
           {
-            "Bearer": [ ]
+            "Bearer": []
           }
         ]
       },
@@ -11160,7 +11452,7 @@
         },
         "security": [
           {
-            "Bearer": [ ]
+            "Bearer": []
           }
         ]
       }
@@ -11221,7 +11513,7 @@
         },
         "security": [
           {
-            "Bearer": [ ]
+            "Bearer": []
           }
         ]
       }
@@ -11256,7 +11548,7 @@
         },
         "security": [
           {
-            "Bearer": [ ]
+            "Bearer": []
           }
         ]
       }
@@ -11317,7 +11609,7 @@
         },
         "security": [
           {
-            "Bearer": [ ]
+            "Bearer": []
           }
         ]
       }
@@ -11369,7 +11661,7 @@
         },
         "security": [
           {
-            "Bearer": [ ]
+            "Bearer": []
           }
         ]
       }
@@ -11411,7 +11703,7 @@
         },
         "security": [
           {
-            "Bearer": [ ]
+            "Bearer": []
           }
         ]
       }
@@ -11453,7 +11745,7 @@
         },
         "security": [
           {
-            "Bearer": [ ]
+            "Bearer": []
           }
         ]
       },
@@ -11512,7 +11804,7 @@
         },
         "security": [
           {
-            "Bearer": [ ]
+            "Bearer": []
           }
         ]
       }
@@ -11554,7 +11846,7 @@
         },
         "security": [
           {
-            "Bearer": [ ]
+            "Bearer": []
           }
         ]
       }
@@ -11647,7 +11939,7 @@
         },
         "security": [
           {
-            "Bearer": [ ]
+            "Bearer": []
           }
         ]
       }
@@ -11698,7 +11990,7 @@
         },
         "security": [
           {
-            "Bearer": [ ]
+            "Bearer": []
           }
         ]
       }
@@ -11749,7 +12041,7 @@
         },
         "security": [
           {
-            "Bearer": [ ]
+            "Bearer": []
           }
         ]
       }
@@ -11791,7 +12083,7 @@
         },
         "security": [
           {
-            "Bearer": [ ]
+            "Bearer": []
           }
         ]
       }
@@ -11833,7 +12125,7 @@
         },
         "security": [
           {
-            "Bearer": [ ]
+            "Bearer": []
           }
         ]
       }
@@ -11894,7 +12186,7 @@
         },
         "security": [
           {
-            "Bearer": [ ]
+            "Bearer": []
           }
         ]
       }
@@ -11955,7 +12247,7 @@
         },
         "security": [
           {
-            "Bearer": [ ]
+            "Bearer": []
           }
         ]
       },
@@ -11995,7 +12287,7 @@
         },
         "security": [
           {
-            "Bearer": [ ]
+            "Bearer": []
           }
         ]
       }
@@ -12037,7 +12329,7 @@
         },
         "security": [
           {
-            "Bearer": [ ]
+            "Bearer": []
           }
         ]
       }
@@ -12079,7 +12371,7 @@
         },
         "security": [
           {
-            "Bearer": [ ]
+            "Bearer": []
           }
         ]
       }
@@ -12130,7 +12422,7 @@
         },
         "security": [
           {
-            "Bearer": [ ]
+            "Bearer": []
           }
         ]
       }
@@ -12173,7 +12465,7 @@
         },
         "security": [
           {
-            "Bearer": [ ]
+            "Bearer": []
           }
         ]
       }
@@ -12219,7 +12511,7 @@
         },
         "security": [
           {
-            "Bearer": [ ]
+            "Bearer": []
           }
         ]
       }
@@ -12253,7 +12545,7 @@
         },
         "security": [
           {
-            "Bearer": [ ]
+            "Bearer": []
           }
         ]
       }
@@ -12297,7 +12589,7 @@
         },
         "security": [
           {
-            "Bearer": [ ]
+            "Bearer": []
           }
         ]
       }
@@ -12350,7 +12642,7 @@
         },
         "security": [
           {
-            "Bearer": [ ]
+            "Bearer": []
           }
         ]
       }
@@ -12393,7 +12685,7 @@
         },
         "security": [
           {
-            "Bearer": [ ]
+            "Bearer": []
           }
         ]
       }
@@ -12437,7 +12729,7 @@
         },
         "security": [
           {
-            "Bearer": [ ]
+            "Bearer": []
           }
         ]
       }
@@ -12510,7 +12802,7 @@
         },
         "security": [
           {
-            "Bearer": [ ]
+            "Bearer": []
           }
         ]
       },
@@ -12542,7 +12834,7 @@
         },
         "security": [
           {
-            "Bearer": [ ]
+            "Bearer": []
           }
         ]
       }
@@ -12595,7 +12887,7 @@
         },
         "security": [
           {
-            "Bearer": [ ]
+            "Bearer": []
           }
         ]
       }
@@ -12648,7 +12940,7 @@
         },
         "security": [
           {
-            "Bearer": [ ]
+            "Bearer": []
           }
         ]
       }
@@ -12692,7 +12984,7 @@
         },
         "security": [
           {
-            "Bearer": [ ]
+            "Bearer": []
           }
         ]
       }
@@ -12737,7 +13029,7 @@
         },
         "security": [
           {
-            "Bearer": [ ]
+            "Bearer": []
           }
         ]
       },
@@ -12808,7 +13100,7 @@
         },
         "security": [
           {
-            "Bearer": [ ]
+            "Bearer": []
           }
         ]
       }
@@ -12818,7 +13110,7 @@
         "tags": [
           "Interaction"
         ],
-        "summary": "Per student: effective community / reels / profile publishing and whether they have their own record.",
+        "summary": "Per student: effective community / reels / profile publishing and whether they have their own record (staff management view).",
         "parameters": [
           {
             "name": "familyId",
@@ -12853,7 +13145,49 @@
         },
         "security": [
           {
-            "Bearer": [ ]
+            "Bearer": []
+          }
+        ]
+      }
+    },
+    "/api/v1/families/{familyId}/community/publish-self": {
+      "get": {
+        "tags": [
+          "Interaction"
+        ],
+        "summary": "The signed-in student's own effective Community/Reels publishing switches, for hiding unavailable create controls.",
+        "parameters": [
+          {
+            "name": "familyId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Features.OwnPublishingDto"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Missing or invalid token"
+          },
+          "403": {
+            "description": "Role or permission does not allow this action"
+          }
+        },
+        "security": [
+          {
+            "Bearer": []
           }
         ]
       }
@@ -12916,49 +13250,7 @@
         },
         "security": [
           {
-            "Bearer": [ ]
-          }
-        ]
-      }
-    },
-    "/api/v1/families/{familyId}/community/publish-self": {
-      "get": {
-        "tags": [
-          "Interaction"
-        ],
-        "summary": "The signed-in student's effective Community and Reels publishing switches.",
-        "parameters": [
-          {
-            "name": "familyId",
-            "in": "path",
-            "required": true,
-            "schema": {
-              "type": "string",
-              "format": "uuid"
-            }
-          }
-        ],
-        "responses": {
-          "200": {
-            "description": "OK",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/Features.OwnPublishingDto"
-                }
-              }
-            }
-          },
-          "401": {
-            "description": "Missing or invalid token"
-          },
-          "403": {
-            "description": "Only a student may read their own effective publishing switches"
-          }
-        },
-        "security": [
-          {
-            "Bearer": [ ]
+            "Bearer": []
           }
         ]
       }
@@ -13003,7 +13295,7 @@
         },
         "security": [
           {
-            "Bearer": [ ]
+            "Bearer": []
           }
         ]
       },
@@ -13055,7 +13347,7 @@
         },
         "security": [
           {
-            "Bearer": [ ]
+            "Bearer": []
           }
         ]
       }
@@ -13100,7 +13392,7 @@
         },
         "security": [
           {
-            "Bearer": [ ]
+            "Bearer": []
           }
         ]
       }
@@ -13178,7 +13470,7 @@
         },
         "security": [
           {
-            "Bearer": [ ]
+            "Bearer": []
           }
         ]
       },
@@ -13235,7 +13527,7 @@
         },
         "security": [
           {
-            "Bearer": [ ]
+            "Bearer": []
           }
         ]
       }
@@ -13294,7 +13586,7 @@
         },
         "security": [
           {
-            "Bearer": [ ]
+            "Bearer": []
           }
         ]
       }
@@ -13353,7 +13645,7 @@
         },
         "security": [
           {
-            "Bearer": [ ]
+            "Bearer": []
           }
         ]
       }
@@ -13405,7 +13697,7 @@
         },
         "security": [
           {
-            "Bearer": [ ]
+            "Bearer": []
           }
         ]
       }
@@ -13467,7 +13759,7 @@
         },
         "security": [
           {
-            "Bearer": [ ]
+            "Bearer": []
           }
         ]
       }
@@ -13477,7 +13769,7 @@
         "tags": [
           "Interaction"
         ],
-        "summary": "Posts a predefined comment (text is frozen at send time).",
+        "summary": "Posts a predefined comment and may mention one accepted friend.",
         "parameters": [
           {
             "name": "familyId",
@@ -13545,7 +13837,7 @@
         },
         "security": [
           {
-            "Bearer": [ ]
+            "Bearer": []
           }
         ]
       }
@@ -13589,7 +13881,7 @@
         },
         "security": [
           {
-            "Bearer": [ ]
+            "Bearer": []
           }
         ]
       },
@@ -13647,7 +13939,7 @@
         },
         "security": [
           {
-            "Bearer": [ ]
+            "Bearer": []
           }
         ]
       }
@@ -13716,7 +14008,7 @@
         },
         "security": [
           {
-            "Bearer": [ ]
+            "Bearer": []
           }
         ]
       },
@@ -13757,7 +14049,7 @@
         },
         "security": [
           {
-            "Bearer": [ ]
+            "Bearer": []
           }
         ]
       }
@@ -13822,7 +14114,7 @@
         },
         "security": [
           {
-            "Bearer": [ ]
+            "Bearer": []
           }
         ]
       }
@@ -13866,7 +14158,7 @@
         },
         "security": [
           {
-            "Bearer": [ ]
+            "Bearer": []
           }
         ]
       },
@@ -13924,7 +14216,7 @@
         },
         "security": [
           {
-            "Bearer": [ ]
+            "Bearer": []
           }
         ]
       }
@@ -13993,7 +14285,7 @@
         },
         "security": [
           {
-            "Bearer": [ ]
+            "Bearer": []
           }
         ]
       },
@@ -14034,7 +14326,7 @@
         },
         "security": [
           {
-            "Bearer": [ ]
+            "Bearer": []
           }
         ]
       }
@@ -14108,7 +14400,7 @@
         },
         "security": [
           {
-            "Bearer": [ ]
+            "Bearer": []
           }
         ]
       }
@@ -14160,7 +14452,107 @@
         },
         "security": [
           {
-            "Bearer": [ ]
+            "Bearer": []
+          }
+        ]
+      }
+    },
+    "/api/v1/legal/consents/me": {
+      "get": {
+        "tags": [
+          "LegalConsent"
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Features.LegalConsentStatusDto"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Missing or invalid token"
+          },
+          "403": {
+            "description": "Role or permission does not allow this action"
+          }
+        },
+        "security": [
+          {
+            "Bearer": []
+          }
+        ]
+      },
+      "delete": {
+        "tags": [
+          "LegalConsent"
+        ],
+        "responses": {
+          "200": {
+            "description": "OK"
+          },
+          "401": {
+            "description": "Missing or invalid token"
+          },
+          "403": {
+            "description": "Role or permission does not allow this action"
+          }
+        },
+        "security": [
+          {
+            "Bearer": []
+          }
+        ]
+      }
+    },
+    "/api/v1/legal/consents": {
+      "post": {
+        "tags": [
+          "LegalConsent"
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/Features.LegalConsentWrite"
+              }
+            },
+            "text/json": {
+              "schema": {
+                "$ref": "#/components/schemas/Features.LegalConsentWrite"
+              }
+            },
+            "application/*+json": {
+              "schema": {
+                "$ref": "#/components/schemas/Features.LegalConsentWrite"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Features.LegalConsentStatusDto"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Missing or invalid token"
+          },
+          "403": {
+            "description": "Role or permission does not allow this action"
+          }
+        },
+        "security": [
+          {
+            "Bearer": []
           }
         ]
       }
@@ -14218,7 +14610,7 @@
         },
         "security": [
           {
-            "Bearer": [ ]
+            "Bearer": []
           }
         ]
       },
@@ -14308,7 +14700,7 @@
         },
         "security": [
           {
-            "Bearer": [ ]
+            "Bearer": []
           }
         ]
       }
@@ -14343,7 +14735,7 @@
         },
         "security": [
           {
-            "Bearer": [ ]
+            "Bearer": []
           }
         ]
       }
@@ -14434,7 +14826,7 @@
         },
         "security": [
           {
-            "Bearer": [ ]
+            "Bearer": []
           }
         ]
       }
@@ -14465,7 +14857,7 @@
         },
         "security": [
           {
-            "Bearer": [ ]
+            "Bearer": []
           }
         ]
       }
@@ -14500,7 +14892,7 @@
         },
         "security": [
           {
-            "Bearer": [ ]
+            "Bearer": []
           }
         ]
       }
@@ -14524,7 +14916,7 @@
         },
         "security": [
           {
-            "Bearer": [ ]
+            "Bearer": []
           }
         ]
       }
@@ -14559,7 +14951,7 @@
         },
         "security": [
           {
-            "Bearer": [ ]
+            "Bearer": []
           }
         ]
       }
@@ -14602,7 +14994,7 @@
         },
         "security": [
           {
-            "Bearer": [ ]
+            "Bearer": []
           }
         ]
       },
@@ -14610,7 +15002,7 @@
         "tags": [
           "Notifications"
         ],
-        "summary": "Unregisters a push token (e.g. on logout).",
+        "summary": "Legacy query-string removal endpoint; prefer POST device-token/remove to avoid putting tokens in URLs.",
         "parameters": [
           {
             "name": "token",
@@ -14634,7 +15026,50 @@
         },
         "security": [
           {
-            "Bearer": [ ]
+            "Bearer": []
+          }
+        ]
+      }
+    },
+    "/api/v1/notifications/device-token/remove": {
+      "post": {
+        "tags": [
+          "Notifications"
+        ],
+        "summary": "Unregisters a push token using a JSON body so tokens do not appear in URLs or access logs.",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/Features.DeviceTokenDeleteWrite"
+              }
+            },
+            "text/json": {
+              "schema": {
+                "$ref": "#/components/schemas/Features.DeviceTokenDeleteWrite"
+              }
+            },
+            "application/*+json": {
+              "schema": {
+                "$ref": "#/components/schemas/Features.DeviceTokenDeleteWrite"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "OK"
+          },
+          "401": {
+            "description": "Missing or invalid token"
+          },
+          "403": {
+            "description": "Role or permission does not allow this action"
+          }
+        },
+        "security": [
+          {
+            "Bearer": []
           }
         ]
       }
@@ -14671,7 +15106,7 @@
         },
         "security": [
           {
-            "Bearer": [ ]
+            "Bearer": []
           }
         ]
       },
@@ -14682,13 +15117,13 @@
         "requestBody": {
           "content": {
             "application/json": {
-              "schema": { }
+              "schema": {}
             },
             "text/json": {
-              "schema": { }
+              "schema": {}
             },
             "application/*+json": {
-              "schema": { }
+              "schema": {}
             }
           }
         },
@@ -14712,7 +15147,7 @@
         },
         "security": [
           {
-            "Bearer": [ ]
+            "Bearer": []
           }
         ]
       },
@@ -14733,7 +15168,7 @@
         },
         "security": [
           {
-            "Bearer": [ ]
+            "Bearer": []
           }
         ]
       }
@@ -14748,7 +15183,7 @@
             "description": "OK",
             "content": {
               "application/json": {
-                "schema": { }
+                "schema": {}
               }
             }
           },
@@ -14761,7 +15196,7 @@
         },
         "security": [
           {
-            "Bearer": [ ]
+            "Bearer": []
           }
         ]
       }
@@ -14784,7 +15219,7 @@
         },
         "security": [
           {
-            "Bearer": [ ]
+            "Bearer": []
           }
         ]
       }
@@ -14868,7 +15303,7 @@
         },
         "security": [
           {
-            "Bearer": [ ]
+            "Bearer": []
           }
         ]
       },
@@ -14916,7 +15351,7 @@
         },
         "security": [
           {
-            "Bearer": [ ]
+            "Bearer": []
           }
         ]
       }
@@ -14958,7 +15393,7 @@
         },
         "security": [
           {
-            "Bearer": [ ]
+            "Bearer": []
           }
         ]
       },
@@ -15017,7 +15452,7 @@
         },
         "security": [
           {
-            "Bearer": [ ]
+            "Bearer": []
           }
         ]
       },
@@ -15050,7 +15485,7 @@
         },
         "security": [
           {
-            "Bearer": [ ]
+            "Bearer": []
           }
         ]
       }
@@ -15104,7 +15539,7 @@
         },
         "security": [
           {
-            "Bearer": [ ]
+            "Bearer": []
           }
         ]
       }
@@ -15148,7 +15583,7 @@
         },
         "security": [
           {
-            "Bearer": [ ]
+            "Bearer": []
           }
         ]
       }
@@ -15211,7 +15646,7 @@
         },
         "security": [
           {
-            "Bearer": [ ]
+            "Bearer": []
           }
         ]
       }
@@ -15256,7 +15691,7 @@
         },
         "security": [
           {
-            "Bearer": [ ]
+            "Bearer": []
           }
         ]
       },
@@ -15315,7 +15750,7 @@
         },
         "security": [
           {
-            "Bearer": [ ]
+            "Bearer": []
           }
         ]
       }
@@ -15385,7 +15820,7 @@
         },
         "security": [
           {
-            "Bearer": [ ]
+            "Bearer": []
           }
         ]
       },
@@ -15427,7 +15862,7 @@
         },
         "security": [
           {
-            "Bearer": [ ]
+            "Bearer": []
           }
         ]
       }
@@ -15528,7 +15963,7 @@
         },
         "security": [
           {
-            "Bearer": [ ]
+            "Bearer": []
           }
         ]
       },
@@ -15587,7 +16022,7 @@
         },
         "security": [
           {
-            "Bearer": [ ]
+            "Bearer": []
           }
         ]
       }
@@ -15657,7 +16092,7 @@
         },
         "security": [
           {
-            "Bearer": [ ]
+            "Bearer": []
           }
         ]
       },
@@ -15699,7 +16134,7 @@
         },
         "security": [
           {
-            "Bearer": [ ]
+            "Bearer": []
           }
         ]
       }
@@ -15808,7 +16243,7 @@
         },
         "security": [
           {
-            "Bearer": [ ]
+            "Bearer": []
           }
         ]
       },
@@ -15869,7 +16304,7 @@
         },
         "security": [
           {
-            "Bearer": [ ]
+            "Bearer": []
           }
         ]
       }
@@ -15930,7 +16365,111 @@
         },
         "security": [
           {
-            "Bearer": [ ]
+            "Bearer": []
+          }
+        ]
+      }
+    },
+    "/api/v1/families/{familyId}/stages/{stageId}/assistants/{assistantId}": {
+      "post": {
+        "tags": [
+          "Org"
+        ],
+        "summary": "Assigns an assistant secretary to an academic year. Multiple assistants may cover the same year.",
+        "parameters": [
+          {
+            "name": "familyId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "stageId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "assistantId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK"
+          },
+          "401": {
+            "description": "Missing or invalid token"
+          },
+          "403": {
+            "description": "Role or permission does not allow this action"
+          }
+        },
+        "security": [
+          {
+            "Bearer": []
+          }
+        ]
+      },
+      "delete": {
+        "tags": [
+          "Org"
+        ],
+        "summary": "Ends an assistant secretary's academic-year assignment.",
+        "parameters": [
+          {
+            "name": "familyId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "stageId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "assistantId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK"
+          },
+          "401": {
+            "description": "Missing or invalid token"
+          },
+          "403": {
+            "description": "Role or permission does not allow this action"
+          }
+        },
+        "security": [
+          {
+            "Bearer": []
           }
         ]
       }
@@ -15975,7 +16514,7 @@
         },
         "security": [
           {
-            "Bearer": [ ]
+            "Bearer": []
           }
         ]
       }
@@ -16045,7 +16584,7 @@
         },
         "security": [
           {
-            "Bearer": [ ]
+            "Bearer": []
           }
         ]
       }
@@ -16115,7 +16654,7 @@
         },
         "security": [
           {
-            "Bearer": [ ]
+            "Bearer": []
           }
         ]
       }
@@ -16187,7 +16726,7 @@
         },
         "security": [
           {
-            "Bearer": [ ]
+            "Bearer": []
           }
         ]
       }
@@ -16237,7 +16776,7 @@
         },
         "security": [
           {
-            "Bearer": [ ]
+            "Bearer": []
           }
         ]
       }
@@ -16281,7 +16820,7 @@
         },
         "security": [
           {
-            "Bearer": [ ]
+            "Bearer": []
           }
         ]
       }
@@ -16312,7 +16851,7 @@
         },
         "security": [
           {
-            "Bearer": [ ]
+            "Bearer": []
           }
         ]
       }
@@ -16366,7 +16905,7 @@
         },
         "security": [
           {
-            "Bearer": [ ]
+            "Bearer": []
           }
         ]
       }
@@ -16445,7 +16984,7 @@
         },
         "security": [
           {
-            "Bearer": [ ]
+            "Bearer": []
           }
         ]
       }
@@ -16468,7 +17007,7 @@
         },
         "security": [
           {
-            "Bearer": [ ]
+            "Bearer": []
           }
         ]
       }
@@ -16512,7 +17051,7 @@
         },
         "security": [
           {
-            "Bearer": [ ]
+            "Bearer": []
           }
         ]
       }
@@ -16556,7 +17095,7 @@
         },
         "security": [
           {
-            "Bearer": [ ]
+            "Bearer": []
           }
         ]
       }
@@ -16590,7 +17129,7 @@
         },
         "security": [
           {
-            "Bearer": [ ]
+            "Bearer": []
           }
         ]
       }
@@ -16624,7 +17163,7 @@
         },
         "security": [
           {
-            "Bearer": [ ]
+            "Bearer": []
           }
         ]
       }
@@ -16677,7 +17216,7 @@
         },
         "security": [
           {
-            "Bearer": [ ]
+            "Bearer": []
           }
         ]
       }
@@ -16711,7 +17250,7 @@
         },
         "security": [
           {
-            "Bearer": [ ]
+            "Bearer": []
           }
         ]
       }
@@ -16764,7 +17303,7 @@
         },
         "security": [
           {
-            "Bearer": [ ]
+            "Bearer": []
           }
         ]
       }
@@ -16817,7 +17356,7 @@
         },
         "security": [
           {
-            "Bearer": [ ]
+            "Bearer": []
           }
         ]
       }
@@ -16852,7 +17391,7 @@
         },
         "security": [
           {
-            "Bearer": [ ]
+            "Bearer": []
           }
         ]
       }
@@ -16886,7 +17425,7 @@
         },
         "security": [
           {
-            "Bearer": [ ]
+            "Bearer": []
           }
         ]
       }
@@ -16930,7 +17469,7 @@
         },
         "security": [
           {
-            "Bearer": [ ]
+            "Bearer": []
           }
         ]
       }
@@ -16975,7 +17514,7 @@
         },
         "security": [
           {
-            "Bearer": [ ]
+            "Bearer": []
           }
         ]
       },
@@ -17037,7 +17576,7 @@
         },
         "security": [
           {
-            "Bearer": [ ]
+            "Bearer": []
           }
         ]
       }
@@ -17068,7 +17607,7 @@
         },
         "security": [
           {
-            "Bearer": [ ]
+            "Bearer": []
           }
         ]
       },
@@ -17116,7 +17655,7 @@
         },
         "security": [
           {
-            "Bearer": [ ]
+            "Bearer": []
           }
         ]
       }
@@ -17147,7 +17686,7 @@
         },
         "security": [
           {
-            "Bearer": [ ]
+            "Bearer": []
           }
         ]
       }
@@ -17178,7 +17717,7 @@
         },
         "security": [
           {
-            "Bearer": [ ]
+            "Bearer": []
           }
         ]
       },
@@ -17226,7 +17765,7 @@
         },
         "security": [
           {
-            "Bearer": [ ]
+            "Bearer": []
           }
         ]
       }
@@ -17287,7 +17826,7 @@
         },
         "security": [
           {
-            "Bearer": [ ]
+            "Bearer": []
           }
         ]
       }
@@ -17318,7 +17857,7 @@
         },
         "security": [
           {
-            "Bearer": [ ]
+            "Bearer": []
           }
         ]
       },
@@ -17326,7 +17865,7 @@
         "tags": [
           "Profile"
         ],
-        "summary": "Edits my profile. For students the family's published layout decides which fields are editable.",
+        "summary": "Staff edit account fields here. Students edit only their own bio and hobbies through the dedicated bio route.",
         "requestBody": {
           "content": {
             "application/json": {
@@ -17366,7 +17905,224 @@
         },
         "security": [
           {
-            "Bearer": [ ]
+            "Bearer": []
+          }
+        ]
+      }
+    },
+    "/api/v1/me/profile/bio": {
+      "put": {
+        "tags": [
+          "Profile"
+        ],
+        "summary": "Updates a student's own selected bio statements and hobbies immediately; other account fields remain protected.",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/Features.StudentBioWrite"
+              }
+            },
+            "text/json": {
+              "schema": {
+                "$ref": "#/components/schemas/Features.StudentBioWrite"
+              }
+            },
+            "application/*+json": {
+              "schema": {
+                "$ref": "#/components/schemas/Features.StudentBioWrite"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "OK"
+          },
+          "401": {
+            "description": "Missing or invalid token"
+          },
+          "403": {
+            "description": "Role or permission does not allow this action"
+          }
+        },
+        "security": [
+          {
+            "Bearer": []
+          }
+        ]
+      }
+    },
+    "/api/v1/me/profile/avatar-request": {
+      "post": {
+        "tags": [
+          "Profile"
+        ],
+        "summary": "A student submits a new profile picture for assigned-servant approval.",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/Features.AvatarRequestWrite"
+              }
+            },
+            "text/json": {
+              "schema": {
+                "$ref": "#/components/schemas/Features.AvatarRequestWrite"
+              }
+            },
+            "application/*+json": {
+              "schema": {
+                "$ref": "#/components/schemas/Features.AvatarRequestWrite"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "OK"
+          },
+          "401": {
+            "description": "Missing or invalid token"
+          },
+          "403": {
+            "description": "Role or permission does not allow this action"
+          }
+        },
+        "security": [
+          {
+            "Bearer": []
+          }
+        ]
+      }
+    },
+    "/api/v1/me/account-deletion": {
+      "post": {
+        "tags": [
+          "Profile"
+        ],
+        "summary": "Self-service account deletion. Requires the current password; revokes every session and de-identifies personal data. Returns 204.",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/Features.DeleteAccountRequest"
+              }
+            },
+            "text/json": {
+              "schema": {
+                "$ref": "#/components/schemas/Features.DeleteAccountRequest"
+              }
+            },
+            "application/*+json": {
+              "schema": {
+                "$ref": "#/components/schemas/Features.DeleteAccountRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "OK"
+          },
+          "401": {
+            "description": "Missing or invalid token"
+          },
+          "403": {
+            "description": "Role or permission does not allow this action"
+          }
+        },
+        "security": [
+          {
+            "Bearer": []
+          }
+        ]
+      }
+    },
+    "/api/v1/profile/avatar-requests": {
+      "get": {
+        "tags": [
+          "Profile"
+        ],
+        "summary": "Profile pictures awaiting review for students in the caller's assigned scope.",
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/Features.PendingAvatarReviewDto"
+                  }
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Missing or invalid token"
+          },
+          "403": {
+            "description": "Role or permission does not allow this action"
+          }
+        },
+        "security": [
+          {
+            "Bearer": []
+          }
+        ]
+      }
+    },
+    "/api/v1/profile/avatar-requests/{studentId}/review": {
+      "post": {
+        "tags": [
+          "Profile"
+        ],
+        "summary": "Approves or rejects a student's pending profile picture.",
+        "parameters": [
+          {
+            "name": "studentId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/Features.AvatarReviewRequest"
+              }
+            },
+            "text/json": {
+              "schema": {
+                "$ref": "#/components/schemas/Features.AvatarReviewRequest"
+              }
+            },
+            "application/*+json": {
+              "schema": {
+                "$ref": "#/components/schemas/Features.AvatarReviewRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "OK"
+          },
+          "401": {
+            "description": "Missing or invalid token"
+          },
+          "403": {
+            "description": "Role or permission does not allow this action"
+          }
+        },
+        "security": [
+          {
+            "Bearer": []
           }
         ]
       }
@@ -17408,7 +18164,7 @@
         },
         "security": [
           {
-            "Bearer": [ ]
+            "Bearer": []
           }
         ]
       }
@@ -17450,7 +18206,7 @@
         },
         "security": [
           {
-            "Bearer": [ ]
+            "Bearer": []
           }
         ]
       }
@@ -17491,7 +18247,7 @@
         },
         "security": [
           {
-            "Bearer": [ ]
+            "Bearer": []
           }
         ]
       },
@@ -17549,7 +18305,7 @@
         },
         "security": [
           {
-            "Bearer": [ ]
+            "Bearer": []
           }
         ]
       },
@@ -17581,7 +18337,7 @@
         },
         "security": [
           {
-            "Bearer": [ ]
+            "Bearer": []
           }
         ]
       }
@@ -17622,9 +18378,181 @@
         },
         "security": [
           {
-            "Bearer": [ ]
+            "Bearer": []
           }
         ]
+      }
+    },
+    "/privacy": {
+      "get": {
+        "tags": [
+          "PublicCompliance"
+        ],
+        "responses": {
+          "200": {
+            "description": "OK"
+          }
+        }
+      }
+    },
+    "/terms": {
+      "get": {
+        "tags": [
+          "PublicCompliance"
+        ],
+        "responses": {
+          "200": {
+            "description": "OK"
+          }
+        }
+      }
+    },
+    "/community-standards": {
+      "get": {
+        "tags": [
+          "PublicCompliance"
+        ],
+        "responses": {
+          "200": {
+            "description": "OK"
+          }
+        }
+      }
+    },
+    "/account-deletion": {
+      "get": {
+        "tags": [
+          "PublicCompliance"
+        ],
+        "responses": {
+          "200": {
+            "description": "OK"
+          }
+        }
+      }
+    },
+    "/legal/{key}": {
+      "get": {
+        "tags": [
+          "PublicCompliance"
+        ],
+        "parameters": [
+          {
+            "name": "key",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK"
+          }
+        }
+      }
+    },
+    "/api/v1/legal/documents": {
+      "get": {
+        "tags": [
+          "PublicCompliance"
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "text/plain": {
+                "schema": {
+                  "type": "array",
+                  "items": {}
+                }
+              },
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {}
+                }
+              },
+              "text/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {}
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/public/account-deletion-requests": {
+      "post": {
+        "tags": [
+          "PublicCompliance"
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/Features.PublicAccountDeletionRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "OK"
+          }
+        }
+      }
+    },
+    "/api/v1/public/account-deletion-requests/form": {
+      "post": {
+        "tags": [
+          "PublicCompliance"
+        ],
+        "requestBody": {
+          "content": {
+            "application/x-www-form-urlencoded": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "nationalId": {
+                    "type": "string"
+                  },
+                  "fullName": {
+                    "type": "string"
+                  },
+                  "contact": {
+                    "type": "string"
+                  },
+                  "reason": {
+                    "type": "string"
+                  }
+                }
+              },
+              "encoding": {
+                "nationalId": {
+                  "style": "form"
+                },
+                "fullName": {
+                  "style": "form"
+                },
+                "contact": {
+                  "style": "form"
+                },
+                "reason": {
+                  "style": "form"
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "OK"
+          }
+        }
       }
     },
     "/api/v1/seasons": {
@@ -17696,7 +18624,7 @@
         },
         "security": [
           {
-            "Bearer": [ ]
+            "Bearer": []
           }
         ]
       }
@@ -17757,7 +18685,7 @@
         },
         "security": [
           {
-            "Bearer": [ ]
+            "Bearer": []
           }
         ]
       },
@@ -17788,7 +18716,7 @@
         },
         "security": [
           {
-            "Bearer": [ ]
+            "Bearer": []
           }
         ]
       }
@@ -17849,7 +18777,7 @@
         },
         "security": [
           {
-            "Bearer": [ ]
+            "Bearer": []
           }
         ]
       },
@@ -17880,7 +18808,7 @@
         },
         "security": [
           {
-            "Bearer": [ ]
+            "Bearer": []
           }
         ]
       }
@@ -17941,7 +18869,7 @@
         },
         "security": [
           {
-            "Bearer": [ ]
+            "Bearer": []
           }
         ]
       }
@@ -17964,7 +18892,7 @@
         },
         "security": [
           {
-            "Bearer": [ ]
+            "Bearer": []
           }
         ]
       }
@@ -18009,7 +18937,7 @@
         },
         "security": [
           {
-            "Bearer": [ ]
+            "Bearer": []
           }
         ]
       },
@@ -18068,7 +18996,7 @@
         },
         "security": [
           {
-            "Bearer": [ ]
+            "Bearer": []
           }
         ]
       }
@@ -18138,7 +19066,7 @@
         },
         "security": [
           {
-            "Bearer": [ ]
+            "Bearer": []
           }
         ]
       },
@@ -18180,7 +19108,7 @@
         },
         "security": [
           {
-            "Bearer": [ ]
+            "Bearer": []
           }
         ]
       }
@@ -18311,7 +19239,7 @@
         },
         "security": [
           {
-            "Bearer": [ ]
+            "Bearer": []
           }
         ]
       },
@@ -18370,7 +19298,7 @@
         },
         "security": [
           {
-            "Bearer": [ ]
+            "Bearer": []
           }
         ]
       }
@@ -18415,7 +19343,7 @@
         },
         "security": [
           {
-            "Bearer": [ ]
+            "Bearer": []
           }
         ]
       },
@@ -18486,7 +19414,7 @@
         },
         "security": [
           {
-            "Bearer": [ ]
+            "Bearer": []
           }
         ]
       }
@@ -18531,7 +19459,7 @@
         },
         "security": [
           {
-            "Bearer": [ ]
+            "Bearer": []
           }
         ]
       },
@@ -18602,7 +19530,7 @@
         },
         "security": [
           {
-            "Bearer": [ ]
+            "Bearer": []
           }
         ]
       }
@@ -18647,7 +19575,7 @@
         },
         "security": [
           {
-            "Bearer": [ ]
+            "Bearer": []
           }
         ]
       }
@@ -18729,7 +19657,7 @@
         },
         "security": [
           {
-            "Bearer": [ ]
+            "Bearer": []
           }
         ]
       },
@@ -18771,7 +19699,7 @@
         },
         "security": [
           {
-            "Bearer": [ ]
+            "Bearer": []
           }
         ]
       }
@@ -18844,7 +19772,7 @@
         },
         "security": [
           {
-            "Bearer": [ ]
+            "Bearer": []
           }
         ]
       }
@@ -18910,7 +19838,7 @@
         },
         "security": [
           {
-            "Bearer": [ ]
+            "Bearer": []
           }
         ]
       }
@@ -18955,7 +19883,7 @@
         },
         "security": [
           {
-            "Bearer": [ ]
+            "Bearer": []
           }
         ]
       }
@@ -19025,7 +19953,7 @@
         },
         "security": [
           {
-            "Bearer": [ ]
+            "Bearer": []
           }
         ]
       },
@@ -19067,7 +19995,7 @@
         },
         "security": [
           {
-            "Bearer": [ ]
+            "Bearer": []
           }
         ]
       }
@@ -19160,7 +20088,7 @@
         },
         "security": [
           {
-            "Bearer": [ ]
+            "Bearer": []
           }
         ]
       },
@@ -19219,7 +20147,7 @@
         },
         "security": [
           {
-            "Bearer": [ ]
+            "Bearer": []
           }
         ]
       }
@@ -19289,7 +20217,7 @@
         },
         "security": [
           {
-            "Bearer": [ ]
+            "Bearer": []
           }
         ]
       },
@@ -19331,7 +20259,7 @@
         },
         "security": [
           {
-            "Bearer": [ ]
+            "Bearer": []
           }
         ]
       }
@@ -19401,7 +20329,7 @@
         },
         "security": [
           {
-            "Bearer": [ ]
+            "Bearer": []
           }
         ]
       }
@@ -19443,7 +20371,7 @@
         },
         "security": [
           {
-            "Bearer": [ ]
+            "Bearer": []
           }
         ]
       }
@@ -19536,7 +20464,7 @@
         },
         "security": [
           {
-            "Bearer": [ ]
+            "Bearer": []
           }
         ]
       }
@@ -19597,7 +20525,7 @@
         },
         "security": [
           {
-            "Bearer": [ ]
+            "Bearer": []
           }
         ]
       }
@@ -19665,7 +20593,7 @@
         },
         "security": [
           {
-            "Bearer": [ ]
+            "Bearer": []
           }
         ]
       }
@@ -19765,7 +20693,7 @@
         },
         "security": [
           {
-            "Bearer": [ ]
+            "Bearer": []
           }
         ]
       }
@@ -19835,7 +20763,7 @@
         },
         "security": [
           {
-            "Bearer": [ ]
+            "Bearer": []
           }
         ]
       }
@@ -19886,7 +20814,7 @@
         },
         "security": [
           {
-            "Bearer": [ ]
+            "Bearer": []
           }
         ]
       }
@@ -19970,7 +20898,7 @@
         },
         "security": [
           {
-            "Bearer": [ ]
+            "Bearer": []
           }
         ]
       }
@@ -20040,7 +20968,7 @@
         },
         "security": [
           {
-            "Bearer": [ ]
+            "Bearer": []
           }
         ]
       }
@@ -20082,7 +21010,7 @@
         },
         "security": [
           {
-            "Bearer": [ ]
+            "Bearer": []
           }
         ]
       }
@@ -20112,7 +21040,7 @@
         },
         "security": [
           {
-            "Bearer": [ ]
+            "Bearer": []
           }
         ]
       }
@@ -20154,7 +21082,7 @@
         },
         "security": [
           {
-            "Bearer": [ ]
+            "Bearer": []
           }
         ]
       }
@@ -20198,7 +21126,7 @@
         },
         "security": [
           {
-            "Bearer": [ ]
+            "Bearer": []
           }
         ]
       }
@@ -20232,7 +21160,7 @@
         },
         "security": [
           {
-            "Bearer": [ ]
+            "Bearer": []
           }
         ]
       },
@@ -20264,7 +21192,7 @@
         },
         "security": [
           {
-            "Bearer": [ ]
+            "Bearer": []
           }
         ]
       }
@@ -20298,7 +21226,7 @@
         },
         "security": [
           {
-            "Bearer": [ ]
+            "Bearer": []
           }
         ]
       }
@@ -20332,7 +21260,7 @@
         },
         "security": [
           {
-            "Bearer": [ ]
+            "Bearer": []
           }
         ]
       }
@@ -20366,7 +21294,7 @@
         },
         "security": [
           {
-            "Bearer": [ ]
+            "Bearer": []
           }
         ]
       }
@@ -20466,7 +21394,7 @@
         },
         "security": [
           {
-            "Bearer": [ ]
+            "Bearer": []
           }
         ]
       }
@@ -20508,7 +21436,7 @@
         },
         "security": [
           {
-            "Bearer": [ ]
+            "Bearer": []
           }
         ]
       }
@@ -20551,7 +21479,7 @@
         },
         "security": [
           {
-            "Bearer": [ ]
+            "Bearer": []
           }
         ]
       }
@@ -20607,7 +21535,7 @@
         },
         "security": [
           {
-            "Bearer": [ ]
+            "Bearer": []
           }
         ]
       }
@@ -20648,7 +21576,7 @@
         },
         "security": [
           {
-            "Bearer": [ ]
+            "Bearer": []
           }
         ]
       }
@@ -20681,7 +21609,7 @@
         },
         "security": [
           {
-            "Bearer": [ ]
+            "Bearer": []
           }
         ]
       }
@@ -20739,7 +21667,7 @@
         },
         "security": [
           {
-            "Bearer": [ ]
+            "Bearer": []
           }
         ]
       }
@@ -20783,7 +21711,7 @@
         },
         "security": [
           {
-            "Bearer": [ ]
+            "Bearer": []
           }
         ]
       },
@@ -20843,7 +21771,7 @@
         },
         "security": [
           {
-            "Bearer": [ ]
+            "Bearer": []
           }
         ]
       },
@@ -20875,7 +21803,7 @@
         },
         "security": [
           {
-            "Bearer": [ ]
+            "Bearer": []
           }
         ]
       }
@@ -20909,7 +21837,7 @@
         },
         "security": [
           {
-            "Bearer": [ ]
+            "Bearer": []
           }
         ]
       }
@@ -20953,7 +21881,7 @@
         },
         "security": [
           {
-            "Bearer": [ ]
+            "Bearer": []
           }
         ]
       }
@@ -20987,7 +21915,7 @@
         },
         "security": [
           {
-            "Bearer": [ ]
+            "Bearer": []
           }
         ]
       }
@@ -21040,7 +21968,7 @@
         },
         "security": [
           {
-            "Bearer": [ ]
+            "Bearer": []
           }
         ]
       }
@@ -21093,7 +22021,7 @@
         },
         "security": [
           {
-            "Bearer": [ ]
+            "Bearer": []
           }
         ]
       }
@@ -21127,7 +22055,7 @@
         },
         "security": [
           {
-            "Bearer": [ ]
+            "Bearer": []
           }
         ]
       }
@@ -21171,7 +22099,7 @@
         },
         "security": [
           {
-            "Bearer": [ ]
+            "Bearer": []
           }
         ]
       },
@@ -21203,7 +22131,7 @@
         },
         "security": [
           {
-            "Bearer": [ ]
+            "Bearer": []
           }
         ]
       }
@@ -21246,7 +22174,7 @@
         },
         "security": [
           {
-            "Bearer": [ ]
+            "Bearer": []
           }
         ]
       }
@@ -21290,7 +22218,7 @@
         },
         "security": [
           {
-            "Bearer": [ ]
+            "Bearer": []
           }
         ]
       }
@@ -21334,7 +22262,7 @@
         },
         "security": [
           {
-            "Bearer": [ ]
+            "Bearer": []
           }
         ]
       }
@@ -21378,7 +22306,7 @@
         },
         "security": [
           {
-            "Bearer": [ ]
+            "Bearer": []
           }
         ]
       }
@@ -21411,7 +22339,7 @@
         },
         "security": [
           {
-            "Bearer": [ ]
+            "Bearer": []
           }
         ]
       },
@@ -21470,7 +22398,7 @@
         },
         "security": [
           {
-            "Bearer": [ ]
+            "Bearer": []
           }
         ]
       }
@@ -21504,7 +22432,7 @@
         },
         "security": [
           {
-            "Bearer": [ ]
+            "Bearer": []
           }
         ]
       }
@@ -21548,7 +22476,7 @@
         },
         "security": [
           {
-            "Bearer": [ ]
+            "Bearer": []
           }
         ]
       }
@@ -21582,7 +22510,7 @@
         },
         "security": [
           {
-            "Bearer": [ ]
+            "Bearer": []
           }
         ]
       }
@@ -21625,7 +22553,7 @@
         },
         "security": [
           {
-            "Bearer": [ ]
+            "Bearer": []
           }
         ]
       }
@@ -21688,7 +22616,7 @@
         },
         "security": [
           {
-            "Bearer": [ ]
+            "Bearer": []
           }
         ]
       }
@@ -21751,7 +22679,7 @@
         },
         "security": [
           {
-            "Bearer": [ ]
+            "Bearer": []
           }
         ]
       }
@@ -21785,7 +22713,7 @@
         },
         "security": [
           {
-            "Bearer": [ ]
+            "Bearer": []
           }
         ]
       }
@@ -21858,7 +22786,7 @@
         },
         "security": [
           {
-            "Bearer": [ ]
+            "Bearer": []
           }
         ]
       },
@@ -21890,7 +22818,7 @@
         },
         "security": [
           {
-            "Bearer": [ ]
+            "Bearer": []
           }
         ]
       }
@@ -21943,7 +22871,7 @@
         },
         "security": [
           {
-            "Bearer": [ ]
+            "Bearer": []
           }
         ]
       }
@@ -22033,7 +22961,7 @@
         },
         "security": [
           {
-            "Bearer": [ ]
+            "Bearer": []
           }
         ]
       }
@@ -22066,7 +22994,7 @@
         },
         "security": [
           {
-            "Bearer": [ ]
+            "Bearer": []
           }
         ]
       }
@@ -22110,7 +23038,7 @@
         },
         "security": [
           {
-            "Bearer": [ ]
+            "Bearer": []
           }
         ]
       },
@@ -22170,7 +23098,7 @@
         },
         "security": [
           {
-            "Bearer": [ ]
+            "Bearer": []
           }
         ]
       }
@@ -22214,7 +23142,7 @@
         },
         "security": [
           {
-            "Bearer": [ ]
+            "Bearer": []
           }
         ]
       }
@@ -22267,7 +23195,7 @@
         },
         "security": [
           {
-            "Bearer": [ ]
+            "Bearer": []
           }
         ]
       }
@@ -22311,7 +23239,7 @@
         },
         "security": [
           {
-            "Bearer": [ ]
+            "Bearer": []
           }
         ]
       }
@@ -22355,7 +23283,7 @@
         },
         "security": [
           {
-            "Bearer": [ ]
+            "Bearer": []
           }
         ]
       }
@@ -22399,7 +23327,7 @@
         },
         "security": [
           {
-            "Bearer": [ ]
+            "Bearer": []
           }
         ]
       }
@@ -22461,6 +23389,36 @@
           "order": {
             "type": "integer",
             "format": "int32"
+          }
+        },
+        "additionalProperties": false
+      },
+      "Features.AccountAddressDto": {
+        "type": "object",
+        "properties": {
+          "building": {
+            "type": "string",
+            "nullable": true
+          },
+          "street": {
+            "type": "string",
+            "nullable": true
+          },
+          "branchesFrom": {
+            "type": "string",
+            "nullable": true
+          },
+          "landmark": {
+            "type": "string",
+            "nullable": true
+          },
+          "floor": {
+            "type": "string",
+            "nullable": true
+          },
+          "apartment": {
+            "type": "string",
+            "nullable": true
           }
         },
         "additionalProperties": false
@@ -22529,6 +23487,48 @@
           },
           "customRoleId": {
             "type": "string",
+            "nullable": true
+          },
+          "bioEn": {
+            "type": "string",
+            "nullable": true
+          },
+          "confessionFatherEn": {
+            "type": "string",
+            "nullable": true
+          },
+          "confessionChurchEn": {
+            "type": "string",
+            "nullable": true
+          },
+          "whatsAppPhone": {
+            "type": "string",
+            "nullable": true
+          },
+          "outsideArea": {
+            "type": "boolean",
+            "nullable": true
+          },
+          "registrationNotes": {
+            "type": "string",
+            "nullable": true
+          },
+          "address": {
+            "$ref": "#/components/schemas/Features.AccountAddressDto"
+          },
+          "serviceClass": {
+            "type": "string",
+            "nullable": true
+          },
+          "serviceClassYear": {
+            "type": "string",
+            "nullable": true
+          },
+          "talents": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            },
             "nullable": true
           }
         },
@@ -22629,6 +23629,17 @@
           "customRoleId": {
             "type": "string",
             "nullable": true
+          },
+          "familyNameEn": {
+            "type": "string",
+            "nullable": true
+          },
+          "groupNamesEn": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            },
+            "nullable": true
           }
         },
         "additionalProperties": false
@@ -22722,6 +23733,14 @@
           },
           "body": {
             "type": "string"
+          },
+          "titleEn": {
+            "type": "string",
+            "nullable": true
+          },
+          "bodyEn": {
+            "type": "string",
+            "nullable": true
           }
         },
         "additionalProperties": false
@@ -22795,6 +23814,24 @@
               "type": "string",
               "format": "uuid"
             }
+          },
+          "nationalId": {
+            "type": "string",
+            "nullable": true
+          },
+          "qrPayload": {
+            "type": "string",
+            "nullable": true
+          },
+          "qrIssuedAt": {
+            "type": "string",
+            "format": "date-time",
+            "nullable": true
+          },
+          "qrExpiresAt": {
+            "type": "string",
+            "format": "date-time",
+            "nullable": true
           }
         },
         "additionalProperties": false,
@@ -22923,6 +23960,24 @@
         },
         "additionalProperties": false
       },
+      "Features.AvatarRequestWrite": {
+        "type": "object",
+        "properties": {
+          "avatar": {
+            "type": "string"
+          }
+        },
+        "additionalProperties": false
+      },
+      "Features.AvatarReviewRequest": {
+        "type": "object",
+        "properties": {
+          "approve": {
+            "type": "boolean"
+          }
+        },
+        "additionalProperties": false
+      },
       "Features.AwardRequest": {
         "type": "object",
         "properties": {
@@ -22936,6 +23991,10 @@
           },
           "reason": {
             "type": "string"
+          },
+          "reasonEn": {
+            "type": "string",
+            "nullable": true
           }
         },
         "additionalProperties": false
@@ -23007,7 +24066,7 @@
         "properties": {
           "name": {
             "type": "string",
-            "description": "Application name (default \"أسرة صليب\")."
+            "description": "Application name (default \"أسرتي\")."
           },
           "subtitle": {
             "type": "string",
@@ -23266,6 +24325,10 @@
           },
           "mine": {
             "type": "boolean"
+          },
+          "textEn": {
+            "type": "string",
+            "nullable": true
           }
         },
         "additionalProperties": false
@@ -23281,6 +24344,9 @@
             "items": {
               "$ref": "#/components/schemas/Features.ChatMessageDto"
             }
+          },
+          "otherBlockedByMe": {
+            "type": "boolean"
           }
         },
         "additionalProperties": false
@@ -23717,6 +24783,10 @@
             "type": "string",
             "format": "uuid",
             "nullable": true
+          },
+          "textEn": {
+            "type": "string",
+            "nullable": true
           }
         },
         "additionalProperties": false
@@ -23930,6 +25000,10 @@
           },
           "other": {
             "$ref": "#/components/schemas/Features.PersonDto"
+          },
+          "titleEn": {
+            "type": "string",
+            "nullable": true
           }
         },
         "additionalProperties": false
@@ -24033,6 +25107,58 @@
           "customRoleId": {
             "type": "string",
             "nullable": true
+          },
+          "nationalId": {
+            "type": "string",
+            "nullable": true
+          },
+          "bioEn": {
+            "type": "string",
+            "nullable": true
+          },
+          "confessionFatherEn": {
+            "type": "string",
+            "nullable": true
+          },
+          "confessionChurchEn": {
+            "type": "string",
+            "nullable": true
+          },
+          "birthDate": {
+            "type": "string",
+            "format": "date-time",
+            "nullable": true
+          },
+          "whatsAppPhone": {
+            "type": "string",
+            "nullable": true
+          },
+          "outsideArea": {
+            "type": "boolean",
+            "nullable": true
+          },
+          "registrationNotes": {
+            "type": "string",
+            "nullable": true
+          },
+          "address": {
+            "$ref": "#/components/schemas/Features.AccountAddressDto"
+          },
+          "serviceClass": {
+            "type": "string",
+            "nullable": true
+          },
+          "serviceClassYear": {
+            "type": "string",
+            "nullable": true
+          },
+          "stageIds": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "format": "uuid"
+            },
+            "nullable": true
           }
         },
         "additionalProperties": false
@@ -24049,6 +25175,10 @@
               "type": "string",
               "format": "uuid"
             }
+          },
+          "titleEn": {
+            "type": "string",
+            "nullable": true
           }
         },
         "additionalProperties": false
@@ -24069,11 +25199,8 @@
           "role": {
             "type": "string"
           },
-          "loginIdentifiers": {
-            "type": "array",
-            "items": {
-              "type": "string"
-            }
+          "nationalId": {
+            "type": "string"
           },
           "generatedPassword": {
             "type": "string",
@@ -24277,6 +25404,32 @@
         },
         "additionalProperties": false
       },
+      "Features.DeleteAccountRequest": {
+        "required": [
+          "password"
+        ],
+        "type": "object",
+        "properties": {
+          "password": {
+            "maxLength": 128,
+            "minLength": 0,
+            "type": "string"
+          },
+          "confirm": {
+            "type": "boolean"
+          }
+        },
+        "additionalProperties": false
+      },
+      "Features.DeviceTokenDeleteWrite": {
+        "type": "object",
+        "properties": {
+          "token": {
+            "type": "string"
+          }
+        },
+        "additionalProperties": false
+      },
       "Features.DeviceTokenWrite": {
         "type": "object",
         "properties": {
@@ -24301,6 +25454,10 @@
             "format": "int32"
           },
           "note": {
+            "type": "string",
+            "nullable": true
+          },
+          "noteEn": {
             "type": "string",
             "nullable": true
           }
@@ -24409,6 +25566,18 @@
           "attended": {
             "type": "integer",
             "format": "int32"
+          },
+          "titleEn": {
+            "type": "string",
+            "nullable": true
+          },
+          "descriptionEn": {
+            "type": "string",
+            "nullable": true
+          },
+          "locationEn": {
+            "type": "string",
+            "nullable": true
           }
         },
         "additionalProperties": false
@@ -24463,6 +25632,18 @@
             "type": "integer",
             "format": "int32",
             "nullable": true
+          },
+          "titleEn": {
+            "type": "string",
+            "nullable": true
+          },
+          "descriptionEn": {
+            "type": "string",
+            "nullable": true
+          },
+          "locationEn": {
+            "type": "string",
+            "nullable": true
           }
         },
         "additionalProperties": false
@@ -24492,6 +25673,18 @@
           },
           "stats": {
             "$ref": "#/components/schemas/Features.FamilyStatsDto"
+          },
+          "nameEn": {
+            "type": "string",
+            "nullable": true
+          },
+          "descriptionEn": {
+            "type": "string",
+            "nullable": true
+          },
+          "taglineEn": {
+            "type": "string",
+            "nullable": true
           }
         },
         "additionalProperties": false
@@ -24564,6 +25757,46 @@
           },
           "enabled": {
             "type": "boolean"
+          },
+          "nameEn": {
+            "type": "string",
+            "nullable": true
+          },
+          "descriptionEn": {
+            "type": "string",
+            "nullable": true
+          },
+          "taglineEn": {
+            "type": "string",
+            "nullable": true
+          }
+        },
+        "additionalProperties": false
+      },
+      "Features.FootballTeamOption": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "name": {
+            "type": "string"
+          },
+          "country": {
+            "type": "string"
+          },
+          "kind": {
+            "type": "string"
+          },
+          "nameAr": {
+            "type": "string"
+          },
+          "countryAr": {
+            "type": "string"
+          },
+          "logoUrl": {
+            "type": "string"
           }
         },
         "additionalProperties": false
@@ -24820,6 +26053,27 @@
           },
           "status": {
             "type": "string"
+          },
+          "nameEn": {
+            "type": "string",
+            "nullable": true
+          }
+        },
+        "additionalProperties": false
+      },
+      "Features.GroupOption": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "name": {
+            "type": "string"
+          },
+          "nameEn": {
+            "type": "string",
+            "nullable": true
           }
         },
         "additionalProperties": false
@@ -24837,6 +26091,10 @@
           "order": {
             "type": "integer",
             "format": "int32"
+          },
+          "nameEn": {
+            "type": "string",
+            "nullable": true
           }
         },
         "additionalProperties": false
@@ -24851,7 +26109,7 @@
           "status": {
             "type": "string"
           },
-          "sections": { },
+          "sections": {},
           "publishedAt": {
             "type": "string",
             "format": "date-time",
@@ -24994,7 +26252,7 @@
       "Features.HomeWrite": {
         "type": "object",
         "properties": {
-          "sections": { }
+          "sections": {}
         },
         "additionalProperties": false
       },
@@ -25072,6 +26330,10 @@
           "createdAt": {
             "type": "string",
             "format": "date-time"
+          },
+          "reasonEn": {
+            "type": "string",
+            "nullable": true
           }
         },
         "additionalProperties": false
@@ -25118,6 +26380,10 @@
           "createdAt": {
             "type": "string",
             "format": "date-time"
+          },
+          "noteEn": {
+            "type": "string",
+            "nullable": true
           }
         },
         "additionalProperties": false
@@ -25271,10 +26537,75 @@
         },
         "additionalProperties": false
       },
+      "Features.LegalConsentItemDto": {
+        "type": "object",
+        "properties": {
+          "documentKey": {
+            "type": "string"
+          },
+          "version": {
+            "type": "string"
+          },
+          "acceptedAt": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "source": {
+            "type": "string"
+          },
+          "isCurrent": {
+            "type": "boolean"
+          }
+        },
+        "additionalProperties": false
+      },
+      "Features.LegalConsentStatusDto": {
+        "type": "object",
+        "properties": {
+          "currentVersion": {
+            "type": "string"
+          },
+          "consents": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/Features.LegalConsentItemDto"
+            }
+          },
+          "isCurrent": {
+            "type": "boolean"
+          }
+        },
+        "additionalProperties": false
+      },
+      "Features.LegalConsentWrite": {
+        "required": [
+          "version"
+        ],
+        "type": "object",
+        "properties": {
+          "version": {
+            "maxLength": 32,
+            "minLength": 0,
+            "type": "string"
+          },
+          "guardianName": {
+            "maxLength": 200,
+            "minLength": 0,
+            "type": "string",
+            "nullable": true
+          },
+          "guardianPhone": {
+            "pattern": "^\\+?[0-9]{8,15}$",
+            "type": "string",
+            "nullable": true
+          }
+        },
+        "additionalProperties": false
+      },
       "Features.LoginRequest": {
         "type": "object",
         "properties": {
-          "identifier": {
+          "nationalId": {
             "type": "string"
           },
           "password": {
@@ -25421,6 +26752,10 @@
           },
           "status": {
             "type": "string"
+          },
+          "titleEn": {
+            "type": "string",
+            "nullable": true
           }
         },
         "additionalProperties": false
@@ -25486,6 +26821,34 @@
           "friendCount": {
             "type": "integer",
             "format": "int32"
+          },
+          "bioEn": {
+            "type": "string",
+            "nullable": true
+          },
+          "confessionFatherEn": {
+            "type": "string",
+            "nullable": true
+          },
+          "confessionChurchEn": {
+            "type": "string",
+            "nullable": true
+          },
+          "familyNameEn": {
+            "type": "string",
+            "nullable": true
+          },
+          "stageNameEn": {
+            "type": "string",
+            "nullable": true
+          },
+          "groupNameEn": {
+            "type": "string",
+            "nullable": true
+          },
+          "pendingAvatar": {
+            "type": "string",
+            "nullable": true
           }
         },
         "additionalProperties": false
@@ -25526,6 +26889,18 @@
             "nullable": true
           },
           "avatar": {
+            "type": "string",
+            "nullable": true
+          },
+          "bioEn": {
+            "type": "string",
+            "nullable": true
+          },
+          "confessionFatherEn": {
+            "type": "string",
+            "nullable": true
+          },
+          "confessionChurchEn": {
             "type": "string",
             "nullable": true
           }
@@ -25572,6 +26947,14 @@
           "createdAt": {
             "type": "string",
             "format": "date-time"
+          },
+          "titleEn": {
+            "type": "string",
+            "nullable": true
+          },
+          "bodyEn": {
+            "type": "string",
+            "nullable": true
           }
         },
         "additionalProperties": false
@@ -25756,7 +27139,7 @@
       "Features.OnboardingDraftDto": {
         "type": "object",
         "properties": {
-          "config": { },
+          "config": {},
           "hasChanges": {
             "type": "boolean"
           }
@@ -25802,6 +27185,14 @@
           "createdAt": {
             "type": "string",
             "format": "date-time"
+          },
+          "note": {
+            "type": "string",
+            "nullable": true
+          },
+          "noteEn": {
+            "type": "string",
+            "nullable": true
           }
         },
         "additionalProperties": false
@@ -25813,6 +27204,10 @@
             "type": "string"
           },
           "note": {
+            "type": "string",
+            "nullable": true
+          },
+          "noteEn": {
             "type": "string",
             "nullable": true
           }
@@ -25879,6 +27274,10 @@
           "servants": {
             "type": "integer",
             "format": "int32"
+          },
+          "nameEn": {
+            "type": "string",
+            "nullable": true
           }
         },
         "additionalProperties": false
@@ -25898,6 +27297,10 @@
             "items": {
               "$ref": "#/components/schemas/Features.OrgTreeGroup"
             }
+          },
+          "nameEn": {
+            "type": "string",
+            "nullable": true
           }
         },
         "additionalProperties": false
@@ -25936,6 +27339,133 @@
           "activeChallenges": {
             "type": "integer",
             "format": "int32"
+          }
+        },
+        "additionalProperties": false
+      },
+      "Features.OwnPublishingDto": {
+        "type": "object",
+        "properties": {
+          "community": {
+            "type": "boolean"
+          },
+          "reels": {
+            "type": "boolean"
+          }
+        },
+        "additionalProperties": false
+      },
+      "Features.PendingAvatarReviewDto": {
+        "type": "object",
+        "properties": {
+          "studentId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "studentName": {
+            "type": "string"
+          },
+          "currentAvatar": {
+            "type": "string",
+            "nullable": true
+          },
+          "pendingAvatar": {
+            "type": "string"
+          }
+        },
+        "additionalProperties": false
+      },
+      "Features.PendingStudentRegistrationDto": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "fullName": {
+            "type": "string"
+          },
+          "phone": {
+            "type": "string"
+          },
+          "nationalId": {
+            "type": "string",
+            "nullable": true
+          },
+          "joinedAt": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "familyId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "familyName": {
+            "type": "string"
+          },
+          "stageId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "stageName": {
+            "type": "string"
+          },
+          "groupId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "groupName": {
+            "type": "string"
+          },
+          "guardianName": {
+            "type": "string",
+            "nullable": true
+          },
+          "guardianPhone": {
+            "type": "string",
+            "nullable": true
+          },
+          "fatherPhone": {
+            "type": "string",
+            "nullable": true
+          },
+          "motherPhone": {
+            "type": "string",
+            "nullable": true
+          },
+          "confessionFather": {
+            "type": "string",
+            "nullable": true
+          },
+          "confessionChurch": {
+            "type": "string",
+            "nullable": true
+          },
+          "isDeacon": {
+            "type": "boolean"
+          },
+          "outsideArea": {
+            "type": "boolean"
+          },
+          "whatsAppPhone": {
+            "type": "string",
+            "nullable": true
+          },
+          "registrationNotes": {
+            "type": "string",
+            "nullable": true
+          },
+          "familyNameEn": {
+            "type": "string",
+            "nullable": true
+          },
+          "stageNameEn": {
+            "type": "string",
+            "nullable": true
+          },
+          "groupNameEn": {
+            "type": "string",
+            "nullable": true
           }
         },
         "additionalProperties": false
@@ -26027,6 +27557,18 @@
             "items": {
               "type": "string"
             }
+          },
+          "familyEn": {
+            "type": "string",
+            "nullable": true
+          },
+          "stageEn": {
+            "type": "string",
+            "nullable": true
+          },
+          "groupEn": {
+            "type": "string",
+            "nullable": true
           }
         },
         "additionalProperties": false
@@ -26147,6 +27689,10 @@
           "thumbnailUrl": {
             "type": "string",
             "nullable": true
+          },
+          "textEn": {
+            "type": "string",
+            "nullable": true
           }
         },
         "additionalProperties": false
@@ -26171,6 +27717,10 @@
             "nullable": true
           },
           "thumbnailUrl": {
+            "type": "string",
+            "nullable": true
+          },
+          "textEn": {
             "type": "string",
             "nullable": true
           }
@@ -26241,6 +27791,10 @@
           "rowVersion": {
             "type": "string",
             "nullable": true
+          },
+          "descriptionEn": {
+            "type": "string",
+            "nullable": true
           }
         },
         "additionalProperties": false
@@ -26281,6 +27835,10 @@
           "rowVersion": {
             "type": "string",
             "nullable": true
+          },
+          "descriptionEn": {
+            "type": "string",
+            "nullable": true
           }
         },
         "additionalProperties": false
@@ -26295,7 +27853,7 @@
           "status": {
             "type": "string"
           },
-          "layout": { },
+          "layout": {},
           "publishedAt": {
             "type": "string",
             "format": "date-time",
@@ -26311,7 +27869,26 @@
       "Features.ProfileLayoutWrite": {
         "type": "object",
         "properties": {
-          "layout": { }
+          "layout": {}
+        },
+        "additionalProperties": false
+      },
+      "Features.PublicAccountDeletionRequest": {
+        "type": "object",
+        "properties": {
+          "nationalId": {
+            "type": "string"
+          },
+          "fullName": {
+            "type": "string"
+          },
+          "contact": {
+            "type": "string"
+          },
+          "reason": {
+            "type": "string",
+            "nullable": true
+          }
         },
         "additionalProperties": false
       },
@@ -26477,18 +28054,6 @@
             "type": "boolean"
           },
           "explicit": {
-            "type": "boolean"
-          }
-        },
-        "additionalProperties": false
-      },
-      "Features.OwnPublishingDto": {
-        "type": "object",
-        "properties": {
-          "community": {
-            "type": "boolean"
-          },
-          "reels": {
             "type": "boolean"
           }
         },
@@ -26670,6 +28235,104 @@
           "gradeId": {
             "type": "string",
             "format": "uuid"
+          },
+          "egyptianFootballTeamId": {
+            "type": "string",
+            "format": "uuid",
+            "nullable": true
+          },
+          "internationalFootballTeamId": {
+            "type": "string",
+            "format": "uuid",
+            "nullable": true
+          },
+          "nationalId": {
+            "type": "string"
+          },
+          "fatherPhone": {
+            "type": "string"
+          },
+          "motherPhone": {
+            "type": "string"
+          },
+          "confessionFather": {
+            "type": "string"
+          },
+          "confessionChurch": {
+            "type": "string"
+          },
+          "isDeacon": {
+            "type": "boolean",
+            "nullable": true
+          },
+          "outsideArea": {
+            "type": "boolean",
+            "nullable": true
+          },
+          "whatsAppPhone": {
+            "type": "string",
+            "nullable": true
+          },
+          "registrationNotes": {
+            "type": "string",
+            "nullable": true
+          },
+          "groupId": {
+            "type": "string",
+            "format": "uuid",
+            "nullable": true
+          },
+          "acceptedLegalVersion": {
+            "type": "string",
+            "nullable": true
+          },
+          "birthDate": {
+            "type": "string",
+            "nullable": true
+          },
+          "guardianName": {
+            "type": "string",
+            "nullable": true
+          },
+          "guardianPhone": {
+            "type": "string",
+            "nullable": true
+          },
+          "guardianConsent": {
+            "type": "boolean",
+            "nullable": true
+          }
+        },
+        "additionalProperties": false
+      },
+      "Features.RegistrationReviewRequest": {
+        "type": "object",
+        "properties": {
+          "approve": {
+            "type": "boolean"
+          },
+          "rejectionReason": {
+            "type": "string",
+            "nullable": true
+          }
+        },
+        "additionalProperties": false
+      },
+      "Features.RegistrationSubmittedDto": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "fullName": {
+            "type": "string"
+          },
+          "nationalId": {
+            "type": "string"
+          },
+          "status": {
+            "type": "string"
           }
         },
         "additionalProperties": false
@@ -26688,6 +28351,10 @@
             "type": "string"
           },
           "mediaUrl": {
+            "type": "string",
+            "nullable": true
+          },
+          "reasonEn": {
             "type": "string",
             "nullable": true
           }
@@ -26766,6 +28433,10 @@
               "$ref": "#/components/schemas/Features.ReportNoteDto"
             },
             "nullable": true
+          },
+          "reasonEn": {
+            "type": "string",
+            "nullable": true
           }
         },
         "additionalProperties": false
@@ -26800,6 +28471,10 @@
         "properties": {
           "reason": {
             "type": "string"
+          },
+          "reasonEn": {
+            "type": "string",
+            "nullable": true
           }
         },
         "additionalProperties": false
@@ -26865,6 +28540,10 @@
         "properties": {
           "reason": {
             "type": "string"
+          },
+          "reasonEn": {
+            "type": "string",
+            "nullable": true
           }
         },
         "additionalProperties": false
@@ -27266,6 +28945,10 @@
           "media": {
             "type": "string",
             "nullable": true
+          },
+          "textEn": {
+            "type": "string",
+            "nullable": true
           }
         },
         "additionalProperties": false
@@ -27324,6 +29007,14 @@
           "totalStudents": {
             "type": "integer",
             "format": "int32"
+          },
+          "titleEn": {
+            "type": "string",
+            "nullable": true
+          },
+          "classNameEn": {
+            "type": "string",
+            "nullable": true
           }
         },
         "additionalProperties": false
@@ -27341,6 +29032,10 @@
           "scheduledAt": {
             "type": "string",
             "format": "date-time"
+          },
+          "titleEn": {
+            "type": "string",
+            "nullable": true
           }
         },
         "additionalProperties": false
@@ -27507,6 +29202,10 @@
           },
           "status": {
             "type": "string"
+          },
+          "nameEn": {
+            "type": "string",
+            "nullable": true
           }
         },
         "additionalProperties": false
@@ -27520,6 +29219,10 @@
           "order": {
             "type": "integer",
             "format": "int32"
+          },
+          "nameEn": {
+            "type": "string",
+            "nullable": true
           }
         },
         "additionalProperties": false
@@ -27539,6 +29242,27 @@
         "properties": {
           "active": {
             "type": "boolean"
+          }
+        },
+        "additionalProperties": false
+      },
+      "Features.StudentBioWrite": {
+        "type": "object",
+        "properties": {
+          "phraseIds": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "isArabic": {
+            "type": "boolean"
+          },
+          "talents": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
           }
         },
         "additionalProperties": false
@@ -27567,6 +29291,10 @@
           },
           "canAwardPoints": {
             "type": "boolean"
+          },
+          "familyNameEn": {
+            "type": "string",
+            "nullable": true
           }
         },
         "additionalProperties": false
@@ -27574,7 +29302,7 @@
       "Features.StudentHomeDto": {
         "type": "object",
         "properties": {
-          "sections": { },
+          "sections": {},
           "balance": {
             "type": "integer",
             "format": "int32"
@@ -27609,6 +29337,10 @@
           "nextSessionTitle": {
             "type": "string",
             "nullable": true
+          },
+          "nextSessionTitleEn": {
+            "type": "string",
+            "nullable": true
           }
         },
         "additionalProperties": false
@@ -27634,6 +29366,14 @@
             "format": "int32"
           },
           "avatar": {
+            "type": "string",
+            "nullable": true
+          },
+          "stageNameEn": {
+            "type": "string",
+            "nullable": true
+          },
+          "groupNameEn": {
             "type": "string",
             "nullable": true
           }
@@ -27688,6 +29428,14 @@
           "points": {
             "type": "integer",
             "format": "int32"
+          },
+          "challengeTitleEn": {
+            "type": "string",
+            "nullable": true
+          },
+          "textEn": {
+            "type": "string",
+            "nullable": true
           }
         },
         "additionalProperties": false
@@ -27700,6 +29448,10 @@
             "nullable": true
           },
           "mediaUrl": {
+            "type": "string",
+            "nullable": true
+          },
+          "textEn": {
             "type": "string",
             "nullable": true
           }
@@ -27822,9 +29574,83 @@
           "customRoleId": {
             "type": "string",
             "nullable": true
+          },
+          "bioEn": {
+            "type": "string",
+            "nullable": true
+          },
+          "confessionFatherEn": {
+            "type": "string",
+            "nullable": true
+          },
+          "confessionChurchEn": {
+            "type": "string",
+            "nullable": true
+          },
+          "whatsAppPhone": {
+            "type": "string",
+            "nullable": true
+          },
+          "outsideArea": {
+            "type": "boolean",
+            "nullable": true
+          },
+          "registrationNotes": {
+            "type": "string",
+            "nullable": true
+          },
+          "address": {
+            "$ref": "#/components/schemas/Features.AccountAddressDto"
+          },
+          "serviceClass": {
+            "type": "string",
+            "nullable": true
+          },
+          "serviceClassYear": {
+            "type": "string",
+            "nullable": true
+          },
+          "talents": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            },
+            "nullable": true
           }
         },
         "additionalProperties": false
+      },
+      "Features.UserQrDto": {
+        "type": "object",
+        "properties": {
+          "userId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "role": {
+            "type": "string"
+          },
+          "fullName": {
+            "type": "string"
+          },
+          "nationalId": {
+            "type": "string",
+            "nullable": true
+          },
+          "payload": {
+            "type": "string"
+          },
+          "issuedAt": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "expiresAt": {
+            "type": "string",
+            "format": "date-time"
+          }
+        },
+        "additionalProperties": false,
+        "description": "Universal personal QR code for any signed-in account (role-independent)."
       },
       "Features.VerseCopyRequest": {
         "type": "object",
@@ -27910,6 +29736,10 @@
           "createdAt": {
             "type": "string",
             "format": "date-time"
+          },
+          "noteEn": {
+            "type": "string",
+            "nullable": true
           }
         },
         "additionalProperties": false
@@ -29312,6 +31142,10 @@
       "description": "Per-user blocking: the blocker stops seeing the other user's posts and comments."
     },
     {
+      "name": "LegalConsent",
+      "description": "Authenticated consent status, acceptance of the current legal version and withdrawal."
+    },
+    {
       "name": "Onboarding",
       "description": "First-run onboarding pages (app-wide). Reading the published config needs no sign-in (it is shown before login); every change is administrator-only."
     },
@@ -29328,6 +31162,10 @@
       "description": "Permission catalogue (223 `module.action` keys: 220 Flutter keys + 3 merged church_management keys), the caller's effective permissions, and delegation (per-user allow/deny)."
     },
     {
+      "name": "PublicCompliance",
+      "description": "Public store-compliance pages (privacy, terms, community standards, account deletion) and the\r\nunauthenticated account-deletion request intake used when a user cannot open the app."
+    },
+    {
       "name": "Seasons",
       "description": "Seasonal calendar, themes and words. Reading is public (the look applies before sign-in); changes are administrator-only."
     },
@@ -29341,7 +31179,7 @@
     },
     {
       "name": "Social",
-      "description": "Friends between students of the same family."
+      "description": "Friendships between active members of the same family."
     },
     {
       "name": "Students",

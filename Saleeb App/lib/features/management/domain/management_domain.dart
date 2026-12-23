@@ -209,12 +209,16 @@ class ModerationReport extends Equatable {
     this.notes = const [],
     this.contentRemoved = false,
     this.userWarned = false,
+    this.reasonEn = '',
   });
 
   final String id;
   final String targetType;
   final String targetId;
   final String reason;
+
+  /// Additive English copy of [reason].
+  final String reasonEn;
   final String reporterName;
   final String excerpt;
   final ReportStatus status;
@@ -227,6 +231,12 @@ class ModerationReport extends Equatable {
   final List<ModerationNote> notes;
   final bool contentRemoved;
   final bool userWarned;
+
+  String displayReason(bool ar) {
+    final primary = ar ? reason : reasonEn;
+    final fallback = ar ? reasonEn : reason;
+    return primary.trim().isNotEmpty ? primary : fallback;
+  }
 
   @override
   List<Object?> get props => [id, status, notes.length, contentRemoved, userWarned];

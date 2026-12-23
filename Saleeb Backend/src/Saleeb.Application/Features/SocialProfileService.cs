@@ -133,7 +133,7 @@ public sealed class SocialProfileService : ServiceBase, ISocialProfileService
         if (w.ConfessionChurch != null) u.ConfessionChurch = w.ConfessionChurch.Trim();
         if (w.ConfessionChurchEn != null) u.ConfessionChurchEn = string.IsNullOrWhiteSpace(w.ConfessionChurchEn) ? null : w.ConfessionChurchEn.Trim();
         if (w.Talents != null) u.TalentsJson = JsonSerializer.Serialize(w.Talents.Where(t => !string.IsNullOrWhiteSpace(t)).Distinct().Take(50));
-        if (w.Avatar != null) u.Avatar = string.IsNullOrWhiteSpace(w.Avatar) ? null : w.Avatar;
+        if (w.Avatar != null) u.Avatar = MediaReference.Validate(w.Avatar, "avatar");
         u.UpdatedBy = u.Id; await _db.SaveChangesAsync(ct);
         return await Me(ct);
     }
@@ -174,7 +174,7 @@ public sealed class SocialProfileService : ServiceBase, ISocialProfileService
         var scope = await _a.ScopeAsync(ct);
         if (!scope.IsStudent) throw ApiException.Forbidden("Only students may submit a profile picture for approval.");
         var user = await _db.Users.FirstAsync(x => x.Id == scope.UserId, ct);
-        var avatar = w.Avatar.Trim();
+        var avatar = MediaReference.Validate(w.Avatar, "avatar");
         if (string.IsNullOrWhiteSpace(avatar)) throw ApiException.Validation("avatar", "Choose a profile picture.");
         user.PendingAvatar = avatar;
         user.UpdatedBy = user.Id;

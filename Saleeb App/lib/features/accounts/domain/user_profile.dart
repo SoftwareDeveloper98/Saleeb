@@ -1,3 +1,5 @@
+import 'package:saleeb_app/core/l10n/l10n.dart';
+
 /// A person's detailed address, kept as separate fields so each can be edited
 /// and searched. [text] gives the readable combined form.
 class UserAddress {
@@ -55,6 +57,9 @@ class UserProfile {
     this.serviceClass = '',
     this.serviceClassYear = '',
     this.talents = const [],
+    this.confessionFatherEn = '',
+    this.confessionChurchEn = '',
+    this.bioEn = '',
   });
 
   final String userId;
@@ -71,6 +76,15 @@ class UserProfile {
   final bool inServiceArea;
   final String notes;
   final UserAddress address;
+
+  /// Additive English copies; empty falls back to the Arabic/base value.
+  final String confessionFatherEn;
+  final String confessionChurchEn;
+  final String bioEn;
+
+  String get displayConfessionFather => localizedText(confessionFather, confessionFatherEn);
+  String get displayConfessionChurch => localizedText(confessionChurch, confessionChurchEn);
+  String get displayBio => localizedText(notes, bioEn);
 
   /// Students only. Contact details, never a login identifier.
   final String fatherPhone;
@@ -100,6 +114,9 @@ class UserProfile {
     'serviceClass': serviceClass,
     'serviceClassYear': serviceClassYear,
     'talents': talents,
+    'confessionFatherEn': confessionFatherEn,
+    'confessionChurchEn': confessionChurchEn,
+    'bioEn': bioEn,
   };
 
   factory UserProfile.fromJson(Map<String, dynamic> j, {String fullName = ''}) => UserProfile(
@@ -121,6 +138,9 @@ class UserProfile {
     serviceClass: '${j['serviceClass'] ?? ''}',
     serviceClassYear: '${j['serviceClassYear'] ?? ''}',
     talents: [for (final t in (j['talents'] as List? ?? const [])) '$t'],
+    confessionFatherEn: '${j['confessionFatherEn'] ?? ''}',
+    confessionChurchEn: '${j['confessionChurchEn'] ?? ''}',
+    bioEn: '${j['bioEn'] ?? ''}',
   );
 
   UserProfile copyWith({
@@ -141,6 +161,9 @@ class UserProfile {
     String? serviceClass,
     String? serviceClassYear,
     List<String>? talents,
+    String? confessionFatherEn,
+    String? confessionChurchEn,
+    String? bioEn,
   }) => UserProfile(
     userId: userId,
     fullName: fullName ?? this.fullName,
@@ -160,6 +183,9 @@ class UserProfile {
     serviceClass: serviceClass ?? this.serviceClass,
     serviceClassYear: serviceClassYear ?? this.serviceClassYear,
     talents: talents ?? this.talents,
+    confessionFatherEn: confessionFatherEn ?? this.confessionFatherEn,
+    confessionChurchEn: confessionChurchEn ?? this.confessionChurchEn,
+    bioEn: bioEn ?? this.bioEn,
   );
 }
 

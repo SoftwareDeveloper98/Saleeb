@@ -161,7 +161,7 @@ class _DashToursPageState extends State<DashToursPage> {
   String _audience(BuildContext context, TourCampaign c) {
     if (c.targetsEveryone) return context.t('tour.everyone');
     return [
-      if (c.roles.isNotEmpty) c.roles.map((r) => context.t('role.$r')).join('، '),
+      if (c.roles.isNotEmpty) c.roles.map((r) => context.t('role.$r')).join(context.t('common.listSeparator')),
       if (c.groupIds.isNotEmpty) '${context.t('tour.groups')}: ${c.groupIds.length}',
       if (c.userIds.isNotEmpty) '${context.t('tour.users')}: ${c.userIds.length}',
     ].join(' · ');

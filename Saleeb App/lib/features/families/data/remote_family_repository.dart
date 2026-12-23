@@ -1,5 +1,6 @@
 import 'package:dio/dio.dart';
 import 'package:saleeb_app/core/error/failures.dart';
+import 'package:saleeb_app/core/media/media_upload.dart';
 import 'package:saleeb_app/core/network/api_error.dart';
 import 'package:saleeb_app/core/result/result.dart';
 import 'package:saleeb_app/features/auth/domain/entities/app_user.dart';
@@ -79,13 +80,14 @@ class RemoteFamilyRepository implements FamilyRepository {
 
   Future<Family> _one(String id) async => _family((await _dio.get<Map<String, dynamic>>('families/$id')).data!);
 
-  Map<String, dynamic> _write(FamilyDraft d) {
+  Future<Map<String, dynamic>> _write(AppUser actor, FamilyDraft d) async {
     final nameEn = d.nameEn.trim();
+    final logo = d.logo == null ? null : await resolveMediaUrl(_dio, d.logo!, familyId: actor.familyId);
     return {
       'name': d.name.trim(),
       'description': d.description,
       'tagline': d.tagline,
-      'logo': d.logo,
+      'logo': logo,
       'enabled': d.enabled,
       if (nameEn.isNotEmpty) 'nameEn': nameEn,
       if (d.descriptionEn.trim().isNotEmpty) 'descriptionEn': d.descriptionEn,
@@ -143,13 +145,13 @@ class RemoteFamilyRepository implements FamilyRepository {
 
   @override
   Future<Result<Family>> create(AppUser actor, FamilyDraft draft) => _run(() async {
-    final res = await _dio.post<Map<String, dynamic>>('families', data: _write(draft));
+    final res = await _dio.post<Map<String, dynamic>>('families', data: await _write(actor, draft));
     return _family(res.data!);
   });
 
   @override
   Future<Result<Family>> update(AppUser actor, String familyId, FamilyDraft draft) => _run(() async {
-    await _dio.put<Map<String, dynamic>>('families/$familyId', data: _write(draft));
+    await _dio.put<Map<String, dynamic>>('families/$familyId', data: await _write(actor, draft));
     return _one(familyId);
   });
 
@@ -158,7 +160,7 @@ class RemoteFamilyRepository implements FamilyRepository {
     final f = await _one(familyId);
     await _dio.put<Map<String, dynamic>>(
       'families/$familyId',
-      data: _write(FamilyDraft(name: f.name, description: f.description, tagline: f.tagline, logo: f.logo, enabled: enabled, nameEn: f.nameEn, descriptionEn: f.descriptionEn, taglineEn: f.taglineEn)),
+      data: await _write(actor, FamilyDraft(name: f.name, description: f.description, tagline: f.tagline, logo: f.logo, enabled: enabled, nameEn: f.nameEn, descriptionEn: f.descriptionEn, taglineEn: f.taglineEn)),
     );
   });
 

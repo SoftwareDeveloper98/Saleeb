@@ -1,3 +1,4 @@
+import 'package:saleeb_app/core/l10n/l10n.dart';
 import 'package:saleeb_app/core/result/result.dart';
 import 'package:saleeb_app/features/auth/domain/entities/app_user.dart';
 import 'package:saleeb_app/features/my_account/domain/my_account_core.dart';
@@ -22,6 +23,12 @@ class MyAccountView {
     this.confessionFather = '',
     this.confessionChurch = '',
     this.talents = const [],
+    this.bioEn = '',
+    this.familyNameEn = '',
+    this.stageNameEn = '',
+    this.groupNameEn = '',
+    this.confessionFatherEn = '',
+    this.confessionChurchEn = '',
   });
 
   final String studentId;
@@ -36,6 +43,21 @@ class MyAccountView {
   final String groupName;
   final String confessionFather;
   final String confessionChurch;
+
+  /// Additive English copies; empty means fall back to the Arabic fields.
+  final String bioEn;
+  final String familyNameEn;
+  final String stageNameEn;
+  final String groupNameEn;
+  final String confessionFatherEn;
+  final String confessionChurchEn;
+
+  String get displayBio => localizedText(bio, bioEn);
+  String get displayFamilyName => localizedText(familyName, familyNameEn);
+  String get displayStageName => localizedText(stageName, stageNameEn);
+  String get displayGroupName => localizedText(groupName, groupNameEn);
+  String get displayConfessionFather => localizedText(confessionFather, confessionFatherEn);
+  String get displayConfessionChurch => localizedText(confessionChurch, confessionChurchEn);
 
   /// Talent ids (resolved to names with [layout]`.talents`).
   final List<String> talents;

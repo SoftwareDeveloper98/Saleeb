@@ -1,5 +1,6 @@
 import 'package:dio/dio.dart';
 import 'package:saleeb_app/core/error/failures.dart';
+import 'package:saleeb_app/core/media/media_upload.dart';
 import 'package:saleeb_app/core/people/person_info.dart';
 import 'package:saleeb_app/core/network/api_error.dart';
 import 'package:saleeb_app/core/result/result.dart';
@@ -88,6 +89,7 @@ class RemoteSocialRepository implements SocialRepository {
         return SocialProfile(
           person: _person(d, familyId: fam),
           bio: '${d['bio'] ?? ''}',
+          bioEn: '${d['bioEn'] ?? ''}',
           status: _status(rel),
           friendCount: (d['friendCount'] as num).toInt(),
           postCount: (d['postCount'] as num).toInt(),
@@ -126,7 +128,10 @@ class RemoteSocialRepository implements SocialRepository {
       _call(() => _dio.put<void>('me/profile/bio', data: {'phraseIds': phraseIds, 'isArabic': isArabic, 'talents': talents}));
 
   @override
-  Future<Result<void>> requestAvatar(AppUser viewer, String avatar) => _call(() => _dio.post<void>('me/profile/avatar-request', data: {'avatar': avatar}));
+  Future<Result<void>> requestAvatar(AppUser viewer, String avatar) => _run<void>(() async {
+        final url = await resolveMediaUrl(_dio, avatar, familyId: viewer.familyId);
+        await _dio.post<void>('me/profile/avatar-request', data: {'avatar': url});
+      });
 
   @override
   Future<Result<List<AvatarReviewItem>>> pendingAvatars(AppUser viewer) => _run(() async {
@@ -167,5 +172,8 @@ class RemoteSocialRepository implements SocialRepository {
       });
 
   @override
-  Future<Result<void>> updateProfile(AppUser viewer, {String? bio, String? avatar}) => _call(() => _dio.put<void>('me/profile', data: {'bio': ?bio, 'avatar': ?avatar}));
+  Future<Result<void>> updateProfile(AppUser viewer, {String? bio, String? avatar, String? bioEn}) => _run<void>(() async {
+        final uploaded = avatar == null ? null : await resolveMediaUrl(_dio, avatar, familyId: viewer.familyId);
+        await _dio.put<void>('me/profile', data: {'bio': ?bio, 'avatar': ?uploaded, 'bioEn': ?bioEn});
+      });
 }

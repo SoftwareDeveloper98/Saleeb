@@ -21,6 +21,7 @@ public interface IAppDbContext
     DbSet<AuditLog> AuditLogs { get; }
     DbSet<PasswordResetRequest> PasswordResetRequests { get; }
     DbSet<PasswordResetEvent> PasswordResetEvents { get; }
+    DbSet<UserConsent> UserConsents { get; }
     DbSet<AttendancePolicy> AttendancePolicies { get; }
     DbSet<AttendanceSession> AttendanceSessions { get; }
     DbSet<AttendanceRecord> AttendanceRecords { get; }
@@ -56,6 +57,8 @@ public interface IAppDbContext
     DbSet<EventRegistration> EventRegistrations { get; }
     DbSet<Notification> Notifications { get; }
     DbSet<DeviceToken> DeviceTokens { get; }
+    DbSet<PushOutboxMessage> PushOutboxMessages { get; }
+    DbSet<BackgroundTaskLease> BackgroundTaskLeases { get; }
     DbSet<HomeConfig> HomeConfigs { get; }
     DbSet<Friendship> Friendships { get; }
     DbSet<ProfileLayoutRecord> ProfileLayouts { get; }

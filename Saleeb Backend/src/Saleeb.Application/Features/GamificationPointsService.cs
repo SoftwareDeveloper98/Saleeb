@@ -86,12 +86,12 @@ public sealed class GamificationPointsService : ServiceBase, IGamificationPoints
             if (s.IsStudent) { if (!s.GroupIds.Contains(groupId.Value)) throw ApiException.NotFound("Group"); }
             else { await _a.RequirePermissionAsync("gamification.leaderboards_view_group", familyId, ct); var g = await _a.GroupIdsInScopeAsync(familyId, ct); if (!await g.AnyAsync(x => x == groupId, ct)) throw ApiException.NotFound("Group"); }
             var now0 = DateTime.UtcNow; var gid = groupId.Value;
-            ids = _db.GroupAssignments.Where(a => a.GroupId == gid && a.AssignmentRole == "student" && (a.To == null || a.To > now0)).Select(a => a.UserId);
+            ids = _db.GroupAssignments.Where(a => a.GroupId == gid && a.AssignmentRole == "student" && (a.To == null || a.To > now0) && _db.Users.Any(u => u.Id == a.UserId && u.Status == "active")).Select(a => a.UserId);
         }
         else
         {
             if (!s.IsStudent) await _a.RequirePermissionAsync("gamification.leaderboards_view_family", familyId, ct);
-            ids = _db.FamilyMembers.Where(m => m.FamilyId == familyId && m.RoleInFamily == Roles.Student).Select(m => m.UserId);
+            ids = _db.FamilyMembers.Where(m => m.FamilyId == familyId && m.RoleInFamily == Roles.Student && _db.Users.Any(u => u.Id == m.UserId && u.Status == "active")).Select(m => m.UserId);
         }
         var range = RankingEngine.Range(per, _clock.UtcNow);
         var tx = _db.PointsTransactions.Where(t => t.FamilyId == familyId && ids.Contains(t.StudentId));
@@ -119,9 +119,9 @@ public sealed class GamificationPointsService : ServiceBase, IGamificationPoints
         async Task<int> Sum(PeriodRange r) { var q = _db.PointsTransactions.Where(t => t.FamilyId == familyId && t.StudentId == me); if (r.From.HasValue) q = q.Where(t => t.CreatedAt >= r.From && t.CreatedAt < r.To); return await q.SumAsync(t => (int?)t.Amount, ct) ?? 0; }
         var total = await Sum(new PeriodRange(null, null));
         async Task<int?> RankIn(IQueryable<Guid> ids, int mine) { if (mine <= 0) return null; var tx = _db.PointsTransactions.Where(t => t.FamilyId == familyId && ids.Contains(t.StudentId)).GroupBy(t => t.StudentId).Select(g => g.Sum(t => t.Amount)); return await tx.CountAsync(x => x > mine, ct) + 1; }
-        var famIds = _db.FamilyMembers.Where(m => m.FamilyId == familyId && m.RoleInFamily == Roles.Student).Select(m => m.UserId);
+        var famIds = _db.FamilyMembers.Where(m => m.FamilyId == familyId && m.RoleInFamily == Roles.Student && _db.Users.Any(u => u.Id == m.UserId && u.Status == "active")).Select(m => m.UserId);
         int? groupRank = null;
-        if (s.GroupIds.Count > 0) { var g = s.GroupIds.First(); groupRank = await RankIn(_db.GroupAssignments.Where(a => a.GroupId == g && a.AssignmentRole == "student" && (a.To == null || a.To > now)).Select(a => a.UserId), total); }
+        if (s.GroupIds.Count > 0) { var g = s.GroupIds.First(); groupRank = await RankIn(_db.GroupAssignments.Where(a => a.GroupId == g && a.AssignmentRole == "student" && (a.To == null || a.To > now) && _db.Users.Any(u => u.Id == a.UserId && u.Status == "active")).Select(a => a.UserId), total); }
         var recent = await _db.StudentAchievements.Where(x => x.StudentId == me && x.FamilyId == familyId).OrderByDescending(x => x.EarnedAt).Take(5).Join(_db.Achievements, x => x.AchievementId, a => a.Id, (x, a) => new AchievementDto(a.Id, a.TitleAr, a.TitleEn, a.Icon, a.PointsThreshold, true)).ToListAsync(ct);
         var gs = s.GroupIds;
         var open = await _db.Challenges.CountAsync(c => c.FamilyId == familyId && c.Status == "active" && c.StartsAt <= now && c.EndsAt > now && (c.GroupId == null || gs.Contains(c.GroupId.Value)), ct);
