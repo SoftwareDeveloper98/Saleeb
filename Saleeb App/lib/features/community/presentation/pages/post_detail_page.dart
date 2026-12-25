@@ -211,14 +211,16 @@ class _CommentTile extends StatelessWidget {
                 children: [
                   Row(
                     children: [
-                      Flexible(child: ProfileTap(userId: comment.author.id, child: Text(comment.author.displayName, style: AppText.chip))),
-                      RoleChip(person: comment.author),
+                      Flexible(child: ProfileTap(userId: comment.author.id, child: Text(comment.author.displayName, style: AppText.chip, maxLines: 1, overflow: TextOverflow.ellipsis))),
                       const SizedBox(width: 6),
-                      Text(l.relative(comment.createdAt), style: AppText.caption),
+                      Flexible(child: RoleChip(person: comment.author)),
+                      const SizedBox(width: 6),
+                      Flexible(child: Text(l.relative(comment.createdAt), style: AppText.caption, maxLines: 1, overflow: TextOverflow.ellipsis)),
                     ],
                   ),
                   Text(comment.displayText, style: AppText.body),
-                  Row(
+                  Wrap(
+                    crossAxisAlignment: WrapCrossAlignment.center,
                     children: [
                       TextButton(
                         onPressed: () => cubit.likeComment(comment.id),

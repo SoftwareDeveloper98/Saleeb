@@ -1,5 +1,7 @@
 # Organisation hierarchy · الهيكل التنظيمي
 
+> **Status (2026-12-24): remote API backed.** `RemoteOrgRepository` (`data/remote_org_repository.dart`) calls the authenticated API for the hierarchy tree, relation rows, stage/group structure and audiences; the server owns relation tables and enforces scope. Sections below mentioning `core/mock`, local storage or **PROPOSED** endpoints are historical. See `Saleeb App/docs/API_INTEGRATION_STATUS.md`, `Saleeb App/docs/QA_TEST_PLAN.md` and `docs/RELEASE_SCALE_PLAN.md`.
+
 ```
 Admin → Family → Secretary → Educational Stages → Groups → Assistant Secretaries → Servants → Students
 ```

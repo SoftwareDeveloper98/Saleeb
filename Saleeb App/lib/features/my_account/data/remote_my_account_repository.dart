@@ -9,9 +9,10 @@ import 'package:saleeb_app/features/my_account/domain/my_account_core.dart';
 import 'package:saleeb_app/features/my_account/domain/my_account_repository.dart';
 
 /// "My Account" against `GET/PUT api/v1/me/profile` and the per-family layout
-/// `api/v1/families/{id}/profile-layout[/draft|/publish]`. Which fields a
-/// student may edit is decided by the server from the published layout; a
-/// rejected field rejects the whole request.
+/// `api/v1/families/{id}/profile-layout[/draft|/publish]`. Staff edit their
+/// protected account fields through `PUT me/profile`; students manage bio and
+/// hobbies through the dedicated student profile route. The published family
+/// layout controls which fields and sections the app shows.
 ///
 /// A family with no published layout gets the app's built-in default layout.
 /// `restoreDefault` is a draft saved with that default.

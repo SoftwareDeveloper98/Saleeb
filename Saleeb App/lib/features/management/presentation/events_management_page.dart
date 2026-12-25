@@ -138,7 +138,7 @@ class _EventsManagementPageState extends State<EventsManagementPage> {
     if (ok && mounted) await _do(() => _repo.delete(_me, e.id));
   }
 
-  Color _statusColor(String s) => switch (s) { 'published' => AppColors.success, 'archived' => Colors.grey, _ => Colors.orange };
+  Color _statusColor(String s) => switch (s) { 'published' => AppColors.success, 'archived' => AppColors.neutral, _ => AppColors.warning };
 
   Widget _card(BuildContext context, ManagedEvent e) {
     Widget btn(IconData i, String tip, VoidCallback f) => IconButton(tooltip: tip, onPressed: f, icon: Icon(i, size: 20));

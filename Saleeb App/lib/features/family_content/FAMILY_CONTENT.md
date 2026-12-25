@@ -1,5 +1,7 @@
 # Family-based Home Page & In-App Introduction content
 
+> **Status (2026-12-24): remote API backed.** `RemoteContentPolicyRepository` (`data/remote_content_policy_repository.dart`) and `RemoteDailyVerseRepository` (`data/remote_daily_verse_repository.dart`) call the authenticated API; home layout config is served by `RemoteHomeConfigRepository`. Sections below mentioning mock assets, local storage or **PROPOSED** endpoints are historical. See `Saleeb App/docs/API_INTEGRATION_STATUS.md`, `Saleeb App/docs/QA_TEST_PLAN.md` and `docs/RELEASE_SCALE_PLAN.md`.
+
 Every family (أسرتي, أسرة العذراء, any future one) owns **its own** Home Page
 layout, Daily Verses and In-App Introduction. Nothing is shared between
 families unless an admin copies it explicitly (the copy is a new record owned by

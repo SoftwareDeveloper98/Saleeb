@@ -1,5 +1,7 @@
 # Splash
 
+> **Status (2026-12-24): UI only, no repository.** The splash screen waits at least `AppConfig.splashDuration` (900 ms), restores the session through the auth/secure storage layer and routes to login or the role home; there is no mock data collection. Sections below mentioning mock seed files or **PROPOSED** endpoints are historical. See `Saleeb App/docs/API_INTEGRATION_STATUS.md`, `Saleeb App/docs/QA_TEST_PLAN.md` and `docs/RELEASE_SCALE_PLAN.md`.
+
 > **Status legend** — ✅ implemented in this repository · 🟡 mock only (works, but data lives on the device) · 🧭 PROPOSED (not implemented anywhere; a contract suggestion for the future backend). No backend exists yet; every endpoint below is **PROPOSED**.
 
 ## 1. Overview

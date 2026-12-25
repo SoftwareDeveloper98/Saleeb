@@ -12,12 +12,13 @@ public sealed record PermissionDef(string Key, string Module, string Action, boo
 }
 
 /// <summary>
-/// The single source of truth for every permission Saleeb recognises (223 keys): the 219 keys shared
-/// with the Flutter PermissionCatalog, the student-registration review permission and the three merged
-/// <c>church_management.*</c> keys. Never rename an existing key — persisted grants and the Flutter app
-/// both depend on the exact strings. Retired permissions (such as <c>self.edit_profile</c>, students edit
-/// only their bio through the dedicated route) must not stay in the catalogue because their defaults
-/// are no longer part of the role templates.
+/// The single source of truth for every permission Saleeb recognises: the 219 keys shared with the Flutter
+/// PermissionCatalog, the student-registration review permission and the three merged <c>church_management.*</c>
+/// keys (223 baseline entries in <see cref="All"/>), plus the three extended account import/export permissions in
+/// <see cref="Extended"/> that are included at runtime through <see cref="RuntimeAll"/>. Never rename an existing
+/// key — persisted grants and the Flutter app both depend on the exact strings. Retired permissions (such as
+/// <c>self.edit_profile</c>, students edit only their bio through the dedicated route) must not stay in the
+/// catalogue because their defaults are no longer part of the role templates.
 /// </summary>
 public static class PermissionCatalog
 {
@@ -149,9 +150,6 @@ public static class PermissionCatalog
         new("accounts.create_assistant", "accounts", "create_assistant", false, true, false, false, "11110", new[]{"secretary","assistant_secretary","servant"}, new[]{"family","stage","group","assignedStudents"}),
         new("accounts.create_servant", "accounts", "create_servant", false, true, false, false, "11110", new[]{"secretary","assistant_secretary","servant"}, new[]{"family","stage","group","assignedStudents"}),
         new("accounts.create_student", "accounts", "create_student", false, true, false, false, "11110", new[]{"secretary","assistant_secretary","servant"}, new[]{"family","stage","group","assignedStudents"}),
-        new("accounts.import", "accounts", "import", false, true, false, false, "11110", new[]{"secretary","assistant_secretary","servant"}, new[]{"family","stage","group","assignedStudents"}),
-        new("accounts.download_template", "accounts", "download_template", false, true, false, false, "11110", new[]{"secretary","assistant_secretary","servant"}, new[]{"family","stage","group","assignedStudents"}),
-        new("accounts.export_real_data", "accounts", "export_real_data", true, false, false, false, "10000", new[]{"secretary","assistant_secretary","servant"}, new[]{"global"}),
         new("accounts.review_registrations", "accounts", "review_registrations", false, true, false, false, "11110", new[]{"secretary","assistant_secretary","servant"}, new[]{"family","stage","group","assignedStudents"}),
         new("accounts.edit", "accounts", "edit", false, true, false, false, "11110", new[]{"secretary","assistant_secretary","servant"}, new[]{"family","stage","group","assignedStudents"}),
         new("accounts.edit_profile", "accounts", "edit_profile", false, true, false, false, "11110", new[]{"secretary","assistant_secretary","servant"}, new[]{"family","stage","group","assignedStudents"}),
@@ -253,7 +251,22 @@ public static class PermissionCatalog
         new("church_management.view_private", "church_management", "view_private", true, true, true, false, "10000", new[]{"secretary","assistant_secretary","servant"}, new[]{"global"}),
     };
 
-    private static readonly Dictionary<string, PermissionDef> ByKey = All.ToDictionary(p => p.Key);
+    /// <summary>
+    /// Account import/export capabilities added after the documented 223-key baseline. They are validated and
+    /// resolved everywhere at runtime (see <see cref="RuntimeAll"/> and <see cref="Find"/>), while
+    /// <see cref="All"/> keeps the stable baseline catalogue contract.
+    /// </summary>
+    public static readonly IReadOnlyList<PermissionDef> Extended = new List<PermissionDef>
+    {
+        new("accounts.import", "accounts", "import", false, true, false, false, "11110", new[]{"secretary","assistant_secretary","servant"}, new[]{"family","stage","group","assignedStudents"}),
+        new("accounts.download_template", "accounts", "download_template", false, true, false, false, "11110", new[]{"secretary","assistant_secretary","servant"}, new[]{"family","stage","group","assignedStudents"}),
+        new("accounts.export_real_data", "accounts", "export_real_data", true, false, false, false, "10000", new[]{"secretary","assistant_secretary","servant"}, new[]{"global"}),
+    };
+
+    /// <summary>The complete runtime catalogue: the baseline entries followed by <see cref="Extended"/>.</summary>
+    public static readonly IReadOnlyList<PermissionDef> RuntimeAll = All.Concat(Extended).ToList();
+
+    private static readonly Dictionary<string, PermissionDef> ByKey = RuntimeAll.ToDictionary(p => p.Key);
 
     /// <summary>Spec-style alias names the Flutter client accepts (`challenges.create` → `gamification.challenges_create`).</summary>
     public static readonly IReadOnlyDictionary<string, string> Aliases = new Dictionary<string, string>(StringComparer.Ordinal)
@@ -329,7 +342,7 @@ public static class PermissionCatalog
         _ => Categories.Others,
     };
 
-    public static IReadOnlyList<PermissionDef> OfModule(string module) => All.Where(p => p.Module == module).ToList();
-    public static IReadOnlyList<PermissionDef> OfCategory(string category) => All.Where(p => p.Category == category).ToList();
-    public static IReadOnlyList<string> CategoriesPresent() => CategoryOrder.Where(c => All.Any(p => p.Category == c)).ToList();
+    public static IReadOnlyList<PermissionDef> OfModule(string module) => RuntimeAll.Where(p => p.Module == module).ToList();
+    public static IReadOnlyList<PermissionDef> OfCategory(string category) => RuntimeAll.Where(p => p.Category == category).ToList();
+    public static IReadOnlyList<string> CategoriesPresent() => CategoryOrder.Where(c => RuntimeAll.Any(p => p.Category == c)).ToList();
 }

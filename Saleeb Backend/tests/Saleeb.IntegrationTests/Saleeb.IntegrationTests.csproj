@@ -24,6 +24,7 @@
   </ItemGroup>
 
   <ItemGroup>
+    <Compile Include="..\SqlServerTestDatabase.cs" Link="SqlServerTestDatabase.cs" />
     <ProjectReference Include="..\..\src\Saleeb.Api\Saleeb.Api.csproj" />
   </ItemGroup>
 

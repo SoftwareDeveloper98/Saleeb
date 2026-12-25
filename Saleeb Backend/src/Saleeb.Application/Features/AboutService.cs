@@ -2,22 +2,15 @@ using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Options;
 using System.ComponentModel.DataAnnotations;
 using System.Text.Json;
+using Saleeb.Application.Modules.Content;
 
 namespace Saleeb.Application.Features;
-
-public interface IAboutService
+public sealed class AboutOperations
 {
-    Task<List<AboutDto>> List(CancellationToken ct);
-    Task<AboutDto> Upsert(AboutWrite w, CancellationToken ct);
-    Task<ApiResult> Delete(Guid id, CancellationToken ct);
-}
-
-public sealed class AboutService : ServiceBase, IAboutService
-{
-    private readonly IAppDbContext _db;
+    private readonly IContentDbContext _db;
  private readonly IAccessService _a;
 
-    public AboutService(IAppDbContext db, IAccessService a) { _db = db; _a = a; }
+    public AboutOperations(IContentDbContext db, IAccessService a) { _db = db; _a = a; }
 
     public Task<List<AboutDto>> List(CancellationToken ct) => _db.AboutEntries.OrderBy(x => x.Order).Select(x => new AboutDto(x.Id, x.Key, x.TitleAr, x.TitleEn, x.ValueAr, x.ValueEn, x.Order)).ToListAsync(ct);
 
@@ -32,6 +25,6 @@ public sealed class AboutService : ServiceBase, IAboutService
     public async Task<ApiResult> Delete(Guid id, CancellationToken ct)
     {
         var e = await _db.AboutEntries.FirstOrDefaultAsync(x => x.Id == id, ct) ?? throw ApiException.NotFound("Entry");
-        e.IsDeleted = true; await _db.SaveChangesAsync(ct); return NoContent();
+        e.IsDeleted = true; await _db.SaveChangesAsync(ct); return ApiResult.NoContent();
     }
 }

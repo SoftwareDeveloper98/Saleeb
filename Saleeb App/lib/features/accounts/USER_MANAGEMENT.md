@@ -1,5 +1,7 @@
 # User Management, Personal Data & Copy-to-Clipboard
 
+> **Status (2026-12-24): remote API backed.** `RemoteAccountsRepository` (`data/remote_accounts_repository.dart`) and `RemoteResetRepository` (`remote_reset_repository.dart`) serve account management; the server enforces hierarchy, scope and protected fields. Sections below mentioning local mock data, `OrgTables` mock storage or **PROPOSED** endpoints are historical. See `Saleeb App/docs/API_INTEGRATION_STATUS.md`, `Saleeb App/docs/QA_TEST_PLAN.md` and `docs/RELEASE_SCALE_PLAN.md`.
+
 Everything here runs locally on mock data. No backend is needed. Sections marked **PROPOSED** describe the backend the mock stands in for.
 
 ## 1. Hierarchy

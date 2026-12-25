@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:saleeb_app/core/constants/app_colors.dart';
+import 'package:saleeb_app/core/theme/saleeb_palette.dart';
 import 'package:saleeb_app/core/feedback/touch_feedback.dart';
 import 'package:saleeb_app/core/l10n/l10n.dart';
 import 'package:saleeb_app/core/theme/app_design.dart';
@@ -23,6 +24,7 @@ class HomeWelcomeBanner extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final palette = context.palette;
     return Container(
       margin: const EdgeInsetsDirectional.fromSTEB(
         AppSpace.lg,
@@ -34,7 +36,7 @@ class HomeWelcomeBanner extends StatelessWidget {
         gradient: LinearGradient(
           begin: AlignmentDirectional.topStart,
           end: AlignmentDirectional.bottomEnd,
-          colors: [AppColors.palette.primaryLight, AppColors.palette.primaryDark],
+          colors: [palette.primaryLight, palette.primaryDark],
         ),
         borderRadius: BorderRadius.circular(AppRadii.hero),
         boxShadow: [
@@ -138,10 +140,16 @@ class HomeWelcomeIconAction extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final badgeText = badge > 0
+        ? context.l10n.number(badge > 99 ? 99 : badge)
+        : null;
     return Tooltip(
       message: label,
+      excludeFromSemantics: true,
       child: Semantics(
+        container: true,
         label: label,
+        value: badgeText,
         button: true,
         child: Material(
           color: AppColors.onWineGradient.withValues(alpha: 0.14),
@@ -164,7 +172,7 @@ class HomeWelcomeIconAction extends StatelessWidget {
               child: Center(
                 child: Badge(
                   isLabelVisible: badge > 0,
-                  label: Text(context.l10n.number(badge > 99 ? 99 : badge)),
+                  label: ExcludeSemantics(child: Text(badgeText ?? '')),
                   backgroundColor: AppColors.danger,
                   child: Icon(icon, size: 22, color: AppColors.onWineGradient),
                 ),

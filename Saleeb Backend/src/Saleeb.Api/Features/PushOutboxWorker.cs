@@ -28,8 +28,8 @@ public sealed class PushOutboxWorker : BackgroundService
 
     protected override async Task ExecuteAsync(CancellationToken stoppingToken)
     {
-        // Automated test hosts run as Development/Testing with no push provider; keep their SQLite
-        // files free of background polling. A developer can opt in with PushOutbox__Enabled=true.
+        // Automated test hosts run as Development/Testing with no push provider; keep their databases
+        // free of background polling. A developer can opt in with PushOutbox__Enabled=true.
         if (!_options.Enabled || _environment.IsEnvironment("Testing"))
         {
             _log.LogInformation("Push outbox worker is disabled in this environment");

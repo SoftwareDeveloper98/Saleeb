@@ -73,23 +73,38 @@ class _Page extends StatelessWidget {
   final List<Widget> actions;
 
   @override
-  Widget build(BuildContext context) => ListView(
-    children: [
-      Row(
+  Widget build(BuildContext context) => LayoutBuilder(
+    builder: (context, c) {
+      // On phones the title lives in the gradient top bar, so the page starts
+      // with the welcome line instead of repeating the title.
+      final compact = c.maxWidth < Bp.compact;
+      return ListView(
         children: [
-          Expanded(
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [Text(title, style: AppText.h1), if (subtitle != null) Text(subtitle!, style: AppText.bodyMuted)],
+          if (!compact)
+            Row(
+              children: [
+                Expanded(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [Text(title, style: AppText.h1), if (subtitle != null) Text(subtitle!, style: AppText.bodyMuted)],
+                  ),
+                ),
+                ...actions,
+              ],
+            )
+          else if (subtitle != null || actions.isNotEmpty)
+            Row(
+              children: [
+                Expanded(child: Text(subtitle ?? '', style: AppText.bodyMuted, maxLines: 2, overflow: TextOverflow.ellipsis)),
+                ...actions,
+              ],
             ),
-          ),
-          ...actions,
+          SizedBox(height: compact ? 12 : 16),
+          ...children,
+          const SizedBox(height: 24),
         ],
-      ),
-      const SizedBox(height: 16),
-      ...children,
-      const SizedBox(height: 24),
-    ],
+      );
+    },
   );
 }
 
@@ -114,14 +129,14 @@ class DashOverviewPage extends StatelessWidget {
           children: [
             AutoGrid(
               children: [
-                if (Rbac.has(me, Permission.viewStudents)) StatCard(icon: Icons.groups_outlined, label: context.t(me.role == UserRole.servant ? 'dash.s.myStudents' : 'dash.s.students'), value: ar(s.students), onTap: () => context.go(DashRoutes.users)),
-                if (s.servants != null && Rbac.has(me, Permission.manageStaff)) StatCard(icon: Icons.volunteer_activism_outlined, label: context.t('dash.s.servants'), value: ar(s.servants!)),
-                if (s.families != null && Rbac.has(me, Permission.manageFamilyMembers)) StatCard(icon: Icons.family_restroom, label: context.t('dash.s.families'), value: ar(s.families!), onTap: () => context.go(DashRoutes.families)),
-                if (s.classes != null && Rbac.has(me, Permission.manageClasses)) StatCard(icon: Icons.class_outlined, label: context.t('dash.s.classes'), value: ar(s.classes!), onTap: () => context.go(DashRoutes.classes)),
-                if (Rbac.has(me, Permission.viewAttendanceReports)) StatCard(icon: Icons.fact_check_outlined, label: context.t('dash.s.attendance'), value: _pct(s.attendanceRate), onTap: () => context.go(DashRoutes.attendance)),
-                StatCard(icon: Icons.stars_rounded, label: context.t('dash.s.points'), value: ar(s.pointsTotal)),
+                if (Rbac.has(me, Permission.viewStudents)) StatCard(tint: AppColors.wine, icon: Icons.groups_outlined, label: context.t(me.role == UserRole.servant ? 'dash.s.myStudents' : 'dash.s.students'), value: ar(s.students), onTap: () => context.go(DashRoutes.users)),
+                if (s.servants != null && Rbac.has(me, Permission.manageStaff)) StatCard(tint: AppColors.info, icon: Icons.volunteer_activism_outlined, label: context.t('dash.s.servants'), value: ar(s.servants!)),
+                if (s.families != null && Rbac.has(me, Permission.manageFamilyMembers)) StatCard(tint: AppColors.success, icon: Icons.family_restroom, label: context.t('dash.s.families'), value: ar(s.families!), onTap: () => context.go(DashRoutes.families)),
+                if (s.classes != null && Rbac.has(me, Permission.manageClasses)) StatCard(tint: AppColors.purple, icon: Icons.class_outlined, label: context.t('dash.s.classes'), value: ar(s.classes!), onTap: () => context.go(DashRoutes.classes)),
+                if (Rbac.has(me, Permission.viewAttendanceReports)) StatCard(tint: AppColors.info, icon: Icons.fact_check_outlined, label: context.t('dash.s.attendance'), value: _pct(s.attendanceRate), onTap: () => context.go(DashRoutes.attendance)),
+                StatCard(tint: AppColors.gold, icon: Icons.stars_rounded, label: context.t('dash.s.points'), value: ar(s.pointsTotal)),
                 if (Rbac.has(me, Permission.manageWheel)) _WheelStat(),
-                if (Rbac.has(me, Permission.manageSeasons)) StatCard(icon: Icons.palette_outlined, label: context.t('dash.s.season'), value: season.season == null ? '—' : (context.isArabic ? season.season!.nameAr : season.season!.nameEn), onTap: () => context.go(DashRoutes.seasons)),
+                if (Rbac.has(me, Permission.manageSeasons)) StatCard(tint: AppColors.success, icon: Icons.palette_outlined, label: context.t('dash.s.season'), value: season.season == null ? '—' : (context.isArabic ? season.season!.nameAr : season.season!.nameEn), onTap: () => context.go(DashRoutes.seasons)),
               ],
             ),
             const SizedBox(height: 16),

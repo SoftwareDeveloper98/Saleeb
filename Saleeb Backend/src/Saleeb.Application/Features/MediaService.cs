@@ -1,25 +1,18 @@
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Options;
+using Saleeb.Application.Modules.Content;
 
 namespace Saleeb.Application.Features;
 
 /// <summary>A file received by the API, independent of the web framework.</summary>
 public sealed record UploadedFile(string FileName, string ContentType, long Length, Stream Content);
-
-public interface IMediaService
-{
-    Task<ApiResult> Upload(UploadedFile? file, Guid? familyId, string publicBaseUrl, CancellationToken ct);
-    Task<PagedResult<MediaDto>> List(PageQuery p, Guid? familyId, string publicBaseUrl, CancellationToken ct);
-    Task<ApiResult> Delete(Guid id, CancellationToken ct);
-}
-
 /// <summary>Upload validation (size, extension, declared type, magic bytes) and storage under a random name.</summary>
-public sealed class MediaService : ServiceBase, IMediaService
+public sealed class MediaOperations
 {
     private static readonly Dictionary<string, (string Mime, string Kind)> Allowed = new()
     { [".jpg"] = ("image/jpeg", "image"), [".jpeg"] = ("image/jpeg", "image"), [".png"] = ("image/png", "image"), [".webp"] = ("image/webp", "image"), [".gif"] = ("image/gif", "image"), [".mp4"] = ("video/mp4", "video"), [".mov"] = ("video/quicktime", "video"), [".webm"] = ("video/webm", "video") };
-    private readonly IAppDbContext _db; private readonly IAccessService _a; private readonly StorageOptions _st;
-    public MediaService(IAppDbContext db, IAccessService a, IOptions<StorageOptions> st) { _db = db; _a = a; _st = st.Value; }
+    private readonly IContentDbContext _db; private readonly IAccessService _a; private readonly StorageOptions _st;
+    public MediaOperations(IContentDbContext db, IAccessService a, IOptions<StorageOptions> st) { _db = db; _a = a; _st = st.Value; }
 
     internal static bool MagicOk(string ext, byte[] h) => ext switch
     {
@@ -81,7 +74,7 @@ public sealed class MediaService : ServiceBase, IMediaService
         var m = new MediaAsset { OwnerId = s.UserId, FamilyId = familyId, FileName = Path.GetFileName(file.FileName), StoredName = stored, ContentType = info.Mime, Size = storedSize, Kind = info.Kind, CreatedBy = s.UserId };
         _db.MediaAssets.Add(m); await _db.SaveChangesAsync(ct);
         var url = Url(publicBaseUrl, stored);
-        return Created(url, new MediaDto(m.Id, url, m.FileName, m.ContentType, m.Size, m.Kind));
+        return ApiResult.Created(url, new MediaDto(m.Id, url, m.FileName, m.ContentType, m.Size, m.Kind));
     }
 
     public async Task<PagedResult<MediaDto>> List(PageQuery p, Guid? familyId, string publicBaseUrl, CancellationToken ct)
@@ -99,6 +92,6 @@ public sealed class MediaService : ServiceBase, IMediaService
         if (m.OwnerId != _a.UserId) { if (m.FamilyId == null && _a.Role != Roles.Admin) throw ApiException.NotFound("Media"); await _a.EnsureFamilyAsync(m.FamilyId ?? Guid.Empty, ct); await _a.RequirePermissionAsync("media.delete", m.FamilyId, ct); }
         m.IsDeleted = true; await _db.SaveChangesAsync(ct);
         try { File.Delete(Path.Combine(Path.GetFullPath(_st.Path), m.StoredName)); } catch (IOException) { }
-        return NoContent();
+        return ApiResult.NoContent();
     }
 }

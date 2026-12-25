@@ -17,6 +17,7 @@ import 'package:saleeb_app/core/routing/nav.dart';
 import 'package:saleeb_app/core/theme/app_text_theme.dart';
 import 'package:saleeb_app/core/time/schedule_zone.dart';
 import 'package:saleeb_app/core/widgets/saleeb_buttons.dart';
+import 'package:saleeb_app/core/widgets/saleeb_segmented.dart';
 import 'package:saleeb_app/core/widgets/state_views.dart';
 import 'package:saleeb_app/features/auth/domain/entities/app_user.dart';
 import 'package:saleeb_app/features/dashboard/domain/user_admin.dart';
@@ -38,13 +39,13 @@ import 'package:saleeb_app/features/seasons/presentation/season_cubit.dart';
 const _filters = ['all', 'draft', 'scheduled', 'active', 'paused', 'ended', 'archived'];
 
 Color _phaseColor(HotPhase p) => switch (p) {
-  HotPhase.active => const Color(0xFF2E7D32),
-  HotPhase.scheduled => const Color(0xFF1565C0),
-  HotPhase.paused => const Color(0xFFEF6C00),
+  HotPhase.active => AppColors.success,
+  HotPhase.scheduled => AppColors.info,
+  HotPhase.paused => AppColors.warning,
   HotPhase.ended => AppColors.textMuted,
   HotPhase.archived => AppColors.textMuted,
-  HotPhase.disabled => const Color(0xFFC62828),
-  HotPhase.draft => const Color(0xFF6A1B9A),
+  HotPhase.disabled => AppColors.danger,
+  HotPhase.draft => AppColors.purple,
 };
 
 /// Hot Campaign management: one screen for the web dashboard (`embedded`) and
@@ -305,10 +306,17 @@ class _CampaignCard extends StatelessWidget {
                 padding: const EdgeInsets.only(top: 4),
                 child: Row(
                   children: [
-                    const Icon(Icons.timer_outlined, size: 16, color: Color(0xFF2E7D32)),
+                    const Icon(Icons.timer_outlined, size: 16, color: AppColors.success),
                     const SizedBox(width: 4),
-                    Text('${context.t('hot.remaining')}: ', style: AppText.caption),
-                    HotCountdown(target: w!.end, now: now, style: AppText.body.copyWith(fontWeight: FontWeight.w800)),
+                    Flexible(
+                      child: Wrap(
+                        crossAxisAlignment: WrapCrossAlignment.center,
+                        children: [
+                          Text('${context.t('hot.remaining')}: ', style: AppText.caption),
+                          HotCountdown(target: w!.end, now: now, style: AppText.body.copyWith(fontWeight: FontWeight.w800)),
+                        ],
+                      ),
+                    ),
                   ],
                 ),
               ),
@@ -346,7 +354,7 @@ class _AnalyticsDialog extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    Widget row(String k, Object v) => Padding(padding: const EdgeInsets.symmetric(vertical: 2), child: Row(children: [Expanded(child: Text(context.t(k))), Text('$v', style: const TextStyle(fontWeight: FontWeight.w800))]));
+    Widget row(String k, Object v) => Padding(padding: const EdgeInsets.symmetric(vertical: 2), child: Row(children: [Expanded(child: Text(context.t(k))), const SizedBox(width: 12), Flexible(child: Text('$v', textAlign: TextAlign.end, style: const TextStyle(fontWeight: FontWeight.w800)))]));
     return AlertDialog(
       title: Text(name),
       content: SizedBox(
@@ -549,7 +557,9 @@ class _HotEditorDialogState extends State<_HotEditorDialog> with SingleTickerPro
         _field('prio', context.t('hot.priority'), '${_c.priority}', (v) => _c = _c.copyWith(priority: int.tryParse(v) ?? 0), kb: TextInputType.number),
         Text(context.t('hot.priorityHelp'), style: AppText.caption),
         const SizedBox(height: 8),
-        Row(
+        Wrap(
+          crossAxisAlignment: WrapCrossAlignment.center,
+          runSpacing: 6,
           children: [
             OutlinedButton.icon(
               onPressed: () async {
@@ -644,10 +654,13 @@ class _HotEditorDialogState extends State<_HotEditorDialog> with SingleTickerPro
               ],
             ),
             const SizedBox(height: 8),
-            SegmentedButton<bool>(
-              segments: [ButtonSegment(value: true, label: Text(context.t('hot.useDuration'))), ButtonSegment(value: false, label: Text(context.t('hot.useEnd')))],
-              selected: {s.useDuration},
-              onSelectionChanged: (v) => setS(s.copyWith(useDuration: v.first)),
+            SaleebSegmented<bool>(
+              segments: [
+                SaleebSegment(value: true, label: context.t('hot.useDuration')),
+                SaleebSegment(value: false, label: context.t('hot.useEnd')),
+              ],
+              selected: s.useDuration,
+              onChanged: (v) => setS(s.copyWith(useDuration: v)),
             ),
             if (!s.useDuration)
               _whenRow(context.t('hot.endAt'), s.endAt, () async {
@@ -732,10 +745,13 @@ class _HotEditorDialogState extends State<_HotEditorDialog> with SingleTickerPro
               ],
             ),
             const SizedBox(height: 8),
-            Row(
+            Wrap(
+              crossAxisAlignment: WrapCrossAlignment.center,
+              spacing: 8,
+              runSpacing: 8,
               children: [
                 SizedBox(
-                  width: 120,
+                  width: 140,
                   child: TextField(
                     controller: _t('durV', '${s.duration.value}'),
                     keyboardType: TextInputType.number,
@@ -743,11 +759,10 @@ class _HotEditorDialogState extends State<_HotEditorDialog> with SingleTickerPro
                     onChanged: (v) => _c = _c.copyWith(schedule: s.copyWith(duration: HotDuration(int.tryParse(v) ?? 0, s.duration.unit))),
                   ),
                 ),
-                const SizedBox(width: 8),
-                SegmentedButton<HotUnit>(
-                  segments: [for (final u in HotUnit.values) ButtonSegment(value: u, label: Text(context.t('hot.unit.${u.name}')))],
-                  selected: {s.duration.unit},
-                  onSelectionChanged: (v) => setS(s.copyWith(duration: HotDuration(s.duration.value, v.first))),
+                SaleebSegmented<HotUnit>(
+                  segments: [for (final u in HotUnit.values) SaleebSegment(value: u, label: context.t('hot.unit.${u.name}'))],
+                  selected: s.duration.unit,
+                  onChanged: (u) => setS(s.copyWith(duration: HotDuration(s.duration.value, u))),
                 ),
               ],
             ),
@@ -816,10 +831,13 @@ class _HotEditorDialogState extends State<_HotEditorDialog> with SingleTickerPro
       ListView(
         padding: const EdgeInsets.all(16),
         children: [
-          SegmentedButton<String>(
-            segments: [ButtonSegment(value: 'normal', label: Text(context.t('hot.prizes.normal'))), ButtonSegment(value: 'campaign', label: Text(context.t('hot.prizes.campaign')))],
-            selected: {p.source},
-            onSelectionChanged: (v) => _set(_c.copyWith(prizes: p.copyWith(source: v.first))),
+          SaleebSegmented<String>(
+            segments: [
+              SaleebSegment(value: 'normal', label: context.t('hot.prizes.normal')),
+              SaleebSegment(value: 'campaign', label: context.t('hot.prizes.campaign')),
+            ],
+            selected: p.source,
+            onChanged: (v) => _set(_c.copyWith(prizes: p.copyWith(source: v))),
           ),
           const SizedBox(height: 4),
           Text(context.t(p.source == 'normal' ? 'hot.prizes.normalHelp' : 'hot.prizes.campaignHelp'), style: AppText.caption),
@@ -934,7 +952,9 @@ class _HotEditorDialogState extends State<_HotEditorDialog> with SingleTickerPro
               HexColorField(label: context.t('hot.colBorder'), value: a.borderColor, fallback: look.border, onChanged: (v) => setA(v == null ? a.copyWith(clearBorder: true) : a.copyWith(borderColor: v))),
               HexColorField(label: context.t('hot.colGlow'), value: a.glowColor, fallback: look.glow, onChanged: (v) => setA(v == null ? a.copyWith(clearGlow: true) : a.copyWith(glowColor: v))),
               HexColorField(label: context.t('hot.colIcon'), value: a.iconColor, fallback: look.icon, onChanged: (v) => setA(v == null ? a.copyWith(clearIconColor: true) : a.copyWith(iconColor: v))),
-              Row(
+              Wrap(
+                crossAxisAlignment: WrapCrossAlignment.center,
+                runSpacing: 6,
                 children: [
                   OutlinedButton.icon(
                     onPressed: () async {

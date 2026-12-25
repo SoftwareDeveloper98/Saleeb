@@ -105,7 +105,7 @@ class _ScannerPageState extends State<ScannerPage>
       listenWhen: (p, c) => c.phase == ScannerPhase.done,
       listener: (context, state) => _showResult(state),
       child: Scaffold(
-        backgroundColor: Colors.black,
+        backgroundColor: AppColors.black,
         body: Stack(
           fit: StackFit.expand,
           children: [
@@ -167,7 +167,7 @@ class _ScannerPageState extends State<ScannerPage>
                           vertical: 6,
                         ),
                         decoration: BoxDecoration(
-                          color: Colors.black54,
+                          color: AppColors.black54,
                           borderRadius: BorderRadius.circular(20),
                         ),
                         child: Text(
@@ -204,7 +204,7 @@ class _ScannerPageState extends State<ScannerPage>
                   const SizedBox(height: 4),
                   Text(
                     context.t('attendance.scan.auto'),
-                    style: AppText.bodyMuted.copyWith(color: Colors.white70),
+                    style: AppText.bodyMuted.copyWith(color: AppColors.white70),
                   ),
                 ],
               ),
@@ -216,7 +216,7 @@ class _ScannerPageState extends State<ScannerPage>
                   return const SizedBox.shrink();
                 }
                 return Container(
-                  color: Colors.black54,
+                  color: AppColors.black54,
                   alignment: Alignment.center,
                   child: Column(
                     mainAxisSize: MainAxisSize.min,
@@ -248,7 +248,7 @@ class _RoundButton extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Material(
-      color: Colors.black54,
+      color: AppColors.black54,
       shape: const CircleBorder(),
       child: InkWell(
         customBorder: const CircleBorder(),
@@ -305,7 +305,7 @@ class _CameraError extends StatelessWidget {
           const SizedBox(height: 8),
           Text(
             message,
-            style: AppText.body.copyWith(color: Colors.white70),
+            style: AppText.body.copyWith(color: AppColors.white70),
             textAlign: TextAlign.center,
           ),
           const SizedBox(height: 18),
@@ -337,7 +337,7 @@ class _ScannerOverlayPainter extends CustomPainter {
     );
     canvas.drawPath(
       overlay,
-      Paint()..color = Colors.black.withValues(alpha: 0.6),
+      Paint()..color = AppColors.black.withValues(alpha: 0.6),
     );
 
     final stroke = Paint()

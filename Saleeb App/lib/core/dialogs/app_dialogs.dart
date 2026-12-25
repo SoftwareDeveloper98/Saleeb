@@ -13,6 +13,7 @@ import 'package:saleeb_app/core/network/api_error.dart' show ApiUnsupportedFailu
 import 'package:saleeb_app/core/theme/app_text_theme.dart';
 import 'package:saleeb_app/features/seasons/presentation/season_cubit.dart';
 import 'package:saleeb_app/features/seasons/presentation/season_palette_builder.dart';
+import 'package:saleeb_app/core/constants/app_colors.dart';
 
 /// An extra button of a dialog.
 class DialogAction {
@@ -119,7 +120,7 @@ abstract final class AppDialogs {
       context: context,
       barrierDismissible: kind != DialogKind.confirm,
       barrierLabel: MaterialLocalizations.of(context).modalBarrierDismissLabel,
-      barrierColor: Colors.black54,
+      barrierColor: AppColors.black54,
       transitionDuration: reduce || style.animation == 'none' ? Duration.zero : const Duration(milliseconds: 260),
       pageBuilder: (ctx, _, _) {
         final keyboardInset = MediaQuery.viewInsetsOf(ctx).bottom;
@@ -188,7 +189,7 @@ class _DialogCard extends StatelessWidget {
       child: Material(
         color: s.background,
         elevation: 12,
-        shadowColor: Colors.black45,
+        shadowColor: AppColors.black45,
         borderRadius: BorderRadius.circular(s.radius),
         clipBehavior: Clip.antiAlias,
         child: Padding(

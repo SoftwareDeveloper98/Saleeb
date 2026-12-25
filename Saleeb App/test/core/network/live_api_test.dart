@@ -9,7 +9,7 @@ import 'package:saleeb_app/features/auth/data/repositories/remote_auth_repositor
 import 'package:saleeb_app/features/auth/domain/failures/auth_failures.dart';
 
 /// Runs against a real API: flutter test --dart-define=API_BASE_URL=http://localhost:5221/api/v1/
-///   --dart-define=LIVE_USER=01000000012 --dart-define=LIVE_PASSWORD=...
+///   --dart-define=LIVE_USER=32000000000001 --dart-define=LIVE_PASSWORD=...
 const _user = String.fromEnvironment('LIVE_USER');
 const _pw = String.fromEnvironment('LIVE_PASSWORD');
 
@@ -37,10 +37,17 @@ void main() {
     expect(again.valueOrNull?.id, u.id);
     expect(tokens.accessToken, isNot('garbage'));
 
-    final grades = (await repo.getGrades()).valueOrNull!;
-    expect(grades, isNotEmpty);
-    final groups = (await repo.getGroups(grades.first.id)).valueOrNull!;
-    expect(groups, isNotEmpty);
+    var gradeId = '';
+    var groupId = '';
+    for (final grade in (await repo.getGrades()).valueOrNull!) {
+      final options = (await repo.getGroups(grade.id)).valueOrNull!;
+      if (options.isNotEmpty) {
+        gradeId = grade.id;
+        groupId = options.first.id;
+        break;
+      }
+    }
+    expect(gradeId, isNotEmpty, reason: 'seed has a grade with an active class');
 
     final egyptianTeams = (await repo.getFootballTeams('egyptian')).valueOrNull!;
     final internationalTeams = (await repo.getFootballTeams('international')).valueOrNull!;
@@ -48,16 +55,15 @@ void main() {
     expect(internationalTeams, isNotEmpty);
     final phone = '0155${DateTime.now().millisecondsSinceEpoch % 10000000}';
     final nationalId = '3${(DateTime.now().microsecondsSinceEpoch % 10000000000000).toString().padLeft(13, '0')}';
-    final reg = await repo.register(
-      fullName: 'اختبار طالب بيانات جديد', phone: phone, password: 'Live!pass_9', gradeId: grades.first.id, groupId: groups.first.id,
+    expect((await repo.register(
+      fullName: 'اختبار طالب بيانات جديد', phone: phone, password: 'Live!pass_9', gradeId: gradeId, groupId: groupId,
       egyptianFootballTeamId: egyptianTeams.first.id,
       internationalFootballTeamId: internationalTeams.first.id,
       nationalId: nationalId, fatherPhone: '01012345678', motherPhone: '01112345678',
       confessionFather: 'أب الاختبار', confessionChurch: 'كنيسة الاختبار', isDeacon: false, outsideArea: false,
-    );
-    expect(reg.failureOrNull, isNull);
+    )).failureOrNull, isNull);
     final dup = await repo.register(
-      fullName: 'اختبار طالب بيانات جديد', phone: phone, password: 'Live!pass_9', gradeId: grades.first.id, groupId: groups.first.id,
+      fullName: 'اختبار طالب بيانات جديد', phone: phone, password: 'Live!pass_9', gradeId: gradeId, groupId: groupId,
       egyptianFootballTeamId: egyptianTeams.first.id,
       internationalFootballTeamId: internationalTeams.first.id,
       nationalId: nationalId, fatherPhone: '01012345678', motherPhone: '01112345678',

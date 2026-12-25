@@ -76,6 +76,72 @@ class SeasonPalette {
     accentGradBottom: Color(0xFFFFD36E),
   );
 
+  /// A dark version of any season palette. It keeps the season's hue but
+  /// moves surfaces to deep ink tones, lifts text to soft white and keeps the
+  /// brand colours readable on dark surfaces.
+  static SeasonPalette darkFrom(SeasonPalette p) {
+    const ink = Color(0xFF100E1C);
+    Color mix(Color c, double amount) => Color.lerp(ink, c, amount) ?? ink;
+    Color lift(Color c, double minLightness, {double maxSaturation = 1.0}) {
+      final hsl = HSLColor.fromColor(c);
+      final l = hsl.lightness < minLightness ? minLightness : hsl.lightness;
+      final s = hsl.saturation > maxSaturation ? maxSaturation : hsl.saturation;
+      return hsl.withLightness(l).withSaturation(s).toColor();
+    }
+
+    final card = mix(p.card, 0.11);
+    return SeasonPalette(
+      primary: lift(p.primary, 0.62, maxSaturation: 0.85),
+      primaryLight: lift(p.primaryLight, 0.72, maxSaturation: 0.85),
+      primaryDark: lift(p.primaryDark, 0.50, maxSaturation: 0.85),
+      accent: lift(p.accent, 0.64, maxSaturation: 0.80),
+      accentLight: lift(p.accentLight, 0.74, maxSaturation: 0.80),
+      accentSoft: mix(p.accentSoft, 0.16),
+      background: mix(p.background, 0.04),
+      surface: mix(p.surface, 0.09),
+      tint: mix(p.tint, 0.15),
+      card: card,
+      lavender: mix(p.lavender, 0.20),
+      textDark: Color.lerp(p.textDark, const Color(0xFFFFFFFF), 0.90) ?? const Color(0xFFFFFFFF),
+      textMuted: Color.lerp(p.textMuted, const Color(0xFFFFFFFF), 0.62) ?? const Color(0xB3FFFFFF),
+      screenTop: mix(p.screenTop, 0.05),
+      screenMid: mix(p.screenMid, 0.03),
+      screenBottom: mix(p.screenBottom, 0.05),
+      cardTop: card,
+      cardBottom: Color.lerp(card, p.primary, 0.08) ?? card,
+      accentGradTop: lift(p.accentGradTop, 0.66, maxSaturation: 0.85),
+      accentGradBottom: lift(p.accentGradBottom, 0.58, maxSaturation: 0.85),
+    );
+  }
+
+  /// Blends two palettes colour by colour (used while the app animates
+  /// between themes).
+  static SeasonPalette lerp(SeasonPalette a, SeasonPalette b, double t) {
+    Color c(Color x, Color y) => Color.lerp(x, y, t) ?? x;
+    return SeasonPalette(
+      primary: c(a.primary, b.primary),
+      primaryLight: c(a.primaryLight, b.primaryLight),
+      primaryDark: c(a.primaryDark, b.primaryDark),
+      accent: c(a.accent, b.accent),
+      accentLight: c(a.accentLight, b.accentLight),
+      accentSoft: c(a.accentSoft, b.accentSoft),
+      background: c(a.background, b.background),
+      surface: c(a.surface, b.surface),
+      tint: c(a.tint, b.tint),
+      card: c(a.card, b.card),
+      lavender: c(a.lavender, b.lavender),
+      textDark: c(a.textDark, b.textDark),
+      textMuted: c(a.textMuted, b.textMuted),
+      screenTop: c(a.screenTop, b.screenTop),
+      screenMid: c(a.screenMid, b.screenMid),
+      screenBottom: c(a.screenBottom, b.screenBottom),
+      cardTop: c(a.cardTop, b.cardTop),
+      cardBottom: c(a.cardBottom, b.cardBottom),
+      accentGradTop: c(a.accentGradTop, b.accentGradTop),
+      accentGradBottom: c(a.accentGradBottom, b.accentGradBottom),
+    );
+  }
+
   /// Stable identity used to decide whether the UI must rebuild.
   @override
   bool operator ==(Object other) => other is SeasonPalette && other._values.toString() == _values.toString();

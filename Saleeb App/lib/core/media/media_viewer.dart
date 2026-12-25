@@ -8,6 +8,7 @@ import 'package:saleeb_app/core/l10n/l10n.dart';
 import 'package:saleeb_app/core/media/media_ref.dart';
 import 'package:saleeb_app/core/widgets/app_image.dart';
 import 'package:video_player/video_player.dart';
+import 'package:saleeb_app/core/constants/app_colors.dart';
 
 /// Full-screen viewer for photos and videos: pinch to zoom, double-tap to zoom
 /// in/out, drag to pan, swipe sideways between items, swipe down / Esc / the
@@ -17,7 +18,7 @@ Future<void> openMediaViewer(BuildContext context, List<String> items, {int init
   return Navigator.of(context, rootNavigator: true).push(
     PageRouteBuilder<void>(
       opaque: false,
-      barrierColor: Colors.black,
+      barrierColor: AppColors.black,
       transitionDuration: const Duration(milliseconds: 220),
       pageBuilder: (_, _, _) => MediaViewerPage(items: items, initial: initial.clamp(0, items.length - 1)),
       transitionsBuilder: (_, animation, _, child) => FadeTransition(opacity: animation, child: child),
@@ -71,7 +72,7 @@ class _MediaViewerPageState extends State<MediaViewerPage> {
         return KeyEventResult.ignored;
       },
       child: Scaffold(
-        backgroundColor: Colors.black,
+        backgroundColor: AppColors.black,
         body: Stack(
           children: [
             Dismissible(
@@ -105,7 +106,7 @@ class _MediaViewerPageState extends State<MediaViewerPage> {
               start: 8,
               child: IconButton.filledTonal(
                 tooltip: context.t('media.close'),
-                style: IconButton.styleFrom(backgroundColor: Colors.black54, foregroundColor: Colors.white),
+                style: IconButton.styleFrom(backgroundColor: AppColors.black54, foregroundColor: AppColors.white),
                 onPressed: _close,
                 icon: const Icon(Icons.close),
               ),
@@ -116,7 +117,7 @@ class _MediaViewerPageState extends State<MediaViewerPage> {
                 end: 16,
                 child: Text(
                   '${context.l10n.number(_index + 1)} / ${context.l10n.number(widget.items.length)}',
-                  style: const TextStyle(color: Colors.white, fontWeight: FontWeight.bold),
+                  style: const TextStyle(color: AppColors.white, fontWeight: FontWeight.bold),
                 ),
               ),
             if (wide && widget.items.length > 1) ...[
@@ -124,7 +125,7 @@ class _MediaViewerPageState extends State<MediaViewerPage> {
                 Align(
                   alignment: AlignmentDirectional.centerStart,
                   child: IconButton(
-                    color: Colors.white,
+                    color: AppColors.white,
                     iconSize: 40,
                     onPressed: () => _pages.previousPage(duration: const Duration(milliseconds: 200), curve: Curves.easeOut),
                     icon: const DirectionalIcon(Icons.chevron_left),
@@ -134,7 +135,7 @@ class _MediaViewerPageState extends State<MediaViewerPage> {
                 Align(
                   alignment: AlignmentDirectional.centerEnd,
                   child: IconButton(
-                    color: Colors.white,
+                    color: AppColors.white,
                     iconSize: 40,
                     onPressed: () => _pages.nextPage(duration: const Duration(milliseconds: 200), curve: Curves.easeOut),
                     icon: const DirectionalIcon(Icons.chevron_right),
@@ -260,11 +261,11 @@ class _VideoPaneState extends State<_VideoPane> {
   @override
   Widget build(BuildContext context) {
     if (_failed || _c.value.hasError) {
-      return Center(child: Text(context.t('reels.videoError'), style: const TextStyle(color: Colors.white)));
+      return Center(child: Text(context.t('reels.videoError'), style: const TextStyle(color: AppColors.white)));
     }
     if (!_c.value.isInitialized) {
       return const ColoredBox(
-        color: Colors.black,
+        color: AppColors.black,
         child: Center(child: SkeletonBox(width: 280, height: 180, radius: 18)),
       );
     }
@@ -280,7 +281,7 @@ class _VideoPaneState extends State<_VideoPane> {
             child: AnimatedOpacity(
               opacity: v.isPlaying ? 0 : 1,
               duration: const Duration(milliseconds: 200),
-              child: const Icon(Icons.play_circle_fill_rounded, color: Colors.white70, size: 72),
+              child: const Icon(Icons.play_circle_fill_rounded, color: AppColors.white70, size: 72),
             ),
           ),
           Positioned(

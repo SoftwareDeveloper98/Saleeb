@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+﻿import 'package:flutter/material.dart';
 import 'package:saleeb_app/core/widgets/skeleton.dart';
 import 'package:saleeb_app/core/widgets/directional_icon.dart';
 import 'package:go_router/go_router.dart';
@@ -141,7 +141,7 @@ class _UserDetailsPageState extends State<UserDetailsPage> {
             child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
               Row(children: [
                 Expanded(child: Text(p.fullName.isNotEmpty ? p.fullName : r.fullName, style: AppText.h2)),
-                StatusChip(context.t(r.active ? 'org.status.active' : 'org.status.inactive'), r.active ? Colors.green.shade700 : Colors.orange.shade800),
+                StatusChip(context.t(r.active ? 'org.status.active' : 'org.status.inactive'), r.active ? AppColors.success : AppColors.warning),
               ]),
               Text('${context.t(r.role.labelKey)} · ${r.accountId}', style: AppText.bodyMuted),
               const SizedBox(height: 10),

@@ -389,15 +389,17 @@ public class RecoveryCodeTests
         Assert.Equal(HttpStatusCode.OK, unknown.StatusCode);
         Assert.Equal(JsonValueKind.Null, (await unknown.J()).GetProperty("code").ValueKind);
 
-        var req = await anon.PostAsJsonAsync(RequestUrl, new { identifier = phone });
+        var legacy = await anon.PostAsJsonAsync(RequestUrl, new { identifier = phone });
+        Assert.Equal(JsonValueKind.Null, (await legacy.J()).GetProperty("code").ValueKind);
+        var req = await anon.PostAsJsonAsync(RequestUrl, new { identifier = _t.NationalIdOf(sid) });
         Assert.Equal(HttpStatusCode.OK, req.StatusCode);
         Assert.Equal("123456", (await req.J()).GetProperty("code").GetString());
 
         // malformed code fails model validation
-        var malformed = await anon.PostAsJsonAsync(ConfirmUrl, new { identifier = phone, code = "12345", newPassword = "NewPassw0rd!y" });
+        var malformed = await anon.PostAsJsonAsync(ConfirmUrl, new { identifier = _t.NationalIdOf(sid), code = "12345", newPassword = "NewPassw0rd!y" });
         Assert.Equal(HttpStatusCode.BadRequest, malformed.StatusCode);
         // wrong code fails with the `code` field
-        var wrong = await anon.PostAsJsonAsync(ConfirmUrl, new { identifier = phone, code = "654321", newPassword = "NewPassw0rd!y" });
+        var wrong = await anon.PostAsJsonAsync(ConfirmUrl, new { identifier = _t.NationalIdOf(sid), code = "654321", newPassword = "NewPassw0rd!y" });
         Assert.Equal(HttpStatusCode.BadRequest, wrong.StatusCode);
         var wj = await wrong.J();
         Assert.Equal("validation", wj.GetProperty("code").GetString());
@@ -409,10 +411,10 @@ public class RecoveryCodeTests
         var refresh = (await rawLogin.J()).GetProperty("refreshToken").GetString();
         Assert.NotNull(refresh);
 
-        var confirm = await anon.PostAsJsonAsync(ConfirmUrl, new { identifier = phone, code = "123456", newPassword = "NewPassw0rd!y" });
+        var confirm = await anon.PostAsJsonAsync(ConfirmUrl, new { identifier = _t.NationalIdOf(sid), code = "123456", newPassword = "NewPassw0rd!y" });
         Assert.Equal(HttpStatusCode.NoContent, confirm.StatusCode);
         // the code is single-use
-        Assert.Equal(HttpStatusCode.BadRequest, (await anon.PostAsJsonAsync(ConfirmUrl, new { identifier = phone, code = "123456", newPassword = "AnotherPass!9" })).StatusCode);
+        Assert.Equal(HttpStatusCode.BadRequest, (await anon.PostAsJsonAsync(ConfirmUrl, new { identifier = _t.NationalIdOf(sid), code = "123456", newPassword = "AnotherPass!9" })).StatusCode);
         // old password is rejected, new one works
         Assert.Equal(HttpStatusCode.Unauthorized, (await anon.PostAsJsonAsync("/api/v1/auth/login", new { nationalId, password = TestApp.Pw })).StatusCode);
         var relogin = await anon.PostAsJsonAsync("/api/v1/auth/login", new { nationalId, password = "NewPassw0rd!y" });
@@ -426,8 +428,8 @@ public class RecoveryCodeTests
         var anon = _t.Anonymous();
 
         // expired code
-        var (_, phone1) = _t.NewUser(Roles.Student, _t.FamA, _t.GroupA1);
-        Assert.Equal(HttpStatusCode.OK, (await anon.PostAsJsonAsync(RequestUrl, new { identifier = phone1 })).StatusCode);
+        var (expiryUserId, phone1) = _t.NewUser(Roles.Student, _t.FamA, _t.GroupA1);
+        Assert.Equal(HttpStatusCode.OK, (await anon.PostAsJsonAsync(RequestUrl, new { identifier = _t.NationalIdOf(expiryUserId) })).StatusCode);
         using (var scope = _t.Factory.Services.CreateScope())
         {
             var db = scope.ServiceProvider.GetRequiredService<AppDbContext>();
@@ -437,26 +439,26 @@ public class RecoveryCodeTests
             node["ExpiresAt"] = DateTime.UtcNow.AddMinutes(-1);
             row.Json = node.ToJsonString(); await db.SaveChangesAsync();
         }
-        var expired = await anon.PostAsJsonAsync(ConfirmUrl, new { identifier = phone1, code = "123456", newPassword = "NewPassw0rd!y" });
+        var expired = await anon.PostAsJsonAsync(ConfirmUrl, new { identifier = _t.NationalIdOf(expiryUserId), code = "123456", newPassword = "NewPassw0rd!y" });
         Assert.Equal(HttpStatusCode.BadRequest, expired.StatusCode);
         Assert.True((await expired.J()).GetProperty("errors").TryGetProperty("code", out _));
 
         // five wrong attempts consume the code
-        var (_, phone2) = _t.NewUser(Roles.Student, _t.FamA, _t.GroupA1);
-        Assert.Equal(HttpStatusCode.OK, (await anon.PostAsJsonAsync(RequestUrl, new { identifier = phone2 })).StatusCode);
+        var (lockoutUserId, _) = _t.NewUser(Roles.Student, _t.FamA, _t.GroupA1);
+        Assert.Equal(HttpStatusCode.OK, (await anon.PostAsJsonAsync(RequestUrl, new { identifier = _t.NationalIdOf(lockoutUserId) })).StatusCode);
         for (var i = 0; i < 5; i++)
-            Assert.Equal(HttpStatusCode.BadRequest, (await anon.PostAsJsonAsync(ConfirmUrl, new { identifier = phone2, code = "111111", newPassword = "NewPassw0rd!y" })).StatusCode);
-        var locked = await anon.PostAsJsonAsync(ConfirmUrl, new { identifier = phone2, code = "123456", newPassword = "NewPassw0rd!y" });
+            Assert.Equal(HttpStatusCode.BadRequest, (await anon.PostAsJsonAsync(ConfirmUrl, new { identifier = _t.NationalIdOf(lockoutUserId), code = "111111", newPassword = "NewPassw0rd!y" })).StatusCode);
+        var locked = await anon.PostAsJsonAsync(ConfirmUrl, new { identifier = _t.NationalIdOf(lockoutUserId), code = "123456", newPassword = "NewPassw0rd!y" });
         Assert.Equal(HttpStatusCode.BadRequest, locked.StatusCode);
         Assert.True((await locked.J()).GetProperty("errors").TryGetProperty("code", out _));
 
         // a fresh request issues a new usable code
-        var again = await anon.PostAsJsonAsync(RequestUrl, new { identifier = phone2 });
+        var again = await anon.PostAsJsonAsync(RequestUrl, new { identifier = _t.NationalIdOf(lockoutUserId) });
         Assert.Equal("123456", (await again.J()).GetProperty("code").GetString());
         // a weak new password is refused without consuming the code
-        var weak = await anon.PostAsJsonAsync(ConfirmUrl, new { identifier = phone2, code = "123456", newPassword = "short" });
+        var weak = await anon.PostAsJsonAsync(ConfirmUrl, new { identifier = _t.NationalIdOf(lockoutUserId), code = "123456", newPassword = "short" });
         Assert.Equal(HttpStatusCode.BadRequest, weak.StatusCode);
-        Assert.Equal(HttpStatusCode.NoContent, (await anon.PostAsJsonAsync(ConfirmUrl, new { identifier = phone2, code = "123456", newPassword = "StrongPassw0rd!z" })).StatusCode);
+        Assert.Equal(HttpStatusCode.NoContent, (await anon.PostAsJsonAsync(ConfirmUrl, new { identifier = _t.NationalIdOf(lockoutUserId), code = "123456", newPassword = "StrongPassw0rd!z" })).StatusCode);
     }
 }
 

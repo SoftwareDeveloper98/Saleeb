@@ -40,16 +40,17 @@ void main() {
     final lookups = (await users.lookups()).valueOrNull!;
     final groupId = lookups.classes.first.id;
     final phone = '0128${DateTime.now().millisecondsSinceEpoch % 10000000}'.padRight(11, '0').substring(0, 11);
+    final nationalId = '3${(DateTime.now().microsecondsSinceEpoch % 10000000000000).toString().padLeft(13, '0')}';
     final created = await users.create(
       um,
-      UserDraft(role: UserRole.student, fullName: 'Live Guardian Test', displayName: 'Live Guardian Test', phone: phone, classId: groupId, familyId: um.familyId, guardianName: 'Dad', guardianPhone: '01234567890'),
+      UserDraft(role: UserRole.student, fullName: 'Live Guardian Test', displayName: 'Live Guardian Test', phone: phone, nationalId: nationalId, classId: groupId, familyId: um.familyId, guardianName: 'Dad', guardianPhone: '01234567890'),
     );
     expect(created.isOk, isTrue, reason: '${created.failureOrNull}');
     final id = created.valueOrNull!.id;
 
     // the password is chosen by staff and works
     expect((await users.resetPassword(um, id, 'Chosen_Pass_1')).isOk, isTrue);
-    final login = await RemoteAuthRepository(DioClient.create(tokenStore: InMemoryTokenStore(), refreshHandler: ApiRefreshHandler(InMemoryTokenStore())), InMemoryTokenStore()).logIn(identifier: phone, password: 'Chosen_Pass_1');
+    final login = await RemoteAuthRepository(DioClient.create(tokenStore: InMemoryTokenStore(), refreshHandler: ApiRefreshHandler(InMemoryTokenStore())), InMemoryTokenStore()).logIn(identifier: nationalId, password: 'Chosen_Pass_1');
     expect(login.isOk, isTrue, reason: '${login.failureOrNull}');
 
     // history shows what was done

@@ -249,7 +249,7 @@ class ContentPermissionsPage extends StatelessWidget {
         for (final a in actions)
           DataRow(cells: [
             DataCell(Text(context.t('perm.a.$module.$a'))),
-            for (final r in _roles) DataCell(Icon(ContentPolicy.defaultAllows(r, module, a) ? Icons.check_circle : Icons.remove_circle_outline, size: 18, color: ContentPolicy.defaultAllows(r, module, a) ? AppColors.success : Colors.grey)),
+            for (final r in _roles) DataCell(Icon(ContentPolicy.defaultAllows(r, module, a) ? Icons.check_circle : Icons.remove_circle_outline, size: 18, color: ContentPolicy.defaultAllows(r, module, a) ? AppColors.success : AppColors.neutral)),
           ]),
       ],
     ),

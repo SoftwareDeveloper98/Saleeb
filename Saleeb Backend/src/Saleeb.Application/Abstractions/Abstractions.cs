@@ -52,6 +52,8 @@ public interface IPointsService
 {
     Task<PointsTransaction> AwardAsync(Guid familyId, Guid studentId, int amount, string reason, string sourceType, Guid? sourceId, Guid? issuerId, CancellationToken ct = default, string? reasonEn = null);
     Task<int> BalanceAsync(Guid studentId, Guid? familyId = null, CancellationToken ct = default);
+    /// <summary>Total points already awarded for one source row (used to reconcile idempotent awards).</summary>
+    Task<int> AwardedForSourceAsync(Guid sourceId, string sourceType, CancellationToken ct = default);
 }
 
 

@@ -1,4 +1,4 @@
-namespace Saleeb.Application.Features;
+namespace Saleeb.Application.Common;
 
 /// <summary>Published legal document metadata (versions are bumped when counsel approves new copy).</summary>
 public sealed record LegalDocumentInfo(string Key, string TitleEn, string TitleAr, string Path, string Version);

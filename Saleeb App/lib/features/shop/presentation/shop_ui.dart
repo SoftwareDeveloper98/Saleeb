@@ -39,7 +39,7 @@ abstract final class CurrencyIcons {
   static IconData of(String key) => map[key] ?? Icons.stars_rounded;
 }
 
-Color hexColor(String hex, [Color fallback = const Color(0xFFC9A227)]) {
+Color hexColor(String hex, [Color fallback = AppColors.goldDeep]) {
   final h = hex.replaceFirst('#', '');
   final v = int.tryParse(h.length == 6 ? 'FF$h' : h, radix: 16);
   return v == null ? fallback : Color(v);
@@ -187,10 +187,10 @@ String failText(BuildContext context, Failure f) {
 String orderStatusLabel(BuildContext c, OrderStatus s) => c.t('shop.os.${s.name}');
 
 Color orderStatusColor(OrderStatus s) => switch (s) {
-  OrderStatus.pending => const Color(0xFFB26A00),
-  OrderStatus.approved => const Color(0xFF1E88E5),
-  OrderStatus.ready => const Color(0xFF6A1B9A),
-  OrderStatus.completed => const Color(0xFF2E7D32),
+  OrderStatus.pending => AppColors.warning,
+  OrderStatus.approved => AppColors.info,
+  OrderStatus.ready => AppColors.purple,
+  OrderStatus.completed => AppColors.success,
   OrderStatus.rejected || OrderStatus.cancelled || OrderStatus.expired => AppColors.danger,
 };
 

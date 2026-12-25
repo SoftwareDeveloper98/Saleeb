@@ -1,40 +1,19 @@
-using Microsoft.EntityFrameworkCore;
+﻿using Microsoft.EntityFrameworkCore;
 using Saleeb.Application.Abstractions;
 using Saleeb.Application.Common;
 using Saleeb.Domain;
+using Saleeb.Application.Modules.ChurchManagement;
 
 namespace Saleeb.Application.Features.ChurchManagement;
-
-public interface IChurchClassService
-{
-    // Grades
-    Task<PagedResult<GradeDto>> ListGrades(PageQuery p, CancellationToken ct);
-    Task<GradeDto> GetGrade(Guid id, CancellationToken ct);
-    Task<ApiResult> CreateGrade(GradeInput input, CancellationToken ct);
-    Task<ApiResult> UpdateGrade(Guid id, GradeInput input, CancellationToken ct);
-    Task<ApiResult> DeleteGrade(Guid id, CancellationToken ct);
-
-    // Classes
-    Task<PagedResult<ClassDto>> ListClasses(PageQuery p, Guid? familyId, Guid? gradeId, CancellationToken ct);
-    Task<ClassDto> GetClass(Guid id, CancellationToken ct);
-    Task<ApiResult> CreateClass(ClassInput input, CancellationToken ct);
-    Task<ApiResult> UpdateClass(Guid id, ClassInput input, CancellationToken ct);
-    Task<ApiResult> DeleteClass(Guid id, CancellationToken ct);
-
-    // Servants serving a class over time
-    Task<ApiResult> AddClassServant(Guid classId, AssignmentInput input, CancellationToken ct);
-    Task<ApiResult> EndClassServant(Guid classId, Guid assignmentId, EndAssignmentInput input, CancellationToken ct);
-}
-
 /// <summary>
 /// Grades, classes and class-servant assignments, merged from Backend 2's Church Management module.
 /// All operations are church-wide and gated by the <c>church_management.*</c> permissions.
 /// </summary>
-public sealed class ChurchClassService : ChurchManagementService, IChurchClassService
+public sealed class ChurchClassOperations : ChurchManagementOperations
 {
     private const string BaseRoute = "/api/v1/church-management";
 
-    public ChurchClassService(IAppDbContext db, IAccessService a) : base(db, a) { }
+    public ChurchClassOperations(IChurchManagementDbContext db, IAccessService a) : base(db, a) { }
 
     // ------------------------------------------------------------ grades
     public async Task<PagedResult<GradeDto>> ListGrades(PageQuery p, CancellationToken ct)
@@ -62,7 +41,7 @@ public sealed class ChurchClassService : ChurchManagementService, IChurchClassSe
         _db.Grades.Add(grade);
         Audit("grade.create", grade.Id, name);
         await SaveAsync(ct);
-        return Created($"{BaseRoute}/grades/{grade.Id}", new GradeDto(grade.Id, grade.Name));
+        return ApiResult.Created($"{BaseRoute}/grades/{grade.Id}", new GradeDto(grade.Id, grade.Name));
     }
 
     public async Task<ApiResult> UpdateGrade(Guid id, GradeInput input, CancellationToken ct)
@@ -75,7 +54,7 @@ public sealed class ChurchClassService : ChurchManagementService, IChurchClassSe
         grade.UpdatedBy = _a.UserId;
         Audit("grade.update", grade.Id, name);
         await SaveAsync(ct);
-        return NoContent();
+        return ApiResult.NoContent();
     }
 
     public async Task<ApiResult> DeleteGrade(Guid id, CancellationToken ct)
@@ -88,7 +67,7 @@ public sealed class ChurchClassService : ChurchManagementService, IChurchClassSe
         grade.UpdatedBy = _a.UserId;
         Audit("grade.delete", grade.Id);
         await SaveAsync(ct);
-        return NoContent();
+        return ApiResult.NoContent();
     }
 
     private async Task EnsureUniqueGradeNameAsync(string name, Guid? excludingId, CancellationToken ct)
@@ -128,7 +107,7 @@ public sealed class ChurchClassService : ChurchManagementService, IChurchClassSe
         _db.ChurchClasses.Add(item);
         Audit("class.create", item.Id, name);
         await SaveAsync(ct);
-        return Created($"{BaseRoute}/classes/{item.Id}", new ClassDto(item.Id, item.FamilyId, item.GradeId, item.Name));
+        return ApiResult.Created($"{BaseRoute}/classes/{item.Id}", new ClassDto(item.Id, item.FamilyId, item.GradeId, item.Name));
     }
 
     public async Task<ApiResult> UpdateClass(Guid id, ClassInput input, CancellationToken ct)
@@ -145,7 +124,7 @@ public sealed class ChurchClassService : ChurchManagementService, IChurchClassSe
         item.UpdatedBy = _a.UserId;
         Audit("class.update", item.Id, name);
         await SaveAsync(ct);
-        return NoContent();
+        return ApiResult.NoContent();
     }
 
     public async Task<ApiResult> DeleteClass(Guid id, CancellationToken ct)
@@ -158,7 +137,7 @@ public sealed class ChurchClassService : ChurchManagementService, IChurchClassSe
         item.UpdatedBy = _a.UserId;
         Audit("class.delete", item.Id);
         await SaveAsync(ct);
-        return NoContent();
+        return ApiResult.NoContent();
     }
 
     private async Task EnsureUniqueClassNameAsync(Guid familyId, Guid gradeId, string name, Guid? excludingId, CancellationToken ct)
@@ -185,7 +164,7 @@ public sealed class ChurchClassService : ChurchManagementService, IChurchClassSe
         _db.ClassServants.Add(row);
         Audit("class.servant.add", classId, $"{target}@{input.FromDate:yyyy-MM-dd}");
         await SaveAsync(ct);
-        return Ok(new CreatedDto(row.Id));
+        return ApiResult.Ok(new CreatedDto(row.Id));
     }
 
     public async Task<ApiResult> EndClassServant(Guid classId, Guid assignmentId, EndAssignmentInput input, CancellationToken ct)
@@ -198,6 +177,6 @@ public sealed class ChurchClassService : ChurchManagementService, IChurchClassSe
         row.UpdatedBy = _a.UserId;
         Audit("class.servant.end", classId, $"{assignmentId}@{input.ToDate:yyyy-MM-dd}");
         await SaveAsync(ct);
-        return NoContent();
+        return ApiResult.NoContent();
     }
 }

@@ -1,5 +1,7 @@
 # Social profiles and friends
 
+> **Status (2026-12-24): remote API backed.** `RemoteSocialRepository` (`data/remote_social_repository.dart`) calls the authenticated API for profiles (including `canChat`), friend requests/relations (`pending`, `accepted`, `rejected`, `cancelled`, removed), mutual friends, avatar requests and bios; the server enforces family isolation and "students only" rules. Sections below mentioning `MockSocialRepository`, local storage or **PROPOSED** endpoints are historical. See `Saleeb App/docs/API_INTEGRATION_STATUS.md`, `Saleeb App/docs/QA_TEST_PLAN.md` and `docs/RELEASE_SCALE_PLAN.md`.
+
 > **Status legend** — ✅ implemented in this repository · 🟡 mock only · 🧭 planned. Social profiles, friendships, and interaction comments are backed by the API in this repository; the endpoint summary below is a legacy reference.
 
 ## 1. Overview

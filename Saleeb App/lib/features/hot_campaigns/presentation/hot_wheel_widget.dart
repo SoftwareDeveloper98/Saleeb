@@ -1,6 +1,7 @@
 import 'dart:math' as math;
 
 import 'package:flutter/material.dart';
+import 'package:saleeb_app/core/constants/app_colors.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:go_router/go_router.dart';
 import 'package:saleeb_app/app/app_routes.dart';
@@ -130,7 +131,7 @@ class _HotWheelBadgeState extends State<HotWheelBadge> with SingleTickerProvider
                 border: Border.all(color: look.border, width: math.max(2.5, size / 28)),
                 boxShadow: [
                   BoxShadow(color: look.glow.withValues(alpha: glowAlpha), blurRadius: 12 + 16 * g, spreadRadius: 1 + 3 * g),
-                  if (a.elevation > 0) BoxShadow(color: Colors.black.withValues(alpha: 0.28), blurRadius: a.elevation * 1.5, offset: Offset(0, a.elevation / 2)),
+                  if (a.elevation > 0) BoxShadow(color: AppColors.black.withValues(alpha: 0.28), blurRadius: a.elevation * 1.5, offset: Offset(0, a.elevation / 2)),
                 ],
               ),
               child: ClipOval(
@@ -178,12 +179,12 @@ class _HotWheelBadgeState extends State<HotWheelBadge> with SingleTickerProvider
                       child: Container(
                         padding: const EdgeInsets.symmetric(horizontal: 7, vertical: 2),
                         decoration: BoxDecoration(
-                          gradient: const LinearGradient(colors: [Color(0xFFE53935), Color(0xFFFF8F00)]),
+                          gradient: const LinearGradient(colors: [AppColors.danger, AppColors.warning]),
                           borderRadius: BorderRadius.circular(10),
-                          border: Border.all(color: Colors.white, width: 1.5),
-                          boxShadow: const [BoxShadow(color: Color(0x55000000), blurRadius: 4, offset: Offset(0, 2))],
+                          border: Border.all(color: AppColors.white, width: 1.5),
+                          boxShadow: const [BoxShadow(color: AppColors.shadow, blurRadius: 4, offset: Offset(0, 2))],
                         ),
-                        child: Text(widget.badge!, style: const TextStyle(color: Colors.white, fontSize: 10, fontWeight: FontWeight.w900, letterSpacing: 0.6)),
+                        child: Text(widget.badge!, style: const TextStyle(color: AppColors.white, fontSize: 10, fontWeight: FontWeight.w900, letterSpacing: 0.6)),
                       ),
                     ),
                 ],
@@ -346,12 +347,15 @@ class _HotWheelFloatingHostState extends State<HotWheelFloatingHost> with Widget
         if (isActive && a.showCountdown) {
           pill = HotCountdown(target: v.window!.end, now: _cubit.now, onDone: _cubit.refresh);
         } else if (isTeaser) {
-          pill = Row(
-            mainAxisSize: MainAxisSize.min,
-            children: [
-              Text('${context.t('hot.startsIn')} '),
-              HotCountdown(target: v.window!.start, now: _cubit.now, onDone: _cubit.refresh),
-            ],
+          pill = FittedBox(
+            fit: BoxFit.scaleDown,
+            child: Row(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                Text('${context.t('hot.startsIn')} '),
+                HotCountdown(target: v.window!.start, now: _cubit.now, onDone: _cubit.refresh),
+              ],
+            ),
           );
         }
         final promo = c.subtitle(context).isNotEmpty ? c.subtitle(context) : c.title(context);

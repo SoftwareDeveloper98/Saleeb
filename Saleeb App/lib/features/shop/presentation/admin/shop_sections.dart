@@ -1,4 +1,4 @@
-import 'dart:math' as math;
+﻿import 'dart:math' as math;
 
 import 'package:saleeb_app/core/widgets/windowed_list_view.dart';
 import 'package:flutter/material.dart';
@@ -98,19 +98,19 @@ class _Status extends StatelessWidget {
 }
 
 Color _productColor(ProductStatus s) => switch (s) {
-  ProductStatus.active => const Color(0xFF2E7D32),
-  ProductStatus.draft => Colors.blueGrey,
-  ProductStatus.outOfStock => const Color(0xFFB26A00),
+  ProductStatus.active => AppColors.success,
+  ProductStatus.draft => AppColors.slate,
+  ProductStatus.outOfStock => AppColors.warning,
   ProductStatus.hidden => AppColors.textMuted,
   ProductStatus.archived => AppColors.danger,
 };
 
 Color _offerColor(OfferStatus s) => switch (s) {
-  OfferStatus.active => const Color(0xFF2E7D32),
-  OfferStatus.scheduled => const Color(0xFF1E88E5),
-  OfferStatus.draft => Colors.blueGrey,
+  OfferStatus.active => AppColors.success,
+  OfferStatus.scheduled => AppColors.info,
+  OfferStatus.draft => AppColors.slate,
   OfferStatus.expired => AppColors.textMuted,
-  OfferStatus.disabled => const Color(0xFFB26A00),
+  OfferStatus.disabled => AppColors.warning,
   OfferStatus.archived => AppColors.danger,
 };
 
@@ -155,7 +155,7 @@ class ShopOverviewPage extends StatelessWidget {
                 crossAxisAlignment: WrapCrossAlignment.center,
                 children: [
                   CurrencyAmount(cfg.currency, 100, size: 30, style: AppText.h2),
-                  Pill(cfg.enabled ? context.t('shop.m.open') : context.t('shop.m.closed'), color: cfg.enabled ? const Color(0xFF2E7D32) : AppColors.textMuted),
+                  Pill(cfg.enabled ? context.t('shop.m.open') : context.t('shop.m.closed'), color: cfg.enabled ? AppColors.success : AppColors.textMuted),
                   if (!cfg.currency.active) Pill(context.t('shop.m.currencyOff'), color: AppColors.danger),
                 ],
               ),
@@ -260,7 +260,7 @@ class _ShopProductsAdminPageState extends State<ShopProductsAdminPage> {
               Card(
                 child: ListTile(
                   leading: ClipRRect(borderRadius: BorderRadius.circular(10), child: p.images.isEmpty ? const SizedBox(width: 52, height: 52, child: Icon(Icons.card_giftcard)) : AppImage(p.images.first, width: 52, height: 52)),
-                  title: Row(children: [Expanded(child: Text(p.name(ar), maxLines: 1, overflow: TextOverflow.ellipsis)), if (p.featured) const Icon(Icons.star, size: 16, color: Color(0xFFC9A227))]),
+                  title: Row(children: [Expanded(child: Text(p.name(ar), maxLines: 1, overflow: TextOverflow.ellipsis)), if (p.featured) const Icon(Icons.star, size: 16, color: AppColors.goldDeep)]),
                   subtitle: Wrap(
                     spacing: 10,
                     runSpacing: 4,
@@ -909,7 +909,7 @@ class ShopInventoryAdminPage extends StatelessWidget {
                         children: [
                           Text(p.unlimited ? context.t('shop.unlimited') : context.l10n.number(p.quantity!), style: AppText.h3),
                           if (out) _Status(context.t('shop.soldOut'), AppColors.danger),
-                          if (low) _Status(context.t('shop.lowStock'), const Color(0xFFB26A00)),
+                          if (low) _Status(context.t('shop.lowStock'), AppColors.warning),
                         ],
                       ),
                       trailing: can && !p.unlimited ? OutlinedButton(onPressed: () => _adjust(context, p, reload), child: Text(context.t('shop.adjust'))) : null,
@@ -1082,7 +1082,7 @@ class _ShopCurrencyAdminPageState extends State<ShopCurrencyAdminPage> {
         final cur2 = _c.isEmpty ? cur : _currency();
         return ListView(
           children: [
-            if (!canCur) Padding(padding: const EdgeInsets.only(bottom: 8), child: Text(context.t('shop.currencyLocked'), style: AppText.caption.copyWith(color: const Color(0xFFB26A00)))),
+            if (!canCur) Padding(padding: const EdgeInsets.only(bottom: 8), child: Text(context.t('shop.currencyLocked'), style: AppText.caption.copyWith(color: AppColors.warning))),
             Panel(
               title: context.t('shop.c.preview'),
               child: Wrap(
@@ -1216,7 +1216,13 @@ class _ShopDistributionPageState extends State<ShopDistributionPage> {
               children: [
                 Row(children: [CircleAvatar(radius: 24, backgroundImage: s.avatar == null ? null : AssetImage(s.avatar!), child: s.avatar == null ? Text(s.name.characters.first) : null), const SizedBox(width: 12), Expanded(child: Text(s.name, style: AppText.h3))]),
                 const _Gap(),
-                Row(children: [Text('${ctx.t('shop.d.current')}: ', style: AppText.bodyMuted), CurrencyAmount(cfg.currency, s.balance)]),
+                Wrap(
+                  crossAxisAlignment: WrapCrossAlignment.center,
+                  children: [
+                    Text('${ctx.t('shop.d.current')}: ', style: AppText.bodyMuted),
+                    CurrencyAmount(cfg.currency, s.balance),
+                  ],
+                ),
                 const _Gap(),
                 _tf(amount, '${ctx.t('shop.d.amount')} (${cfg.currency.name(ctx.isArabic)})', number: true),
                 const _Gap(),
@@ -1259,7 +1265,7 @@ class _ShopDistributionPageState extends State<ShopDistributionPage> {
           children: [
             _kv(ctx, ctx.t('shop.d.student'), Text(s.name)),
             _kv(ctx, ctx.t('shop.d.current'), CurrencyAmount(cfg.currency, s.balance)),
-            _kv(ctx, ctx.t('shop.d.amount'), CurrencyAmount(cfg.currency, n, signed: true, color: const Color(0xFF2E7D32))),
+            _kv(ctx, ctx.t('shop.d.amount'), CurrencyAmount(cfg.currency, n, signed: true, color: AppColors.success)),
             _kv(ctx, ctx.t('shop.d.newBalance'), CurrencyAmount(cfg.currency, s.balance + n, style: AppText.h3)),
             _kv(ctx, ctx.t('shop.d.reason'), Text(why)),
             _kv(ctx, ctx.t('shop.d.by'), Text(me.fullName)),
@@ -1281,7 +1287,7 @@ class _ShopDistributionPageState extends State<ShopDistributionPage> {
     await reload();
   }
 
-  Widget _kv(BuildContext c, String k, Widget v) => Padding(padding: const EdgeInsets.symmetric(vertical: 3), child: Row(mainAxisAlignment: MainAxisAlignment.spaceBetween, children: [Text(k, style: AppText.bodyMuted), const SizedBox(width: 16), Flexible(child: v)]));
+  Widget _kv(BuildContext c, String k, Widget v) => Padding(padding: const EdgeInsets.symmetric(vertical: 3), child: Row(mainAxisAlignment: MainAxisAlignment.spaceBetween, children: [Flexible(child: Text(k, style: AppText.bodyMuted)), const SizedBox(width: 16), Flexible(child: v)]));
 
   @override
   Widget build(BuildContext context) {
@@ -1548,7 +1554,7 @@ class ShopPermissionsPage extends StatelessWidget {
                 for (final a in ShopPerm.all)
                   DataRow(cells: [
                     DataCell(Text(context.t('perm.a.shop.$a'))),
-                    for (final r in roles) DataCell(Icon(ShopPerm.defaultAllows(r, a) ? Icons.check_circle : Icons.remove_circle_outline, size: 18, color: ShopPerm.defaultAllows(r, a) ? const Color(0xFF2E7D32) : AppColors.textMuted)),
+                    for (final r in roles) DataCell(Icon(ShopPerm.defaultAllows(r, a) ? Icons.check_circle : Icons.remove_circle_outline, size: 18, color: ShopPerm.defaultAllows(r, a) ? AppColors.success : AppColors.textMuted)),
                   ]),
               ],
             ),
@@ -1587,9 +1593,9 @@ class ShopAuditPage extends StatelessWidget {
 // ───────────────────────────── category promo banners
 
 Color _bannerColor(CategoryBanner b, DateTime now) {
-  if (b.stored == BannerStatus.disabled) return Colors.blueGrey;
-  if (b.stored == BannerStatus.draft) return const Color(0xFFB26A00);
-  return b.liveAt(now) ? const Color(0xFF2E7D32) : const Color(0xFF1565C0);
+  if (b.stored == BannerStatus.disabled) return AppColors.slate;
+  if (b.stored == BannerStatus.draft) return AppColors.warning;
+  return b.liveAt(now) ? AppColors.success : AppColors.info;
 }
 
 String _bannerState(BuildContext context, CategoryBanner b, DateTime now) {

@@ -1,4 +1,3 @@
-
 import 'package:flutter/material.dart';
 import 'package:saleeb_app/core/constants/app_colors.dart';
 
@@ -31,6 +30,7 @@ abstract final class AppText {
         fontWeight: weight,
         color: color,
         height: 1.35,
+        fontFeatures: const [FontFeature.tabularFigures()],
       );
 
   /// Headings follow the season's heading weight (w800 → [headingWeight];
@@ -83,6 +83,7 @@ abstract final class AppTextTheme {
         fontWeight: weight,
         height: height,
         color: color ?? AppColors.textDark,
+        fontFeatures: const [FontFeature.tabularFigures()],
       );
 
   static TextTheme get light {

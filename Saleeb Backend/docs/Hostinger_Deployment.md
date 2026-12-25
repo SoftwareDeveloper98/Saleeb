@@ -28,7 +28,7 @@ cp .env.example .env
 openssl rand -base64 48        # use as JWT_SIGNING_KEY
 nano .env
 ```
-Set: `SQL_SA_PASSWORD` (admin; used only by the one-shot setup containers), `SQL_APP_PASSWORD` (the restricted login `saleeb_app` the API uses; strong, no single quote), `JWT_SIGNING_KEY`, `ADMIN_PHONE` (contact only), `ADMIN_NATIONAL_ID` (unique 14-digit login ID), `ADMIN_PASSWORD`, `PUBLIC_BASE_URL=https://api.yourdomain.com`, `CORS_ORIGIN_0=https://your-web-app-origin` (exact, no trailing slash), `SWAGGER_ENABLED=false`, `MIGRATE_ON_UP=true`. Sign-in requires National ID plus password; phone and other identifiers are not accepted. `chmod 600 .env`.
+Set: `SQL_SA_PASSWORD` (admin; used only by the one-shot setup containers), `SQL_APP_PASSWORD` (the restricted login `saleeb_app` the API uses; strong, no single quote), `JWT_SIGNING_KEY`, `ADMIN_PHONE` (contact only), `ADMIN_NATIONAL_ID` (unique 14-digit login ID), `ADMIN_PASSWORD`, `PUBLIC_BASE_URL=https://api.yourdomain.com`, `CORS_ORIGIN_0=https://your-web-app-origin` (exact, no trailing slash), `SWAGGER_ENABLED=false`, `MIGRATE_ON_UP=true`. Sign-in requires National ID plus password; phone and other identifiers are not accepted. Optional hardening keys already wired in `.env.example`/`docker-compose.yml`: `RECOVERY_PROVIDER` (`none`/`webhook`/`smtp` + `RECOVERY_WEBHOOK_*`/`RECOVERY_SMTP_*`), `PUSH_OUTBOX_ENABLED=true` (durable outbox poller), `REVERSE_PROXY_SUBNET`/`REVERSE_PROXY_FORWARD_LIMIT` (proxy trust), `REPLICA_COUNT=1` (Production requires 1), and `API_FOOTBALL_KEY` (optional result notifications). `chmod 600 .env`.
 
 ## 5. Start
 ```bash
@@ -36,7 +36,7 @@ docker compose up -d --build
 docker compose logs -f api            # wait for "Now listening on: http://[::]:8080"
 curl -s localhost:8080/health/ready   # Healthy
 ```
-`docker compose up` runs three things in order: **db-init** (creates the database and the login `saleeb_app` with data read/write rights only, no DDL), **migrate** (applies the pending migrations as `sa` using `database/Saleeb_idempotent.sql`; a no-op when the schema is current) and then the **api**, which connects as `saleeb_app` – never as `sa` – and creates the first admin. Both setup containers exit when done (`docker compose ps -a` shows them as exited 0).
+`docker compose up` runs three things in order: **db-init** (creates the database and the login `saleeb_app` with data read/write rights only, no DDL), **migrate** (applies the pending 39 migrations as `sa` using `database/Saleeb_idempotent.sql`; a no-op when the schema is current) and then the **api**, which connects as `saleeb_app` – never as `sa` – and creates the first admin. Both setup containers exit when done (`docker compose ps -a` shows them as exited 0). Production startup validation (`ProductionDeploymentValidator`) fails closed on unsafe config: non-SQL Server provider, startup migrations, demo seeding, Swagger, missing `Storage__PublicBaseUrl`, or `Deployment__ReplicaCount != 1` (keep one replica until shared cache/rate-limit/lock stores and object storage exist; outbox claims and worker leases are database-backed).
 If you prefer to approve schema changes yourself, set `MIGRATE_ON_UP=false` and run `docker compose run --rm migrate` after reviewing/backing up (it still runs as the one-shot admin container).
 
 ## 6. HTTPS with nginx + Let's Encrypt
@@ -78,10 +78,12 @@ git pull && docker compose up -d --build
 (Volume name is `<folder>_media`; check with `docker volume ls`.) Copy the `.bak` and media archive off the VPS, and enable Hostinger's weekly VPS backups too.
 
 ## 8. Operations
-* Logs: `docker compose logs -f api`; health: `/health/live`, `/health/ready`.
+* Logs: `docker compose logs -f api`; health: `/health/live`, `/health/ready` (database + upload storage writability). Every response has `X-Correlation-Id` matching error `traceId`.
 * Restart: `docker compose restart api`. Auto-restart on reboot is on (`restart: unless-stopped`).
 * Rotate `JWT_SIGNING_KEY` ⇒ everybody is logged out. Change the seeded admin password after first login.
+* Push delivery is durable via `PushOutboxMessages` + `PushOutboxWorker` (claims, retry/backoff, dead-letter; missing Firebase config is a logged no-op); password-recovery codes are delivered via `RecoveryDelivery` (`none`/`webhook`/`smtp`) with `code: null` outside demo/development/testing. Image uploads are metadata-stripped (EXIF/XMP/text; no re-encode), quota-limited (500 files / 512 MB per user, `409 storage_quota_exceeded`) and served with `nosniff`.
 * Hardening: the API already connects with the least-privilege login `saleeb_app` (compose's `db-init` creates it; `sa` is used only by the one-shot setup containers) — keep it that way if you switch to an external SQL Server; keep port 1433/8080 closed; `sudo apt upgrade` monthly.
+* Legal/compliance pages (`/privacy`, `/terms`, `/community-standards`, `/account-deletion`, `/legal/{key}`) and consent endpoints are live in code; legal text approval and store review remain external gates. Consent is required in Production (`Legal__RequireConsent` forced true).
 
 ## 9. Connect the Flutter app
 Build with `--dart-define=API_BASE_URL=https://api.yourdomain.com/api/v1/` (keep the trailing slash), or edit the placeholder host in `Saleeb App/env/production.release.json` and pass `--dart-define-from-file=env/production.release.json`. The app has **no mock mode**: every repository registered in `lib/app/injection_container.dart` calls this API (legacy `USE_MOCK_DATA=false` entries in the env files are ignored). See `docs/Flutter_Integration_Guide.md`.

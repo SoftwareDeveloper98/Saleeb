@@ -169,14 +169,6 @@ packages:
       url: "https://pub.dev"
     source: hosted
     version: "1.0.2"
-  cupertino_ui:
-    dependency: transitive
-    description:
-      name: cupertino_ui
-      sha256: "97e193a476a8aae209594f9378dfffe4912ab9a4fe9616a8caacdcb788a8133f"
-      url: "https://pub.dev"
-    source: hosted
-    version: "1.1.8"
   diff_match_patch:
     dependency: transitive
     description:
@@ -485,6 +477,14 @@ packages:
       url: "https://pub.dev"
     source: hosted
     version: "17.5.0"
+  group_button:
+    dependency: transitive
+    description:
+      name: group_button
+      sha256: "0610fcf28ed122bfb4b410fce161a390f7f2531d55d1d65c5375982001415940"
+      url: "https://pub.dev"
+    source: hosted
+    version: "5.3.4"
   hooks:
     dependency: transitive
     description:
@@ -701,14 +701,6 @@ packages:
       url: "https://pub.dev"
     source: hosted
     version: "0.13.0"
-  material_ui:
-    dependency: transitive
-    description:
-      name: material_ui
-      sha256: "78e38fa3f51c5210da9f4880a5ced6104286d03bec9852bc36339f204e80c626"
-      url: "https://pub.dev"
-    source: hosted
-    version: "1.14.0"
   meta:
     dependency: transitive
     description:
@@ -1070,10 +1062,10 @@ packages:
     dependency: "direct main"
     description:
       name: talker_flutter
-      sha256: "588be9a7412be3095aefd808ff4937bff137ddf5d6be4d52d535861622b9e90d"
+      sha256: e573365691cc3249d682e2a2e0de535aabb4f164500d002612f3cf2e63b4c9cb
       url: "https://pub.dev"
     source: hosted
-    version: "5.4.1"
+    version: "5.3.0"
   talker_logger:
     dependency: transitive
     description:

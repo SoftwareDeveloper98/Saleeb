@@ -1,4 +1,4 @@
-import 'package:saleeb_app/core/widgets/windowed_list_view.dart';
+﻿import 'package:saleeb_app/core/widgets/windowed_list_view.dart';
 import 'package:flutter/material.dart';
 import 'package:saleeb_app/core/widgets/skeleton.dart';
 import 'package:go_router/go_router.dart';
@@ -518,10 +518,10 @@ class _RedemptionsPageState extends State<RedemptionsPage> {
 
   Color _color(RedemptionStatus s) => switch (s) {
     RedemptionStatus.redeemed => AppColors.success,
-    RedemptionStatus.approved => Colors.teal,
+    RedemptionStatus.approved => AppColors.teal,
     RedemptionStatus.pending => AppColors.gold,
     RedemptionStatus.rejected => AppColors.danger,
-    RedemptionStatus.expired => Colors.grey,
+    RedemptionStatus.expired => AppColors.neutral,
   };
 
   @override

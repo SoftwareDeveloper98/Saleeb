@@ -1,6 +1,8 @@
+import 'dart:async';
 import 'dart:io' show File;
 
 import 'package:flutter/material.dart';
+import 'package:saleeb_app/core/storage/local_storage.dart';
 import 'package:saleeb_app/core/widgets/skeleton.dart';
 import 'package:saleeb_app/core/widgets/directional_icon.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
@@ -61,7 +63,18 @@ class _ReelsPageState extends State<ReelsPage> {
   int _index = 0;
   String? _currentReelId;
   bool _suspended = false;
+  bool _hintVisible = false;
+  Timer? _hintTimer;
   final ValueNotifier<bool> _muted = ValueNotifier(false);
+
+  LocalStorage? get _storage => sl.isRegistered<LocalStorage>() ? sl<LocalStorage>() : null;
+
+  void _dismissHint() {
+    _hintTimer?.cancel();
+    _hintTimer = null;
+    _storage?.writeJson('reels_swipe_hint_seen', true);
+    if (_hintVisible && mounted) setState(() => _hintVisible = false);
+  }
 
   Future<void> _pushAndPause(String route) async {
     setState(() => _suspended = true);
@@ -70,7 +83,19 @@ class _ReelsPageState extends State<ReelsPage> {
   }
 
   @override
+  void initState() {
+    super.initState();
+    // A short "swipe up" hint the first time the person opens Reels.
+    final seen = _storage?.readJson('reels_swipe_hint_seen') == true;
+    if (!seen) {
+      _hintVisible = true;
+      _hintTimer = Timer(const Duration(milliseconds: 3200), _dismissHint);
+    }
+  }
+
+  @override
   void dispose() {
+    _hintTimer?.cancel();
     _pages?.dispose();
     _muted.dispose();
     super.dispose();
@@ -80,10 +105,13 @@ class _ReelsPageState extends State<ReelsPage> {
   Widget build(BuildContext context) {
     final tabVisible = ReelsTabVisibility.of(context);
     return ColoredBox(
-      color: Colors.black,
+      color: AppColors.black,
       child: Stack(
         children: [
-          AsyncView<ReelsCubit, List<Reel>>(
+          Center(
+            child: ConstrainedBox(
+              constraints: const BoxConstraints(maxWidth: 560),
+              child: AsyncView<ReelsCubit, List<Reel>>(
             isEmpty: (d) => d.isEmpty,
             emptyTitle: context.t('reels.empty'),
             emptyIcon: Icons.movie_outlined,
@@ -108,6 +136,7 @@ class _ReelsPageState extends State<ReelsPage> {
                 controller: _pages,
                 itemCount: reels.length,
                 onPageChanged: (i) {
+                  if (_hintVisible) _dismissHint();
                   setState(() {
                     _index = i;
                     _currentReelId = reels[i].id;
@@ -128,15 +157,29 @@ class _ReelsPageState extends State<ReelsPage> {
               );
             },
           ),
+            ),
+          ),
+          if (_hintVisible && !MediaQuery.disableAnimationsOf(context))
+            Positioned(
+              left: 16,
+              right: 16,
+              bottom: 110 + MediaQuery.paddingOf(context).bottom,
+              child: IgnorePointer(
+                child: ExcludeSemantics(child: Center(child: _SwipeHint())),
+              ),
+            ),
           SafeArea(
-            child: Padding(
+            child: Center(
+              child: ConstrainedBox(
+                constraints: const BoxConstraints(maxWidth: 560),
+                child: Padding(
               padding: const EdgeInsets.all(8),
               child: Row(
                 children: [
                   if (!widget.asTab)
                     IconButton(
                       onPressed: context.backOrHome,
-                      icon: const DirectionalIcon(Icons.arrow_back_rounded, color: Colors.white),
+                      icon: const DirectionalIcon(Icons.arrow_back_rounded, color: AppColors.white),
                     ),
                   const Spacer(),
                   PublishGate(
@@ -147,16 +190,48 @@ class _ReelsPageState extends State<ReelsPage> {
                         await _pushAndPause(AppRoutes.reelUpload);
                         if (context.mounted) context.read<ReelsCubit>().load();
                       },
-                      icon: const Icon(Icons.add_box_outlined, color: Colors.white),
+                      icon: const Icon(Icons.add_box_outlined, color: AppColors.white),
                     ),
                   ),
                   IconButton(
                     tooltip: context.t('comm.saved'),
                     onPressed: () => _pushAndPause(AppRoutes.saved),
-                    icon: const Icon(Icons.bookmarks_outlined, color: Colors.white),
+                    icon: const Icon(Icons.bookmarks_outlined, color: AppColors.white),
                   ),
                 ],
               ),
+            ),
+              ),
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+class _SwipeHint extends StatelessWidget {
+  @override
+  Widget build(BuildContext context) {
+    if (MediaQuery.disableAnimationsOf(context)) return const SizedBox.shrink();
+    return Container(
+      padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 8),
+      decoration: BoxDecoration(
+        color: AppColors.black.withValues(alpha: 0.55),
+        borderRadius: BorderRadius.circular(22),
+        border: Border.all(color: AppColors.white.withValues(alpha: 0.18)),
+      ),
+      child: Row(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          const Icon(Icons.keyboard_double_arrow_up_rounded, color: AppColors.white, size: 20),
+          const SizedBox(width: 6),
+          Flexible(
+            child: Text(
+              context.t('reels.swipeHint'),
+              maxLines: 1,
+              overflow: TextOverflow.ellipsis,
+              style: AppText.caption.copyWith(color: AppColors.white, fontWeight: FontWeight.w700),
             ),
           ),
         ],
@@ -347,9 +422,9 @@ class _ReelItemState extends State<_ReelItem> with WidgetsBindingObserver {
               child: Column(
                 mainAxisSize: MainAxisSize.min,
                 children: [
-                  const Icon(Icons.wifi_off_rounded, color: Colors.white, size: 40),
+                  const Icon(Icons.wifi_off_rounded, color: AppColors.white, size: 40),
                   const SizedBox(height: 8),
-                  Text(context.t('reels.videoError'), style: AppText.body.copyWith(color: Colors.white)),
+                  Text(context.t('reels.videoError'), style: AppText.body.copyWith(color: AppColors.white)),
                   const SizedBox(height: 8),
                   PrimaryButton(label: context.t('common.retry'), onPressed: _retry, dense: true),
                 ],
@@ -360,14 +435,14 @@ class _ReelItemState extends State<_ReelItem> with WidgetsBindingObserver {
               valueListenable: v,
               builder: (context, value, _) => value.isPlaying
                   ? const SizedBox.shrink()
-                  : const Center(child: Icon(Icons.play_arrow_rounded, color: Colors.white70, size: 80)),
+                  : const Center(child: Icon(Icons.play_arrow_rounded, color: AppColors.white70, size: 80)),
             ),
           const DecoratedBox(
             decoration: BoxDecoration(
               gradient: LinearGradient(
                 begin: Alignment.topCenter,
                 end: Alignment.bottomCenter,
-                colors: [Colors.transparent, Colors.transparent, Color(0xCC000000)],
+                colors: [Colors.transparent, Colors.transparent, AppColors.scrimStrong],
               ),
             ),
           ),
@@ -390,19 +465,19 @@ class _ReelItemState extends State<_ReelItem> with WidgetsBindingObserver {
                   r.title,
                   maxLines: 2,
                   overflow: TextOverflow.ellipsis,
-                  style: AppText.h2.copyWith(color: Colors.white),
+                  style: AppText.h2.copyWith(color: AppColors.white),
                 ),
                 if (r.subtitle.isNotEmpty)
                   Text(
                     r.subtitle,
                     maxLines: 3,
                     overflow: TextOverflow.ellipsis,
-                    style: AppText.body.copyWith(color: Colors.white70),
+                    style: AppText.body.copyWith(color: AppColors.white70),
                   ),
                 if (r.author != null)
                   GestureDetector(
                     onTap: () => context.push(AppRoutes.profile(r.author!.id)),
-                    child: Text('@${r.author!.displayName}', style: AppText.caption.copyWith(color: Colors.white70)),
+                    child: Text('@${r.author!.displayName}', style: AppText.caption.copyWith(color: AppColors.white70)),
                   ),
                 if (ready) ...[
                   const SizedBox(height: 8),
@@ -421,7 +496,7 @@ class _ReelItemState extends State<_ReelItem> with WidgetsBindingObserver {
                   action: 'react',
                   child: _Action(
                     icon: r.liked ? Icons.favorite : Icons.favorite_border,
-                    color: r.liked ? Colors.redAccent : Colors.white,
+                    color: r.liked ? AppColors.love : AppColors.white,
                     emoji: r.myReaction == null ? null : emojiOfReaction(r.myReaction!),
                     label: context.l10n.number(r.likes),
                     // Tap: love / remove. Long press: the family's reaction catalog.
@@ -473,7 +548,7 @@ class _ReelItemState extends State<_ReelItem> with WidgetsBindingObserver {
                   action: 'save',
                   child: _Action(
                     icon: r.saved ? Icons.bookmark : Icons.bookmark_border,
-                    color: r.saved ? AppColors.gold : Colors.white,
+                    color: r.saved ? AppColors.gold : AppColors.white,
                     label: context.t(r.saved ? 'common.saved' : 'common.save'),
                     onTap: () async {
                       final f = await cubit.save(r.id);
@@ -568,7 +643,7 @@ class VideoProgressBar extends StatelessWidget {
                     child: LinearProgressIndicator(
                       value: fraction,
                       minHeight: 3,
-                      backgroundColor: Colors.white24,
+                      backgroundColor: AppColors.white24,
                       valueColor: AlwaysStoppedAnimation(AppColors.gold),
                     ),
                   ),
@@ -583,7 +658,7 @@ class VideoProgressBar extends StatelessWidget {
 }
 
 class _Action extends StatelessWidget {
-  const _Action({required this.icon, required this.label, required this.onTap, this.color = Colors.white, this.emoji, this.onLongPress});
+  const _Action({required this.icon, required this.label, required this.onTap, this.color = AppColors.white, this.emoji, this.onLongPress});
 
   final IconData icon;
   final String? emoji;
@@ -616,7 +691,17 @@ class _Action extends StatelessWidget {
                     : Icon(icon, color: color, size: 30),
               ),
               if (label.isNotEmpty)
-                Text(label, style: AppText.caption.copyWith(color: Colors.white)),
+                ConstrainedBox(
+                  constraints: const BoxConstraints(maxWidth: 74),
+                  child: FittedBox(
+                    fit: BoxFit.scaleDown,
+                    child: Text(
+                      label,
+                      maxLines: 1,
+                      style: AppText.caption.copyWith(color: AppColors.white),
+                    ),
+                  ),
+                ),
             ],
           ),
         ),
@@ -757,7 +842,10 @@ class _ReelUploadPageState extends State<ReelUploadPage> {
           if (s.failure != null) showFailure(context, s.failure!);
           if (s.done) context.pop();
         },
-        builder: (context, s) => ListView(
+        builder: (context, s) => Center(
+          child: ConstrainedBox(
+            constraints: const BoxConstraints(maxWidth: 640),
+            child: ListView(
           padding: const EdgeInsets.all(16),
           children: [
             Text(context.t('reels.uploadNote'), style: AppText.caption),
@@ -782,8 +870,8 @@ class _ReelUploadPageState extends State<ReelUploadPage> {
                         )
                       : MediaRef.isVideo(_media)
                       ? ColoredBox(
-                          color: Colors.black,
-                          child: Center(child: Icon(Icons.play_circle_fill_rounded, color: Colors.white70, size: 64)),
+                          color: AppColors.black,
+                          child: Center(child: Icon(Icons.play_circle_fill_rounded, color: AppColors.white70, size: 64)),
                         )
                       : AppImage(_media, width: double.infinity, height: 180),
                 ),
@@ -832,6 +920,8 @@ class _ReelUploadPageState extends State<ReelUploadPage> {
                 ),
               ),
           ],
+        ),
+          ),
         ),
       ),
     );

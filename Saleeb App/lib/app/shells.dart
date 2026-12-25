@@ -20,14 +20,10 @@ class _AdaptiveShell extends StatelessWidget {
   const _AdaptiveShell({
     required this.shell,
     required this.items,
-    this.hideMoreOnTabs = const {},
   });
 
   final StatefulNavigationShell shell;
   final List<NavItemData> items;
-
-  /// Branch indexes where the floating "more" button would cover content.
-  final Set<int> hideMoreOnTabs;
 
   void _go(int i) => shell.goBranch(i, initialLocation: i == shell.currentIndex);
 
@@ -70,20 +66,6 @@ class _AdaptiveShell extends StatelessWidget {
     return Scaffold(
       backgroundColor: AppColors.cream,
       body: shell,
-      floatingActionButton: hideMoreOnTabs.contains(shell.currentIndex)
-          ? null
-          : Padding(
-              padding: const EdgeInsets.only(bottom: 4),
-              child: FloatingActionButton.small(
-                heroTag: null,
-                tooltip: more,
-                backgroundColor: AppColors.gold,
-                foregroundColor: AppColors.wine,
-                onPressed: () => context.push(AppRoutes.more),
-                child: const Icon(Icons.apps_rounded),
-              ),
-            ),
-      floatingActionButtonLocation: FloatingActionButtonLocation.miniEndFloat,
       bottomNavigationBar: SaleebBottomNav(items: items, currentIndex: shell.currentIndex, onTap: _go),
     );
   }
@@ -115,7 +97,7 @@ class StudentShell extends StatelessWidget {
   @override
   Widget build(BuildContext context) => ReelsTabVisibility(
         active: navigationShell.currentIndex == 2,
-        child: _AdaptiveShell(shell: navigationShell, items: _items, hideMoreOnTabs: const {2}),
+        child: _AdaptiveShell(shell: navigationShell, items: _items),
       );
 }
 

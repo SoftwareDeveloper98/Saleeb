@@ -1,13 +1,15 @@
 using Microsoft.EntityFrameworkCore;
+using Saleeb.Application.Modules.Points.Contracts;
 using System.Text.Json;
 using System.Text.Json.Nodes;
+using Saleeb.Application.Modules.Gamification;
 
 namespace Saleeb.Application.Features;
 
 /// <summary>Audience (groups/students) and rich JSON fields that sit next to a competition or challenge row.</summary>
 public static class GamiMeta
 {
-    public static async Task<(Dictionary<Guid, List<Guid>> Groups, Dictionary<Guid, List<Guid>> Students, Dictionary<Guid, JsonElement> Extra)> LoadAsync(IAppDbContext db, IEnumerable<Guid> ids, CancellationToken ct)
+    public static async Task<(Dictionary<Guid, List<Guid>> Groups, Dictionary<Guid, List<Guid>> Students, Dictionary<Guid, JsonElement> Extra)> LoadAsync(IGamificationDbContext db, IEnumerable<Guid> ids, CancellationToken ct)
     {
         var l = ids.Distinct().ToList();
         var t = await db.GamiTargets.Where(x => l.Contains(x.TargetId)).Select(x => new { x.TargetId, x.GroupId, x.StudentId }).ToListAsync(ct);
@@ -17,7 +19,7 @@ public static class GamiMeta
                 e.ToDictionary(x => x.TargetId, x => GamiCross.Parse(x.Json)));
     }
 
-    public static async Task SaveAsync(IAppDbContext db, string kind, Guid familyId, Guid id, List<Guid>? groups, List<Guid>? students, JsonElement? extra, CancellationToken ct)
+    public static async Task SaveAsync(IGamificationDbContext db, string kind, Guid familyId, Guid id, List<Guid>? groups, List<Guid>? students, JsonElement? extra, CancellationToken ct)
     {
         foreach (var o in await db.GamiTargets.Where(x => x.TargetId == id).ToListAsync(ct)) o.IsDeleted = true;
         foreach (var g in (groups ?? new()).Distinct()) db.GamiTargets.Add(new GamiTarget { Kind = kind, TargetId = id, GroupId = g });
@@ -84,40 +86,22 @@ public static class GamiCross
     }
 
     /// <summary>All competition ids that are cross-family and involve <paramref name="familyId"/>.</summary>
-    public static async Task<HashSet<Guid>> CrossIdsForFamilyAsync(IAppDbContext db, Guid familyId, CancellationToken ct)
+    public static async Task<HashSet<Guid>> CrossIdsForFamilyAsync(IGamificationDbContext db, Guid familyId, CancellationToken ct)
     {
         var rows = await db.GamiExtras.Where(e => e.Kind == "competition").Select(e => new { e.TargetId, e.Json }).ToListAsync(ct);
         return rows.Where(r => Participates(Parse(r.Json), familyId)).Select(r => r.TargetId).ToHashSet();
     }
 
-    public static async Task<HashSet<Guid>> AllCrossIdsAsync(IAppDbContext db, CancellationToken ct)
+    public static async Task<HashSet<Guid>> AllCrossIdsAsync(IGamificationDbContext db, CancellationToken ct)
     {
         var rows = await db.GamiExtras.Where(e => e.Kind == "competition").Select(e => new { e.TargetId, e.Json }).ToListAsync(ct);
         return rows.Where(r => IsCross(Parse(r.Json))).Select(r => r.TargetId).ToHashSet();
     }
 }
-
-public interface IGamificationExtrasService
+public sealed class GamificationExtrasOperations
 {
-    Task<ApiResult> Join(Guid familyId, Guid competitionId, CancellationToken ct);
-    Task<BoardDto> CompetitionBoard(Guid familyId, Guid competitionId, int limit, CancellationToken ct);
-    Task<PublishResultsDto> PublishResults(Guid familyId, Guid competitionId, CancellationToken ct);
-    Task<ApiResult> CancelSubmission(Guid familyId, Guid submissionId, CancellationToken ct);
-    Task<BoardDto> GlobalBoard(string period, int limit, CancellationToken ct);
-    Task<GamiConfigDto> Config(Guid familyId, CancellationToken ct);
-    Task<GamiConfigDto> SaveConfig(Guid familyId, GamiConfigDto w, CancellationToken ct);
-    Task<List<EarnedAchievementDto>> AchievementsOf(Guid familyId, Guid studentId, CancellationToken ct);
-    Task<PagedResult<GamiAuditDto>> Audit(Guid familyId, PageQuery p, CancellationToken ct);
-    // Global (cross-family competition) counterparts used by /api/v1/gamification/cross-family-competitions.
-    Task<ApiResult> JoinCross(Guid competitionId, CancellationToken ct);
-    Task<BoardDto> CrossBoard(Guid competitionId, int limit, CancellationToken ct);
-    Task<PublishResultsDto> PublishCrossResults(Guid competitionId, CancellationToken ct);
-}
-
-public sealed class GamificationExtrasService : ServiceBase, IGamificationExtrasService
-{
-    private readonly IAppDbContext _db; private readonly IAccessService _a; private readonly IPointsService _points; private readonly INotifier _notify; private readonly IClock _clock; private readonly ContentStore _store;
-    public GamificationExtrasService(IAppDbContext db, IAccessService a, IPointsService p, INotifier n, IClock c, ContentStore store) { _db = db; _a = a; _points = p; _notify = n; _clock = c; _store = store; }
+    private readonly IGamificationDbContext _db; private readonly IAccessService _a; private readonly IPointsService _points; private readonly INotifier _notify; private readonly IClock _clock; private readonly ContentStore _store;
+    public GamificationExtrasOperations(IGamificationDbContext db, IAccessService a, IPointsService p, INotifier n, IClock c, ContentStore store) { _db = db; _a = a; _points = p; _notify = n; _clock = c; _store = store; }
 
     private async Task<JsonElement?> ExtraAsync(Guid id, CancellationToken ct)
     {
@@ -185,7 +169,7 @@ public sealed class GamificationExtrasService : ServiceBase, IGamificationExtras
         }
         if (!await _db.CompetitionEntries.AnyAsync(e => e.CompetitionId == c.Id && e.StudentId == s.UserId, ct))
         { _db.CompetitionEntries.Add(new CompetitionEntry { CompetitionId = c.Id, StudentId = s.UserId, CreatedBy = s.UserId }); await _db.SaveChangesAsync(ct); }
-        return NoContent();
+        return ApiResult.NoContent();
     }
 
     public async Task<BoardDto> CompetitionBoard(Guid familyId, Guid competitionId, int limit, CancellationToken ct)
@@ -277,7 +261,7 @@ public sealed class GamificationExtrasService : ServiceBase, IGamificationExtras
         await _a.EnsureFamilyAsync(familyId, ct); var s = await _a.ScopeAsync(ct);
         var sub = await _db.ChallengeSubmissions.FirstOrDefaultAsync(x => x.Id == submissionId && x.FamilyId == familyId && x.StudentId == s.UserId, ct) ?? throw ApiException.NotFound("Submission");
         if (sub.Status != "pending") throw ApiException.Conflict("Only a pending submission can be cancelled.", "not_pending");
-        sub.Status = "cancelled"; await _db.SaveChangesAsync(ct); return NoContent();
+        sub.Status = "cancelled"; await _db.SaveChangesAsync(ct); return ApiResult.NoContent();
     }
 
     public async Task<BoardDto> GlobalBoard(string period, int limit, CancellationToken ct)

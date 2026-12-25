@@ -4,8 +4,10 @@ import 'package:saleeb_app/features/gamification/presentation/student/gami_stude
 import 'package:saleeb_app/app/injection_container.dart';
 import 'package:saleeb_app/core/constants/app_assets.dart';
 import 'package:saleeb_app/core/constants/app_colors.dart';
+import 'package:saleeb_app/core/theme/saleeb_palette.dart';
 import 'package:saleeb_app/core/l10n/l10n.dart';
 import 'package:saleeb_app/core/performance/lifecycle_timer.dart';
+import 'package:saleeb_app/core/theme/app_design.dart';
 import 'package:saleeb_app/core/theme/app_text_theme.dart';
 import 'package:saleeb_app/core/utils/arabic.dart' as digits;
 import 'package:saleeb_app/core/widgets/app_image.dart';
@@ -150,8 +152,9 @@ class _HomeSectionsViewState extends State<HomeSectionsView> {
       if (s.type == HomeSectionType.banner && s.activeItems(roleId, now).isEmpty) continue; // no empty gap
       children.add(_Appear(key: ValueKey('sec-${s.id}'), pad: s.type != HomeSectionType.offers, child: w));
     }
+    final gutter = MediaQuery.sizeOf(context).width >= 1000 ? 24.0 : 16.0;
     return Padding(
-      padding: const EdgeInsets.symmetric(horizontal: 16),
+      padding: EdgeInsets.symmetric(horizontal: gutter),
       child: Column(children: children),
     );
   }
@@ -192,11 +195,23 @@ class _ModuleCard extends StatelessWidget {
     final title = section.title(ar).isEmpty ? context.t('home.type.${section.type.name}') : section.title(ar);
     final desc = section.description(ar);
     return Material(
-      color: AppColors.white,
-      borderRadius: BorderRadius.circular(18),
+      color: AppColors.card,
+      borderRadius: BorderRadius.circular(AppRadii.control),
       child: ListTile(
-        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(18)),
-        leading: CircleAvatar(backgroundColor: AppColors.lavender, child: Icon(homeIcon(section.icon, Icons.widgets_outlined), color: AppColors.wine)),
+        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(AppRadii.control)),
+        leading: Container(
+          width: 42,
+          height: 42,
+          decoration: BoxDecoration(
+            gradient: LinearGradient(
+              begin: AlignmentDirectional.topStart,
+              end: AlignmentDirectional.bottomEnd,
+              colors: [context.palette.primaryLight, context.palette.primary],
+            ),
+            borderRadius: BorderRadius.circular(AppRadii.control),
+          ),
+          child: Icon(homeIcon(section.icon, Icons.widgets_outlined), color: AppColors.onWineGradient),
+        ),
         title: Text(title, maxLines: 1, overflow: TextOverflow.ellipsis, style: AppText.h3),
         subtitle: desc.isEmpty ? null : Text(desc, maxLines: 2, overflow: TextOverflow.ellipsis),
         trailing: const DirectionalIcon(Icons.chevron_right_rounded),
@@ -404,7 +419,7 @@ class _Shortcuts extends StatelessWidget {
             final wide = tileW >= 120;
             final text = MediaQuery.textScalerOf(context).scale(1.0).clamp(1.0, 1.6);
             final iconSize = wide ? 38.0 : 32.0;
-            final height = (iconSize + 16 + 4 + 2 * 15 * text + 8).clamp(86.0, 190.0);
+            final height = (iconSize + 14 + 16 + 4 + 2 * 15 * text + 8).clamp(100.0, 210.0);
             return GridView.builder(
               shrinkWrap: true,
               physics: const NeverScrollableScrollPhysics(),
@@ -423,8 +438,20 @@ class _Shortcuts extends StatelessWidget {
                   child: Column(
                     mainAxisAlignment: MainAxisAlignment.center,
                     children: [
-                      Icon(homeIcon(i.icon), size: iconSize, color: AppColors.wine),
-                      const SizedBox(height: 4),
+                      Container(
+                        width: iconSize + 14,
+                        height: iconSize + 14,
+                        decoration: BoxDecoration(
+                          gradient: LinearGradient(
+                            begin: AlignmentDirectional.topStart,
+                            end: AlignmentDirectional.bottomEnd,
+                            colors: [context.palette.primaryLight, context.palette.primary],
+                          ),
+                          borderRadius: BorderRadius.circular(AppRadii.control),
+                        ),
+                        child: Icon(homeIcon(i.icon), size: iconSize * 0.7, color: AppColors.onWineGradient),
+                      ),
+                      const SizedBox(height: 6),
                       Flexible(child: Text(i.title(ar), style: AppText.chip, textAlign: TextAlign.center, maxLines: 2, overflow: TextOverflow.ellipsis)),
                     ],
                   ),
@@ -569,10 +596,10 @@ class _Custom extends StatelessWidget {
           Padding(
             padding: const EdgeInsets.only(bottom: 8),
             child: Material(
-              color: AppColors.white,
-              borderRadius: BorderRadius.circular(16),
+              color: AppColors.card,
+              borderRadius: BorderRadius.circular(AppRadii.control),
               child: ListTile(
-                shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
+                shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(AppRadii.control)),
                 title: Text(i.title(ar), maxLines: 2, overflow: TextOverflow.ellipsis),
                 subtitle: i.subtitle(ar).isEmpty ? null : Text(i.subtitle(ar), maxLines: 3, overflow: TextOverflow.ellipsis),
                 trailing: i.route == null ? null : const DirectionalIcon(Icons.chevron_right_rounded),

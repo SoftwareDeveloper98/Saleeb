@@ -1,32 +1,14 @@
 using Microsoft.EntityFrameworkCore;
 using System.ComponentModel.DataAnnotations;
+using Saleeb.Application.Modules.Community;
 
 namespace Saleeb.Application.Features;
-
-public interface ICommunityService
+public sealed class CommunityOperations
 {
-    Task<PagedResult<PostDto>> Posts(Guid familyId, PageQuery p, string? kind, Guid? authorId, Guid? aroundId, CancellationToken ct);
-    Task<PostDto> GetPost(Guid familyId, Guid id, CancellationToken ct);
-    Task<ApiResult> Create(Guid familyId, PostWrite w, CancellationToken ct);
-    Task<PostDto> Update(Guid familyId, Guid id, PostWrite w, CancellationToken ct);
-    Task<ApiResult> Delete(Guid familyId, Guid id, CancellationToken ct);
-    Task<ApiResult> Moderate(Guid familyId, Guid id, string op, CancellationToken ct);
-    Task<ReactionState> Like(Guid familyId, Guid id, CancellationToken ct);
-    Task<ReactionState> Unlike(Guid familyId, Guid id, CancellationToken ct);
-    Task<PagedResult<CommentDto>> Comments(Guid familyId, Guid id, PageQuery p, CancellationToken ct);
-    Task<ApiResult> Comment(Guid familyId, Guid id, CommentWrite w, CancellationToken ct);
-    Task<ApiResult> DeleteComment(Guid familyId, Guid id, Guid commentId, CancellationToken ct);
-    Task<List<PublishGrantDto>> Grants(Guid familyId, CancellationToken ct);
-    Task<PublishGrantDto> Grant(Guid familyId, GrantWrite w, CancellationToken ct);
-    Task<ApiResult> Revoke(Guid familyId, Guid studentId, string kind = "community", CancellationToken ct = default);
-}
-
-public sealed class CommunityService : ServiceBase, ICommunityService
-{
-    private readonly IAppDbContext _db;
+    private readonly ICommunityDbContext _db;
  private readonly IAccessService _a;
 
-    public CommunityService(IAppDbContext db, IAccessService a) { _db = db; _a = a; }
+    public CommunityOperations(ICommunityDbContext db, IAccessService a) { _db = db; _a = a; }
 
 
     private async Task<bool> CanModerateAsync(Guid familyId, CancellationToken ct) => !(await _a.ScopeAsync(ct)).IsStudent && await _a.CanPermitAsync("community.manage_comments", familyId, ct);
@@ -89,7 +71,7 @@ public sealed class CommunityService : ServiceBase, ICommunityService
         else await _a.RequirePermissionAsync(publishingKind == "reels" ? "community.reels_create" : "community.create", familyId, ct);
         var post = new Post { FamilyId = familyId, AuthorId = s.UserId, Kind = w.Kind, Text = w.Text?.Trim(), TextEn = string.IsNullOrWhiteSpace(w.TextEn) ? null : w.TextEn.Trim(), MediaUrl = MediaReference.Validate(w.MediaUrl, "mediaUrl"), DurationSeconds = w.DurationSeconds, ThumbnailUrl = MediaReference.Validate(w.ThumbnailUrl, "thumbnailUrl"), CreatedBy = s.UserId };
         _db.Posts.Add(post); await _db.SaveChangesAsync(ct);
-        return Created("", await One(post.Id, familyId, ct));
+        return ApiResult.Created("", await One(post.Id, familyId, ct));
     }
 
 
@@ -140,7 +122,7 @@ public sealed class CommunityService : ServiceBase, ICommunityService
         var p = await Load(familyId, id, ct); var s = await _a.ScopeAsync(ct);
         var own = p.AuthorId == s.UserId && (s.IsStudent || await _a.CanPermitAsync("community.delete_own", familyId, ct));
         if (!own) await _a.RequirePermissionAsync("community.delete_any", familyId, ct);
-        p.IsDeleted = true; await _db.SaveChangesAsync(ct); return NoContent();
+        p.IsDeleted = true; await _db.SaveChangesAsync(ct); return ApiResult.NoContent();
     }
 
     public async Task<ApiResult> Moderate(Guid familyId, Guid id, string op, CancellationToken ct)
@@ -148,7 +130,7 @@ public sealed class CommunityService : ServiceBase, ICommunityService
         var p = await Load(familyId, id, ct);
         if (op is "pin" or "unpin") { await _a.RequirePermissionAsync("community.publish", familyId, ct); p.Pinned = op == "pin"; }
         else { await _a.RequirePermissionAsync("community.manage_comments", familyId, ct); p.Status = op == "hide" ? "hidden" : "published"; }
-        await _db.SaveChangesAsync(ct); return NoContent();
+        await _db.SaveChangesAsync(ct); return ApiResult.NoContent();
     }
 
     public async Task<ReactionState> Like(Guid familyId, Guid id, CancellationToken ct)
@@ -183,7 +165,7 @@ public sealed class CommunityService : ServiceBase, ICommunityService
         var c = new PostComment { PostId = id, AuthorId = me, ParentId = w.ParentId, Text = w.Text.Trim(), TextEn = string.IsNullOrWhiteSpace(w.TextEn) ? null : w.TextEn.Trim(), CreatedBy = me };
         _db.PostComments.Add(c); await _db.SaveChangesAsync(ct);
         var author = await _db.Users.Where(u => u.Id == me).Select(u => new { Name = u.DisplayName ?? u.FullName, u.Role }).FirstAsync(ct);
-        return Created("", new CommentDto(c.Id, id, me, author.Name, c.ParentId, c.Text, c.CreatedAt, true, TextEn: c.TextEn, AuthorRole: author.Role));
+        return ApiResult.Created("", new CommentDto(c.Id, id, me, author.Name, c.ParentId, c.Text, c.CreatedAt, true, TextEn: c.TextEn, AuthorRole: author.Role));
     }
 
     public async Task<ApiResult> DeleteComment(Guid familyId, Guid id, Guid commentId, CancellationToken ct)
@@ -191,7 +173,7 @@ public sealed class CommunityService : ServiceBase, ICommunityService
         await Load(familyId, id, ct);
         var c = await _db.PostComments.FirstOrDefaultAsync(x => x.Id == commentId && x.PostId == id, ct) ?? throw ApiException.NotFound("Comment");
         if (c.AuthorId != _a.UserId && !await CanModerateAsync(familyId, ct)) throw ApiException.Forbidden("You cannot delete this comment.");
-        c.IsDeleted = true; await _db.SaveChangesAsync(ct); return NoContent();
+        c.IsDeleted = true; await _db.SaveChangesAsync(ct); return ApiResult.NoContent();
     }
 
     public async Task<List<PublishGrantDto>> Grants(Guid familyId, CancellationToken ct)
@@ -221,6 +203,6 @@ public sealed class CommunityService : ServiceBase, ICommunityService
         var gs = await _db.StudentPublishGrants.Where(g => g.FamilyId == familyId && g.StudentId == studentId && g.Kind == kind).ToListAsync(ct);
         if (gs.Count == 0) _db.StudentPublishGrants.Add(new StudentPublishGrant { FamilyId = familyId, StudentId = studentId, Kind = kind, Allowed = false, GrantedBy = _a.UserId, CreatedBy = _a.UserId });   // an explicit "no" also beats a family default of yes
         foreach (var g in gs) g.Allowed = false;
-        await _db.SaveChangesAsync(ct); return NoContent();
+        await _db.SaveChangesAsync(ct); return ApiResult.NoContent();
     }
 }

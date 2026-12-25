@@ -4,6 +4,7 @@ using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Logging;
 using Saleeb.Application.Abstractions;
 using Saleeb.Domain;
+using Saleeb.Application.Modules.Notifications;
 
 namespace Saleeb.Application.Features;
 
@@ -16,14 +17,14 @@ public sealed class FootballResultNotificationDispatcher
     private static readonly HashSet<string> FinalStatuses = new(StringComparer.OrdinalIgnoreCase) { "FT", "AET", "PEN" };
     private static readonly HashSet<string> ClubNameTokens = new(StringComparer.Ordinal) { "fc", "sc", "cf", "afc", "club", "football" };
 
-    private readonly IAppDbContext _db;
+    private readonly INotificationsDbContext _db;
     private readonly IFootballResultsProvider _provider;
     private readonly INotifier _notifier;
     private readonly ILogger<FootballResultNotificationDispatcher> _log;
     private sealed record Recipient(Guid Id, Guid? EgyptianFootballTeamId, Guid? InternationalFootballTeamId);
 
     public FootballResultNotificationDispatcher(
-        IAppDbContext db,
+        INotificationsDbContext db,
         IFootballResultsProvider provider,
         INotifier notifier,
         ILogger<FootballResultNotificationDispatcher> log)

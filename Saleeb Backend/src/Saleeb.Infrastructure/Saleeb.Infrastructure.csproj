@@ -12,11 +12,9 @@
     <EmbeddedResource Include="Seed\Data\*.json" LogicalName="seed.%(Filename)%(Extension)" />
   </ItemGroup>
   <ItemGroup>
-    <!-- SQL Server is the production/testing provider; SQLite is kept for the in-process integration tests.
-         EF Core 10.0.16 matches Application.csproj; Design stays private (CLI tooling only). -->
+    <!-- EF Core 10.0.16 matches Application.csproj; Design stays private (CLI tooling only). -->
     <PackageReference Include="FirebaseAdmin" Version="3.7.1" />
     <PackageReference Include="Microsoft.EntityFrameworkCore.SqlServer" Version="10.0.16" />
-    <PackageReference Include="Microsoft.EntityFrameworkCore.Sqlite" Version="10.0.16" />
     <PackageReference Include="Microsoft.EntityFrameworkCore.Design" Version="10.0.16">
       <IncludeAssets>runtime; build; native; contentfiles; analyzers; buildtransitive</IncludeAssets>
       <PrivateAssets>all</PrivateAssets>

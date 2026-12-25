@@ -14,11 +14,15 @@ import 'package:saleeb_app/core/media/media_widgets.dart';
 import 'package:saleeb_app/core/people/person_info.dart';
 import 'package:saleeb_app/core/result/result.dart';
 import 'package:saleeb_app/core/routing/nav.dart';
+import 'package:saleeb_app/core/theme/app_design.dart';
+import 'package:saleeb_app/core/theme/app_look.dart';
 import 'package:saleeb_app/core/theme/app_text_theme.dart';
+import 'package:saleeb_app/core/theme/saleeb_palette.dart';
 import 'package:saleeb_app/core/widgets/app_snack.dart';
 import 'package:saleeb_app/core/widgets/saleeb_buttons.dart';
 import 'package:saleeb_app/core/widgets/saleeb_card.dart';
 import 'package:saleeb_app/core/widgets/saleeb_header.dart';
+import 'package:saleeb_app/core/widgets/saleeb_segmented.dart';
 import 'package:saleeb_app/core/widgets/student_text_entry.dart';
 import 'package:saleeb_app/core/widgets/skeleton.dart';
 import 'package:saleeb_app/core/widgets/state_views.dart';
@@ -30,6 +34,7 @@ import 'package:saleeb_app/features/community/domain/interaction_repository.dart
 import 'package:saleeb_app/features/community/presentation/widgets/post_widgets.dart';
 import 'package:saleeb_app/core/dialogs/app_dialogs.dart';
 import 'package:saleeb_app/features/social/domain/social_domain.dart';
+import 'package:saleeb_app/core/widgets/saleeb_refresh.dart';
 
 /// Instagram-style profile: picture, counts, bio, friend actions and
 /// Photos / Videos / Posts tabs. Opened by tapping any avatar or name.
@@ -159,7 +164,7 @@ class _SocialProfilePageState extends State<SocialProfilePage> {
               signature: '$_tab',
               total: (_tab == 0 ? p.photos : p.videos).length,
               pageSize: 30,
-              builder: (context, shown) => RefreshIndicator(
+              builder: (context, shown) => SaleebRefresh(
               onRefresh: _load,
               child: ListView(
                 padding: const EdgeInsets.fromLTRB(16, 0, 16, 28),
@@ -189,26 +194,61 @@ class _SocialProfilePageState extends State<SocialProfilePage> {
         ],
       ),
     );
+    final palette = context.palette.palette;
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        Row(
-          children: [
-            GestureDetector(
-              onTap: avatar == null || avatar.isEmpty ? null : () => openMediaViewer(context, [avatar]),
-              child: UserAvatar(name: p.person.displayName, imagePath: avatar, radius: 42),
+        ClipRRect(
+          borderRadius: BorderRadius.circular(SaleebLook.of(context).heroRadius),
+          child: DecoratedBox(
+            decoration: BoxDecoration(
+              gradient: LinearGradient(
+                begin: AlignmentDirectional.topStart,
+                end: AlignmentDirectional.bottomEnd,
+                colors: [
+                  Color.lerp(palette.card, palette.primary, 0.14)!,
+                  Color.lerp(palette.card, palette.accent, 0.14)!,
+                ],
+              ),
+              border: Border.all(color: palette.primary.withValues(alpha: 0.10)),
+              borderRadius: BorderRadius.circular(SaleebLook.of(context).heroRadius),
             ),
-            const SizedBox(width: 12),
-            stat(p.postCount, l.t('social.posts')),
-            stat(p.friendCount, l.t('social.friends')),
-            stat(p.photos.length + p.videos.length, l.t('social.media')),
-          ],
+            child: Stack(
+              children: [
+                PositionedDirectional(
+                  top: -34,
+                  end: -24,
+                  child: _coverBubble(104, palette.primary.withValues(alpha: 0.12)),
+                ),
+                PositionedDirectional(
+                  bottom: -40,
+                  start: 36,
+                  child: _coverBubble(84, palette.accent.withValues(alpha: 0.14)),
+                ),
+                Padding(
+                  padding: const EdgeInsets.fromLTRB(14, 16, 14, 16),
+                  child: Row(
+                    children: [
+                      GestureDetector(
+                        onTap: avatar == null || avatar.isEmpty ? null : () => openMediaViewer(context, [avatar]),
+                        child: UserAvatar(name: p.person.displayName, imagePath: avatar, radius: 40),
+                      ),
+                      const SizedBox(width: 12),
+                      stat(p.postCount, l.t('social.posts')),
+                      stat(p.friendCount, l.t('social.friends')),
+                      stat(p.photos.length + p.videos.length, l.t('social.media')),
+                    ],
+                  ),
+                ),
+              ],
+            ),
+          ),
         ),
-        const SizedBox(height: 10),
+        const SizedBox(height: 12),
         Row(
           children: [
             Flexible(child: Text(p.person.name, style: AppText.h2, overflow: TextOverflow.ellipsis)),
-            RoleChip(person: p.person),
+            Flexible(child: RoleChip(person: p.person)),
           ],
         ),
         if (p.displayBio.isNotEmpty) Padding(padding: const EdgeInsets.only(top: 4), child: Text(p.displayBio, style: AppText.body)),
@@ -348,6 +388,12 @@ class _SocialProfilePageState extends State<SocialProfilePage> {
     }
   }
 
+  Widget _coverBubble(double size, Color color) => Container(
+    width: size,
+    height: size,
+    decoration: BoxDecoration(shape: BoxShape.circle, color: color),
+  );
+
   Widget _tabs(BuildContext context, SocialProfile p) {
     Widget tab(int i, IconData icon, String label) => Expanded(
       child: Semantics(
@@ -355,13 +401,30 @@ class _SocialProfilePageState extends State<SocialProfilePage> {
         selected: _tab == i,
         label: label,
         child: InkWell(
+          borderRadius: BorderRadius.circular(AppRadii.control),
           onTap: () => setState(() => _tab = i),
           child: Container(
-            padding: const EdgeInsets.symmetric(vertical: 10),
+            padding: const EdgeInsets.symmetric(vertical: 10, horizontal: 4),
             decoration: BoxDecoration(
               border: Border(bottom: BorderSide(color: _tab == i ? AppColors.wine : Colors.transparent, width: 2.5)),
             ),
-            child: Icon(icon, color: _tab == i ? AppColors.wine : AppColors.textMuted),
+            child: FittedBox(
+              fit: BoxFit.scaleDown,
+              child: Row(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  Icon(icon, size: 20, color: _tab == i ? AppColors.wine : AppColors.textMuted),
+                  const SizedBox(width: 5),
+                  Text(
+                    label,
+                    style: AppText.chip.copyWith(
+                      color: _tab == i ? AppColors.wine : AppColors.textMuted,
+                      fontWeight: _tab == i ? FontWeight.w800 : FontWeight.w600,
+                    ),
+                  ),
+                ],
+              ),
+            ),
           ),
         ),
       ),
@@ -513,7 +576,7 @@ class _EditProfileSheetState extends State<_EditProfileSheet> {
                     PositionedDirectional(
                       end: 0,
                       bottom: 0,
-                      child: CircleAvatar(radius: 14, backgroundColor: AppColors.wine, child: Icon(Icons.camera_alt, size: 15, color: Colors.white)),
+                      child: CircleAvatar(radius: 14, backgroundColor: AppColors.wine, child: Icon(Icons.camera_alt, size: 15, color: AppColors.white)),
                     ),
                   ],
                 ),
@@ -646,27 +709,19 @@ class _FriendsPageState extends State<FriendsPage> {
           : ListView(
               padding: const EdgeInsets.fromLTRB(16, 0, 16, 24),
               children: [
-                Row(
-                  children: [
-                    for (final (i, label) in [
-                      context.t('social.friends'),
-                      '${context.t('social.requests')}${pending > 0 ? ' ($pending)' : ''}',
-                      context.t('acct.discover'),
-                    ].indexed)
-                      Expanded(
-                        child: InkWell(
-                          onTap: () => setState(() => _tab = i),
-                          child: Container(
-                            padding: const EdgeInsets.symmetric(vertical: 10),
-                            alignment: Alignment.center,
-                            decoration: BoxDecoration(
-                              border: Border(bottom: BorderSide(color: _tab == i ? AppColors.wine : Colors.transparent, width: 2.5)),
-                            ),
-                            child: Text(label, style: AppText.chip.copyWith(color: _tab == i ? AppColors.wine : AppColors.textMuted)),
-                          ),
-                        ),
-                      ),
+                SaleebSegmented<int>(
+                  expanded: true,
+                  selected: _tab,
+                  segments: [
+                    SaleebSegment(value: 0, label: context.t('social.friends'), icon: Icons.people_outline_rounded),
+                    SaleebSegment(
+                      value: 1,
+                      label: '${context.t('social.requests')}${pending > 0 ? ' ($pending)' : ''}',
+                      icon: Icons.person_add_alt_1_outlined,
+                    ),
+                    SaleebSegment(value: 2, label: context.t('acct.discover'), icon: Icons.explore_outlined),
                   ],
+                  onChanged: (i) => setState(() => _tab = i),
                 ),
                 const SizedBox(height: 12),
                 if (_tab == 0) ...[

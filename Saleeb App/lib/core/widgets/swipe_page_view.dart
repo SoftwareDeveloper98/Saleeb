@@ -27,7 +27,16 @@ class _SwipePageViewState extends State<SwipePageView> {
     initialPage: widget.currentIndex,
     keepPage: false,
   );
-  late int _lastPageIndex = widget.currentIndex;
+  late int _lastPageIndex;
+
+  @override
+  void initState() {
+    super.initState();
+    // Initialize eagerly: a lazy `late` initializer first read inside
+    // `didUpdateWidget` would capture the already-updated `widget.currentIndex`
+    // and skip the external-selection jump.
+    _lastPageIndex = widget.currentIndex;
+  }
 
   @override
   void didUpdateWidget(covariant SwipePageView oldWidget) {

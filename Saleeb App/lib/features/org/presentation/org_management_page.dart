@@ -1,4 +1,4 @@
-import 'package:saleeb_app/core/widgets/windowed_list_view.dart';
+﻿import 'package:saleeb_app/core/widgets/windowed_list_view.dart';
 import 'package:flutter/material.dart';
 import 'package:saleeb_app/core/widgets/skeleton.dart';
 import 'package:saleeb_app/core/widgets/directional_icon.dart';
@@ -182,7 +182,7 @@ class _OrgManagementPageState extends State<OrgManagementPage> {
                   Row(
                     children: [
                       Expanded(child: Text(f.displayName, style: AppText.h3)),
-                      StatusChip(context.t(f.enabled ? 'org.status.active' : 'org.status.inactive'), f.enabled ? Colors.green.shade700 : Colors.orange.shade800),
+                      StatusChip(context.t(f.enabled ? 'org.status.active' : 'org.status.inactive'), f.enabled ? AppColors.success : AppColors.warning),
                     ],
                   ),
                   const SizedBox(height: 4),

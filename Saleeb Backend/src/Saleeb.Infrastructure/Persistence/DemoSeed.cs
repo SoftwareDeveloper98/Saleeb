@@ -6,6 +6,8 @@ using System.Text.Json.Nodes;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Logging;
 using Saleeb.Application.Features;
+using Saleeb.Application.Modules.Identity.Contracts;
+using Saleeb.Application.Modules.Identity.Permissions;
 using Saleeb.Domain;
 
 namespace Saleeb.Infrastructure.Persistence;
@@ -537,9 +539,10 @@ internal sealed class DemoSeed
                 if (Str(r, "status") is { } st && st != "active") continue;
                 var g = Id(Str(r, "groupId")!); var u = Id(Str(r, role == "student" ? "studentId" : "userId")!);
                 if (!_groups.Contains(g) || !_users.Contains(u)) continue;
-                Add(new GroupAssignment { GroupId = g, UserId = u, AssignmentRole = role, IsLeader = Bool(r, "isPrimary"), From = Utc(Str(r, "assignedAt")) });
+                Add(new GroupAssignment { GroupId = g, UserId = u, AssignmentRole = role, From = Utc(Str(r, "assignedAt")) });
             }
         }
+        // isPrimary describes a student's placement, never a class leadership role.
         Link("group_servants", "servant"); Link("group_assistants", "assistant_secretary"); Link("student_assignments", "student");
     }
 

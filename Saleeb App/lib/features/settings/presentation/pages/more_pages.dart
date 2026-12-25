@@ -9,16 +9,23 @@ import 'package:saleeb_app/core/config/app_flavor.dart';
 import 'package:saleeb_app/core/config/app_config.dart';
 import 'package:saleeb_app/core/feedback/touch_feedback.dart';
 import 'package:saleeb_app/core/constants/app_colors.dart';
+import 'package:saleeb_app/core/theme/saleeb_palette.dart';
 import 'package:saleeb_app/core/error/failures.dart';
 import 'package:saleeb_app/core/l10n/l10n.dart';
+import 'package:saleeb_app/core/layout/responsive.dart';
 import 'package:saleeb_app/core/routing/deep_links.dart';
 import 'package:saleeb_app/core/routing/nav.dart';
 import 'package:saleeb_app/core/storage/local_storage.dart';
 import 'package:saleeb_app/core/push/push_service.dart';
 import 'package:saleeb_app/core/theme/app_text_theme.dart';
-import 'package:saleeb_app/core/widgets/animations.dart';
+import 'package:saleeb_app/core/theme/appearance_cubit.dart';
 import 'package:saleeb_app/core/widgets/saleeb_buttons.dart';
+import 'package:saleeb_app/core/dialogs/app_dialogs.dart';
+import 'package:saleeb_app/core/widgets/menu_hub.dart';
 import 'package:saleeb_app/core/widgets/saleeb_card.dart';
+import 'package:saleeb_app/core/theme/app_design.dart';
+import 'package:saleeb_app/core/theme/app_look.dart';
+import 'package:saleeb_app/core/widgets/saleeb_segmented.dart';
 import 'package:saleeb_app/core/widgets/saleeb_header.dart';
 import 'package:saleeb_app/core/widgets/saleeb_text_field.dart';
 import 'package:saleeb_app/core/widgets/user_avatar.dart';
@@ -35,69 +42,67 @@ import 'package:saleeb_app/features/settings/domain/account_deletion_repository.
 import 'package:saleeb_app/features/community/presentation/widgets/post_widgets.dart';
 
 /// Entry point to every feature that has no tab of its own.
+///
+/// Laid out like a Facebook menu: profile, shortcut rail, then grouped rows.
+/// The same destinations are available to every signed-in role; staff and
+/// student extras are appended only when that role can open them.
 class MorePage extends StatelessWidget {
   const MorePage({super.key});
+
+  HubItem _go(BuildContext context, IconData icon, String key, String route) =>
+      HubItem(icon: icon, label: context.t(key), onTap: () => context.pushGuarded(route));
+
+  Future<void> _logout(BuildContext context) async {
+    final ok = await AppDialogs.confirm(
+      context,
+      message: context.t('more.logoutHint'),
+      confirmLabel: context.t('auth.logout'),
+      destructive: true,
+    );
+    if (ok && context.mounted) context.read<AuthBloc>().add(const AuthLogoutRequested());
+  }
 
   @override
   Widget build(BuildContext context) {
     final me = context.me;
-    final items = <(IconData, String, String)>[
-      (Icons.forum_outlined, 'feed.title', AppRoutes.feed),
-      (Icons.chat_bubble_outline, 'chat.title', AppRoutes.chat),
-      (Icons.smart_display_outlined, 'reels.title', AppRoutes.reelsFeed),
-      (Icons.bookmarks_outlined, 'comm.saved', AppRoutes.saved),
-      (Icons.menu_book_outlined, 'bible.title', AppRoutes.bibleHome),
-      (Icons.access_time, 'agpeya.title', AppRoutes.agpeya),
-      (Icons.event_outlined, 'events.title', AppRoutes.events),
-      (Icons.workspace_premium_outlined, 'achievements.title', AppRoutes.achievements),
-      (Icons.flag_outlined, 'challenges.title', AppRoutes.challenges),
-      (Icons.casino_outlined, 'spin.title', AppRoutes.spin),
-      (Icons.qr_code_2_rounded, 'qr.myQr', AppRoutes.userQr),
-      if (me.isStudent) (Icons.local_offer_outlined, 'shop.offers', AppRoutes.offers),
-      if (me.isStudent) (Icons.redeem, 'shop.redemptions', AppRoutes.redemptions),
-      if (me.isStaff) (Icons.admin_panel_settings_outlined, 'staff.tools', AppRoutes.staffTools),
-      (Icons.settings_outlined, 'settings.title', AppRoutes.settings),
+    final community = [
+      _go(context, Icons.forum_outlined, 'feed.title', AppRoutes.feed),
+      _go(context, Icons.chat_bubble_outline, 'chat.title', AppRoutes.chat),
+      _go(context, Icons.smart_display_outlined, 'reels.title', AppRoutes.reelsFeed),
+      _go(context, Icons.bookmarks_outlined, 'comm.saved', AppRoutes.saved),
+    ];
+    final spiritual = [
+      _go(context, Icons.menu_book_outlined, 'bible.title', AppRoutes.bibleHome),
+      _go(context, Icons.access_time, 'agpeya.title', AppRoutes.agpeya),
+    ];
+    final activity = [
+      _go(context, Icons.event_outlined, 'events.title', AppRoutes.events),
+      _go(context, Icons.workspace_premium_outlined, 'achievements.title', AppRoutes.achievements),
+      _go(context, Icons.flag_outlined, 'challenges.title', AppRoutes.challenges),
+      _go(context, Icons.casino_outlined, 'spin.title', AppRoutes.spin),
+      _go(context, Icons.qr_code_2_rounded, 'qr.myQr', AppRoutes.userQr),
+      if (me.isStudent) _go(context, Icons.local_offer_outlined, 'shop.offers', AppRoutes.offers),
+      if (me.isStudent) _go(context, Icons.redeem, 'shop.redemptions', AppRoutes.redemptions),
+    ];
+    final service = [if (me.isStaff) _go(context, Icons.admin_panel_settings_outlined, 'staff.tools', AppRoutes.staffTools)];
+    final account = [
+      _go(context, Icons.badge_outlined, 'prof.myInfo', AppRoutes.myInfo),
+      _go(context, Icons.settings_outlined, 'settings.title', AppRoutes.settings),
     ];
     return SaleebPage(
       title: context.t('common.more'),
       onBack: context.backOrHome,
-      child: GridView.builder(
-        padding: const EdgeInsets.all(16),
-        gridDelegate: const SliverGridDelegateWithMaxCrossAxisExtent(
-          maxCrossAxisExtent: 170,
-          mainAxisSpacing: 12,
-          crossAxisSpacing: 12,
-          // Fixed tile height (not an aspect ratio) so narrow screens and
-          // two-line Arabic labels never squeeze the content.
-          mainAxisExtent: 132,
-        ),
-        itemCount: items.length,
-        itemBuilder: (_, i) {
-          final e = items[i];
-          return FadeSlideIn(
-            index: i,
-            child: SaleebCard(
-              onTap: () => context.pushGuarded(e.$3),
-              padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 12),
-              child: Column(
-                mainAxisAlignment: MainAxisAlignment.center,
-                children: [
-                  Icon(e.$1, size: 34, color: AppColors.wine),
-                  const SizedBox(height: 8),
-                  Flexible(
-                    child: Text(
-                      context.t(e.$2),
-                      style: AppText.h3,
-                      textAlign: TextAlign.center,
-                      maxLines: 2,
-                      overflow: TextOverflow.ellipsis,
-                    ),
-                  ),
-                ],
-              ),
-            ),
-          );
-        },
+      child: MenuHub(
+        showProfile: true,
+        onLogout: () => _logout(context),
+        sections: [
+          HubSection(shortcuts: true, items: [...community.take(3), spiritual.first, if (service.isNotEmpty) service.first]),
+          HubSection(title: context.t('more.community'), items: community),
+          HubSection(title: context.t('more.spiritual'), items: spiritual),
+          HubSection(title: context.t('more.activity'), items: activity),
+          if (service.isNotEmpty) HubSection(title: context.t('staff.tools'), items: service),
+          HubSection(title: context.t('more.account'), items: account),
+        ],
       ),
     );
   }
@@ -129,231 +134,543 @@ class _SettingsPageState extends State<SettingsPage> {
   @override
   Widget build(BuildContext context) {
     final ar = context.isArabic;
+    final me = context.me;
     return SaleebPage(
       title: context.t('settings.title'),
       onBack: context.backOrHome,
-      child: ListView(
-        padding: const EdgeInsets.all(16),
-        children: [
-          SaleebCard(
-            margin: const EdgeInsets.only(bottom: 12),
-            onTap: () => context.push(AppRoutes.myInfo),
-            child: Row(
+      child: ReadableWidth(
+        maxWidth: 760,
+        child: ListView(
+          padding: const EdgeInsets.fromLTRB(16, 8, 16, 28),
+          children: [
+            _SettingsSection(
+              title: context.t('more.account'),
               children: [
-                Icon(Icons.badge_outlined, color: AppColors.wine),
-                const SizedBox(width: 12),
-                Expanded(child: Text(context.t('prof.myInfo'), style: AppText.h3)),
-                const DirectionalIcon(Icons.chevron_right),
-              ],
-            ),
-          ),
-          SaleebCard(
-            margin: const EdgeInsets.only(bottom: 12),
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Text(context.t('settings.language'), style: AppText.h3),
-                const SizedBox(height: 8),
-                SegmentedButton<String>(
-                  segments: const [
-                    ButtonSegment(value: 'ar', label: Text('العربية')),
-                    ButtonSegment(value: 'en', label: Text('English')),
-                  ],
-                  selected: {ar ? 'ar' : 'en'},
-                  onSelectionChanged: (v) =>
-                      context.read<LocaleCubit>().setLocale(v.first == 'ar' ? AppLocales.ar : AppLocales.en),
-                ),
-              ],
-            ),
-          ),
-          SaleebCard(
-            margin: const EdgeInsets.only(bottom: 12),
-            child: SwitchListTile(
-              contentPadding: EdgeInsets.zero,
-              enableFeedback: false,
-              title: Text(context.t('settings.touchSounds'), style: AppText.h3),
-              subtitle: Text(context.t('settings.touchSoundsHint')),
-              value: _storage.touchSoundsEnabled,
-              onChanged: (enabled) async {
-                TouchFeedback.selection();
-                await _storage.setTouchSoundsEnabled(enabled);
-                TouchFeedback.setSoundsEnabled(enabled);
-                if (mounted) setState(() {});
-              },
-            ),
-          ),
-          SaleebCard(
-            margin: const EdgeInsets.only(bottom: 12),
-            child: BlocBuilder<SeasonCubit, SeasonState>(
-              buildWhen: (a, b) => a.userEffects != b.userEffects,
-              builder: (context, s) => SwitchListTile(
-                contentPadding: EdgeInsets.zero,
-                title: Text(context.t('season.reduceEffects'), style: AppText.h3),
-                subtitle: Text(context.t('season.reduceEffectsHint')),
-                value: s.userEffects,
-                onChanged: (v) => context.read<SeasonCubit>().setUserEffects(v),
-              ),
-            ),
-          ),
-          SaleebCard(
-            margin: const EdgeInsets.only(bottom: 12),
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Text(context.t('settings.notifications'), style: AppText.h3),
-                for (final k in _prefKeys)
-                  SwitchListTile(
-                    contentPadding: EdgeInsets.zero,
-                    title: Text(context.t('settings.notif.$k')),
-                    value: _pref(k),
-                    onChanged: (v) async {
-                      await _storage.writeJson('notif_pref_$k', v);
-                      if (mounted) setState(() {});
-                    },
-                  ),
-                const SizedBox(height: 4),
-                TextButton.icon(
-                  onPressed: () async {
-                    final enabled = await sl<PushService>().requestPermission();
-                    if (!context.mounted) return;
-                    ScaffoldMessenger.of(context).showSnackBar(
-                      SnackBar(content: Text(context.t(
-                        enabled ? 'settings.pushOn' : 'settings.pushUnavailable',
-                      ))),
-                    );
-                  },
-                  icon: const Icon(Icons.notifications_active_outlined),
-                  label: Text(context.t('settings.enablePush')),
-                ),
-              ],
-            ),
-          ),
-          if (!context.me.isStudent)
-          SaleebCard(
-            margin: const EdgeInsets.only(bottom: 12),
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Text(context.t('settings.permissions'), style: AppText.h3),
-                const SizedBox(height: 6),
-                Text(context.t('settings.permissionsBody'), style: AppText.body),
-              ],
-            ),
-          ),
-          if (!context.me.isStudent)
-          SaleebCard(
-            margin: const EdgeInsets.only(bottom: 12),
-            onTap: () => context.push(AppRoutes.tours),
-            child: Row(
-              children: [
-                Icon(Icons.tour_outlined, color: AppColors.wine),
-                const SizedBox(width: 12),
-                Expanded(child: Text(context.t('tour.replayTitle'), style: AppText.h3)),
-                const DirectionalIcon(Icons.chevron_right),
-              ],
-            ),
-          ),
-          if (kDebugMode && AppConfig.enableLogging)
-            SaleebCard(
-              margin: const EdgeInsets.only(bottom: 12),
-              onTap: () => context.push(AppRoutes.diagnostics),
-              child: Row(
-                children: [
-                  Icon(Icons.bug_report_outlined, color: AppColors.wine),
-                  const SizedBox(width: 12),
-                  Expanded(
-                    child: Text(
-                      context.t('settings.diagnostics'),
-                      style: AppText.h3,
-                    ),
-                  ),
-                  const DirectionalIcon(Icons.chevron_right),
-                ],
-              ),
-            ),
-          SaleebCard(
-            margin: const EdgeInsets.only(bottom: 12),
-            onTap: () => context.push(AppRoutes.about),
-            child: Row(
-              children: [
-                Icon(Icons.info_outline, color: AppColors.wine),
-                const SizedBox(width: 12),
-                Expanded(child: Text(context.t('settings.about'), style: AppText.h3)),
-                const DirectionalIcon(Icons.chevron_right),
-              ],
-            ),
-          ),
-          SaleebCard(
-            margin: const EdgeInsets.only(bottom: 12),
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Row(
+                _SettingsGroup(
                   children: [
-                    Icon(Icons.gavel_outlined, color: AppColors.wine),
-                    const SizedBox(width: 12),
-                    Expanded(child: Text(context.t('settings.legal'), style: AppText.h3)),
+                    _SettingsLinkRow(
+                      icon: Icons.badge_outlined,
+                      label: context.t('prof.myInfo'),
+                      onTap: () => context.push(AppRoutes.myInfo),
+                    ),
+                    const _SettingsDivider(),
+                    Padding(
+                      padding: const EdgeInsets.fromLTRB(16, 6, 16, 16),
+                      child: PrimaryButton(
+                        label: context.t('settings.logout'),
+                        icon: Icons.logout,
+                        onPressed: () => context.read<AuthBloc>().add(
+                          const AuthLogoutRequested(),
+                        ),
+                      ),
+                    ),
                   ],
-                ),
-                const SizedBox(height: 4),
-                ListTile(
-                  contentPadding: EdgeInsets.zero,
-                  dense: true,
-                  title: Text(context.t('settings.privacyPolicy')),
-                  trailing: const DirectionalIcon(Icons.chevron_right),
-                  onTap: () => openLegalPage(context, LegalDocument.privacyKey),
-                ),
-                ListTile(
-                  contentPadding: EdgeInsets.zero,
-                  dense: true,
-                  title: Text(context.t('settings.termsOfUse')),
-                  trailing: const DirectionalIcon(Icons.chevron_right),
-                  onTap: () => openLegalPage(context, LegalDocument.termsKey),
-                ),
-                ListTile(
-                  contentPadding: EdgeInsets.zero,
-                  dense: true,
-                  title: Text(context.t('settings.communityStandards')),
-                  trailing: const DirectionalIcon(Icons.chevron_right),
-                  onTap: () => openLegalPage(context, LegalDocument.communityStandardsKey),
                 ),
               ],
             ),
-          ),
-          PrimaryButton(
-            label: context.t('settings.logout'),
-            icon: Icons.logout,
-            onPressed: () => context.read<AuthBloc>().add(const AuthLogoutRequested()),
-          ),
-          const SizedBox(height: 12),
-          SaleebCard(
-            margin: const EdgeInsets.only(bottom: 12),
-            onTap: _deleteAccount,
-            child: Row(
+            _SettingsSection(
+              title: context.t('settings.sectionAppearance'),
               children: [
-                const Icon(Icons.delete_forever_outlined, color: AppColors.danger),
-                const SizedBox(width: 12),
-                Expanded(
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      Text(
-                        context.t('settings.deleteAccount'),
-                        style: AppText.h3.copyWith(color: AppColors.danger),
+                _SettingsGroup(
+                  children: [
+                    _SettingsPanel(
+                      label: context.t('settings.language'),
+                      child: SaleebSegmented<String>(
+                        selected: ar ? 'ar' : 'en',
+                        segments: const [
+                          SaleebSegment(value: 'ar', label: 'العربية'),
+                          SaleebSegment(value: 'en', label: 'English'),
+                        ],
+                        onChanged: (v) => context.read<LocaleCubit>().setLocale(
+                          v == 'ar' ? AppLocales.ar : AppLocales.en,
+                        ),
                       ),
-                      const SizedBox(height: 2),
-                      Text(context.t('settings.deleteAccountNote'), style: AppText.caption),
+                    ),
+                    const _SettingsDivider(),
+                    BlocBuilder<AppearanceCubit, ThemeMode>(
+                      builder: (context, mode) => _SettingsPanel(
+                        label: context.t('settings.appearance'),
+                        child: SaleebSegmented<ThemeMode>(
+                          selected: mode,
+                          segments: [
+                            SaleebSegment(
+                              value: ThemeMode.system,
+                              label: context.t('settings.appearanceSystem'),
+                              icon: Icons.brightness_auto_outlined,
+                            ),
+                            SaleebSegment(
+                              value: ThemeMode.light,
+                              label: context.t('settings.appearanceLight'),
+                              icon: Icons.light_mode_outlined,
+                            ),
+                            SaleebSegment(
+                              value: ThemeMode.dark,
+                              label: context.t('settings.appearanceDark'),
+                              icon: Icons.dark_mode_outlined,
+                            ),
+                          ],
+                          onChanged: (v) =>
+                              context.read<AppearanceCubit>().setMode(v),
+                        ),
+                      ),
+                    ),
+                    const _SettingsDivider(),
+                    _SettingsLinkRow(
+                      icon: Icons.palette_outlined,
+                      label: context.t('settings.seasons'),
+                      onTap: () => context.push(AppRoutes.seasonGallery),
+                    ),
+                    const _SettingsDivider(),
+                    BlocBuilder<SeasonCubit, SeasonState>(
+                      buildWhen: (a, b) => a.userEffects != b.userEffects,
+                      builder: (context, s) => _SettingsSwitch(
+                        title: context.t('season.reduceEffects'),
+                        subtitle: context.t('season.reduceEffectsHint'),
+                        value: s.userEffects,
+                        onChanged: (v) =>
+                            context.read<SeasonCubit>().setUserEffects(v),
+                      ),
+                    ),
+                    const _SettingsDivider(),
+                    _SettingsSwitch(
+                      title: context.t('settings.touchSounds'),
+                      subtitle: context.t('settings.touchSoundsHint'),
+                      value: _storage.touchSoundsEnabled,
+                      onChanged: (enabled) async {
+                        TouchFeedback.selection();
+                        await _storage.setTouchSoundsEnabled(enabled);
+                        TouchFeedback.setSoundsEnabled(enabled);
+                        if (mounted) setState(() {});
+                      },
+                    ),
+                    const _SettingsDivider(),
+                    _SettingsSwitch(
+                      title: context.t('settings.seasonChime'),
+                      subtitle: context.t('settings.seasonChimeHint'),
+                      value: _storage.seasonChimeEnabled,
+                      onChanged: (enabled) async {
+                        TouchFeedback.selection();
+                        await _storage.setSeasonChimeEnabled(enabled);
+                        TouchFeedback.setChimeEnabled(enabled);
+                        if (mounted) setState(() {});
+                      },
+                    ),
+                  ],
+                ),
+              ],
+            ),
+            _SettingsSection(
+              title: context.t('settings.notifications'),
+              children: [
+                _SettingsGroup(
+                  children: [
+                    for (var i = 0; i < _prefKeys.length; i++) ...[
+                      if (i > 0) const _SettingsDivider(),
+                      _SettingsSwitch(
+                        title: context.t('settings.notif.${_prefKeys[i]}'),
+                        value: _pref(_prefKeys[i]),
+                        onChanged: (v) async {
+                          await _storage.writeJson(
+                            'notif_pref_${_prefKeys[i]}',
+                            v,
+                          );
+                          if (mounted) setState(() {});
+                        },
+                      ),
+                    ],
+                    const _SettingsDivider(),
+                    Padding(
+                      padding: const EdgeInsets.fromLTRB(8, 4, 8, 8),
+                      child: Align(
+                        alignment: AlignmentDirectional.centerStart,
+                        child: TextButton.icon(
+                          onPressed: () async {
+                            final enabled = await sl<PushService>()
+                                .requestPermission();
+                            if (!context.mounted) return;
+                            ScaffoldMessenger.of(context).showSnackBar(
+                              SnackBar(
+                                content: Text(
+                                  context.t(
+                                    enabled
+                                        ? 'settings.pushOn'
+                                        : 'settings.pushUnavailable',
+                                  ),
+                                ),
+                              ),
+                            );
+                          },
+                          icon: const Icon(Icons.notifications_active_outlined),
+                          label: Text(context.t('settings.enablePush')),
+                        ),
+                      ),
+                    ),
+                  ],
+                ),
+              ],
+            ),
+            _SettingsSection(
+              title: context.t('settings.sectionSupport'),
+              children: [
+                if (!me.isStudent)
+                  _SettingsGroup(
+                    children: [
+                      Padding(
+                        padding: const EdgeInsets.all(16),
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            Text(
+                              context.t('settings.permissions'),
+                              style: AppText.h3,
+                            ),
+                            const SizedBox(height: 6),
+                            Text(
+                              context.t('settings.permissionsBody'),
+                              style: AppText.body,
+                            ),
+                          ],
+                        ),
+                      ),
                     ],
                   ),
+                if (!me.isStudent) const SizedBox(height: 12),
+                _SettingsGroup(
+                  children: [
+                    if (!me.isStudent) ...[
+                      _SettingsLinkRow(
+                        icon: Icons.tour_outlined,
+                        label: context.t('tour.replayTitle'),
+                        onTap: () => context.push(AppRoutes.tours),
+                      ),
+                      const _SettingsDivider(),
+                    ],
+                    if (kDebugMode && AppConfig.enableLogging) ...[
+                      _SettingsLinkRow(
+                        icon: Icons.bug_report_outlined,
+                        label: context.t('settings.diagnostics'),
+                        onTap: () => context.push(AppRoutes.diagnostics),
+                      ),
+                      const _SettingsDivider(),
+                    ],
+                    _SettingsLinkRow(
+                      icon: Icons.info_outline,
+                      label: context.t('settings.about'),
+                      onTap: () => context.push(AppRoutes.about),
+                    ),
+                    const _SettingsDivider(),
+                    const _SettingsLegalRows(),
+                  ],
                 ),
-                const DirectionalIcon(Icons.chevron_right),
+              ],
+            ),
+            _SettingsSection(
+              title: context.t('settings.sectionDanger'),
+              children: [
+                _SettingsGroup(
+                  children: [
+                    _SettingsLinkRow(
+                      icon: Icons.delete_forever_outlined,
+                      label: context.t('settings.deleteAccount'),
+                      subtitle: context.t('settings.deleteAccountNote'),
+                      danger: true,
+                      onTap: _deleteAccount,
+                    ),
+                  ],
+                ),
+              ],
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+}
+
+/// A labelled group of settings rows with a small accent mark.
+class _SettingsSection extends StatelessWidget {
+  const _SettingsSection({required this.title, required this.children});
+
+  final String title;
+  final List<Widget> children;
+
+  @override
+  Widget build(BuildContext context) {
+    final palette = context.palette;
+    return Padding(
+      padding: const EdgeInsets.only(bottom: 20),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          Padding(
+            padding: const EdgeInsetsDirectional.fromSTEB(8, 6, 8, 8),
+            child: Row(
+              children: [
+                Container(
+                  width: 4,
+                  height: 16,
+                  decoration: BoxDecoration(
+                    color: palette.accent,
+                    borderRadius: BorderRadius.circular(AppRadii.pill),
+                  ),
+                ),
+                const SizedBox(width: 8),
+                Expanded(
+                  child: Text(
+                    title,
+                    style: AppText.caption.copyWith(
+                      color: palette.primary,
+                      fontWeight: FontWeight.w800,
+                      letterSpacing: 0.3,
+                    ),
+                  ),
+                ),
               ],
             ),
           ),
+          ...children,
         ],
       ),
     );
   }
+}
+
+/// A rounded card that holds a single settings section's rows.
+class _SettingsGroup extends StatelessWidget {
+  const _SettingsGroup({required this.children});
+
+  final List<Widget> children;
+
+  @override
+  Widget build(BuildContext context) => SaleebCard(
+    padding: EdgeInsets.zero,
+    child: Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: children,
+    ),
+  );
+}
+
+class _SettingsDivider extends StatelessWidget {
+  const _SettingsDivider();
+
+  @override
+  Widget build(BuildContext context) {
+    final palette = context.palette;
+    return Divider(
+      height: 1,
+      thickness: 1,
+      indent: 16,
+      endIndent: 16,
+      color: palette.primary.withValues(alpha: palette.isDark ? 0.18 : 0.08),
+    );
+  }
+}
+
+/// A titled inline control inside a settings group (language, appearance).
+class _SettingsPanel extends StatelessWidget {
+  const _SettingsPanel({required this.label, required this.child});
+
+  final String label;
+  final Widget child;
+
+  @override
+  Widget build(BuildContext context) => Padding(
+    padding: const EdgeInsets.fromLTRB(16, 14, 16, 16),
+    child: Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Text(label, style: AppText.h3),
+        const SizedBox(height: 10),
+        child,
+      ],
+    ),
+  );
+}
+
+/// A tappable settings row with an icon tile and a chevron.
+class _SettingsLinkRow extends StatelessWidget {
+  const _SettingsLinkRow({
+    required this.icon,
+    required this.label,
+    this.subtitle,
+    this.onTap,
+    this.danger = false,
+  });
+
+  final IconData icon;
+  final String label;
+  final String? subtitle;
+  final VoidCallback? onTap;
+  final bool danger;
+
+  @override
+  Widget build(BuildContext context) {
+    final palette = context.palette;
+    return Material(
+      color: Colors.transparent,
+      child: InkWell(
+        borderRadius: BorderRadius.circular(SaleebLook.of(context).cardRadius),
+        onTap: onTap,
+        child: Padding(
+          padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
+          child: Row(
+            children: [
+              _SettingIcon(icon, color: danger ? AppColors.danger : null),
+              const SizedBox(width: 12),
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(
+                      label,
+                      style: AppText.body.copyWith(
+                        fontWeight: FontWeight.w700,
+                        color: danger ? AppColors.danger : palette.textDark,
+                      ),
+                    ),
+                    if (subtitle != null) ...[
+                      const SizedBox(height: 2),
+                      Text(
+                        subtitle!,
+                        style: AppText.caption.copyWith(
+                          color: danger ? AppColors.danger : palette.textMuted,
+                        ),
+                      ),
+                    ],
+                  ],
+                ),
+              ),
+              const SizedBox(width: 8),
+              DirectionalIcon(
+                Icons.chevron_right,
+                color: danger ? AppColors.danger : palette.textMuted,
+              ),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+/// A settings switch row with optional supporting text.
+class _SettingsSwitch extends StatelessWidget {
+  const _SettingsSwitch({
+    required this.title,
+    this.subtitle,
+    required this.value,
+    required this.onChanged,
+  });
+
+  final String title;
+  final String? subtitle;
+  final bool value;
+  final ValueChanged<bool> onChanged;
+
+  @override
+  Widget build(BuildContext context) => SwitchListTile(
+    contentPadding: const EdgeInsets.symmetric(horizontal: 16, vertical: 2),
+    enableFeedback: false,
+    title: Text(
+      title,
+      style: AppText.body.copyWith(fontWeight: FontWeight.w700),
+    ),
+    subtitle: subtitle == null
+        ? null
+        : Padding(
+            padding: const EdgeInsets.only(top: 2),
+            child: Text(subtitle!, style: AppText.caption),
+          ),
+    value: value,
+    onChanged: onChanged,
+  );
+}
+
+/// Legal links shown as a titled list inside the support group.
+class _SettingsLegalRows extends StatelessWidget {
+  const _SettingsLegalRows();
+
+  @override
+  Widget build(BuildContext context) {
+    final palette = context.palette;
+    final links = [
+      ('settings.privacyPolicy', LegalDocument.privacyKey),
+      ('settings.termsOfUse', LegalDocument.termsKey),
+      ('settings.communityStandards', LegalDocument.communityStandardsKey),
+    ];
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        Padding(
+          padding: const EdgeInsets.fromLTRB(16, 14, 16, 4),
+          child: Row(
+            children: [
+              const _SettingIcon(Icons.gavel_outlined),
+              const SizedBox(width: 12),
+              Expanded(
+                child: Text(context.t('settings.legal'), style: AppText.h3),
+              ),
+            ],
+          ),
+        ),
+        for (final link in links)
+          Material(
+            color: Colors.transparent,
+            child: InkWell(
+              borderRadius: BorderRadius.circular(
+                SaleebLook.of(context).cardRadius,
+              ),
+              onTap: () => openLegalPage(context, link.$2),
+              child: Padding(
+                padding: const EdgeInsets.symmetric(
+                  horizontal: 16,
+                  vertical: 12,
+                ),
+                child: Row(
+                  children: [
+                    Expanded(
+                      child: Text(context.t(link.$1), style: AppText.body),
+                    ),
+                    DirectionalIcon(Icons.chevron_right, color: palette.textMuted),
+                  ],
+                ),
+              ),
+            ),
+          ),
+      ],
+    );
+  }
+}
+
+/// A small rounded icon tile that gives each settings row a clear visual mark.
+class _SettingIcon extends StatelessWidget {
+  const _SettingIcon(this.icon, {this.color});
+
+  final IconData icon;
+  final Color? color;
+
+  @override
+  Widget build(BuildContext context) => Container(
+    width: 36,
+    height: 36,
+    decoration: BoxDecoration(
+      color: color,
+      gradient: color == null
+          ? LinearGradient(
+              begin: AlignmentDirectional.topStart,
+              end: AlignmentDirectional.bottomEnd,
+              colors: [context.palette.primaryLight, context.palette.primary],
+            )
+          : null,
+      borderRadius: BorderRadius.circular(11),
+    ),
+    child: Icon(
+      icon,
+      color: color == null ? AppColors.onWineGradient : AppColors.white,
+      size: 19,
+    ),
+  );
 }
 
 class _DeleteAccountDialog extends StatefulWidget {

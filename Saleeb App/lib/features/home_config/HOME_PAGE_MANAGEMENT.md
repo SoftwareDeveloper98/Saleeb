@@ -1,5 +1,7 @@
 # Dynamic Home Page Management
 
+> **Status (2026-12-24): remote API backed.** `RemoteHomeConfigRepository` (`data/remote_home_config_repository.dart`) calls the authenticated API for drafts, publishing, history and restore; the server enforces admin-only edits and family ownership. Sections below mentioning mock data, local storage or **PROPOSED** endpoints are historical. See `Saleeb App/docs/API_INTEGRATION_STATUS.md`, `Saleeb App/docs/QA_TEST_PLAN.md` and `docs/RELEASE_SCALE_PLAN.md`.
+
 Status legend: ✅ implemented (mock) · 🧭 PROPOSED backend (nothing below the line "Future backend" exists yet).
 
 ## 1. Architecture

@@ -1,5 +1,7 @@
 # Dynamic role-based permissions
 
+> **Status (2026-12-24): remote API backed for the enforced permission model.** `RemotePermissionRepository` (`lib/core/permissions/remote_permission_repository.dart`) and `RemotePermissionDirectory` (`remote_permission_directory.dart`) load the catalog, delegations and workspace from the API; the server enforces role defaults, custom roles, delegations and scope. Sections below describing an on-device mock phase or **PROPOSED** backend are historical. See `Saleeb App/docs/API_INTEGRATION_STATUS.md`, `Saleeb App/docs/QA_TEST_PLAN.md` and `docs/RELEASE_SCALE_PLAN.md`.
+
 > Legend — ✅ implemented (mock/device) · 🧭 PROPOSED backend contract. The rules below run **on the device** in the mock phase and are **not security**; the future API must re-evaluate every request with the same rules.
 
 ## 1. Overview

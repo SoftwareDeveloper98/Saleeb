@@ -1,25 +1,14 @@
 using Microsoft.EntityFrameworkCore;
 using System.ComponentModel.DataAnnotations;
+using Saleeb.Application.Modules.Organisation;
 
 namespace Saleeb.Application.Features;
-
-public interface IOrgMembershipService
+public sealed class OrgMembershipOperations
 {
-    Task<PagedResult<MemberDto>> Members(Guid familyId, Guid groupId, PageQuery p, string? role, CancellationToken ct);
-    Task<ApiResult> Assign(Guid familyId, Guid groupId, AssignRequest r, CancellationToken ct);
-    Task<ApiResult> Unassign(Guid familyId, Guid groupId, Guid userId, Guid? moveStudentsTo, CancellationToken ct);
-    Task<ApiResult> MoveServant(Guid familyId, Guid fromGroupId, Guid servantId, MoveServantRequest r, CancellationToken ct);
-    Task<ApiResult> AssignAssistantStage(Guid familyId, Guid stageId, Guid assistantId, CancellationToken ct);
-    Task<ApiResult> UnassignAssistantStage(Guid familyId, Guid stageId, Guid assistantId, CancellationToken ct);
-    Task<List<OrgTreeStage>> Tree(Guid familyId, CancellationToken ct);
-}
-
-public sealed class OrgMembershipService : ServiceBase, IOrgMembershipService
-{
-    private readonly IAppDbContext _db;
+    private readonly IOrganisationDbContext _db;
     private readonly IAccessService _a;
 
-    public OrgMembershipService(IAppDbContext db, IAccessService a) { _db = db; _a = a; }
+    public OrgMembershipOperations(IOrganisationDbContext db, IAccessService a) { _db = db; _a = a; }
 
 
 
@@ -33,13 +22,14 @@ public sealed class OrgMembershipService : ServiceBase, IOrgMembershipService
         if (!string.IsNullOrWhiteSpace(role)) q = q.Where(x => x.a.AssignmentRole == role);
         if (!string.IsNullOrWhiteSpace(p.Q)) q = q.Where(x => EF.Functions.Like(x.u.FullName, Text.Like(p.Q!), "\\"));
         q = p.Desc ? q.OrderByDescending(x => x.u.FullName) : q.OrderBy(x => x.u.FullName);
-        return await q.ToPagedAsync(p, x => new MemberDto(x.u.Id, x.u.DisplayName ?? x.u.FullName, x.a.AssignmentRole, x.u.Avatar, x.a.IsLeader, x.a.ServantId), ct);
+        return await q.ToPagedAsync(p, x => new MemberDto(x.u.Id, x.u.DisplayName ?? x.u.FullName, x.a.AssignmentRole, x.u.Avatar, false, x.a.ServantId), ct);
     }
 
 
     public async Task<ApiResult> Assign(Guid familyId, Guid groupId, AssignRequest r, CancellationToken ct)
     {
         await _a.EnsureFamilyAsync(familyId, ct);
+        // Older clients can send isLeader. It has no effect on assignments or permissions.
         var perm = r.Role switch { "student" => "org.assign_students", "servant" => "org.assign_servants", "assistant_secretary" => "org.assign_assistants", _ => throw ApiException.Validation("role", "Role must be student, servant or assistant_secretary.") };
         await _a.RequirePermissionAsync(perm, familyId, ct);
         var grp = await _db.Groups.FirstOrDefaultAsync(g => g.Id == groupId && g.FamilyId == familyId, ct) ?? throw ApiException.NotFound("Group");
@@ -55,10 +45,10 @@ public sealed class OrgMembershipService : ServiceBase, IOrgMembershipService
         }
         if (r.Role == "student") await _db.GroupAssignments.Where(a => a.UserId == r.UserId && a.AssignmentRole == "student" && a.To == null).ExecuteUpdateAsync(x => x.SetProperty(a => a.To, now), ct);
         else if (await _db.GroupAssignments.AnyAsync(a => a.GroupId == groupId && a.UserId == r.UserId && a.To == null, ct)) throw ApiException.Conflict("Already assigned to this group.");
-        _db.GroupAssignments.Add(new GroupAssignment { GroupId = groupId, UserId = r.UserId, AssignmentRole = r.Role, IsLeader = r.IsLeader, ServantId = r.ServantId, CreatedBy = s.UserId });
+        _db.GroupAssignments.Add(new GroupAssignment { GroupId = groupId, UserId = r.UserId, AssignmentRole = r.Role, ServantId = r.ServantId, CreatedBy = s.UserId });
         Audit("group.assign", groupId, r.UserId + ":" + r.Role);
         await _db.SaveChangesAsync(ct);
-        return NoContent();
+        return ApiResult.NoContent();
     }
 
 
@@ -79,7 +69,7 @@ public sealed class OrgMembershipService : ServiceBase, IOrgMembershipService
         else if (a.AssignmentRole == "servant") await ClearLinks(groupId, userId, ct);
         a.To = DateTime.UtcNow; Audit("group.unassign", groupId, userId + (moveStudentsTo != null ? "|students->" + moveStudentsTo : ""));
         await _db.SaveChangesAsync(ct);
-        return NoContent();
+        return ApiResult.NoContent();
     }
 
 
@@ -96,12 +86,12 @@ public sealed class OrgMembershipService : ServiceBase, IOrgMembershipService
         if (r.WithStudents) await _a.RequirePermissionAsync("org.assign_students", familyId, ct);
         var now = DateTime.UtcNow;
         cur.To = now;
-        _db.GroupAssignments.Add(new GroupAssignment { GroupId = r.ToGroupId, UserId = servantId, AssignmentRole = "servant", IsLeader = cur.IsLeader, CreatedBy = s.UserId });
+        _db.GroupAssignments.Add(new GroupAssignment { GroupId = r.ToGroupId, UserId = servantId, AssignmentRole = "servant", CreatedBy = s.UserId });
         if (r.WithStudents) await MoveStudents(familyId, fromGroupId, servantId, r.ToGroupId, keepLink: true, s.UserId, ct);
         else await ClearLinks(fromGroupId, servantId, ct);
         Audit("group.moveServant", fromGroupId, servantId + "->" + r.ToGroupId + (r.WithStudents ? "|withStudents" : ""));
         await _db.SaveChangesAsync(ct);
-        return NoContent();
+        return ApiResult.NoContent();
     }
 
 
@@ -135,7 +125,7 @@ public sealed class OrgMembershipService : ServiceBase, IOrgMembershipService
         _db.StageAssignments.Add(new StageAssignment { StageId = stageId, UserId = assistantId, CreatedBy = scope.UserId });
         Audit("stage.assignAssistant", stageId, assistantId.ToString());
         await _db.SaveChangesAsync(ct);
-        return NoContent();
+        return ApiResult.NoContent();
     }
 
     public async Task<ApiResult> UnassignAssistantStage(Guid familyId, Guid stageId, Guid assistantId, CancellationToken ct)
@@ -152,7 +142,7 @@ public sealed class OrgMembershipService : ServiceBase, IOrgMembershipService
         assignment.UpdatedBy = scope.UserId;
         Audit("stage.unassignAssistant", stageId, assistantId.ToString());
         await _db.SaveChangesAsync(ct);
-        return NoContent();
+        return ApiResult.NoContent();
     }
 
     public async Task<List<OrgTreeStage>> Tree(Guid familyId, CancellationToken ct)

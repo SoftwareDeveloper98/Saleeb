@@ -2,6 +2,7 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter/material.dart';
 import 'package:saleeb_app/core/constants/app_colors.dart';
 import 'package:saleeb_app/core/l10n/l10n.dart';
+import 'package:saleeb_app/core/layout/responsive.dart';
 import 'package:saleeb_app/core/theme/app_text_theme.dart';
 import 'package:saleeb_app/core/utils/arabic.dart';
 import 'package:saleeb_app/core/widgets/saleeb_card.dart';
@@ -22,10 +23,12 @@ class ServantStudentsPage extends StatelessWidget {
     return SaleebPage(
       title: context.t('attendance.students.title'),
       subtitle: context.t('attendance.students.subtitle'),
-      child: Column(
+      child: ReadableWidth(
+        maxWidth: 820,
+        child: Column(
         children: [
           Padding(
-            padding: const EdgeInsets.symmetric(horizontal: 16),
+            padding: EdgeInsets.symmetric(horizontal: MediaQuery.sizeOf(context).width >= 1000 ? 24 : 16),
             child: TextField(
               onChanged: (q) => cubit.load(query: q),
               style: AppText.body,
@@ -37,7 +40,7 @@ class ServantStudentsPage extends StatelessWidget {
                   color: AppColors.wine,
                 ),
                 filled: true,
-                fillColor: AppColors.white.withValues(alpha: 0.85),
+                fillColor: AppColors.card,
                 contentPadding: const EdgeInsets.symmetric(vertical: 10),
                 border: OutlineInputBorder(
                   borderRadius: BorderRadius.circular(26),
@@ -71,7 +74,7 @@ class ServantStudentsPage extends StatelessWidget {
                       );
                     }
                     return ListView.separated(
-                      padding: const EdgeInsets.fromLTRB(16, 0, 16, 24),
+                      padding: EdgeInsets.fromLTRB(MediaQuery.sizeOf(context).width >= 1000 ? 24 : 16, 0, MediaQuery.sizeOf(context).width >= 1000 ? 24 : 16, 24),
                       itemCount: state.students.length,
                       separatorBuilder: (_, _) => const SizedBox(height: 8),
                       itemBuilder: (_, i) {
@@ -115,6 +118,7 @@ class ServantStudentsPage extends StatelessWidget {
             ),
           ),
         ],
+      ),
       ),
     );
   }

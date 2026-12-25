@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 import 'package:saleeb_app/app/injection_container.dart';
 import 'package:saleeb_app/core/constants/app_colors.dart';
+import 'package:saleeb_app/core/theme/saleeb_palette.dart';
 import 'package:saleeb_app/core/error/failures.dart';
 import 'package:saleeb_app/core/feedback/touch_feedback.dart';
 import 'package:saleeb_app/app/app_routes.dart';
@@ -17,6 +18,7 @@ import 'package:saleeb_app/core/widgets/pill_tabs.dart';
 import 'package:saleeb_app/core/widgets/saleeb_buttons.dart';
 import 'package:saleeb_app/core/widgets/saleeb_card.dart';
 import 'package:saleeb_app/core/widgets/saleeb_header.dart';
+import 'package:saleeb_app/core/widgets/saleeb_segmented.dart';
 import 'package:saleeb_app/core/widgets/state_views.dart';
 import 'package:saleeb_app/features/dashboard/presentation/widgets/dash_widgets.dart' show AutoGrid, Pill;
 import 'package:saleeb_app/features/gamification/domain/gami_core.dart';
@@ -24,6 +26,7 @@ import 'package:saleeb_app/features/gamification/domain/gami_repository.dart';
 import 'package:saleeb_app/features/gamification/domain/gami_routes.dart';
 import 'package:saleeb_app/features/gamification/presentation/gami_async.dart';
 import 'package:saleeb_app/features/gamification/presentation/gami_ui.dart';
+import 'package:saleeb_app/core/widgets/saleeb_refresh.dart';
 
 GamiRepository get _repo => sl<GamiRepository>();
 
@@ -114,7 +117,7 @@ class _HomeTab extends StatelessWidget {
                   SaleebCard(
                     margin: const EdgeInsets.only(bottom: 8),
                     onTap: () => context.push(GamiRoutes.studentChallenge(v.challenge.id)),
-                    child: Row(children: [Icon(Icons.alarm_rounded, color: AppColors.warning), const SizedBox(width: 10), Expanded(child: Text(v.challenge.title(context.isArabic), style: AppText.body.copyWith(fontWeight: FontWeight.w700), overflow: TextOverflow.ellipsis)), Text(endsIn(context, v.challenge.end, now), style: AppText.caption)]),
+                    child: Row(children: [Icon(Icons.alarm_rounded, color: AppColors.warning), const SizedBox(width: 10), Expanded(child: Text(v.challenge.title(context.isArabic), style: AppText.body.copyWith(fontWeight: FontWeight.w700), overflow: TextOverflow.ellipsis)), const SizedBox(width: 8), Flexible(child: Text(endsIn(context, v.challenge.end, now), maxLines: 1, overflow: TextOverflow.ellipsis, textAlign: TextAlign.end, style: AppText.caption))]),
                   ),
               ]);
         final comps = o.myCompetitions.isEmpty
@@ -150,7 +153,7 @@ class _HomeTab extends StatelessWidget {
                   ),
                 ),
               ]);
-        return RefreshIndicator(
+        return SaleebRefresh(
           onRefresh: () async {},
           child: LayoutBuilder(
             builder: (context, c) {
@@ -356,7 +359,7 @@ class _ChallengeBodyState extends State<_ChallengeBody> {
           const SizedBox(height: 10),
           Container(padding: const EdgeInsets.all(10), decoration: BoxDecoration(color: AppColors.dangerBg, borderRadius: BorderRadius.circular(12)), child: Row(crossAxisAlignment: CrossAxisAlignment.start, children: [Icon(Icons.info_outline, color: AppColors.danger, size: 18), const SizedBox(width: 8), Expanded(child: Text('${context.t('gami.rejectedBecause')}: ${rejected.reason}', style: AppText.body))])),
         ],
-        if (v.state == MyState.completed) Padding(padding: const EdgeInsets.only(top: 10), child: Row(children: [Icon(Icons.check_circle, color: AppColors.success), const SizedBox(width: 8), Text('${context.t('gami.earned')} +${n(c.points)}', style: AppText.body.copyWith(fontWeight: FontWeight.w800, color: AppColors.success))])),
+        if (v.state == MyState.completed) Padding(padding: const EdgeInsets.only(top: 10), child: Row(children: [Icon(Icons.check_circle, color: AppColors.success), const SizedBox(width: 8), Expanded(child: Text('${context.t('gami.earned')} +${n(c.points)}', style: AppText.body.copyWith(fontWeight: FontWeight.w800, color: AppColors.success)))])),
         if (sub != null && sub.status.isPending) Padding(padding: const EdgeInsets.only(top: 10), child: Text(context.t('gami.waitingReview'), style: AppText.bodyMuted)),
         const SizedBox(height: 14),
         if (v.canJoin) PrimaryButton(label: context.t('gami.join'), icon: Icons.flag_rounded, loading: _busy, onPressed: () => _do(() => _repo.join(context.me, c.id), 'gami.joined')),
@@ -403,7 +406,7 @@ class _Steps extends StatelessWidget {
         for (var i = 0; i < labels.length; i++) ...[
           Expanded(
             child: Column(children: [
-              AnimatedContainer(duration: const Duration(milliseconds: 300), width: 26, height: 26, decoration: BoxDecoration(shape: BoxShape.circle, color: i <= idx ? (state == MyState.rejected && i == 2 ? AppColors.danger : AppColors.success) : AppColors.blush), child: Icon(i <= idx ? (state == MyState.rejected && i == 2 ? Icons.close : Icons.check) : Icons.circle_outlined, size: 16, color: i <= idx ? Colors.white : AppColors.textMuted)),
+              AnimatedContainer(duration: const Duration(milliseconds: 300), width: 26, height: 26, decoration: BoxDecoration(shape: BoxShape.circle, color: i <= idx ? (state == MyState.rejected && i == 2 ? AppColors.danger : AppColors.success) : AppColors.blush), child: Icon(i <= idx ? (state == MyState.rejected && i == 2 ? Icons.close : Icons.check) : Icons.circle_outlined, size: 16, color: i <= idx ? AppColors.white : AppColors.textMuted)),
               const SizedBox(height: 4),
               Text(labels[i], style: AppText.caption, textAlign: TextAlign.center),
             ]),
@@ -463,7 +466,7 @@ class _SubmitSheetState extends State<_SubmitSheet> {
           ],
           if (ev != EvidenceKind.none && ev != EvidenceKind.text) ...[
             Wrap(spacing: 8, runSpacing: 8, children: [
-              for (final e in _evidence) Stack(children: [ClipRRect(borderRadius: BorderRadius.circular(10), child: SizedBox(width: 72, height: 72, child: AppImage(e, fit: BoxFit.cover))), PositionedDirectional(top: 0, end: 0, child: InkWell(onTap: () => setState(() => _evidence.remove(e)), child: const CircleAvatar(radius: 10, backgroundColor: Colors.black54, child: Icon(Icons.close, size: 12, color: Colors.white))))]),
+              for (final e in _evidence) Stack(children: [ClipRRect(borderRadius: BorderRadius.circular(10), child: SizedBox(width: 72, height: 72, child: AppImage(e, fit: BoxFit.cover))), PositionedDirectional(top: 0, end: 0, child: InkWell(onTap: () => setState(() => _evidence.remove(e)), child: const CircleAvatar(radius: 10, backgroundColor: AppColors.black54, child: Icon(Icons.close, size: 12, color: AppColors.white))))]),
               if (_evidence.length < 4)
                 InkWell(
                   onTap: () async {
@@ -562,7 +565,17 @@ class _GamiCompetitionPageState extends State<GamiCompetitionPage> {
             if (board == null) Padding(padding: const EdgeInsets.all(20), child: Text(joined ? context.t('gami.err.hidden') : context.t('gami.joinToSee'), style: AppText.bodyMuted, textAlign: TextAlign.center)) else ...[
               const SizedBox(height: 12),
               Podium(rows: rows),
-              SectionTitle(context.t(_map ? 'gami.journey' : 'gami.leaderboard'), action: SegmentedButton<bool>(showSelectedIcon: false, segments: [ButtonSegment(value: true, icon: const Icon(Icons.route_rounded), label: Text(context.t('gami.map'))), ButtonSegment(value: false, icon: const Icon(Icons.format_list_numbered), label: Text(context.t('gami.list')))], selected: {_map}, onSelectionChanged: (s) => setState(() => _map = s.first))),
+              SectionTitle(
+                context.t(_map ? 'gami.journey' : 'gami.leaderboard'),
+                action: SaleebSegmented<bool>(
+                  segments: [
+                    SaleebSegment(value: true, icon: Icons.route_rounded, label: context.t('gami.map')),
+                    SaleebSegment(value: false, icon: Icons.format_list_numbered, label: context.t('gami.list')),
+                  ],
+                  selected: _map,
+                  onChanged: (v) => setState(() => _map = v),
+                ),
+              ),
               if (_map) CompetitionMap(rows: rows, milestones: c.milestones, showGroup: true),
               SectionTitle(context.t('gami.leaderboard')),
               BoardView(rows: rows, showGroup: true, showTotal: false),
@@ -597,7 +610,14 @@ class _BoardTabState extends State<_BoardTab> {
       load: () => _repo.studentBoard(me, family: _family, period: _period),
       builder: (context, b) => _Body(children: [
         Wrap(spacing: 10, runSpacing: 8, crossAxisAlignment: WrapCrossAlignment.center, children: [
-          SegmentedButton<bool>(showSelectedIcon: false, segments: [ButtonSegment(value: false, icon: const Icon(Icons.group_outlined), label: Text(context.t('gami.myGroup'))), ButtonSegment(value: true, icon: const Icon(Icons.family_restroom), label: Text(context.t('gami.myFamily')))], selected: {_family}, onSelectionChanged: (s) => setState(() => _family = s.first)),
+          SaleebSegmented<bool>(
+            segments: [
+              SaleebSegment(value: false, icon: Icons.group_outlined, label: context.t('gami.myGroup')),
+              SaleebSegment(value: true, icon: Icons.family_restroom, label: context.t('gami.myFamily')),
+            ],
+            selected: _family,
+            onChanged: (v) => setState(() => _family = v),
+          ),
           PeriodChips(value: _period, onChanged: (p) => setState(() => _period = p)),
         ]),
         const SizedBox(height: 12),
@@ -607,7 +627,7 @@ class _BoardTabState extends State<_BoardTab> {
             child: Row(children: [
               RankMedal(b.me!.entry.rank, size: 40),
               const SizedBox(width: 12),
-              Expanded(child: Text(context.t('gami.yourPlace'), style: AppText.body.copyWith(color: Colors.white, fontWeight: FontWeight.w800))),
+              Expanded(child: Text(context.t('gami.yourPlace'), style: AppText.body.copyWith(color: AppColors.white, fontWeight: FontWeight.w800))),
               ChangeArrow(b.me!.entry.change),
               const SizedBox(width: 8),
               Text(context.l10n.number(b.me!.entry.points), style: AppText.h2.copyWith(color: AppColors.goldLight)),
@@ -706,30 +726,59 @@ class GamiHomeCard extends StatelessWidget {
         return Padding(
           padding: const EdgeInsets.only(bottom: 12),
           child: Card(
+            clipBehavior: Clip.antiAlias,
             child: InkWell(
-              borderRadius: BorderRadius.circular(16),
               onTap: () => context.go(AppRoutes.studentCompetition),
-              child: Padding(
-                padding: const EdgeInsets.all(14),
-                child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                  Row(children: [
-                    Icon(Icons.emoji_events_outlined, color: AppColors.gold),
-                    const SizedBox(width: 8),
-                    Expanded(child: Text(context.t('gami.title'), style: AppText.h3)),
-                    Icon(Icons.auto_awesome_rounded, color: AppColors.gold),
-                  ]),
-                  const SizedBox(height: 8),
-                  PointsSummary(week: o.weekPoints, month: o.monthPoints, total: o.totalPoints, familyRank: o.familyRank, groupRank: o.groupRank, showRanks: false),
-                  const SizedBox(height: 8),
-                  Text(
-                    context.t('gami.encouragement'),
-                    style: AppText.caption.copyWith(color: AppColors.textMuted),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                children: [
+                  Container(
+                    padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
+                    decoration: BoxDecoration(
+                      gradient: LinearGradient(
+                        begin: AlignmentDirectional.centerStart,
+                        end: AlignmentDirectional.centerEnd,
+                        colors: [context.palette.primary, AppColors.purple],
+                      ),
+                    ),
+                    child: Row(children: [
+                      Container(
+                        width: 32,
+                        height: 32,
+                        decoration: BoxDecoration(
+                          shape: BoxShape.circle,
+                          color: AppColors.white.withValues(alpha: 0.18),
+                        ),
+                        child: Icon(Icons.emoji_events_rounded, color: AppColors.onWineGradient, size: 18),
+                      ),
+                      const SizedBox(width: 10),
+                      Expanded(child: Text(context.t('gami.title'), maxLines: 1, overflow: TextOverflow.ellipsis, style: AppText.h3.copyWith(color: AppColors.onWineGradient))),
+                      const SizedBox(width: 8),
+                      Icon(Icons.auto_awesome_rounded, color: AppColors.goldLight, size: 18),
+                    ]),
                   ),
-                  if (next != null) ...[
-                    const SizedBox(height: 8),
-                    Row(children: [const Icon(Icons.flag_outlined, size: 18), const SizedBox(width: 6), Expanded(child: Text(next.challenge.title(context.isArabic), maxLines: 1, overflow: TextOverflow.ellipsis)), Text(endsIn(context, next.challenge.end, now), style: AppText.caption)]),
-                  ],
-                ]),
+                  Padding(
+                    padding: const EdgeInsets.all(14),
+                    child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+                      PointsSummary(week: o.weekPoints, month: o.monthPoints, total: o.totalPoints, familyRank: o.familyRank, groupRank: o.groupRank, showRanks: false),
+                      const SizedBox(height: 8),
+                      Text(
+                        context.t('gami.encouragement'),
+                        style: AppText.caption.copyWith(color: AppColors.textMuted),
+                      ),
+                      if (next != null) ...[
+                        const SizedBox(height: 8),
+                        Row(children: [
+                          const Icon(Icons.flag_outlined, size: 18),
+                          const SizedBox(width: 6),
+                          Expanded(child: Text(next.challenge.title(context.isArabic), maxLines: 1, overflow: TextOverflow.ellipsis)),
+                          const SizedBox(width: 6),
+                          Flexible(child: Text(endsIn(context, next.challenge.end, now), maxLines: 1, overflow: TextOverflow.ellipsis, textAlign: TextAlign.end, style: AppText.caption)),
+                        ]),
+                      ],
+                    ]),
+                  ),
+                ],
               ),
             ),
           ),

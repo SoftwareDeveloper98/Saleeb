@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+﻿import 'package:flutter/material.dart';
 import 'package:saleeb_app/core/widgets/skeleton.dart';
 import 'package:saleeb_app/core/constants/app_colors.dart';
 import 'package:saleeb_app/core/error/failures.dart';
@@ -77,12 +77,12 @@ class FamilyLogo extends StatelessWidget {
 
 Color statusColor(ContentStatus s) => switch (s) {
   ContentStatus.published => AppColors.success,
-  ContentStatus.scheduled => Colors.blueGrey,
-  ContentStatus.approved => Colors.teal,
+  ContentStatus.scheduled => AppColors.slate,
+  ContentStatus.approved => AppColors.teal,
   ContentStatus.rejected => AppColors.danger,
-  ContentStatus.archived => Colors.grey,
+  ContentStatus.archived => AppColors.neutral,
   ContentStatus.submitted || ContentStatus.underReview => AppColors.gold,
-  ContentStatus.draft => Colors.grey,
+  ContentStatus.draft => AppColors.neutral,
 };
 
 class StatusPill extends StatelessWidget {

@@ -1,32 +1,20 @@
 using Microsoft.EntityFrameworkCore;
+using Saleeb.Application.Modules.Chat;
 
 namespace Saleeb.Application.Features;
-
-public interface IChatService
-{
-    Task<List<ConversationDto>> Conversations(CancellationToken ct);
-    Task<ChatRoomDto> Room(Guid conversationId, CancellationToken ct);
-    Task<ApiResult> Send(Guid conversationId, SendMessageRequest r, CancellationToken ct);
-    Task<ApiResult> React(Guid messageId, ReactRequest r, CancellationToken ct);
-    Task<List<PersonDto>> Contacts(CancellationToken ct);
-    Task<IdDto> StartPrivate(Guid otherId, CancellationToken ct);
-    Task<IdDto> CreateGroup(CreateGroupRequest r, CancellationToken ct);
-    Task<List<ChatMessageDto>> Search(string? q, CancellationToken ct);
-}
-
 /// <summary>
 /// Chat with the child-safety rules enforced on the SERVER (the app only renders):
 /// students never chat privately with students; a private chat between staff and a student needs a shared family;
 /// groups need 3+ members, are created by staff only, and a group with students always has a staff member.
 /// </summary>
-public sealed class ChatService : ServiceBase, IChatService
+public sealed class ChatOperations
 {
     private static readonly string[] Blocked = { "شتيمة", "badword", "spam-link" };
-    private readonly IAppDbContext _db;
+    private readonly IChatDbContext _db;
     private readonly IAccessService _a;
     private readonly IClock _clock;
 
-    public ChatService(IAppDbContext db, IAccessService a, IClock c) { _db = db; _a = a; _clock = c; }
+    public ChatOperations(IChatDbContext db, IAccessService a, IClock c) { _db = db; _a = a; _clock = c; }
 
     private static PersonDto P(User u) => new(u.Id, u.DisplayName ?? u.FullName, u.Avatar, u.Role);
 
@@ -155,7 +143,7 @@ public sealed class ChatService : ServiceBase, IChatService
         var mem = await _db.ConversationMembers.FirstAsync(m => m.ConversationId == c.Id && m.UserId == me, ct);
         mem.LastReadAt = now;
         await _db.SaveChangesAsync(ct);
-        return Created($"/api/v1/chat/conversations/{c.Id}", new IdDto(msg.Id));
+        return ApiResult.Created($"/api/v1/chat/conversations/{c.Id}", new IdDto(msg.Id));
     }
 
     public async Task<ApiResult> React(Guid messageId, ReactRequest r, CancellationToken ct)
@@ -169,7 +157,7 @@ public sealed class ChatService : ServiceBase, IChatService
         else if (cur == null) _db.ChatReactions.Add(new ChatReaction { MessageId = messageId, UserId = me, Emoji = emoji, CreatedBy = me });
         else cur.Emoji = emoji;
         await _db.SaveChangesAsync(ct);
-        return NoContent();
+        return ApiResult.NoContent();
     }
 
     public async Task<List<PersonDto>> Contacts(CancellationToken ct)

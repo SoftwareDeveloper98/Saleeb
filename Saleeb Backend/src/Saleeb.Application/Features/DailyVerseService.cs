@@ -1,32 +1,16 @@
 using System.Text.Json;
 using System.Text.Json.Nodes;
 using Microsoft.EntityFrameworkCore;
+using Saleeb.Application.Modules.Content;
 
 namespace Saleeb.Application.Features;
-
-public interface IDailyVerseService
-{
-    Task<JsonArray> List(Guid familyId, CancellationToken ct);
-    Task<JsonObject> Create(JsonObject body, CancellationToken ct);
-    Task<JsonObject> Update(Guid id, JsonObject body, CancellationToken ct);
-    Task<ApiResult> Delete(Guid id, CancellationToken ct);
-    Task<JsonObject> Move(Guid id, string action, string? decision, string? comment, CancellationToken ct);
-    Task<ApiResult> Reorder(Guid familyId, List<Guid> orderedIds, CancellationToken ct);
-    Task<JsonObject> Copy(Guid id, Guid toFamilyId, CancellationToken ct);
-    Task<JsonObject> Current(Guid? familyId, CancellationToken ct);
-    Task<JsonObject> CurrentForStudent(Guid studentId, CancellationToken ct);
-    Task<string> NextFreeStart(Guid familyId, CancellationToken ct);
-    Task<string> Fallback(Guid familyId, CancellationToken ct);
-    Task<ApiResult> SetFallback(Guid familyId, string value, CancellationToken ct);
-}
-
 /// <summary>Daily verses per family: workflow, schedule, and the one place that decides which verse a family shows now.</summary>
-public sealed class DailyVerseService : ServiceBase, IDailyVerseService
+public sealed class DailyVerseOperations
 {
     private const string Kind = "dailyVerse"; private const int MaxText = 600, MaxReflection = 800;
     private static readonly TimeSpan DefaultSpan = TimeSpan.FromHours(24);
-    private readonly IAppDbContext _db; private readonly IAccessService _a; private readonly IClock _clock; private readonly ContentAccess _acc; private readonly ContentStore _store;
-    public DailyVerseService(IAppDbContext db, IAccessService a, IClock c, ContentAccess acc, ContentStore store) { _db = db; _a = a; _clock = c; _acc = acc; _store = store; }
+    private readonly IContentDbContext _db; private readonly IAccessService _a; private readonly IClock _clock; private readonly ContentAccess _acc; private readonly ContentStore _store;
+    public DailyVerseOperations(IContentDbContext db, IAccessService a, IClock c, ContentAccess acc, ContentStore store) { _db = db; _a = a; _clock = c; _acc = acc; _store = store; }
 
     private static readonly string[] DocFields = { "textAr", "textEn", "bookAr", "bookEn", "chapter", "verse", "reflectionAr", "reflectionEn", "attributionAr", "attributionEn", "image" };
     private static string S(JsonNode? n) => n is JsonValue v && v.TryGetValue<string>(out var s) ? s.Trim() : "";
@@ -111,7 +95,7 @@ public sealed class DailyVerseService : ServiceBase, IDailyVerseService
         if (!(await _acc.CanAsync(ContentAccess.Home, "delete", v.FamilyId, ct) || own)) throw ApiException.Forbidden();
         if (Active(v, Now) && !admin) throw ApiException.Validation("verse", "verse.err.deleteActive");
         v.IsDeleted = true; await _store.LogAsync(Kind, v.Id.ToString(), v.FamilyId, "verse_delete", v.Status);
-        await _db.SaveChangesAsync(ct); return NoContent();
+        await _db.SaveChangesAsync(ct); return ApiResult.NoContent();
     }
 
     private static readonly Dictionary<string, (WorkflowAction act, string need)> Moves = new()
@@ -161,7 +145,7 @@ public sealed class DailyVerseService : ServiceBase, IDailyVerseService
         var spans = verses.Select(v => EffectiveEnd(v)!.Value - v.StartsAt!.Value).ToList(); var hadEnd = verses.Select(v => v.EndsAt != null).ToList();
         for (var i = 0; i < verses.Count; i++) { verses[i].StartsAt = slots[i]; verses[i].EndsAt = hadEnd[i] ? slots[i] + spans[i] : null; verses[i].UpdatedBy = _a.UserId; }
         await _store.LogAsync(Kind, string.Join(',', orderedIds), familyId, "verse_reorder", detail: orderedIds.Count.ToString());
-        await _db.SaveChangesAsync(ct); return NoContent();
+        await _db.SaveChangesAsync(ct); return ApiResult.NoContent();
     }
 
     public async Task<JsonObject> Copy(Guid id, Guid toFamilyId, CancellationToken ct)
@@ -232,6 +216,6 @@ public sealed class DailyVerseService : ServiceBase, IDailyVerseService
         if (value is not ("keepLast" or "empty")) throw ApiException.Validation("value", "verse.err.fallback");
         await _store.SetSettingAsync(familyId, "verse_fallback", new JsonObject { ["value"] = value }, ct);
         _db.ContentAudits.Add(new ContentAuditRec { Kind = Kind, ContentId = "fallback", FamilyId = familyId, ActorId = _a.UserId, Action = "verse_fallback", To = value, CreatedBy = _a.UserId });
-        await _db.SaveChangesAsync(ct); return NoContent();
+        await _db.SaveChangesAsync(ct); return ApiResult.NoContent();
     }
 }

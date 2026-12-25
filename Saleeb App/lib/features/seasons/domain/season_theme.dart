@@ -40,10 +40,17 @@ const paletteKeys = [
   'accentGradTop', 'accentGradBottom',
 ];
 
-class ThemeEffect {
-  const ThemeEffect({required this.type, this.intensity = 0.5, this.speed = 1.0, this.color});
+/// Effect types the app can draw. Stored as plain strings so an older app
+/// safely ignores a type it does not know.
+const seasonEffectTypes = [
+  'none', 'snow', 'lights', 'sparkles', 'petals', 'dust',
+  'stars', 'confetti', 'rain', 'leaves', 'lanterns', 'doves', 'bokeh', 'icons',
+];
 
-  /// none | snow | lights | sparkles | petals | dust
+class ThemeEffect {
+  const ThemeEffect({required this.type, this.intensity = 0.5, this.speed = 1.0, this.color, this.value});
+
+  /// One of [seasonEffectTypes]. Unknown values are ignored by the painter.
   final String type;
 
   /// 0..1 — how many particles / how bright.
@@ -51,11 +58,15 @@ class ThemeEffect {
   final double speed;
   final int? color;
 
+  /// Glyph name from `seasonIcons` for the `icons` effect (floating icons).
+  final String? value;
+
   factory ThemeEffect.fromJson(Map<String, dynamic> j) => ThemeEffect(
     type: j['type'] as String? ?? 'none',
     intensity: ((j['intensity'] as num?)?.toDouble() ?? 0.5).clamp(0.0, 1.0),
     speed: ((j['speed'] as num?)?.toDouble() ?? 1.0).clamp(0.2, 3.0),
     color: parseHex(j['color']),
+    value: (j['value'] as String?)?.trim().isEmpty ?? true ? null : (j['value'] as String).trim(),
   );
 
   Map<String, dynamic> toJson() => {
@@ -63,14 +74,55 @@ class ThemeEffect {
     'intensity': intensity,
     'speed': speed,
     if (color != null) 'color': toHex(color!),
+    if (value != null && value!.isNotEmpty) 'value': value,
   };
 
-  ThemeEffect copyWith({String? type, double? intensity, double? speed, int? color}) => ThemeEffect(
+  ThemeEffect copyWith({String? type, double? intensity, double? speed, int? color, String? value}) => ThemeEffect(
     type: type ?? this.type,
     intensity: intensity ?? this.intensity,
     speed: speed ?? this.speed,
     color: color ?? this.color,
+    value: value ?? this.value,
   );
+}
+
+/// Shape tokens of a theme: the card surface style and the header style.
+///
+/// No per-theme pixel values are stored; each name maps to tokens in
+/// `SaleebLook`, so every screen keeps readable sizes on every screen width.
+class ThemeShape {
+  const ThemeShape({this.card = rounded, this.header = gradient});
+
+  final String card;
+  final String header;
+
+  static const rounded = 'rounded';
+  static const sharp = 'sharp';
+  static const glass = 'glass';
+  static const paper = 'paper';
+  static const solid = 'solid';
+  static const gradient = 'gradient';
+  static const image = 'image';
+
+  static const cardStyles = [rounded, sharp, glass, paper];
+  static const headerStyles = [solid, gradient, image, glass];
+  static const classic = ThemeShape();
+
+  factory ThemeShape.fromJson(Map<String, dynamic> j) => ThemeShape(
+    card: cardStyles.contains(j['card']) ? j['card'] as String : rounded,
+    header: headerStyles.contains(j['header']) ? j['header'] as String : gradient,
+  );
+
+  Map<String, dynamic> toJson() => {'card': card, 'header': header};
+
+  ThemeShape copyWith({String? card, String? header}) =>
+      ThemeShape(card: card ?? this.card, header: header ?? this.header);
+
+  @override
+  bool operator ==(Object other) => other is ThemeShape && other.card == card && other.header == header;
+
+  @override
+  int get hashCode => Object.hash(card, header);
 }
 
 class ThemeDecoration {
@@ -126,6 +178,7 @@ class SeasonTheme {
     this.fontScale = 1.0,
     this.backgroundImage,
     this.bannerImage,
+    this.shape = ThemeShape.classic,
     this.decorations = const [],
     this.effects = const [],
     this.platformAssets = const {},
@@ -145,6 +198,9 @@ class SeasonTheme {
   /// Typography configuration (the font family itself stays Cairo).
   final int headingWeight;
   final double fontScale;
+
+  /// Card and header shape tokens.
+  final ThemeShape shape;
   final String? backgroundImage;
   final String? bannerImage;
   final List<ThemeDecoration> decorations;
@@ -171,6 +227,7 @@ class SeasonTheme {
       palette: pal,
       headingWeight: ((typo['headingWeight'] as num?)?.toInt() ?? 800).clamp(500, 900),
       fontScale: ((typo['fontScale'] as num?)?.toDouble() ?? 1.0).clamp(0.9, 1.2),
+      shape: j['shape'] is Map ? ThemeShape.fromJson(Map<String, dynamic>.from(j['shape'] as Map)) : ThemeShape.classic,
       backgroundImage: j['backgroundImage'] as String?,
       bannerImage: j['bannerImage'] as String?,
       decorations: [
@@ -195,6 +252,7 @@ class SeasonTheme {
     'builtIn': builtIn,
     'palette': {for (final e in palette.entries) e.key: toHex(e.value)},
     'typography': {'headingWeight': headingWeight, 'fontScale': fontScale},
+    'shape': shape.toJson(),
     'backgroundImage': backgroundImage,
     'bannerImage': bannerImage,
     'decorations': [for (final d in decorations) d.toJson()],
@@ -211,6 +269,7 @@ class SeasonTheme {
     Map<String, int>? palette,
     int? headingWeight,
     double? fontScale,
+    ThemeShape? shape,
     String? backgroundImage,
     bool clearBackground = false,
     String? bannerImage,
@@ -229,6 +288,7 @@ class SeasonTheme {
     palette: palette ?? this.palette,
     headingWeight: headingWeight ?? this.headingWeight,
     fontScale: fontScale ?? this.fontScale,
+    shape: shape ?? this.shape,
     backgroundImage: clearBackground ? null : (backgroundImage ?? this.backgroundImage),
     bannerImage: clearBanner ? null : (bannerImage ?? this.bannerImage),
     decorations: decorations ?? this.decorations,

@@ -1,24 +1,13 @@
 using Microsoft.EntityFrameworkCore;
+using Saleeb.Application.Modules.Community;
 
 namespace Saleeb.Application.Features;
-
-public interface IModerationService
-{
-    Task<ApiResult> Report(Guid familyId, string targetType, Guid targetId, string reason, string? mediaUrl, CancellationToken ct, string? reasonEn = null);
-    Task<PagedResult<ReportDto>> Reports(Guid familyId, PageQuery p, string? status, CancellationToken ct);
-    Task<ReportDto> Resolve(Guid familyId, Guid reportId, ResolveReport w, CancellationToken ct);
-    Task<ReportDto> AddNote(Guid familyId, Guid reportId, string text, CancellationToken ct);
-    Task<List<ModerationLogDto>> History(Guid familyId, CancellationToken ct);
-    Task<BlockState> Block(Guid userId, bool block, CancellationToken ct);
-    Task<CommentLikeState> ToggleCommentLike(Guid commentId, CancellationToken ct);
-}
-
 /// <summary>Reports on posts, comments, profiles and photos; the moderators' review (remove, warn, notes, history); blocking users; comment likes.</summary>
-public sealed class ModerationService : ServiceBase, IModerationService
+public sealed class ModerationOperations
 {
     private static readonly string[] Types = { "post", "comment", "profile", "media", "chat_message" };
-    private readonly IAppDbContext _db; private readonly IAccessService _a; private readonly INotifier _notify; private readonly IClock _clock;
-    public ModerationService(IAppDbContext db, IAccessService a, INotifier n, IClock c) { _db = db; _a = a; _notify = n; _clock = c; }
+    private readonly ICommunityDbContext _db; private readonly IAccessService _a; private readonly INotifier _notify; private readonly IClock _clock;
+    public ModerationOperations(ICommunityDbContext db, IAccessService a, INotifier n, IClock c) { _db = db; _a = a; _notify = n; _clock = c; }
 
     private void Log(Guid fam, Guid report, string action, string detail) => _db.ContentAudits.Add(new ContentAuditRec { Kind = "report", ContentId = report.ToString(), FamilyId = fam, ActorId = _a.UserId, Action = action, Detail = detail, CreatedBy = _a.UserId });
 
@@ -55,7 +44,7 @@ public sealed class ModerationService : ServiceBase, IModerationService
         if (targetType != "chat_message" && owner == me) throw ApiException.Validation("targetId", "You cannot report your own content.");
         if (await _db.ContentReports.AnyAsync(r => r.TargetType == targetType && r.TargetId == targetId && r.ReporterId == me && r.Status == "open", ct)) throw ApiException.Conflict("You already reported this.", "duplicate_report");
         _db.ContentReports.Add(new ContentReport { FamilyId = familyId, ReporterId = me, TargetType = targetType, TargetId = targetId, Reason = reason.Trim(), ReasonEn = string.IsNullOrWhiteSpace(reasonEn) ? null : reasonEn.Trim(), OwnerId = owner, MediaUrl = targetType == "media" ? mediaUrl : null, CreatedBy = me });
-        await _db.SaveChangesAsync(ct); return StatusCode(201, new MessageDto("Reported."));
+        await _db.SaveChangesAsync(ct); return ApiResult.StatusCode(201, new MessageDto("Reported."));
     }
 
     private async Task<List<ReportDto>> Map(Guid familyId, List<ContentReport> rows, CancellationToken ct)

@@ -13,7 +13,6 @@ import 'package:saleeb_app/features/community/data/remote_feed_repository.dart';
 import 'package:saleeb_app/features/my_account/data/remote_my_account_repository.dart';
 import 'package:saleeb_app/features/my_account/domain/my_account_core.dart';
 import 'package:saleeb_app/features/profile/data/remote_profile_repository.dart';
-import 'package:saleeb_app/features/profile/domain/entities/student_profile.dart';
 import 'package:saleeb_app/features/reels/data/remote_reels_repository.dart';
 import 'package:saleeb_app/features/social/data/remote_social_repository.dart';
 import 'package:saleeb_app/features/social/domain/social_domain.dart';
@@ -46,37 +45,46 @@ void main() {
     final p0 = (await prof.getProfile(u1.id)).valueOrNull!;
     expect(p0.familyName, isNotEmpty);
     expect((await prof.getProfile(u2.id)).isErr, isTrue, reason: 'another student is not readable');
-    final up = await prof.updateProfile(u1.id, ProfileUpdate(fullName: p0.fullName, confessionFather: 'أبونا اختبار'));
-    final p1 = up.valueOrNull!;
-    expect(p1.confessionFather, 'أبونا اختبار');
 
     final acct = RemoteMyAccountRepository(d1);
     var view = (await acct.myAccount(u1)).valueOrNull!;
-    expect(view.confessionFather, 'أبونا اختبار');
     expect(view.layout.familyId, view.familyId);
-    view = (await acct.updateProfile(u1, {AccountField.bio: 'نبذة اختبار'})).valueOrNull!;
-    expect(view.bio, 'نبذة اختبار');
-    expect((await acct.updateProfile(u1, {'role': 'admin'})).isErr, isTrue);
-    expect((await acct.updateProfile(u1, {AccountField.bio: 'x' * 400})).isErr, isTrue, reason: 'bio too long for the layout');
 
-    // manager edits the family layout: draft -> publish -> student rules follow it
-    final fam = view.familyId;
+    // Students edit bio and hobbies through their dedicated route; protected
+    // account data on PUT me/profile stays forbidden for them.
+    final s1 = RemoteSocialRepository(d1);
+    final s2 = RemoteSocialRepository(d2);
+    expect((await s1.updateStudentProfile(u1, phraseIds: const ['not-a-phrase'], talents: const [], isArabic: false)).isErr, isTrue, reason: 'unknown phrases are rejected');
+    expect((await s1.updateStudentProfile(u1, phraseIds: const ['reading', 'music'], talents: const ['music', 'football'], isArabic: false)).failureOrNull, isNull);
+    final p1 = (await prof.getProfile(u1.id)).valueOrNull!;
+    expect(p1.bio, 'I enjoy reading and discovering stories.\nMusic and singing make me happy.');
+    expect(p1.talents, ['music', 'football']);
+    view = (await acct.myAccount(u1)).valueOrNull!;
+    expect(view.bio, p1.bio);
+    expect(view.talents, ['music', 'football']);
+    expect((await acct.updateProfile(u1, {AccountField.bio: 'نبذة اختبار'})).isErr, isTrue, reason: 'students cannot edit protected account data');
+
+    // Staff edit their own account through PUT me/profile.
     final macct = RemoteMyAccountRepository(dm);
+    final staffView = (await macct.myAccount(um)).valueOrNull!;
+    expect((await macct.updateProfile(um, {AccountField.bio: 'نبذة اختبار'})).valueOrNull!.bio, 'نبذة اختبار');
+    expect((await macct.updateProfile(um, {AccountField.bio: staffView.bio})).valueOrNull!.bio, staffView.bio);
+
+    // manager edits the family layout: draft -> publish; the student sees it
+    final fam = view.familyId;
     final pair = (await macct.layouts(um, fam)).valueOrNull!;
     final draft = pair.working.copyWith(editable: {AccountField.picture, AccountField.bio, AccountField.talents}, bioMaxLength: 40);
     expect((await macct.saveDraft(um, draft)).failureOrNull, isNull);
     expect((await macct.publish(um, fam)).failureOrNull, isNull);
-    expect((await acct.myAccount(u1)).valueOrNull!.layout.bioMaxLength, 40);
-    expect((await acct.updateProfile(u1, {AccountField.fullName: 'اسم جديد كامل'})).isErr, isTrue, reason: 'fullName no longer editable');
-    expect((await acct.updateProfile(u1, {AccountField.bio: 'قصيرة'})).failureOrNull, isNull);
-    expect((await acct.updateProfile(u1, {AccountField.talents: ['music']})).valueOrNull!.talents, ['music']);
+    final published = (await acct.myAccount(u1)).valueOrNull!.layout;
+    expect(published.bioMaxLength, 40);
+    expect(published.canEdit(AccountField.bio), isTrue);
+    expect(published.canEdit(AccountField.fullName), isFalse);
     expect((await macct.restoreDefault(um, fam)).failureOrNull, isNull);
     expect((await macct.publish(um, fam)).failureOrNull, isNull);
-    expect((await acct.updateProfile(u1, {AccountField.fullName: p0.fullName})).failureOrNull, isNull);
+    expect((await acct.myAccount(u1)).valueOrNull!.layout.bioMaxLength, 150);
 
     // ---- social
-    final s1 = RemoteSocialRepository(d1);
-    final s2 = RemoteSocialRepository(d2);
     final found = (await s1.searchFamilyMembers(u1, '')).valueOrNull!;
     expect(found.any((p) => p.id == u2.id), isTrue);
     expect((await s1.sendRequest(u1, u2.id)).failureOrNull, isNull);

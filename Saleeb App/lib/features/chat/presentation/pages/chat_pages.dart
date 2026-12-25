@@ -21,6 +21,7 @@ import 'package:saleeb_app/core/widgets/user_avatar.dart';
 import 'package:saleeb_app/features/chat/domain/chat_domain.dart';
 import 'package:saleeb_app/features/chat/presentation/cubit/chat_cubits.dart';
 import 'package:saleeb_app/features/community/presentation/widgets/post_widgets.dart';
+import 'package:saleeb_app/core/widgets/saleeb_refresh.dart';
 
 class ConversationsPage extends StatefulWidget {
   const ConversationsPage({super.key});
@@ -81,7 +82,7 @@ class _ConversationsPageState extends State<ConversationsPage> {
                 if (list.isEmpty) {
                   return Center(child: Text(context.t('state.empty'), style: AppText.bodyMuted));
                 }
-                return RefreshIndicator(
+                return SaleebRefresh(
                   onRefresh: () => context.read<ConversationsCubit>().load(),
                   child: ListView.separated(
                     padding: const EdgeInsets.fromLTRB(16, 4, 16, 24),
@@ -391,7 +392,7 @@ class _ChatRoomPageState extends State<ChatRoomPage> {
                       end: 0,
                       child: GestureDetector(
                         onTap: () => setState(() => _photo = null),
-                        child: CircleAvatar(radius: 10, backgroundColor: AppColors.wine, child: Icon(Icons.close, size: 12, color: Colors.white)),
+                        child: CircleAvatar(radius: 10, backgroundColor: AppColors.wine, child: Icon(Icons.close, size: 12, color: AppColors.white)),
                       ),
                     ),
                   ],

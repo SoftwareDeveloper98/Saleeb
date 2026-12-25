@@ -1,6 +1,7 @@
 using Microsoft.EntityFrameworkCore;
 using Saleeb.Application.Abstractions;
 using Saleeb.Domain;
+using Saleeb.Application.Modules.BackgroundJobs;
 
 namespace Saleeb.Application.Services;
 
@@ -10,10 +11,10 @@ namespace Saleeb.Application.Services;
 /// </summary>
 public sealed class WorkerLeaseStore
 {
-    private readonly IAppDbContext _db;
+    private readonly IBackgroundJobsDbContext _db;
     private readonly IClock _clock;
 
-    public WorkerLeaseStore(IAppDbContext db, IClock clock)
+    public WorkerLeaseStore(IBackgroundJobsDbContext db, IClock clock)
     {
         _db = db;
         _clock = clock;

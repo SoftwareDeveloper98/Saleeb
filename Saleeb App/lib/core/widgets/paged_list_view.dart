@@ -5,6 +5,7 @@ import 'package:saleeb_app/core/performance/paging.dart';
 import 'package:saleeb_app/core/theme/app_text_theme.dart';
 import 'package:saleeb_app/core/widgets/skeleton.dart';
 import 'package:saleeb_app/core/widgets/state_views.dart';
+import 'package:saleeb_app/core/widgets/saleeb_refresh.dart';
 
 /// Infinite-scroll list over a [PagedController].
 ///
@@ -102,14 +103,14 @@ class _PagedListViewState<T> extends State<PagedListView<T>> {
           return ErrorState(message: context.t('perf.loadFailed'), onRetry: c.retry);
         }
         if (c.isEmpty) {
-          return RefreshIndicator(
+          return SaleebRefresh(
             onRefresh: c.refresh,
             child: ListView(physics: const AlwaysScrollableScrollPhysics(), children: [ConstrainedBox(constraints: const BoxConstraints(minHeight: 280), child: widget.empty ?? EmptyState(title: context.t('perf.empty')))]),
           );
         }
         final hasHeader = widget.header != null;
         final showFooter = c.hasMore || c.status == PagedStatus.moreError;
-        return RefreshIndicator(
+        return SaleebRefresh(
           onRefresh: c.refresh,
           child: Column(
             children: [

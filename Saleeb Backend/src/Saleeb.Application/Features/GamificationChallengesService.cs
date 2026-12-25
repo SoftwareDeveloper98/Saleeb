@@ -1,25 +1,16 @@
 using Microsoft.EntityFrameworkCore;
 using System.ComponentModel.DataAnnotations;
+using Saleeb.Application.Modules.Gamification;
 
 namespace Saleeb.Application.Features;
-
-public interface IGamificationChallengesService
+public sealed class GamificationChallengesOperations
 {
-    Task<PagedResult<ChallengeDto>> Challenges(Guid familyId, PageQuery p, string? status, Guid? groupId, Guid? competitionId, CancellationToken ct);
-    Task<ApiResult> CreateChallenge(Guid familyId, ChallengeWrite w, CancellationToken ct);
-    Task<ChallengeDto> UpdateChallenge(Guid familyId, Guid id, ChallengeWrite w, CancellationToken ct);
-    Task<ApiResult> ChallengeAction(Guid familyId, Guid id, string op, CancellationToken ct);
-    Task<ApiResult> DeleteChallenge(Guid familyId, Guid id, CancellationToken ct);
-}
-
-public sealed class GamificationChallengesService : ServiceBase, IGamificationChallengesService
-{
-    private readonly IAppDbContext _db;
+    private readonly IGamificationDbContext _db;
     private readonly IAccessService _a;
     private readonly IClock _clock;
     private readonly ContentStore _store;
 
-    public GamificationChallengesService(IAppDbContext db, IAccessService a, IClock c, ContentStore store) { _db = db; _a = a; _clock = c; _store = store; }
+    public GamificationChallengesOperations(IGamificationDbContext db, IAccessService a, IClock c, ContentStore store) { _db = db; _a = a; _clock = c; _store = store; }
 
 
 
@@ -53,7 +44,7 @@ public sealed class GamificationChallengesService : ServiceBase, IGamificationCh
         await ValidateChallengeAsync(familyId, w, ct);
         var c = new Challenge { FamilyId = familyId, GroupId = w.GroupId, CategoryId = w.CategoryId, CompetitionId = w.CompetitionId, Title = w.Title.Trim(), Description = w.Description, Points = w.Points, StartsAt = w.StartsAt.ToUniversalTime(), EndsAt = w.EndsAt.ToUniversalTime(), RequiresReview = w.RequiresReview, CreatedBy = _a.UserId };
         _db.Challenges.Add(c); await GamiMeta.SaveAsync(_db, "challenge", familyId, c.Id, w.GroupIds, w.StudentIds, w.Extra, ct); await _store.LogAsync("gami", c.Id.ToString(), familyId, "createChallenge", detail: c.Title); await _db.SaveChangesAsync(ct);
-        return Created($"api/v1/families/{familyId}/gamification/challenges/{c.Id}", new ChallengeDto(c.Id, familyId, c.GroupId, c.CategoryId, c.CompetitionId, c.Title, c.Description, c.Points, c.StartsAt, c.EndsAt, c.RequiresReview, c.Status, Effective(c.Status, c.StartsAt, c.EndsAt, DateTime.UtcNow), null, w.GroupIds, w.StudentIds, w.Extra));
+        return ApiResult.Created($"api/v1/families/{familyId}/gamification/challenges/{c.Id}", new ChallengeDto(c.Id, familyId, c.GroupId, c.CategoryId, c.CompetitionId, c.Title, c.Description, c.Points, c.StartsAt, c.EndsAt, c.RequiresReview, c.Status, Effective(c.Status, c.StartsAt, c.EndsAt, DateTime.UtcNow), null, w.GroupIds, w.StudentIds, w.Extra));
     }
 
 
@@ -71,14 +62,14 @@ public sealed class GamificationChallengesService : ServiceBase, IGamificationCh
     public async Task<ApiResult> ChallengeAction(Guid familyId, Guid id, string op, CancellationToken ct)
     {
         await _a.EnsureFamilyAsync(familyId, ct); await _a.RequirePermissionAsync("gamification.challenges_edit", familyId, ct);
-        var c = await LoadChallengeAsync(familyId, id, ct); var from = c.Status; c.Status = ScheduleRules.ChallengeStatusFor(op); await _store.LogAsync("gami", c.Id.ToString(), familyId, "challenge." + op, from, c.Status); await _db.SaveChangesAsync(ct); return NoContent();
+        var c = await LoadChallengeAsync(familyId, id, ct); var from = c.Status; c.Status = ScheduleRules.ChallengeStatusFor(op); await _store.LogAsync("gami", c.Id.ToString(), familyId, "challenge." + op, from, c.Status); await _db.SaveChangesAsync(ct); return ApiResult.NoContent();
     }
 
 
     public async Task<ApiResult> DeleteChallenge(Guid familyId, Guid id, CancellationToken ct)
     {
         await _a.EnsureFamilyAsync(familyId, ct); await _a.RequirePermissionAsync("gamification.challenges_delete", familyId, ct);
-        var c = await LoadChallengeAsync(familyId, id, ct); c.IsDeleted = true; await _store.LogAsync("gami", c.Id.ToString(), familyId, "deleteChallenge", detail: c.Title); await _db.SaveChangesAsync(ct); return NoContent();
+        var c = await LoadChallengeAsync(familyId, id, ct); c.IsDeleted = true; await _store.LogAsync("gami", c.Id.ToString(), familyId, "deleteChallenge", detail: c.Title); await _db.SaveChangesAsync(ct); return ApiResult.NoContent();
     }
 
 

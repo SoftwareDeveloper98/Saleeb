@@ -25,23 +25,30 @@ class Panel extends StatelessWidget {
   @override
   Widget build(BuildContext context) => DecoratedBox(
     decoration: BoxDecoration(
-      borderRadius: BorderRadius.circular(16),
-      boxShadow: [BoxShadow(color: Colors.black.withValues(alpha: 0.04), blurRadius: 10, offset: const Offset(0, 3))],
+      borderRadius: BorderRadius.circular(20),
+      boxShadow: [BoxShadow(color: AppColors.wine.withValues(alpha: 0.06), blurRadius: 16, offset: const Offset(0, 6))],
     ),
     child: Material(
       color: AppColors.white,
       clipBehavior: Clip.antiAlias,
       shape: RoundedRectangleBorder(
-        borderRadius: BorderRadius.circular(16),
-        side: BorderSide(color: AppColors.gold.withValues(alpha: 0.35)),
+        borderRadius: BorderRadius.circular(20),
+        side: BorderSide(color: AppColors.gold.withValues(alpha: 0.28)),
       ),
       child: Padding(
         padding: padding,
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            Row(children: [Expanded(child: Text(title, style: AppText.h3)), ?action]),
-            const SizedBox(height: 12),
+            Row(
+              children: [
+                Container(width: 4, height: 16, decoration: BoxDecoration(color: AppColors.gold, borderRadius: BorderRadius.circular(4))),
+                const SizedBox(width: 8),
+                Expanded(child: Text(title, style: AppText.h3)),
+                ?action,
+              ],
+            ),
+            const SizedBox(height: 14),
             child,
           ],
         ),
@@ -51,7 +58,7 @@ class Panel extends StatelessWidget {
 }
 
 class StatCard extends StatelessWidget {
-  const StatCard({required this.icon, required this.label, required this.value, this.hint, this.onTap, super.key});
+  const StatCard({required this.icon, required this.label, required this.value, this.hint, this.onTap, this.tint, super.key});
 
   final IconData icon;
   final String label;
@@ -59,40 +66,68 @@ class StatCard extends StatelessWidget {
   final String? hint;
   final VoidCallback? onTap;
 
+  /// Accent color for the icon box and hint. Defaults to wine.
+  final Color? tint;
+
   @override
-  Widget build(BuildContext context) => InkWell(
-    borderRadius: BorderRadius.circular(16),
-    onTap: onTap,
-    child: Container(
-      padding: const EdgeInsets.all(16),
+  Widget build(BuildContext context) {
+    final accent = tint ?? AppColors.wine;
+    return DecoratedBox(
       decoration: BoxDecoration(
-        color: AppColors.white,
-        borderRadius: BorderRadius.circular(16),
-        border: Border.all(color: AppColors.gold.withValues(alpha: 0.35)),
+        borderRadius: BorderRadius.circular(20),
+        boxShadow: [BoxShadow(color: accent.withValues(alpha: 0.08), blurRadius: 14, offset: const Offset(0, 5))],
       ),
-      child: Row(
-        children: [
-          Container(
-            width: 46,
-            height: 46,
-            decoration: BoxDecoration(color: AppColors.wine.withValues(alpha: 0.10), borderRadius: BorderRadius.circular(12)),
-            child: Icon(icon, color: AppColors.wine),
-          ),
-          const SizedBox(width: 12),
-          Expanded(
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Text(value, style: AppText.h2, maxLines: 1, overflow: TextOverflow.ellipsis),
-                Text(label, style: AppText.caption, maxLines: 1, overflow: TextOverflow.ellipsis),
-                if (hint != null) Text(hint!, style: AppText.caption.copyWith(color: AppColors.wine), maxLines: 1, overflow: TextOverflow.ellipsis),
-              ],
+      child: Material(
+        color: Colors.transparent,
+        child: InkWell(
+          borderRadius: BorderRadius.circular(20),
+          onTap: onTap,
+          child: Ink(
+            decoration: BoxDecoration(
+              gradient: LinearGradient(
+                begin: AlignmentDirectional.topStart,
+                end: AlignmentDirectional.bottomEnd,
+                colors: [AppColors.card, accent.withValues(alpha: 0.10)],
+              ),
+              borderRadius: BorderRadius.circular(20),
+              border: Border.all(color: AppColors.wine.withValues(alpha: 0.08)),
+            ),
+            child: Padding(
+              padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
+              child: Row(
+                children: [
+                  Expanded(
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Text(label, style: AppText.caption, maxLines: 1, overflow: TextOverflow.ellipsis),
+                        const SizedBox(height: 2),
+                        Text(value, style: AppText.h1, maxLines: 1, overflow: TextOverflow.ellipsis),
+                        if (hint != null) ...[
+                          const SizedBox(height: 2),
+                          Text(hint!, style: AppText.caption.copyWith(color: accent), maxLines: 1, overflow: TextOverflow.ellipsis),
+                        ],
+                      ],
+                    ),
+                  ),
+                  const SizedBox(width: 12),
+                  Container(
+                    width: 48,
+                    height: 48,
+                    decoration: BoxDecoration(
+                      color: accent.withValues(alpha: 0.12),
+                      borderRadius: BorderRadius.circular(16),
+                    ),
+                    child: Icon(icon, color: accent),
+                  ),
+                ],
+              ),
             ),
           ),
-        ],
+        ),
       ),
-    ),
-  );
+    );
+  }
 }
 
 /// Responsive grid: as many columns as fit [minWidth].
@@ -126,30 +161,55 @@ class BarList extends StatelessWidget {
     if (entries.isEmpty) return Text(context.t('dash.noData'), style: AppText.bodyMuted);
     final rows = entries.take(maxRows).toList();
     final top = rows.map((e) => e.value).fold<num>(0, math.max);
-    return Column(
-      children: [
-        for (final e in rows)
-          Padding(
-            padding: const EdgeInsets.symmetric(vertical: 4),
-            child: Row(
-              children: [
-                SizedBox(width: 110, child: Text(e.key, style: AppText.caption, maxLines: 1, overflow: TextOverflow.ellipsis)),
-                Expanded(
-                  child: Stack(
-                    children: [
-                      Container(height: 14, decoration: BoxDecoration(color: AppColors.blush, borderRadius: BorderRadius.circular(7))),
-                      FractionallySizedBox(
-                        widthFactor: top == 0 ? 0 : (e.value / top).clamp(0.02, 1.0).toDouble(),
-                        child: Container(height: 14, decoration: BoxDecoration(color: AppColors.wine, borderRadius: BorderRadius.circular(7))),
+    return LayoutBuilder(
+      builder: (context, box) {
+        // Label and value columns share the width on phones instead of
+        // keeping fixed sizes that would squeeze the bar.
+        final labelW = (box.maxWidth * 0.30).clamp(68.0, 130.0);
+        final valueW = (box.maxWidth * 0.16).clamp(38.0, 64.0);
+        return Column(
+          children: [
+            for (final e in rows)
+              Padding(
+                padding: const EdgeInsets.symmetric(vertical: 4),
+                child: Row(
+                  children: [
+                    SizedBox(width: labelW, child: Text(e.key, style: AppText.caption, maxLines: 1, overflow: TextOverflow.ellipsis)),
+                    Expanded(
+                      child: Stack(
+                        children: [
+                          Container(height: 14, decoration: BoxDecoration(color: AppColors.lavender.withValues(alpha: 0.65), borderRadius: BorderRadius.circular(7))),
+                          FractionallySizedBox(
+                            widthFactor: top == 0 ? 0 : (e.value / top).clamp(0.02, 1.0).toDouble(),
+                            child: Container(
+                              height: 14,
+                              decoration: BoxDecoration(
+                                gradient: LinearGradient(
+                                  begin: AlignmentDirectional.centerStart,
+                                  end: AlignmentDirectional.centerEnd,
+                                  colors: [AppColors.wine, AppColors.wine.withValues(alpha: 0.72)],
+                                ),
+                                borderRadius: BorderRadius.circular(7),
+                              ),
+                            ),
+                          ),
+                        ],
                       ),
-                    ],
-                  ),
+                    ),
+                    SizedBox(
+                      width: valueW,
+                      child: FittedBox(
+                        fit: BoxFit.scaleDown,
+                        alignment: AlignmentDirectional.centerEnd,
+                        child: Text('${e.value is double ? (e.value as double).toStringAsFixed(0) : e.value}$suffix', textAlign: TextAlign.end, style: AppText.caption),
+                      ),
+                    ),
+                  ],
                 ),
-                SizedBox(width: 56, child: Text('${e.value is double ? (e.value as double).toStringAsFixed(0) : e.value}$suffix', textAlign: TextAlign.end, style: AppText.caption)),
-              ],
-            ),
-          ),
-      ],
+              ),
+          ],
+        );
+      },
     );
   }
 }
@@ -167,37 +227,66 @@ class ColumnChart extends StatelessWidget {
     final top = entries.map((e) => e.value).fold<num>(0, math.max);
     return SizedBox(
       height: height + 34,
-      child: Row(
-        crossAxisAlignment: CrossAxisAlignment.end,
+      child: Stack(
         children: [
-          for (final e in entries)
-            Expanded(
-              child: Padding(
-                padding: const EdgeInsets.symmetric(horizontal: 3),
-                child: Column(
-                  mainAxisAlignment: MainAxisAlignment.end,
-                  children: [
-                    Text('${e.value is double ? (e.value as double).toStringAsFixed(0) : e.value}', style: AppText.caption),
-                    const SizedBox(height: 2),
-                    // The bar takes what is left after the two labels (their height
-                    // depends on the font and text scale), so the column never overflows.
-                    Expanded(
-                      child: LayoutBuilder(
-                        builder: (context, c) => Align(
-                          alignment: Alignment.bottomCenter,
-                          child: Container(
-                            height: top == 0 ? 2 : math.max(2, c.maxHeight * (e.value / top).toDouble()),
-                            decoration: BoxDecoration(color: AppColors.wine, borderRadius: const BorderRadius.vertical(top: Radius.circular(6))),
-                          ),
-                        ),
-                      ),
-                    ),
-                    const SizedBox(height: 4),
-                    Text(e.key, style: AppText.caption.copyWith(fontSize: 10), maxLines: 1, overflow: TextOverflow.ellipsis),
-                  ],
-                ),
+          // Soft grid lines behind the bars.
+          Positioned.fill(
+            child: IgnorePointer(
+              child: Column(
+                mainAxisAlignment: MainAxisAlignment.spaceEvenly,
+                children: [
+                  for (var g = 0; g < 3; g++)
+                    Divider(height: 1, thickness: 1, color: AppColors.wine.withValues(alpha: 0.07)),
+                ],
               ),
             ),
+          ),
+          Row(
+            crossAxisAlignment: CrossAxisAlignment.end,
+            children: [
+              for (final e in entries)
+                Expanded(
+                  child: Tooltip(
+                    message: '${e.key}: ${e.value is double ? (e.value as double).toStringAsFixed(0) : e.value}',
+                    child: Padding(
+                      padding: const EdgeInsets.symmetric(horizontal: 3),
+                      child: Column(
+                        mainAxisAlignment: MainAxisAlignment.end,
+                        children: [
+                          FittedBox(
+                            fit: BoxFit.scaleDown,
+                            child: Text('${e.value is double ? (e.value as double).toStringAsFixed(0) : e.value}', style: AppText.caption),
+                          ),
+                          const SizedBox(height: 2),
+                          // The bar takes what is left after the two labels (their height
+                          // depends on the font and text scale), so the column never overflows.
+                          Expanded(
+                            child: LayoutBuilder(
+                              builder: (context, c) => Align(
+                                alignment: Alignment.bottomCenter,
+                                child: Container(
+                                  height: top == 0 ? 2 : math.max(2, c.maxHeight * (e.value / top).toDouble()),
+                                  decoration: BoxDecoration(
+                                    gradient: LinearGradient(
+                                      begin: Alignment.bottomCenter,
+                                      end: Alignment.topCenter,
+                                      colors: [AppColors.wine, AppColors.wine.withValues(alpha: 0.62)],
+                                    ),
+                                    borderRadius: const BorderRadius.vertical(top: Radius.circular(7)),
+                                  ),
+                                ),
+                              ),
+                            ),
+                          ),
+                          const SizedBox(height: 4),
+                          Text(e.key, style: AppText.caption.copyWith(fontSize: 10), maxLines: 1, overflow: TextOverflow.ellipsis),
+                        ],
+                      ),
+                    ),
+                  ),
+                ),
+            ],
+          ),
         ],
       ),
     );
@@ -356,8 +445,14 @@ class _PagedTableState<T> extends State<PagedTable<T>> {
         const SizedBox(height: 8),
         Row(
           children: [
-            Text('${all.isEmpty ? 0 : _page * _size + 1}–${math.min(all.length, (_page + 1) * _size)} / ${all.length}', style: AppText.caption),
-            const Spacer(),
+            Expanded(
+              child: Text(
+                '${all.isEmpty ? 0 : _page * _size + 1}–${math.min(all.length, (_page + 1) * _size)} / ${all.length}',
+                style: AppText.caption,
+                maxLines: 1,
+                overflow: TextOverflow.ellipsis,
+              ),
+            ),
             DropdownButton<int>(
               value: _size,
               underline: const SizedBox.shrink(),

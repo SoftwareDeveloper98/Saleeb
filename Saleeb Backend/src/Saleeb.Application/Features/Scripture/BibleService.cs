@@ -3,41 +3,22 @@ using Microsoft.Extensions.Options;
 using Saleeb.Application.Abstractions;
 using Saleeb.Application.Common;
 using Saleeb.Domain;
+using Saleeb.Application.Modules.Scripture;
 
 namespace Saleeb.Application.Features.Scripture;
-
-public interface IBibleService
-{
-    // Catalog & administration
-    Task<IReadOnlyList<BibleBookDto>> Books(string edition, CancellationToken ct);
-    Task<IReadOnlyList<int>> Chapters(string edition, string book, CancellationToken ct);
-    Task<BibleChapterDto?> ChapterByEdition(string edition, string book, int number, CancellationToken ct);
-    Task EnsureCanImportAsync(CancellationToken ct);
-    Task Import(BibleChapterInput input, CancellationToken ct);
-
-    // Reading (the userId must match the signed-in caller)
-    Task<BibleHomeDto> Home(Guid userId, CancellationToken ct);
-    Task<BibleChapterResponse> Chapter(ChapterRequest input, CancellationToken ct);
-    Task<IReadOnlyList<BibleSearchHit>> Search(string? query, int? page, CancellationToken ct);
-    Task<IReadOnlyList<BibleBookmarkDto>> Bookmarks(Guid userId, CancellationToken ct);
-    Task<bool> IsBookmarked(Guid userId, string? bookCode, int chapter, int verse, CancellationToken ct);
-    Task ToggleBookmark(Guid userId, BookmarkInput input, CancellationToken ct);
-    Task MarkRead(Guid userId, ChapterRequest input, CancellationToken ct);
-}
-
 /// <summary>
 /// Bible catalog, reading progress and bookmarks. Merged from Backend 2 where this logic lived in
 /// minimal-API handlers; the use cases now live in the Application layer and are transport-neutral.
 /// </summary>
-public sealed class BibleService : IBibleService
+public sealed class BibleOperations
 {
     private const int SearchPageSize = 50;
-    private readonly IAppDbContext _db;
+    private readonly IScriptureDbContext _db;
     private readonly IAccessService _access;
     private readonly IClock _clock;
     private readonly ScriptureOptions _options;
 
-    public BibleService(IAppDbContext db, IAccessService access, IClock clock, IOptions<ScriptureOptions> options)
+    public BibleOperations(IScriptureDbContext db, IAccessService access, IClock clock, IOptions<ScriptureOptions> options)
     {
         _db = db;
         _access = access;

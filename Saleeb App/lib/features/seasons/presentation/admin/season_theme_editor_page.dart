@@ -6,6 +6,7 @@ import 'package:go_router/go_router.dart';
 import 'package:saleeb_app/app/app_routes.dart';
 import 'package:saleeb_app/core/constants/app_colors.dart';
 import 'package:saleeb_app/core/l10n/l10n.dart';
+import 'package:saleeb_app/core/layout/responsive.dart';
 import 'package:saleeb_app/core/routing/nav.dart';
 import 'package:saleeb_app/core/theme/app_text_theme.dart';
 import 'package:saleeb_app/core/widgets/app_image.dart';
@@ -20,7 +21,6 @@ import 'package:saleeb_app/features/seasons/presentation/admin/admin_common.dart
 import 'package:saleeb_app/features/seasons/presentation/season_cubit.dart';
 import 'package:saleeb_app/features/seasons/presentation/season_decorations.dart';
 
-const _effectTypes = ['none', 'snow', 'lights', 'sparkles', 'petals', 'dust'];
 const _alignments = ['topStart', 'topEnd', 'bottomStart', 'bottomEnd', 'center'];
 const _platformKeys = ['androidIcon', 'iosIcon', 'webIcon', 'splashImage'];
 
@@ -79,7 +79,9 @@ class _SeasonThemeEditorPageState extends State<SeasonThemeEditorPage> {
     return SaleebPage(
       title: context.t('season.editTheme'),
       onBack: back,
-      child: ListView(
+      child: ReadableWidth(
+        maxWidth: 760,
+        child: ListView(
         padding: const EdgeInsets.all(16),
         children: [
           AdminField(label: context.t('season.nameAr'), value: t.nameAr, onChanged: (v) => _t = t.copyWith(nameAr: v)),
@@ -112,32 +114,14 @@ class _SeasonThemeEditorPageState extends State<SeasonThemeEditorPage> {
             child: Column(
               children: [
                 for (final k in paletteKeys)
-                  Padding(
-                    padding: const EdgeInsets.symmetric(vertical: 4),
-                    child: Row(
-                      children: [
-                        Container(
-                          width: 28,
-                          height: 28,
-                          decoration: BoxDecoration(color: Color(t.palette[k] ?? 0xFFE0E0E0), borderRadius: BorderRadius.circular(8), border: Border.all(color: Colors.black26)),
-                        ),
-                        const SizedBox(width: 10),
-                        Expanded(child: Text(k, style: AppText.caption)),
-                        SizedBox(
-                          width: 110,
-                          child: TextFormField(
-                            key: ValueKey('${t.id}_$k'),
-                            initialValue: t.palette[k] == null ? '' : toHex(t.palette[k]!),
-                            textDirection: TextDirection.ltr,
-                            decoration: const InputDecoration(isDense: true, hintText: '#RRGGBB'),
-                            onChanged: (v) {
-                              final c = parseHex(v);
-                              if (c != null) _set(t.copyWith(palette: {...t.palette, k: c}));
-                            },
-                          ),
-                        ),
-                      ],
-                    ),
+                  _PaletteRow(
+                    key: ValueKey('${t.id}_$k'),
+                    name: k,
+                    value: t.palette[k],
+                    onHex: (v) {
+                      final c = parseHex(v);
+                      if (c != null) _set(t.copyWith(palette: {...t.palette, k: c}));
+                    },
                   ),
               ],
             ),
@@ -165,6 +149,29 @@ class _SeasonThemeEditorPageState extends State<SeasonThemeEditorPage> {
               ],
             ),
           ),
+          AdminSection(context.t('season.shape')),
+          SaleebCard(
+            child: Column(
+              children: [
+                DropdownButtonFormField<String>(
+                  value: t.shape.card,
+                  isExpanded: true,
+                  decoration: InputDecoration(labelText: context.t('season.cardStyle')),
+                  items: [for (final x in ThemeShape.cardStyles) DropdownMenuItem(value: x, child: Text(context.t('season.card.$x')))],
+                  onChanged: (v) => _set(t.copyWith(shape: t.shape.copyWith(card: v))),
+                ),
+                const SizedBox(height: 10),
+                DropdownButtonFormField<String>(
+                  value: t.shape.header,
+                  isExpanded: true,
+                  decoration: InputDecoration(labelText: context.t('season.headerStyle')),
+                  items: [for (final x in ThemeShape.headerStyles) DropdownMenuItem(value: x, child: Text(context.t('season.header.$x')))],
+                  onChanged: (v) => _set(t.copyWith(shape: t.shape.copyWith(header: v))),
+                ),
+              ],
+            ),
+          ),
+          Text(context.t('season.shapeHint'), style: AppText.caption),
           AdminSection(context.t('season.effectsTitle')),
           for (final (i, e) in t.effects.indexed)
             SaleebCard(
@@ -175,14 +182,23 @@ class _SeasonThemeEditorPageState extends State<SeasonThemeEditorPage> {
                     children: [
                       Expanded(
                         child: DropdownButtonFormField<String>(
-                          value: _effectTypes.contains(e.type) ? e.type : 'none',
-                          items: [for (final x in _effectTypes) DropdownMenuItem(value: x, child: Text(context.t('season.fx.$x')))],
-                          onChanged: (v) => _set(t.copyWith(effects: [...t.effects]..[i] = e.copyWith(type: v))),
+                          value: seasonEffectTypes.contains(e.type) ? e.type : 'none',
+                          isExpanded: true,
+                          items: [for (final x in seasonEffectTypes) DropdownMenuItem(value: x, child: Text(context.t('season.fx.$x')))],
+                          onChanged: (v) => _set(t.copyWith(effects: [...t.effects]..[i] = _fx(e, type: v))),
                         ),
                       ),
                       IconButton(icon: const Icon(Icons.delete_outline), onPressed: () => _set(t.copyWith(effects: [...t.effects]..removeAt(i)))),
                     ],
                   ),
+                  if (e.type == 'icons')
+                    DropdownButtonFormField<String>(
+                      value: seasonIcons.containsKey(e.value) ? e.value : null,
+                      isExpanded: true,
+                      decoration: InputDecoration(labelText: context.t('season.fxGlyph')),
+                      items: [for (final x in seasonIcons.entries) DropdownMenuItem(value: x.key, child: Row(children: [Icon(x.value, size: 18), const SizedBox(width: 8), Flexible(child: Text(x.key, overflow: TextOverflow.ellipsis))]))],
+                      onChanged: (v) => _set(t.copyWith(effects: [...t.effects]..[i] = _fx(e, value: v))),
+                    ),
                   _SliderRow(label: context.t('season.intensity'), value: e.intensity, min: 0, max: 1, onChanged: (v) => _set(t.copyWith(effects: [...t.effects]..[i] = e.copyWith(intensity: v)))),
                   _SliderRow(label: context.t('season.speed'), value: e.speed, min: 0.2, max: 3, onChanged: (v) => _set(t.copyWith(effects: [...t.effects]..[i] = e.copyWith(speed: v)))),
                 ],
@@ -204,8 +220,9 @@ class _SeasonThemeEditorPageState extends State<SeasonThemeEditorPage> {
                     children: [
                       Expanded(
                         child: DropdownButtonFormField<String>(
-                          value: const ['icon', 'cross', 'image'].contains(d.kind) ? d.kind : 'icon',
-                          items: [for (final x in const ['icon', 'cross', 'image']) DropdownMenuItem(value: x, child: Text(context.t('season.deco.$x')))],
+                          value: seasonDecorationKinds.contains(d.kind) ? d.kind : 'icon',
+                          isExpanded: true,
+                          items: [for (final x in seasonDecorationKinds) DropdownMenuItem(value: x, child: Text(context.t('season.deco.$x')))],
                           onChanged: (v) => _set(t.copyWith(decorations: [...t.decorations]..[i] = _deco(d, kind: v))),
                         ),
                       ),
@@ -213,6 +230,7 @@ class _SeasonThemeEditorPageState extends State<SeasonThemeEditorPage> {
                       Expanded(
                         child: DropdownButtonFormField<String>(
                           value: _alignments.contains(d.alignment) ? d.alignment : 'topEnd',
+                          isExpanded: true,
                           items: [for (final x in _alignments) DropdownMenuItem(value: x, child: Text(context.t('season.align.$x')))],
                           onChanged: (v) => _set(t.copyWith(decorations: [...t.decorations]..[i] = _deco(d, alignment: v))),
                         ),
@@ -220,10 +238,11 @@ class _SeasonThemeEditorPageState extends State<SeasonThemeEditorPage> {
                       IconButton(icon: const Icon(Icons.delete_outline), onPressed: () => _set(t.copyWith(decorations: [...t.decorations]..removeAt(i)))),
                     ],
                   ),
-                  if (d.kind == 'icon')
+                  if (d.kind == 'icon' || d.kind == 'pattern' || d.kind == 'border')
                     DropdownButtonFormField<String>(
                       value: seasonIcons.containsKey(d.value) ? d.value : null,
-                      items: [for (final x in seasonIcons.entries) DropdownMenuItem(value: x.key, child: Row(children: [Icon(x.value, size: 18), const SizedBox(width: 8), Text(x.key)]))],
+                      isExpanded: true,
+                      items: [for (final x in seasonIcons.entries) DropdownMenuItem(value: x.key, child: Row(children: [Icon(x.value, size: 18), const SizedBox(width: 8), Flexible(child: Text(x.key, overflow: TextOverflow.ellipsis))]))],
                       onChanged: (v) => _set(t.copyWith(decorations: [...t.decorations]..[i] = _deco(d, value: v))),
                     ),
                   if (d.kind == 'image')
@@ -285,16 +304,25 @@ class _SeasonThemeEditorPageState extends State<SeasonThemeEditorPage> {
           const SizedBox(height: 24),
         ],
       ),
+      ),
     );
   }
 
   ThemeDecoration _deco(ThemeDecoration d, {String? kind, String? alignment, String? value, double? size, double? opacity}) => ThemeDecoration(
     kind: kind ?? d.kind,
-    value: value ?? (kind != null && kind != d.kind ? '' : d.value),
+    value: value ?? (kind != null && kind != d.kind ? (kind == 'pattern' || kind == 'border' || kind == 'icon' ? 'auto_awesome' : '') : d.value),
     alignment: alignment ?? d.alignment,
     size: size ?? d.size,
     opacity: opacity ?? d.opacity,
     color: d.color,
+  );
+
+  ThemeEffect _fx(ThemeEffect e, {String? type, String? value}) => ThemeEffect(
+    type: type ?? e.type,
+    intensity: e.intensity,
+    speed: e.speed,
+    color: e.color,
+    value: value ?? (type == 'icons' && e.value == null ? 'auto_awesome' : e.value),
   );
 }
 
@@ -309,14 +337,85 @@ class _SliderRow extends StatelessWidget {
   final ValueChanged<double> onChanged;
 
   @override
-  Widget build(BuildContext context) => Row(
-    children: [
-      SizedBox(width: 110, child: Text(label, style: AppText.caption)),
-      Expanded(
-        child: Slider(value: value.clamp(min, max), min: min, max: max, divisions: divisions, activeColor: AppColors.wine, onChanged: onChanged),
+  Widget build(BuildContext context) {
+    final scale = MediaQuery.textScalerOf(context).scale(1).clamp(1.0, 2.0);
+    final slider = Slider(value: value.clamp(min, max), min: min, max: max, divisions: divisions, activeColor: AppColors.wine, onChanged: onChanged);
+    return LayoutBuilder(
+      builder: (context, box) {
+        // Narrow phones and large text: label above the slider (no clipping).
+        if (box.maxWidth < 300 * scale) {
+          return Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Padding(padding: const EdgeInsetsDirectional.only(start: 4, top: 4), child: Text(label, style: AppText.caption)),
+              slider,
+            ],
+          );
+        }
+        return Row(
+          children: [
+            SizedBox(width: (100 * scale).clamp(100.0, 160.0), child: Text(label, style: AppText.caption)),
+            Expanded(child: slider),
+          ],
+        );
+      },
+    );
+  }
+}
+
+/// One palette slot: swatch, slot name and hex field. Stacks on narrow screens
+/// and large text so the field never squeezes the label.
+class _PaletteRow extends StatelessWidget {
+  const _PaletteRow({super.key, required this.name, required this.value, required this.onHex});
+
+  final String name;
+  final int? value;
+  final ValueChanged<String> onHex;
+
+  @override
+  Widget build(BuildContext context) {
+    final scale = MediaQuery.textScalerOf(context).scale(1).clamp(1.0, 2.0);
+    final swatch = Container(
+      width: 28,
+      height: 28,
+      decoration: BoxDecoration(
+        color: Color(value ?? 0xFFE0E0E0),
+        borderRadius: BorderRadius.circular(8),
+        border: Border.all(color: AppColors.black26),
       ),
-    ],
-  );
+    );
+    final field = TextFormField(
+      initialValue: value == null ? '' : toHex(value!),
+      textDirection: TextDirection.ltr,
+      decoration: const InputDecoration(isDense: true, hintText: '#RRGGBB'),
+      onChanged: onHex,
+    );
+    return Padding(
+      padding: const EdgeInsets.symmetric(vertical: 4),
+      child: LayoutBuilder(
+        builder: (context, box) {
+          if (box.maxWidth < 280 * scale) {
+            return Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Row(children: [swatch, const SizedBox(width: 10), Expanded(child: Text(name, style: AppText.caption))]),
+                const SizedBox(height: 4),
+                field,
+              ],
+            );
+          }
+          return Row(
+            children: [
+              swatch,
+              const SizedBox(width: 10),
+              Expanded(child: Text(name, style: AppText.caption)),
+              SizedBox(width: (104 * scale).clamp(104.0, 150.0), child: field),
+            ],
+          );
+        },
+      ),
+    );
+  }
 }
 
 class _AssetRow extends StatelessWidget {
@@ -331,12 +430,26 @@ class _AssetRow extends StatelessWidget {
   Widget build(BuildContext context) => SaleebCard(
     margin: const EdgeInsets.only(bottom: 8),
     child: Row(
+      crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        if (value != null && value!.isNotEmpty) SizedBox(width: 44, height: 44, child: AppImage(value!, fit: BoxFit.cover)) else const Icon(Icons.image_outlined),
+        if (value != null && value!.isNotEmpty) SizedBox(width: 44, height: 44, child: AppImage(value!, fit: BoxFit.cover)) else const SizedBox(width: 44, height: 44, child: Icon(Icons.image_outlined)),
         const SizedBox(width: 10),
-        Expanded(child: Text(label, style: AppText.body)),
-        TextButton(onPressed: onPick, child: Text(context.t('season.upload'))),
-        if (value != null && value!.isNotEmpty) IconButton(icon: const Icon(Icons.close), onPressed: onClear),
+        Expanded(
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Text(label, style: AppText.body),
+              Wrap(
+                crossAxisAlignment: WrapCrossAlignment.center,
+                spacing: 4,
+                children: [
+                  TextButton(onPressed: onPick, child: Text(context.t('season.upload'))),
+                  if (value != null && value!.isNotEmpty) IconButton(icon: const Icon(Icons.close), tooltip: context.t('common.delete'), onPressed: onClear),
+                ],
+              ),
+            ],
+          ),
+        ),
       ],
     ),
   );

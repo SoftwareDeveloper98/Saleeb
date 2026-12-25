@@ -1,6 +1,8 @@
-using System.Text.Json.Nodes;
+﻿using System.Text.Json.Nodes;
 using Microsoft.EntityFrameworkCore;
 using Saleeb.Application.Services;
+using Saleeb.Application.Modules.Identity;
+using Saleeb.Application.Modules.Identity.Contracts;
 
 namespace Saleeb.Application.Features;
 
@@ -8,23 +10,6 @@ public sealed record ResetSubmit(string Identifier, bool StudentMode);
 public sealed record ResetReject(string? Note);
 public sealed record ResetNoteRequest(string Text);
 public sealed record ResetSetPassword(string Password);
-
-public interface IPasswordResetService
-{
-    Task SubmitAsync(ResetSubmit r, CancellationToken ct);
-    Task<JsonArray> ListAsync(string? status, string? q, CancellationToken ct);
-    Task<JsonObject> DetailAsync(Guid id, CancellationToken ct);
-    Task<int> PendingCountAsync(CancellationToken ct);
-    Task<ApiResult> StartReviewAsync(Guid id, CancellationToken ct);
-    Task<ApiResult> ApproveAsync(Guid id, CancellationToken ct);
-    Task<ApiResult> RejectAsync(Guid id, string? note, CancellationToken ct);
-    Task<ApiResult> SetPasswordAsync(Guid id, string password, CancellationToken ct);
-    Task<string> GenerateTemporaryAsync(Guid id, CancellationToken ct);
-    Task<ApiResult> AddNoteAsync(Guid id, string text, CancellationToken ct);
-    Task<ApiResult> CancelAsync(Guid id, CancellationToken ct);
-    Task<JsonArray> HistoryAsync(Guid id, CancellationToken ct);
-}
-
 /// <summary>
 /// Forgotten-password requests. Anyone may file one (the answer never says whether the account exists); only the people
 /// above the account in the responsibility chain may process it, re-checked from the CURRENT assignments on every call:
@@ -33,27 +18,27 @@ public interface IPasswordResetService
 /// Secretary: admin. Admin: nobody (no request is filed for an admin). Nobody handles their own request.
 /// The new password is never stored or logged; a temporary one is returned once and the account must change it at next login.
 /// </summary>
-public sealed class PasswordResetService : ServiceBase, IPasswordResetService
+public sealed class PasswordResetOperations
 {
     private static readonly TimeSpan Lifetime = TimeSpan.FromDays(7);
     private static readonly string[] Open = { "pending", "inReview", "approved" };
-    private readonly IAppDbContext _db; private readonly IAccessService _a; private readonly IPasswordService _pw; private readonly IAuthStateCache _auth; private readonly IClock _clock;
+    private readonly IIdentityDbContext _db; private readonly IAccessService _a; private readonly IPasswordService _pw; private readonly IAuthStateCache _auth; private readonly IClock _clock;
 
-    public PasswordResetService(IAppDbContext db, IAccessService a, IPasswordService pw, IAuthStateCache auth, IClock clock) { _db = db; _a = a; _pw = pw; _auth = auth; _clock = clock; }
+    public PasswordResetOperations(IIdentityDbContext db, IAccessService a, IPasswordService pw, IAuthStateCache auth, IClock clock) { _db = db; _a = a; _pw = pw; _auth = auth; _clock = clock; }
 
     private DateTime Now => DateTime.SpecifyKind(_clock.UtcNow, DateTimeKind.Utc);
 
     // ------------------------------------------------------------ filing (anonymous)
     public async Task SubmitAsync(ResetSubmit r, CancellationToken ct)
     {
-        var id = (r.Identifier ?? "").Trim(); if (id.Length is 0 or > 100) return; // always the same answer: no account enumeration
-        var u = await _db.Users.FirstOrDefaultAsync(x => (x.NationalId == id || x.Username == id || x.LegacyCode == id || x.Phone == id) && x.Status == "active", ct);
-        if (u == null || u.Role == Roles.Admin) return;                       // admins recover independently
-        if (r.StudentMode && u.Role != Roles.Student) return;                 // the student form only serves students
+        // Keep the wire field "identifier" for existing clients. Never fall back to phone or legacy code.
+        var id = (r.Identifier ?? "").Trim();
+        if (!NationalIdRules.IsValid(id)) return;
+        var u = await _db.Users.FirstOrDefaultAsync(x => x.NationalId == id && x.Status == "active", ct);
+        if (u == null || u.Role == Roles.Admin || r.StudentMode != (u.Role == Roles.Student)) return;
         if (await _db.PasswordResetRequests.AnyAsync(x => x.TargetUserId == u.Id && Open.Contains(x.Status) && x.ExpiresAt > Now, ct)) return;
         var fam = await _db.FamilyMembers.Where(m => m.UserId == u.Id).Select(m => (Guid?)m.FamilyId).FirstOrDefaultAsync(ct);
-        var identifierType = id == u.NationalId ? "nationalId" : id == u.Phone ? "phone" : id == u.LegacyCode ? "studentId" : "username";
-        var req = new PasswordResetRequest { TargetUserId = u.Id, FamilyId = fam, IdentifierType = identifierType, ExpiresAt = Now + Lifetime };
+        var req = new PasswordResetRequest { TargetUserId = u.Id, FamilyId = fam, IdentifierType = "nationalId", ExpiresAt = Now + Lifetime };
         _db.PasswordResetRequests.Add(req);
         _db.PasswordResetEvents.Add(new PasswordResetEvent { RequestId = req.Id, ActorId = null, Action = "submitted", At = Now });
         await _db.SaveChangesAsync(ct);
@@ -65,8 +50,8 @@ public sealed class PasswordResetService : ServiceBase, IPasswordResetService
         var now = Now;
         var fam = await _db.FamilyMembers.Where(m => m.UserId == t.Id).Select(m => (Guid?)m.FamilyId).FirstOrDefaultAsync(ct);
         async Task<List<Guid>> Active(IQueryable<Guid> ids, string role) => await _db.Users.Where(u => ids.Contains(u.Id) && u.Role == role && u.Status == "active").OrderBy(u => u.CreatedAt).ThenBy(u => u.FullName).ThenBy(u => u.Id).Select(u => u.Id).ToListAsync(ct);
-        IQueryable<Guid> InGroups(IQueryable<Guid> groups, string assignmentRole) => _db.GroupAssignments.Where(a => groups.Contains(a.GroupId) && a.AssignmentRole == assignmentRole && (a.To == null || a.To > now)).Select(a => a.UserId);
-        IQueryable<Guid> GroupsOf(Guid user, string assignmentRole) => _db.GroupAssignments.Where(a => a.UserId == user && a.AssignmentRole == assignmentRole && (a.To == null || a.To > now)).Select(a => a.GroupId);
+        IQueryable<Guid> InGroups(IQueryable<Guid> groups, string assignmentRole) => _db.GroupAssignments.Where(a => groups.Contains(a.GroupId) && a.AssignmentRole == assignmentRole && a.From <= now && (a.To == null || a.To > now)).Select(a => a.UserId);
+        IQueryable<Guid> GroupsOf(Guid user, string assignmentRole) => _db.GroupAssignments.Where(a => a.UserId == user && a.AssignmentRole == assignmentRole && a.From <= now && (a.To == null || a.To > now)).Select(a => a.GroupId);
         var secretaries = fam == null ? new List<Guid>() : await Active(_db.FamilyMembers.Where(m => m.FamilyId == fam).Select(m => m.UserId), Roles.Secretary);
         var admins = await _db.Users.Where(u => u.Role == Roles.Admin && u.Status == "active").Select(u => u.Id).ToListAsync(ct);
         List<List<Guid>> raw = t.Role switch
@@ -110,7 +95,7 @@ public sealed class PasswordResetService : ServiceBase, IPasswordResetService
         var famInfo = r.FamilyId == null ? null : await _db.Families.Where(f => f.Id == r.FamilyId).Select(f => new { f.Name, f.NameEn }).FirstOrDefaultAsync(ct);
         var famName = famInfo?.Name ?? "";
         var now = Now;
-        var g = await (from a in _db.GroupAssignments where a.UserId == t.Id && (a.To == null || a.To > now) join gr in _db.Groups on a.GroupId equals gr.Id join st in _db.Stages on gr.StageId equals st.Id select new { Group = gr.Name, GroupEn = gr.NameEn, Stage = st.Name, StageEn = st.NameEn }).FirstOrDefaultAsync(ct);
+        var g = await (from a in _db.GroupAssignments where a.UserId == t.Id && a.From <= now && (a.To == null || a.To > now) join gr in _db.Groups on a.GroupId equals gr.Id join st in _db.Stages on gr.StageId equals st.Id select new { Group = gr.Name, GroupEn = gr.NameEn, Stage = st.Name, StageEn = st.NameEn }).FirstOrDefaultAsync(ct);
         var ids = tiers.SelectMany(x => x).Concat(r.ProcessedBy == null ? Array.Empty<Guid>() : new[] { r.ProcessedBy.Value }).Distinct().ToList();
         var names = await _db.Users.Where(u => ids.Contains(u.Id)).Select(u => new { u.Id, N = u.DisplayName ?? u.FullName }).ToDictionaryAsync(u => u.Id, u => u.N, ct);
         string N(Guid i) => names.TryGetValue(i, out var n) ? n : "";
@@ -169,34 +154,34 @@ public sealed class PasswordResetService : ServiceBase, IPasswordResetService
     {
         var (r, _, _, _) = await LoadAsync(id, ct); await GuardOpenAsync(r, "start_review", ct);
         if (r.Status != "pending") throw ApiException.Conflict("Only a pending request can be put in review.", "invalid_transition");
-        r.Status = "inReview"; Log(r, "review_started"); await _db.SaveChangesAsync(ct); return NoContent();
+        r.Status = "inReview"; Log(r, "review_started"); await _db.SaveChangesAsync(ct); return ApiResult.NoContent();
     }
 
     public async Task<ApiResult> ApproveAsync(Guid id, CancellationToken ct)
     {
         var (r, _, _, _) = await LoadAsync(id, ct); await GuardOpenAsync(r, "approve", ct);
-        if (r.Status == "approved") return NoContent();
-        r.Status = "approved"; Log(r, "approved"); await _db.SaveChangesAsync(ct); return NoContent();
+        if (r.Status == "approved") return ApiResult.NoContent();
+        r.Status = "approved"; Log(r, "approved"); await _db.SaveChangesAsync(ct); return ApiResult.NoContent();
     }
 
     public async Task<ApiResult> RejectAsync(Guid id, string? note, CancellationToken ct)
     {
         var (r, _, _, _) = await LoadAsync(id, ct); await GuardOpenAsync(r, "reject", ct);
         if (note is { Length: > 500 }) throw ApiException.Validation("note", "The note is too long (max 500).");
-        Close(r, "rejected", "rejected"); Log(r, "rejected", note); await _db.SaveChangesAsync(ct); return NoContent();
+        Close(r, "rejected", "rejected"); Log(r, "rejected", note); await _db.SaveChangesAsync(ct); return ApiResult.NoContent();
     }
 
     public async Task<ApiResult> CancelAsync(Guid id, CancellationToken ct)
     {
         var (r, _, _, _) = await LoadAsync(id, ct); await GuardOpenAsync(r, "reject", ct);
-        Close(r, "cancelled", "cancelled"); Log(r, "cancelled"); await _db.SaveChangesAsync(ct); return NoContent();
+        Close(r, "cancelled", "cancelled"); Log(r, "cancelled"); await _db.SaveChangesAsync(ct); return ApiResult.NoContent();
     }
 
     public async Task<ApiResult> AddNoteAsync(Guid id, string text, CancellationToken ct)
     {
         var (r, _, _, _) = await LoadAsync(id, ct); await _a.RequirePermissionAsync("password_resets.add_note", r.FamilyId, ct);
         text = (text ?? "").Trim(); if (text.Length is 0 or > 1000) throw ApiException.Validation("text", "A note needs 1-1000 characters.");
-        Log(r, "note", text); await _db.SaveChangesAsync(ct); return NoContent();
+        Log(r, "note", text); await _db.SaveChangesAsync(ct); return ApiResult.NoContent();
     }
 
     private async Task Apply(PasswordResetRequest r, User t, string password, string resolution, CancellationToken ct)
@@ -211,13 +196,13 @@ public sealed class PasswordResetService : ServiceBase, IPasswordResetService
     public async Task<ApiResult> SetPasswordAsync(Guid id, string password, CancellationToken ct)
     {
         var (r, t, _, _) = await LoadAsync(id, ct); await GuardOpenAsync(r, "set_password", ct);
-        _pw.Validate(password); await Apply(r, t, password, "password_set", ct); return NoContent();
+        _pw.Validate(password); await Apply(r, t, password, "password_set", ct); return ApiResult.NoContent();
     }
 
     public async Task<string> GenerateTemporaryAsync(Guid id, CancellationToken ct)
     {
         var (r, t, _, _) = await LoadAsync(id, ct); await GuardOpenAsync(r, "generate_temporary", ct);
-        var temp = AccountsService.Generate(); await Apply(r, t, temp, "temporary_generated", ct); return temp;
+        var temp = AccountsOperations.Generate(); await Apply(r, t, temp, "temporary_generated", ct); return temp;
     }
 
     public async Task<JsonArray> HistoryAsync(Guid id, CancellationToken ct)

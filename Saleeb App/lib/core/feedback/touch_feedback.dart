@@ -9,16 +9,29 @@ import 'package:flutter/services.dart';
 /// sound and haptic requests.
 abstract final class TouchFeedback {
   static bool _soundsEnabled = true;
+  static bool _chimeEnabled = true;
   static DateTime? _lastTapSound;
 
   static bool get soundsEnabled => _soundsEnabled;
+  static bool get chimeEnabled => _chimeEnabled;
 
-  static void configure({required bool soundsEnabled}) {
+  static void configure({required bool soundsEnabled, bool chimeEnabled = true}) {
     _soundsEnabled = soundsEnabled;
+    _chimeEnabled = chimeEnabled;
   }
 
   static void setSoundsEnabled(bool enabled) {
     _soundsEnabled = enabled;
+  }
+
+  static void setChimeEnabled(bool enabled) {
+    _chimeEnabled = enabled;
+  }
+
+  /// Soft chime for a season change, with its own on/off switch.
+  static void chime() {
+    if (!_soundsEnabled || !_chimeEnabled) return;
+    unawaited(SystemSound.play(SystemSoundType.alert).catchError((Object _) {}));
   }
 
   /// Short native click for an accepted tap. Rapid repeated events are lightly

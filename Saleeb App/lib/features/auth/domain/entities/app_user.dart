@@ -118,13 +118,14 @@ class AppUser extends Equatable {
 }
 
 class GradeOption extends Equatable {
-  const GradeOption({required this.id, required this.name});
+  const GradeOption({required this.id, required this.name, this.nameEn});
 
   final String id;
   final String name;
+  final String? nameEn;
 
   @override
-  List<Object?> get props => [id, name];
+  List<Object?> get props => [id, name, nameEn];
 }
 
 /// Public registration classes (groups) within a selected academic year.

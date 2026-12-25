@@ -1,5 +1,7 @@
 # Family Shop (`lib/features/shop`)
 
+> **Status (2026-12-24): remote API backed.** `RemoteShopRepository` (`data/remote_shop_repository.dart`) calls the authenticated API (products, categories, offers, wallet ledger, idempotent atomic purchase, orders, currency distribution, stats); the server enforces stock, balance, idempotency and family scope. Sections below mentioning mock seed files, local storage or **PROPOSED** endpoints are historical. See `Saleeb App/docs/API_INTEGRATION_STATUS.md`, `Saleeb App/docs/QA_TEST_PLAN.md` and `docs/RELEASE_SCALE_PLAN.md`.
+
 An independent shop and virtual currency per family. It replaces the old church-wide points shop (`features/rewards` shop pages, removed). Everything runs on local JSON mock data behind a repository interface, so a real API can replace it later.
 
 ## 1. Architecture

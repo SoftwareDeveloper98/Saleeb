@@ -11,6 +11,7 @@ import 'package:saleeb_app/core/clipboard/clipboard_service.dart';
 import 'package:saleeb_app/core/constants/app_colors.dart';
 import 'package:saleeb_app/core/error/failures.dart';
 import 'package:saleeb_app/core/l10n/l10n.dart';
+import 'package:saleeb_app/core/layout/responsive.dart';
 import 'package:saleeb_app/core/routing/nav.dart';
 import 'package:saleeb_app/core/theme/app_text_theme.dart';
 import 'package:saleeb_app/core/widgets/animations.dart';
@@ -50,14 +51,14 @@ class BiblePalette {
   factory BiblePalette.of({required bool dark}) => dark
       ? BiblePalette._(
           dark: true,
-          background: const Color(0xFF15120F),
-          surface: const Color(0xFF211C18),
-          text: const Color(0xFFEFE8DD),
-          muted: const Color(0xFFABA194),
-          border: const Color(0xFF4A4036),
-          number: const Color(0xFFE8C46A),
-          selected: const Color(0xFFE8C46A),
-          accent: const Color(0xFFE8C46A),
+          background: AppColors.readerBg,
+          surface: AppColors.readerSurface,
+          text: AppColors.readerText,
+          muted: AppColors.readerMuted,
+          border: AppColors.readerBorder,
+          number: AppColors.readerAccent,
+          selected: AppColors.readerAccent,
+          accent: AppColors.readerAccent,
         )
       : BiblePalette._(
           dark: false,
@@ -621,12 +622,12 @@ class _BibleAsyncBook extends StatelessWidget {
 
 /// Highlight palette (index = what is stored). Semi-transparent so it works on
 /// light and dark backgrounds.
-const _highlightColors = <Color>[
-  Color(0x66FFD54F), // yellow
-  Color(0x6681C784), // green
-  Color(0x6664B5F6), // blue
-  Color(0x66F48FB1), // pink
-  Color(0x66FFB74D), // orange
+final _highlightColors = <Color>[
+  AppColors.gold.withValues(alpha: 0.4), // yellow
+  AppColors.success.withValues(alpha: 0.4), // green
+  AppColors.info.withValues(alpha: 0.4), // blue
+  AppColors.love.withValues(alpha: 0.4), // pink
+  AppColors.warning.withValues(alpha: 0.4), // orange
 ];
 
 /// Plain ASCII reference used when copying (`التكوين 1:1`), so it pastes cleanly anywhere.
@@ -968,10 +969,9 @@ class _ChapterReaderState extends State<_ChapterReader> {
                   child: SingleChildScrollView(
                     key: _viewKey,
                     padding: const EdgeInsets.fromLTRB(12, 0, 12, 16),
-                    child: Center(
-                      child: ConstrainedBox(
-                        constraints: const BoxConstraints(maxWidth: 760),
-                        child: Column(
+                    child: ReadableWidth(
+                      maxWidth: 760,
+                      child: Column(
                           crossAxisAlignment: CrossAxisAlignment.stretch,
                           children: [
                             Padding(
@@ -1035,7 +1035,6 @@ class _ChapterReaderState extends State<_ChapterReader> {
                             ),
                           ],
                         ),
-                      ),
                     ),
                   ),
                 ),
@@ -1064,8 +1063,9 @@ class _ChapterReaderState extends State<_ChapterReader> {
                     horizontal: 8,
                     vertical: 4,
                   ),
-                  child: Row(
-                    mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                  child: Wrap(
+                    alignment: WrapAlignment.spaceBetween,
+                    crossAxisAlignment: WrapCrossAlignment.center,
                     children: [
                       TextButton.icon(
                         onPressed: previousChapter == null
@@ -1309,7 +1309,7 @@ class _VerseActions extends StatelessWidget {
                             ? const Icon(
                                 Icons.check,
                                 size: 18,
-                                color: Colors.black87,
+                                color: AppColors.black87,
                               )
                             : null,
                       ),

@@ -11,7 +11,7 @@ using Saleeb.Infrastructure.Persistence;
 namespace Saleeb.IntegrationTests;
 
 /// <summary>
-/// Boots the real API on a throw-away SQLite database with Seed:DemoData=true and checks that the demo data set
+/// Boots the real API on a dedicated SQL Server database with Seed:DemoData=true and checks that the demo data set
 /// feeds every API added for the parity work (RBAC workspace/custom roles, gamification config/extras/cross-family,
 /// reel metadata, legacy engagement).
 /// </summary>
@@ -40,13 +40,13 @@ public class DemoSeedTests
     [Fact]
     public async Task Demo_seed_feeds_new_apis()
     {
-        var file = Path.Combine(Path.GetTempPath(), $"saleeb-demo-seed-{Guid.NewGuid():N}.db");
+        using var database = new SqlServerTestDatabase();
         var storage = Path.Combine(Path.GetTempPath(), $"saleeb-demo-storage-{Guid.NewGuid():N}");
         // Configuration is read while Program.cs top-level statements run, so the isolated database and seed flags are
         // supplied as environment variables (the collection runs sequentially); the original values are restored below.
         var overrides = new Dictionary<string, string?>
         {
-            ["ConnectionStrings__Default"] = $"Data Source={file}",
+            ["ConnectionStrings__Default"] = database.ConnectionString,
             ["Seed__DemoData"] = "true",
             ["Seed__DemoPassword"] = TestApp.Pw,
             ["Storage__Path"] = storage,
@@ -270,18 +270,17 @@ public class DemoSeedTests
         finally
         {
             foreach (var kv in previous) Environment.SetEnvironmentVariable(kv.Key, kv.Value);
-            try { File.Delete(file); } catch { }
             try { if (Directory.Exists(storage)) Directory.Delete(storage, true); } catch { }
         }
     }
     [Fact]
     public async Task Demo_seed_runs_on_every_start_without_duplicates_and_restores_seed_values()
     {
-        var file = Path.Combine(Path.GetTempPath(), $"saleeb-demo-sync-{Guid.NewGuid():N}.db");
+        using var database = new SqlServerTestDatabase();
         var storage = Path.Combine(Path.GetTempPath(), $"saleeb-demo-sync-storage-{Guid.NewGuid():N}");
         var overrides = new Dictionary<string, string?>
         {
-            ["ConnectionStrings__Default"] = $"Data Source={file}",
+            ["ConnectionStrings__Default"] = database.ConnectionString,
             ["Seed__DemoData"] = "true",
             ["Seed__DemoPassword"] = TestApp.Pw,
             ["Seed__DemoDataMode"] = "Sync",
@@ -307,6 +306,8 @@ public class DemoSeedTests
                 await db.GroupAssignments.IgnoreQueryFilters().CountAsync(), await db.AttendanceRecords.IgnoreQueryFilters().CountAsync(),
             };
             var first = await Counts();
+            Assert.True(await db.GroupAssignments.AnyAsync(a => a.AssignmentRole == "student"));
+            Assert.False(await db.GroupAssignments.IgnoreQueryFilters().AnyAsync(a => a.IsLeader));
             Assert.Equal(11, first[6]);   // friendships from the former Flutter mock
             Assert.Equal(3, first[7]);    // one published profile layout per family
 
@@ -340,7 +341,6 @@ public class DemoSeedTests
         finally
         {
             foreach (var kv in previous) Environment.SetEnvironmentVariable(kv.Key, kv.Value);
-            try { File.Delete(file); } catch { }
             try { if (Directory.Exists(storage)) Directory.Delete(storage, true); } catch { }
         }
     }

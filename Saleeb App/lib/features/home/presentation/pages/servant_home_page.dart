@@ -5,6 +5,7 @@ import 'package:saleeb_app/app/app_routes.dart';
 import 'package:saleeb_app/core/constants/app_colors.dart';
 import 'package:saleeb_app/core/constants/app_strings.dart';
 import 'package:saleeb_app/core/l10n/l10n.dart';
+import 'package:saleeb_app/core/layout/responsive.dart';
 import 'package:saleeb_app/core/theme/app_text_theme.dart';
 import 'package:saleeb_app/core/utils/arabic.dart';
 import 'package:saleeb_app/core/widgets/app_background.dart';
@@ -13,6 +14,7 @@ import 'package:saleeb_app/core/widgets/home_welcome_banner.dart';
 import 'package:saleeb_app/core/widgets/saleeb_buttons.dart';
 import 'package:saleeb_app/core/widgets/saleeb_card.dart';
 import 'package:saleeb_app/core/widgets/saleeb_header.dart';
+import 'package:saleeb_app/core/widgets/saleeb_refresh.dart';
 import 'package:saleeb_app/core/widgets/skeleton.dart';
 import 'package:saleeb_app/core/widgets/state_views.dart';
 import 'package:saleeb_app/core/widgets/user_avatar.dart';
@@ -42,8 +44,7 @@ class _ServantHomePageState extends State<ServantHomePage> {
     return Scaffold(
       backgroundColor: AppColors.cream,
       body: AppBackground(
-        child: RefreshIndicator(
-          color: AppColors.wine,
+        child: SaleebRefresh(
           edgeOffset: 120,
           onRefresh: () async {
             setState(() => _pulseVersion++);
@@ -54,11 +55,9 @@ class _ServantHomePageState extends State<ServantHomePage> {
             children: [
               SaleebHeader(title: AppStrings.tagline),
               const SeasonBanner(),
-              Align(
-                alignment: Alignment.topCenter,
-                child: ConstrainedBox(
-                  constraints: const BoxConstraints(maxWidth: 1120),
-                  child: HomeWelcomeBanner(
+              ReadableWidth(
+                maxWidth: 1120,
+                child: HomeWelcomeBanner(
                     avatar: Tooltip(
                       message: context.t('profile.title'),
                       child: InkWell(
@@ -87,7 +86,6 @@ class _ServantHomePageState extends State<ServantHomePage> {
                       ),
                     ],
                   ),
-                ),
               ),
               BlocBuilder<ServantHomeCubit, ServantHomeState>(
                 builder: (context, state) {
@@ -183,35 +181,56 @@ class _ServantHomePageState extends State<ServantHomePage> {
                                 const SizedBox(height: 16),
                                 SectionTitle(context.t('home.servant.shortcuts')),
                                 const SizedBox(height: 10),
-                                Row(
-                                  children: [
-                                    Expanded(
-                                      child: _Shortcut(
-                                        icon: Icons.groups_outlined,
-                                        label: context.t('common.tab.students'),
-                                        onTap: () =>
-                                            context.go(AppRoutes.servantStudents),
+                                LayoutBuilder(
+                                  builder: (context, box) {
+                                    final shortcuts = [
+                                      (
+                                        Icons.groups_outlined,
+                                        context.t('common.tab.students'),
+                                        () => context.go(AppRoutes.servantStudents),
                                       ),
-                                    ),
-                                    const SizedBox(width: 10),
-                                    Expanded(
-                                      child: _Shortcut(
-                                        icon: Icons.fact_check_outlined,
-                                        label: context.t('home.servant.allSessions'),
-                                        onTap: () =>
-                                            context.go(AppRoutes.servantAttendance),
+                                      (
+                                        Icons.fact_check_outlined,
+                                        context.t('home.servant.allSessions'),
+                                        () => context.go(AppRoutes.servantAttendance),
                                       ),
-                                    ),
-                                    const SizedBox(width: 10),
-                                    Expanded(
-                                      child: _Shortcut(
-                                        icon: Icons.account_circle_outlined,
-                                        label: context.t('common.tab.account'),
-                                        onTap: () =>
-                                            context.go(AppRoutes.servantProfile),
+                                      (
+                                        Icons.account_circle_outlined,
+                                        context.t('common.tab.account'),
+                                        () => context.go(AppRoutes.servantProfile),
                                       ),
-                                    ),
-                                  ],
+                                    ];
+                                    const gap = 10.0;
+                                    // Add columns on tablets/web; never squeeze
+                                    // three tiles below a readable width.
+                                    final cols = ((box.maxWidth + gap) /
+                                            (100 + gap))
+                                        .floor()
+                                        .clamp(2, 4);
+                                    final textScale = MediaQuery.textScalerOf(context)
+                                        .scale(1)
+                                        .clamp(1.0, 1.6);
+                                    return GridView.builder(
+                                      shrinkWrap: true,
+                                      physics: const NeverScrollableScrollPhysics(),
+                                      itemCount: shortcuts.length,
+                                      gridDelegate:
+                                          SliverGridDelegateWithFixedCrossAxisCount(
+                                        crossAxisCount: cols,
+                                        mainAxisSpacing: gap,
+                                        crossAxisSpacing: gap,
+                                        mainAxisExtent: (88 * textScale).clamp(88, 140),
+                                      ),
+                                      itemBuilder: (context, i) {
+                                        final s = shortcuts[i];
+                                        return _Shortcut(
+                                          icon: s.$1,
+                                          label: s.$2,
+                                          onTap: s.$3,
+                                        );
+                                      },
+                                    );
+                                  },
                                 ),
                                 if (state.sessions.length > 1) ...[
                                   const SizedBox(height: 16),

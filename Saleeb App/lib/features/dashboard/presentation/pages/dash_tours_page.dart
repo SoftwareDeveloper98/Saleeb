@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+﻿import 'package:flutter/material.dart';
 import 'package:saleeb_app/core/widgets/skeleton.dart';
 import 'package:saleeb_app/core/media/media_models.dart';
 import 'package:saleeb_app/core/media/media_selector.dart';
@@ -187,7 +187,7 @@ class _DashToursPageState extends State<DashToursPage> {
             if (_can('publish')) SecondaryButton(label: context.t('home.publish'), icon: Icons.publish, onPressed: _busy || !_changes ? null : _publish),
             if (canEdit) SecondaryButton(label: context.t('home.discard'), icon: Icons.undo, onPressed: _busy || !_changes ? null : _discard),
             if (canEdit) SecondaryButton(label: context.t('home.reset'), icon: Icons.restore, onPressed: _busy ? null : _reset),
-            if (_changes) Pill(context.t('home.unpublished'), color: Colors.orange),
+            if (_changes) Pill(context.t('home.unpublished'), color: AppColors.warning),
           ],
         ),
         const SizedBox(height: 12),
@@ -233,7 +233,7 @@ class _DashToursPageState extends State<DashToursPage> {
                         Pill('${context.t('tour.priority')}: ${c.priority}'),
                         Pill('${context.t('tour.slides')}: ${c.slides.length}'),
                         if (c.seasonal.isNotEmpty) Pill(context.t('tour.hasSeasonal'), color: AppColors.gold),
-                        if (c.startsAt != null || c.endsAt != null) Pill(context.t('tour.scheduled'), color: Colors.blueGrey),
+                        if (c.startsAt != null || c.endsAt != null) Pill(context.t('tour.scheduled'), color: AppColors.slate),
                       ],
                     ),
                     const SizedBox(height: 6),

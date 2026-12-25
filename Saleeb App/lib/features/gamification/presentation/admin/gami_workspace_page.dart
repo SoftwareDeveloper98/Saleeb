@@ -338,9 +338,9 @@ class _FrameState extends State<_Frame> {
           }
         },
         itemBuilder: (_) => [
-          PopupMenuItem(value: '*', child: Row(children: [const Icon(Icons.apps_rounded, size: 18), const SizedBox(width: 8), Text(context.t('fam.all'))])),
+          PopupMenuItem(value: '*', child: Row(children: [const Icon(Icons.apps_rounded, size: 18), const SizedBox(width: 8), Flexible(child: Text(context.t('fam.all')))])),
           const PopupMenuDivider(),
-          for (final x in list) PopupMenuItem(value: x.id, child: Row(children: [if (x.id == widget.family.id) const Icon(Icons.check, size: 18) else const SizedBox(width: 18), const SizedBox(width: 8), Text(x.name)])),
+          for (final x in list) PopupMenuItem(value: x.id, child: Row(children: [if (x.id == widget.family.id) const Icon(Icons.check, size: 18) else const SizedBox(width: 18), const SizedBox(width: 8), Flexible(child: Text(x.name, maxLines: 1, overflow: TextOverflow.ellipsis))])),
         ],
         child: Chip(avatar: const Icon(Icons.swap_horiz, size: 18), label: Text(context.t('fam.switch'))),
       );

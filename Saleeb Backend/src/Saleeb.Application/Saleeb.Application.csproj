@@ -17,8 +17,8 @@
     <ProjectReference Include="..\Saleeb.Domain\Saleeb.Domain.csproj" />
   </ItemGroup>
   <ItemGroup>
-    <!-- Application queries through IAppDbContext (DbSet<T> + EF async LINQ) without knowing the
-         concrete DbContext or provider; Infrastructure supplies the SQL Server / SQLite implementation. -->
+    <!-- Application queries through narrow per-module DbContext contracts (DbSet<T> + EF async LINQ)
+         without knowing the concrete DbContext or provider; Infrastructure maps them onto AppDbContext. -->
     <PackageReference Include="Microsoft.EntityFrameworkCore" Version="10.0.16" />
     <PackageReference Include="Microsoft.EntityFrameworkCore.Relational" Version="10.0.16" />
     <PackageReference Include="Microsoft.Extensions.Logging.Abstractions" Version="10.0.16" />

@@ -1,6 +1,7 @@
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Caching.Memory;
 using Saleeb.Application.Abstractions;
+using Saleeb.Application.Modules.Identity;
 
 namespace Saleeb.Application.Services;
 
@@ -20,8 +21,8 @@ public sealed class AuthStateCache : IAuthStateCache
 {
     public static readonly TimeSpan Ttl = TimeSpan.FromSeconds(30);
     private sealed record State(int Cv, string Status);
-    private readonly IMemoryCache _cache; private readonly IAppDbContext _db;
-    public AuthStateCache(IMemoryCache cache, IAppDbContext db) { _cache = cache; _db = db; }
+    private readonly IMemoryCache _cache; private readonly IIdentityDbContext _db;
+    public AuthStateCache(IMemoryCache cache, IIdentityDbContext db) { _cache = cache; _db = db; }
 
     private static string Key(Guid id) => "auth.state." + id.ToString("N");
 

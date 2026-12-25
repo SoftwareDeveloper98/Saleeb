@@ -1,5 +1,7 @@
 # Family Lucky Wheel & Hot Wheel Campaigns
 
+> **Status (2026-12-24): remote API backed.** `RemoteWheelRepository` (`data/remote_wheel_repository.dart`) serves family wheels and spins; hot campaigns use `RemoteHotCampaignRepository`; the server performs the draw, stock and eligibility checks. Sections below mentioning mock data, local storage or **PROPOSED** endpoints are historical. See `Saleeb App/docs/API_INTEGRATION_STATUS.md`, `Saleeb App/docs/QA_TEST_PLAN.md` and `docs/RELEASE_SCALE_PLAN.md`.
+
 Status legend: ✅ implemented in the app (mock data on the device) · 🧭 PROPOSED backend behaviour (not built; no endpoint is invented here, only the operations a backend must provide).
 
 ## 1. One feature, one engine ✅

@@ -144,10 +144,16 @@ class SeasonCubit extends Cubit<SeasonState> {
   void _apply(SeasonState next) {
     final theme = next.theme;
     final palette = paletteOf(theme);
-    final changed = palette != AppColors.palette ||
+    final prev = state.theme;
+    final changed = palette != AppColors.basePalette ||
         theme.headingWeight != AppText.headingWeight ||
-        theme.fontScale != AppText.fontScale;
-    AppColors.applyPalette(palette);
+        theme.fontScale != AppText.fontScale ||
+        theme.shape != prev.shape ||
+        theme.bannerImage != prev.bannerImage ||
+        theme.effects != prev.effects ||
+        theme.decorations != prev.decorations ||
+        theme.platformAssets['webIcon'] != prev.platformAssets['webIcon'];
+    AppColors.applyPalette(palette, dark: AppColors.isDark);
     AppText.configure(headingWeight: theme.headingWeight, fontScale: theme.fontScale);
     emit(next.copyWith(revision: changed ? state.revision + 1 : state.revision));
   }

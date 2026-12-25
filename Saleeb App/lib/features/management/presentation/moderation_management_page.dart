@@ -161,7 +161,7 @@ class _ModerationManagementPageState extends State<ModerationManagementPage> {
     return localizedText(ar, reasonEn.trim());
   }
 
-  Color _color(ReportStatus s) => switch (s) { ReportStatus.pending => Colors.orange, ReportStatus.actioned => AppColors.success, ReportStatus.dismissed => Colors.grey };
+  Color _color(ReportStatus s) => switch (s) { ReportStatus.pending => AppColors.warning, ReportStatus.actioned => AppColors.success, ReportStatus.dismissed => AppColors.neutral };
 
   Widget _card(BuildContext context, ModerationReport r) => SaleebCard(
     margin: const EdgeInsets.only(bottom: 10),

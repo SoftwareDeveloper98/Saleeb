@@ -15,7 +15,7 @@
    flutter pub get
 
    # Same gates as .github/workflows/flutter-checks.yml
-   flutter analyze --no-pub lib
+   flutter analyze --no-pub --fatal-infos lib
    flutter test --no-pub
 
    # Optional full-stack gate from the workspace (backend build/tests + Flutter
@@ -23,7 +23,7 @@
    scripts\run_qa.ps1          # or: scripts\run_qa.ps1 -Live
    ```
 
-   The offline suite must stay green (1223 passed, 25 live tests skipped without `LIVE_*` defines, 0 failed) and `flutter analyze --no-pub lib` must stay clean. Run `scripts\run_qa.ps1 -Live` when you change repositories, endpoints or backend services. See `docs/QA_TEST_PLAN.md` for the coverage matrix, harness rules and known non-gating test-file lints. Do not add new analyzer findings or test failures, and add or update tests for every behavior change.
+   The offline suite must stay green (1306 passed, 25 live tests skipped without `LIVE_*` defines, 0 failed) and `flutter analyze --no-pub --fatal-infos lib` must stay clean. Run `scripts\run_qa.ps1 -Live` when you change repositories, endpoints or backend services. See `docs/QA_TEST_PLAN.md` for the coverage matrix, harness rules and known non-gating test-file lints. Do not add new analyzer findings or test failures, and add or update tests for every behavior change.
 6. UI text goes through the two l10n tables (`lib/core/l10n/translations_en.dart` and
    `translations_ar.dart`) with identical keys and placeholders (`test/core/l10n_test.dart`). Keep new
    code ASCII except intentional Arabic strings.

@@ -1,5 +1,7 @@
 # Lucky wheel (admin-configurable spin wheel)
 
+> **Status (2026-12-24): remote API backed.** `RemoteWheelRepository` (`data/remote_wheel_repository.dart`) calls the authenticated API for wheels, spins, history, prizes, stock and settings; the server enforces eligibility, stock, daily limits and family scope. Sections below mentioning mock JSON, local storage, `MockWheelRepository` or **PROPOSED** endpoints are historical. See `Saleeb App/docs/API_INTEGRATION_STATUS.md`, `Saleeb App/docs/QA_TEST_PLAN.md` and `docs/RELEASE_SCALE_PLAN.md`.
+
 > **Family model (current):** every wheel now belongs to one family and the daily limits, reset policy and points spins are per family. See [LUCKY_WHEEL_FAMILY.md](LUCKY_WHEEL_FAMILY.md); where this file differs (global wheels, `/dash/wheel/edit`, per-wheel spin limits) the family document wins.
 
 

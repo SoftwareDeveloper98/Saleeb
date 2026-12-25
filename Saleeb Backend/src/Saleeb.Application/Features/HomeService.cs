@@ -3,40 +3,19 @@ using Microsoft.Extensions.Options;
 using System.ComponentModel.DataAnnotations;
 using System.Text.Json;
 using System.Text.Json.Nodes;
+using Saleeb.Application.Modules.Content;
 
 namespace Saleeb.Application.Features;
-
-public interface IHomeService
-{
-    Task<StudentHomeDto> Me(Guid familyId, CancellationToken ct);
-    Task<HomeConfigDto> Draft(Guid familyId, CancellationToken ct);
-    Task<HomeConfigDto> SaveDraft(Guid familyId, HomeWrite w, CancellationToken ct);
-    Task<HomeConfigDto> Publish(Guid familyId, CancellationToken ct);
-    Task<PagedResult<HomeHistoryDto>> History(Guid familyId, PageQuery p, CancellationToken ct);
-    Task<HomeConfigDto> Restore(Guid familyId, Guid id, CancellationToken ct);
-    Task<HomeHistoryDto> HistoryItem(Guid familyId, Guid id, CancellationToken ct);
-    Task<HomeWorkflowDto> Workflow(Guid familyId, CancellationToken ct);
-    Task<HomeWorkflowDto> Submit(Guid familyId, CancellationToken ct);
-    Task<HomeWorkflowDto> Review(Guid familyId, string decision, string? comment, CancellationToken ct);
-    Task<HomeWorkflowDto> PublishAt(Guid familyId, DateTime? at, CancellationToken ct);
-    Task<HomeWorkflowDto> CancelSchedule(Guid familyId, CancellationToken ct);
-    Task<HomeWorkflowDto> Unpublish(Guid familyId, CancellationToken ct);
-    Task<HomeConfigDto> ResetToDefault(Guid familyId, CancellationToken ct);
-    Task<HomeConfigDto> CopyFrom(Guid toFamilyId, Guid fromFamilyId, CancellationToken ct);
-    Task<List<HomeRefOptionDto>> Options(string source, CancellationToken ct);
-    Task<HomeResolvedDto?> Resolve(string source, string refId, CancellationToken ct);
-}
-
-public sealed class HomeService : ServiceBase, IHomeService
+public sealed class HomeOperations
 {
     private const int MaxJsonBytes = 256 * 1024;
 
-    private readonly IAppDbContext _db;
+    private readonly IContentDbContext _db;
  private readonly IAccessService _a;
  private readonly IClock _clock;
     private readonly ContentAccess _acc; private readonly ContentStore _store;
 
-    public HomeService(IAppDbContext db, IAccessService a, IClock c, ContentAccess acc, ContentStore store) { _db = db; _a = a; _clock = c; _acc = acc; _store = store; }
+    public HomeOperations(IContentDbContext db, IAccessService a, IClock c, ContentAccess acc, ContentStore store) { _db = db; _a = a; _clock = c; _acc = acc; _store = store; }
 
 
     private static JsonElement Parse(string json) => JsonDocument.Parse(json).RootElement.Clone();

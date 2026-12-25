@@ -5,10 +5,8 @@ using System.Text.Json;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.RateLimiting;
-using Microsoft.EntityFrameworkCore;
-using Saleeb.Application.Abstractions;
-using Saleeb.Application.Common;
-using Saleeb.Application.Features;
+using Saleeb.Application.Common.Messaging;
+using Saleeb.Application.Modules.Identity;
 
 namespace Saleeb.Api.Features;
 
@@ -26,13 +24,11 @@ public sealed record PublicAccountDeletionRequest(
 [AllowAnonymous]
 public sealed class PublicComplianceController : ControllerBase
 {
-    private readonly IAppDbContext _db;
-    private readonly ILogger<PublicComplianceController> _log;
+    private readonly IMessenger _messenger;
 
-    public PublicComplianceController(IAppDbContext db, ILogger<PublicComplianceController> log)
+    public PublicComplianceController(IMessenger messenger)
     {
-        _db = db;
-        _log = log;
+        _messenger = messenger;
     }
 
     [HttpGet("/privacy"), Produces("text/html")]
@@ -96,26 +92,12 @@ public sealed class PublicComplianceController : ControllerBase
         return Content(LegalHtml.AccountDeletion(LegalDocuments.CurrentVersion, "Request received. Our support team will verify ownership and complete it within 7 days."), "text/html; charset=utf-8");
     }
 
-    private async Task RecordAsync(PublicAccountDeletionRequest request, CancellationToken ct)
-    {
-        var detail = JsonSerializer.Serialize(new
-        {
-            nationalId = request.NationalId,
-            fullName = request.FullName.Trim(),
-            contact = request.Contact.Trim(),
-            reason = string.IsNullOrWhiteSpace(request.Reason) ? null : request.Reason.Trim(),
-            source = "public-web",
-        });
-        _db.AuditLogs.Add(new AuditLog
-        {
-            Action = "account.deletion_request",
-            Entity = "User",
-            Detail = detail,
-            At = DateTime.UtcNow,
-        });
-        await _db.SaveChangesAsync(ct);
-        _log.LogInformation("Public account deletion request recorded.");
-    }
+    private Task RecordAsync(PublicAccountDeletionRequest request, CancellationToken ct) =>
+        _messenger.Send(new PublicAccountDeletionRecordRequest(
+            request.NationalId,
+            request.FullName.Trim(),
+            request.Contact.Trim(),
+            string.IsNullOrWhiteSpace(request.Reason) ? null : request.Reason.Trim()), ct);
 
     private ContentResult HtmlPage(string key, LegalDocumentInfo doc) => Content(
         LegalHtml.Document(key, doc.TitleEn, doc.TitleAr, doc.Version), "text/html; charset=utf-8");

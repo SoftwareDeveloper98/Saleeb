@@ -4,6 +4,7 @@ import 'package:flutter/material.dart';
 import 'package:saleeb_app/features/lucky_wheel/domain/wheel_models.dart';
 import 'package:saleeb_app/features/lucky_wheel/presentation/wheel_icons.dart';
 import 'package:saleeb_app/features/lucky_wheel/presentation/wheel_skin.dart';
+import 'package:saleeb_app/core/constants/app_colors.dart';
 
 /// The wheel itself: segments, labels, icons, border, centre hub and pointer.
 ///
@@ -52,7 +53,7 @@ class WheelView extends StatelessWidget {
                 shape: BoxShape.circle,
                 color: Color(style.centerColor ?? 0xFF7A1650),
                 border: Border.all(color: Color(style.borderColor ?? 0xFFC9A227), width: 4),
-                boxShadow: const [BoxShadow(blurRadius: 6, color: Colors.black26)],
+                boxShadow: const [BoxShadow(blurRadius: 6, color: AppColors.black26)],
               ),
               child: Icon(Icons.star_rounded, color: readableOn(Color(style.centerColor ?? 0xFF7A1650)), size: 24),
             ),
@@ -77,9 +78,9 @@ class _PointerPainter extends CustomPainter {
       ..lineTo(s.width, 0)
       ..lineTo(s.width / 2, s.height)
       ..close();
-    canvas.drawShadow(path, Colors.black, 3, false);
+    canvas.drawShadow(path, AppColors.black, 3, false);
     canvas.drawPath(path, Paint()..color = color);
-    canvas.drawPath(path, Paint()..color = Colors.white..style = PaintingStyle.stroke..strokeWidth = 2);
+    canvas.drawPath(path, Paint()..color = AppColors.white..style = PaintingStyle.stroke..strokeWidth = 2);
   }
 
   @override
@@ -115,24 +116,24 @@ class _WheelPainter extends CustomPainter {
       if (i == n - 1 && n > 1 && colors.length > 1 && col == colors[0] && n % colors.length == 1) {
         col = colors[(i + 1) % colors.length];
       }
-      if (colors.length == 1 && i.isOdd) col = Color.lerp(col, Colors.white, 0.25)!;
+      if (colors.length == 1 && i.isOdd) col = Color.lerp(col, AppColors.white, 0.25)!;
       // Segment 0 is centred under the pointer at angle 0, so offset by -90deg and half a sweep.
       final start = -math.pi / 2 + i * sweep;
       canvas.drawArc(rect, start, sweep, true, Paint()..color = col);
-      canvas.drawArc(rect, start, sweep, true, Paint()..color = Colors.white.withValues(alpha: 0.55)..style = PaintingStyle.stroke..strokeWidth = 1.5);
+      canvas.drawArc(rect, start, sweep, true, Paint()..color = AppColors.white.withValues(alpha: 0.55)..style = PaintingStyle.stroke..strokeWidth = 1.5);
       final prize = prizes[i];
       final soldOut = !prize.isTryAgain && !prize.winnable(now);
       final fg = readableOn(col, style.textColor == null ? null : Color(style.textColor!));
       _label(canvas, c, inner, start + sweep / 2, prize, fg.withValues(alpha: soldOut ? 0.5 : 1), sweep);
       if (soldOut) {
-        canvas.drawArc(rect, start, sweep, true, Paint()..color = Colors.black.withValues(alpha: 0.28));
+        canvas.drawArc(rect, start, sweep, true, Paint()..color = AppColors.black.withValues(alpha: 0.28));
       }
     }
     // Decorative dots on the rim.
     final dots = n * 2;
     for (var i = 0; i < dots; i++) {
       final a = i * 2 * math.pi / dots;
-      canvas.drawCircle(c + Offset(math.cos(a), math.sin(a)) * (radius - 5), 2.4, Paint()..color = Colors.white.withValues(alpha: 0.9));
+      canvas.drawCircle(c + Offset(math.cos(a), math.sin(a)) * (radius - 5), 2.4, Paint()..color = AppColors.white.withValues(alpha: 0.9));
     }
   }
 

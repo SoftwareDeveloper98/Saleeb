@@ -22,21 +22,7 @@ public sealed record SubmissionDto(Guid Id, Guid ChallengeId, string ChallengeTi
 
 public sealed record ReviewRequest([Required] bool Approve, [StringLength(500)] string? Note);
 
-public sealed record AwardRequest([Required] Guid StudentId, int Amount, [Required, StringLength(300, MinimumLength = 2)] string Reason, [StringLength(300)] string? ReasonEn = null);
-
-public sealed record LedgerDto(Guid Id, Guid StudentId, int Amount, string Reason, string SourceType, DateTime CreatedAt, string? ReasonEn = null);
-
-public sealed record BoardRow(int Rank, Guid StudentId, string Name, string? Avatar, int Points);
-
-public sealed record BoardDto(string Period, DateTime? From, DateTime? To, List<BoardRow> Rows, BoardRow? Me);
-
-public sealed record AchievementDto(Guid Id, string TitleAr, string TitleEn, string? Icon, int PointsThreshold, bool Earned);
-
 public sealed record AchievementWrite([Required, StringLength(200)] string TitleAr, [Required, StringLength(200)] string TitleEn, [StringLength(100)] string? Icon, [Range(0, 1000000)] int PointsThreshold);
-
-public sealed record OverviewDto(int WeekPoints, int MonthPoints, int TotalPoints, int? FamilyRank, int? GroupRank, List<AchievementDto> RecentAchievements, int ActiveChallenges);
-
-public sealed record GamiStatsDto(int Competitions, int ActiveCompetitions, int Challenges, int ActiveChallenges, int Participants, int Students, int PendingReviews, int Approved, int Rejected, int PointsAwarded, int AchievementsGranted, Dictionary<string, int> ByCategory, List<BoardRow> TopStudents);
 
 public sealed record AchievementEdit([Required, StringLength(200)] string TitleAr, [Required, StringLength(200)] string TitleEn, [StringLength(100)] string? Icon, [Range(0, 1000000)] int? PointsThreshold);
 

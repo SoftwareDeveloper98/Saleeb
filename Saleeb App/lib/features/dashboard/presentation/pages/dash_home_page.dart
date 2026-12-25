@@ -430,7 +430,10 @@ class _SectionDialogState extends State<_SectionDialog> {
         const SizedBox(height: 14),
         Text(context.t('home.carousel'), style: AppText.h3),
         SwitchListTile(dense: true, contentPadding: EdgeInsets.zero, title: Text(context.t('home.autoSlide')), value: _s.flag(HomeSettings.autoSlide, true), onChanged: (v) => setState(() => _s = _s.withSetting(HomeSettings.autoSlide, v))),
-        Row(children: [Text('${context.t('home.interval')}: ${context.l10n.number(iv)}s'), Expanded(child: Slider(min: 2, max: 15, divisions: 13, value: iv.toDouble().clamp(2, 15), onChanged: _s.flag(HomeSettings.autoSlide, true) ? (v) => setState(() => _s = _s.withSetting(HomeSettings.intervalSec, v.round())) : null))]),
+        Row(children: [
+          Expanded(flex: 2, child: Text('${context.t('home.interval')}: ${context.l10n.number(iv)}s')),
+          Expanded(flex: 3, child: Slider(min: 2, max: 15, divisions: 13, value: iv.toDouble().clamp(2, 15), onChanged: _s.flag(HomeSettings.autoSlide, true) ? (v) => setState(() => _s = _s.withSetting(HomeSettings.intervalSec, v.round())) : null)),
+        ]),
         SwitchListTile(dense: true, contentPadding: EdgeInsets.zero, title: Text(context.t('home.dots')), value: _s.flag(HomeSettings.dots, true), onChanged: (v) => setState(() => _s = _s.withSetting(HomeSettings.dots, v))),
         SwitchListTile(dense: true, contentPadding: EdgeInsets.zero, title: Text(context.t('home.arrows')), value: _s.flag(HomeSettings.arrows, true), onChanged: (v) => setState(() => _s = _s.withSetting(HomeSettings.arrows, v))),
         DropdownButtonFormField<String>(
@@ -524,7 +527,10 @@ class _SectionDialogState extends State<_SectionDialog> {
                 ),
             ],
           ),
-          Row(children: [Text('${context.t('home.maxItems')}: ${context.l10n.number(_s.num_(HomeSettings.maxItems, 8))}'), Expanded(child: Slider(min: 1, max: 12, divisions: 11, value: _s.num_(HomeSettings.maxItems, 8).toDouble().clamp(1, 12), onChanged: (v) => setState(() => _s = _s.withSetting(HomeSettings.maxItems, v.round()))))]),
+          Row(children: [
+            Expanded(flex: 2, child: Text('${context.t('home.maxItems')}: ${context.l10n.number(_s.num_(HomeSettings.maxItems, 8))}')),
+            Expanded(flex: 3, child: Slider(min: 1, max: 12, divisions: 11, value: _s.num_(HomeSettings.maxItems, 8).toDouble().clamp(1, 12), onChanged: (v) => setState(() => _s = _s.withSetting(HomeSettings.maxItems, v.round())))),
+          ]),
         ],
         Text(context.t('home.season.overrideHint'), style: AppText.caption),
       ],
@@ -590,10 +596,11 @@ class _SectionDialogState extends State<_SectionDialog> {
               ),
               if (showImage) ...[
                 const SizedBox(height: 10),
-                Row(
+                Wrap(
+                  crossAxisAlignment: WrapCrossAlignment.center,
+                  runSpacing: 6,
                   children: [
                     if (_s.image != null) ClipRRect(borderRadius: BorderRadius.circular(8), child: AppImage(_s.image!, width: 64, height: 40)),
-                    const SizedBox(width: 8),
                     SecondaryButton(
                       label: context.t('home.pickImage'),
                       icon: Icons.image_outlined,

@@ -20,9 +20,9 @@ class StafroCoin extends StatelessWidget {
         gradient: LinearGradient(
           begin: Alignment.topLeft,
           end: Alignment.bottomRight,
-          colors: [Color(0xFFFFE9A0), AppColors.gold],
+          colors: [AppColors.goldSheen, AppColors.gold],
         ),
-        border: Border.all(color: const Color(0xFFD29A2E), width: 1.5),
+        border: Border.all(color: AppColors.goldDeep, width: 1.5),
       ),
       child: Icon(
         Icons.star_rounded,

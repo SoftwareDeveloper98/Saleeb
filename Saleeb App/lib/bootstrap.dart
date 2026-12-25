@@ -51,6 +51,7 @@ Future<void> bootstrap(AppFlavor flavor) async {
       await configureDependencies(logger: logger);
       TouchFeedback.configure(
         soundsEnabled: sl<LocalStorage>().touchSoundsEnabled,
+        chimeEnabled: sl<LocalStorage>().seasonChimeEnabled,
       );
       logger.info('[BOOT] dependencies ready');
       runApp(const SaleebApp());

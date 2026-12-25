@@ -11,6 +11,7 @@ import 'package:saleeb_app/core/widgets/app_background.dart';
 import 'package:saleeb_app/core/widgets/password_strength_indicator.dart';
 import 'package:saleeb_app/core/widgets/saleeb_buttons.dart';
 import 'package:saleeb_app/core/widgets/saleeb_card.dart';
+import 'package:saleeb_app/core/widgets/saleeb_segmented.dart';
 import 'package:saleeb_app/core/widgets/saleeb_text_field.dart';
 import 'package:saleeb_app/features/auth/presentation/auth_failure_message.dart';
 import 'package:saleeb_app/features/auth/presentation/cubit/forgot_password_cubit.dart';
@@ -88,15 +89,16 @@ class _ForgotPasswordPageState extends State<ForgotPasswordPage> {
       children: [
         Icon(Icons.lock_reset_rounded, size: 64, color: AppColors.wine),
         const SizedBox(height: 12),
-        SegmentedButton<bool>(
+        SaleebSegmented<bool>(
+          expanded: true,
           segments: [
-            ButtonSegment(value: true, label: Text(context.t('reset.student')), icon: const Icon(Icons.school_outlined)),
-            ButtonSegment(value: false, label: Text(context.t('reset.staff')), icon: const Icon(Icons.badge_outlined)),
+            SaleebSegment(value: true, label: context.t('reset.student'), icon: Icons.school_outlined),
+            SaleebSegment(value: false, label: context.t('reset.staff'), icon: Icons.badge_outlined),
           ],
-          selected: {st.studentMode},
-          onSelectionChanged: (s) {
+          selected: st.studentMode,
+          onChanged: (student) {
             _identifier.clear();
-            cubit.setMode(student: s.first);
+            cubit.setMode(student: student);
           },
         ),
         const SizedBox(height: 14),

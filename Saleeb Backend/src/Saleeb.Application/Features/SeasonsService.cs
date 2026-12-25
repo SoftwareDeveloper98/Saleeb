@@ -1,35 +1,23 @@
 using Microsoft.EntityFrameworkCore;
 using System.Text.Json;
 using System.Text.Json.Nodes;
+using Saleeb.Application.Modules.Seasons;
 
 namespace Saleeb.Application.Features;
-
-public interface ISeasonsService
-{
-    Task<JsonObject> Catalog(CancellationToken ct);
-    Task<ApiResult> SaveSettings(JsonObject settings, CancellationToken ct);
-    Task<ApiResult> SaveSeason(string id, JsonObject season, CancellationToken ct);
-    Task<ApiResult> DeleteSeason(string id, CancellationToken ct);
-    Task<ApiResult> SaveTheme(string id, JsonObject theme, CancellationToken ct);
-    Task<ApiResult> DeleteTheme(string id, CancellationToken ct);
-    Task<ApiResult> SaveContent(string seasonId, JsonObject content, CancellationToken ct);
-    Task<ApiResult> Reset(CancellationToken ct);
-}
-
 /// <summary>
 /// The seasonal calendar (occasions), their looks (themes) and words (content): a built-in default catalog shipped with the server,
 /// plus the administrator's edits kept as one document (`seasons.edits`) and the schedule/override settings (`seasons.settings`).
 /// Reading is public (the look is applied before sign-in); every change is administrator-only.
 /// </summary>
-public sealed class SeasonsService : ServiceBase, ISeasonsService
+public sealed class SeasonsOperations
 {
     private const string EditsKey = "seasons.edits", SettingsKey = "seasons.settings";
-    private readonly IAppDbContext _db; private readonly IAccessService _a;
-    public SeasonsService(IAppDbContext db, IAccessService a) { _db = db; _a = a; }
+    private readonly ISeasonsDbContext _db; private readonly IAccessService _a;
+    public SeasonsOperations(ISeasonsDbContext db, IAccessService a) { _db = db; _a = a; }
 
     private static JsonObject Default()
     {
-        using var s = typeof(SeasonsService).Assembly.GetManifestResourceStream("seasons.default.json") ?? throw new InvalidOperationException("Embedded seasons default is missing.");
+        using var s = typeof(SeasonsOperations).Assembly.GetManifestResourceStream("seasons.default.json") ?? throw new InvalidOperationException("Embedded seasons default is missing.");
         return JsonNode.Parse(s)!.AsObject();
     }
 
@@ -83,12 +71,12 @@ public sealed class SeasonsService : ServiceBase, ISeasonsService
     }
 
     public async Task<ApiResult> SaveSettings(JsonObject settings, CancellationToken ct)
-    { await AdminAsync(ct); if (settings.ToJsonString().Length > 100_000) throw ApiException.Validation("settings", "Too large."); await Put(SettingsKey, settings, ct); return NoContent(); }
+    { await AdminAsync(ct); if (settings.ToJsonString().Length > 100_000) throw ApiException.Validation("settings", "Too large."); await Put(SettingsKey, settings, ct); return ApiResult.NoContent(); }
 
     public async Task<ApiResult> SaveSeason(string id, JsonObject season, CancellationToken ct)
     {
         await AdminAsync(ct); Name(season); season["id"] = id;
-        var e = await Edits(ct); e["seasons"]![id] = season; Remove(e, id); await Put(EditsKey, e, ct); return NoContent();
+        var e = await Edits(ct); e["seasons"]![id] = season; Remove(e, id); await Put(EditsKey, e, ct); return ApiResult.NoContent();
     }
 
     private static void Remove(JsonObject e, string id) { var a = e["deleted"]!.AsArray(); foreach (var x in a.Where(x => x!.GetValue<string>() == id).ToList()) a.Remove(x); }
@@ -98,13 +86,13 @@ public sealed class SeasonsService : ServiceBase, ISeasonsService
         await AdminAsync(ct); var cat = await Catalog(ct);
         var s = cat["seasons"]!.AsArray().FirstOrDefault(x => x!["id"]!.GetValue<string>() == id) ?? throw ApiException.NotFound("Season");
         if (s["builtIn"]?.GetValue<bool>() == true) throw ApiException.Validation("id", "seasons.cannotDeleteBuiltIn");
-        var e = await Edits(ct); e["seasons"]!.AsObject().Remove(id); e["content"]!.AsObject().Remove(id); e["deleted"]!.AsArray().Add(id); await Put(EditsKey, e, ct); return NoContent();
+        var e = await Edits(ct); e["seasons"]!.AsObject().Remove(id); e["content"]!.AsObject().Remove(id); e["deleted"]!.AsArray().Add(id); await Put(EditsKey, e, ct); return ApiResult.NoContent();
     }
 
     public async Task<ApiResult> SaveTheme(string id, JsonObject theme, CancellationToken ct)
     {
         await AdminAsync(ct); Name(theme); theme["id"] = id;
-        var e = await Edits(ct); e["themes"]![id] = theme; Remove(e, id); await Put(EditsKey, e, ct); return NoContent();
+        var e = await Edits(ct); e["themes"]![id] = theme; Remove(e, id); await Put(EditsKey, e, ct); return ApiResult.NoContent();
     }
 
     public async Task<ApiResult> DeleteTheme(string id, CancellationToken ct)
@@ -113,16 +101,16 @@ public sealed class SeasonsService : ServiceBase, ISeasonsService
         var t = cat["themes"]!.AsArray().FirstOrDefault(x => x!["id"]!.GetValue<string>() == id) ?? throw ApiException.NotFound("Theme");
         if (t["builtIn"]?.GetValue<bool>() == true) throw ApiException.Validation("id", "seasons.cannotDeleteBuiltIn");
         if (cat["seasons"]!.AsArray().Any(x => x!["themeId"]?.GetValue<string>() == id)) throw ApiException.Conflict("A season still uses this theme.", "theme_in_use");
-        var e = await Edits(ct); e["themes"]!.AsObject().Remove(id); e["deleted"]!.AsArray().Add(id); await Put(EditsKey, e, ct); return NoContent();
+        var e = await Edits(ct); e["themes"]!.AsObject().Remove(id); e["deleted"]!.AsArray().Add(id); await Put(EditsKey, e, ct); return ApiResult.NoContent();
     }
 
     public async Task<ApiResult> SaveContent(string seasonId, JsonObject content, CancellationToken ct)
-    { await AdminAsync(ct); content["seasonId"] = seasonId; var e = await Edits(ct); e["content"]![seasonId] = content; await Put(EditsKey, e, ct); return NoContent(); }
+    { await AdminAsync(ct); content["seasonId"] = seasonId; var e = await Edits(ct); e["content"]![seasonId] = content; await Put(EditsKey, e, ct); return ApiResult.NoContent(); }
 
     public async Task<ApiResult> Reset(CancellationToken ct)
     {
         await AdminAsync(ct);
         foreach (var r in await _db.AppSettings.Where(x => x.Key == EditsKey || x.Key == SettingsKey).ToListAsync(ct)) r.IsDeleted = true;
-        await _db.SaveChangesAsync(ct); return NoContent();
+        await _db.SaveChangesAsync(ct); return ApiResult.NoContent();
     }
 }

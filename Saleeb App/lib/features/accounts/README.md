@@ -1,5 +1,7 @@
 # Authentication & Account Management
 
+> **Status (2026-12-24): remote API backed.** `RemoteAccountsRepository` (`data/remote_accounts_repository.dart`) and `RemoteResetRepository` (`data/remote_reset_repository.dart`) call the authenticated API; login is National ID + password only (`RemoteAuthRepository` in `features/auth`). Sections below mentioning mock data, JSON seeds or **PROPOSED** backend responses are historical. See `Saleeb App/docs/API_INTEGRATION_STATUS.md`, `Saleeb App/docs/QA_TEST_PLAN.md` and `docs/RELEASE_SCALE_PLAN.md`.
+
 Login, account creation and the hierarchical password reset for the whole
 hierarchy:
 

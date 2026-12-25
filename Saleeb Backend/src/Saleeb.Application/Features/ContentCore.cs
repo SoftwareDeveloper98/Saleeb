@@ -1,6 +1,7 @@
 using System.Text.Json.Nodes;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Caching.Memory;
+using Saleeb.Application.Modules.Content;
 
 namespace Saleeb.Application.Features;
 
@@ -80,9 +81,9 @@ public sealed class ContentAccess
         ["servant:" + Intro] = new() { "view" },
     };
 
-    private readonly IAppDbContext _db; private readonly IAccessService _a;
+    private readonly IContentDbContext _db; private readonly IAccessService _a;
     private List<PermissionGrant>? _grants;
-    public ContentAccess(IAppDbContext db, IAccessService a) { _db = db; _a = a; }
+    public ContentAccess(IContentDbContext db, IAccessService a) { _db = db; _a = a; }
 
     public async Task<bool> CanAsync(string module, string action, Guid familyId, CancellationToken ct)
     {
@@ -116,8 +117,8 @@ public static class CairoClock
 public sealed class ContentStore
 {
     private static readonly TimeSpan CacheTtl = TimeSpan.FromMinutes(2);
-    private readonly IAppDbContext _db; private readonly IAccessService _a; private readonly IMemoryCache _cache;
-    public ContentStore(IAppDbContext db, IAccessService a, IMemoryCache cache) { _db = db; _a = a; _cache = cache; }
+    private readonly IContentDbContext _db; private readonly IAccessService _a; private readonly IMemoryCache _cache;
+    public ContentStore(IContentDbContext db, IAccessService a, IMemoryCache cache) { _db = db; _a = a; _cache = cache; }
 
     private static string CacheKey(Guid familyId, string key) => $"content:{familyId:N}:{key}";
 

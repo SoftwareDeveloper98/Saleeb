@@ -10,13 +10,13 @@ using Saleeb.Infrastructure.Security;
 
 namespace Saleeb.IntegrationTests;
 
-/// <summary>Boots the real API against a throw-away SQLite file and seeds two families with known users.</summary>
+/// <summary>Boots the real API against a dedicated SQL Server test database and seeds two families with known users.</summary>
 [CollectionDefinition("api")] public sealed class ApiCollection : ICollectionFixture<TestApp> { }
 
 public sealed class TestApp : IDisposable
 {
     public const string Pw = "Passw0rd!x";
-    public readonly string DbFile = Path.Combine(Path.GetTempPath(), $"saleeb-test-{Guid.NewGuid():N}.db");
+    private readonly SqlServerTestDatabase _database = new();
     public WebApplicationFactory<Program> Factory { get; }
     public Guid FamA, FamB, StageA, StageB, GroupA1, GroupA2, GroupB1;
     public Guid Admin, SecA, ServA1, ServA2, StuA1, StuA1b, StuA2, SecB, StuB1;
@@ -26,11 +26,8 @@ public sealed class TestApp : IDisposable
     {
         void Env(string k, string v) => Environment.SetEnvironmentVariable(k, v);
         Env("ASPNETCORE_ENVIRONMENT", "Development");
-        // Default: throw-away SQLite file. Set saleeb_TEST_SQLSERVER to a SQL Server connection string (without Database=) to run the same suite
-        // against real SQL Server: each run migrates a fresh database "saleebTest_<guid>" with the real EF migrations.
-        var sqlServer = Environment.GetEnvironmentVariable("saleeb_TEST_SQLSERVER");
-        if (string.IsNullOrWhiteSpace(sqlServer)) { Env("ConnectionStrings__Default", $"Data Source={DbFile}"); Env("Database__Provider", "Sqlite"); }
-        else { Env("ConnectionStrings__Default", sqlServer.TrimEnd(';') + $";Database=saleebTest_{Guid.NewGuid():N}"); Env("Database__Provider", "SqlServer"); }
+        Env("ConnectionStrings__Default", _database.ConnectionString);
+        Env("Database__Provider", "SqlServer");
         Env("Database__ApplyMigrationsOnStartup", "true");
         Env("Jwt__SigningKey", "test-signing-key-test-signing-key-0123456789");
         Env("RateLimit__AuthPerMinute", "100000"); Env("RateLimit__WritePerMinute", "100000");
@@ -103,7 +100,7 @@ public sealed class TestApp : IDisposable
         db.SaveChanges(); return (u.Id, phone);
     }
 
-    public void Dispose() { Factory.Dispose(); try { File.Delete(DbFile); } catch { } }
+    public void Dispose() { try { Factory.Dispose(); } finally { _database.Dispose(); } }
 }
 
 public static class Ext

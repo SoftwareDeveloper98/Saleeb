@@ -1,27 +1,17 @@
 using Microsoft.EntityFrameworkCore;
 using System.Text.Json;
 using System.Text.Json.Nodes;
+using Saleeb.Application.Modules.Content;
 
 namespace Saleeb.Application.Features;
 
 public sealed record OnboardingDraftDto(JsonElement Config, bool HasChanges);
-
-public interface IOnboardingService
-{
-    Task<JsonElement?> Published(CancellationToken ct);
-    Task<OnboardingDraftDto?> Draft(CancellationToken ct);
-    Task<OnboardingDraftDto> SaveDraft(JsonElement config, CancellationToken ct);
-    Task<JsonElement> Publish(CancellationToken ct);
-    Task<ApiResult> Discard(CancellationToken ct);
-    Task<ApiResult> Reset(CancellationToken ct);
-}
-
 /// <summary>First-run onboarding pages: one app-wide config with a draft and a published copy (administrator only to change).</summary>
-public sealed class OnboardingService : ServiceBase, IOnboardingService
+public sealed class OnboardingOperations
 {
     private const string Pub = "onboarding.published", Dr = "onboarding.draft";
-    private readonly IAppDbContext _db; private readonly IAccessService _a; private readonly ContentStore _store;
-    public OnboardingService(IAppDbContext db, IAccessService a, ContentStore store) { _db = db; _a = a; _store = store; }
+    private readonly IContentDbContext _db; private readonly IAccessService _a; private readonly ContentStore _store;
+    public OnboardingOperations(IContentDbContext db, IAccessService a, ContentStore store) { _db = db; _a = a; _store = store; }
 
     private async Task AdminAsync(CancellationToken ct) { var s = await _a.ScopeAsync(ct); if (!s.IsAdmin) throw ApiException.Forbidden("Only the administrator edits onboarding."); }
     private Task<AppSetting?> Row(string key, CancellationToken ct) => _db.AppSettings.FirstOrDefaultAsync(x => x.Key == key, ct);
@@ -69,13 +59,13 @@ public sealed class OnboardingService : ServiceBase, IOnboardingService
     }
 
     public async Task<ApiResult> Discard(CancellationToken ct)
-    { await AdminAsync(ct); var d = await Row(Dr, ct); if (d != null) { d.IsDeleted = true; await _db.SaveChangesAsync(ct); } return NoContent(); }
+    { await AdminAsync(ct); var d = await Row(Dr, ct); if (d != null) { d.IsDeleted = true; await _db.SaveChangesAsync(ct); } return ApiResult.NoContent(); }
 
     /// <summary>Back to the shipped default: drops the published copy and the draft (clients fall back to the built-in pages).</summary>
     public async Task<ApiResult> Reset(CancellationToken ct)
     {
         await AdminAsync(ct);
         foreach (var r in await _db.AppSettings.Where(x => x.Key == Pub || x.Key == Dr).ToListAsync(ct)) r.IsDeleted = true;
-        await _db.SaveChangesAsync(ct); return NoContent();
+        await _db.SaveChangesAsync(ct); return ApiResult.NoContent();
     }
 }

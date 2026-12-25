@@ -2,7 +2,9 @@ import 'package:flutter/material.dart';
 import 'package:saleeb_app/app/app_routes.dart';
 import 'package:saleeb_app/app/injection_container.dart';
 import 'package:saleeb_app/core/constants/app_colors.dart';
+import 'package:saleeb_app/core/theme/saleeb_palette.dart';
 import 'package:saleeb_app/core/l10n/l10n.dart';
+import 'package:saleeb_app/core/layout/responsive.dart';
 import 'package:saleeb_app/core/performance/paging.dart';
 import 'package:saleeb_app/core/routing/nav.dart';
 import 'package:saleeb_app/core/storage/local_storage.dart';
@@ -170,7 +172,9 @@ class _StudentHomeFavoritesState extends State<StudentHomeFavorites> {
       for (final id in _selected)
         if (byId[id] != null) byId[id]!,
     ];
-    return Padding(
+    return ReadableWidth(
+      maxWidth: 1120,
+      child: Padding(
       padding: const EdgeInsetsDirectional.fromSTEB(
         AppSpace.lg,
         0,
@@ -208,8 +212,8 @@ class _StudentHomeFavoritesState extends State<StudentHomeFavorites> {
                       (constraints.maxWidth - gap * (columns - 1)) / columns;
                   final iconSize = tileWidth >= 120 ? 38.0 : 32.0;
                   final tileHeight =
-                      (iconSize + 16 + 4 + 2 * 15 * textScale + 8)
-                          .clamp(86.0, 190.0)
+                      (iconSize + 14 + 16 + 4 + 2 * 15 * textScale + 8)
+                          .clamp(100.0, 210.0)
                           .toDouble();
                   return GridView.builder(
                     shrinkWrap: true,
@@ -232,12 +236,29 @@ class _StudentHomeFavoritesState extends State<StudentHomeFavorites> {
                         child: Column(
                           mainAxisAlignment: MainAxisAlignment.center,
                           children: [
-                            Icon(
-                              item.icon,
-                              size: iconSize,
-                              color: AppColors.wine,
+                            Container(
+                              width: iconSize + 14,
+                              height: iconSize + 14,
+                              decoration: BoxDecoration(
+                                gradient: LinearGradient(
+                                  begin: AlignmentDirectional.topStart,
+                                  end: AlignmentDirectional.bottomEnd,
+                                  colors: [
+                                    context.palette.primaryLight,
+                                    context.palette.primary,
+                                  ],
+                                ),
+                                borderRadius: BorderRadius.circular(
+                                  AppRadii.control,
+                                ),
+                              ),
+                              child: Icon(
+                                item.icon,
+                                size: iconSize * 0.7,
+                                color: AppColors.onWineGradient,
+                              ),
                             ),
-                            const SizedBox(height: 4),
+                            const SizedBox(height: 6),
                             Flexible(
                               child: Text(
                                 context.t(item.labelKey),
@@ -260,6 +281,7 @@ class _StudentHomeFavoritesState extends State<StudentHomeFavorites> {
             ),
         ],
       ),
+        ),
     );
   }
 }
@@ -491,7 +513,9 @@ class _StudentHomeSpotlightsState extends State<StudentHomeSpotlights> {
       }
 
       if (cards.isEmpty) return const SizedBox.shrink();
-      return Padding(
+      return ReadableWidth(
+        maxWidth: 1120,
+        child: Padding(
         padding: const EdgeInsetsDirectional.fromSTEB(
           AppSpace.lg,
           0,
@@ -535,6 +559,7 @@ class _StudentHomeSpotlightsState extends State<StudentHomeSpotlights> {
             ),
           ],
         ),
+            ),
       );
     },
   );
@@ -580,13 +605,20 @@ class _SpotlightCard extends StatelessWidget {
         Row(
           children: [
             Container(
-              width: 34,
-              height: 34,
+              width: 36,
+              height: 36,
               decoration: BoxDecoration(
-                color: AppColors.lavender,
+                gradient: LinearGradient(
+                  begin: AlignmentDirectional.topStart,
+                  end: AlignmentDirectional.bottomEnd,
+                  colors: [
+                    context.palette.primaryLight,
+                    context.palette.primary,
+                  ],
+                ),
                 borderRadius: BorderRadius.circular(AppRadii.control),
               ),
-              child: Icon(icon, size: 19, color: AppColors.wine),
+              child: Icon(icon, size: 19, color: AppColors.onWineGradient),
             ),
             const SizedBox(width: AppSpace.sm),
             Expanded(

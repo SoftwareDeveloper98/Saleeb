@@ -1,5 +1,7 @@
 # Competitions, Challenges, Achievements & Leaderboards
 
+> **Status (2026-12-24): remote API backed.** `RemoteGamiRepository` (`data/remote_gami_repository.dart`) calls the authenticated API (competitions, challenges, submissions, points, leaderboards, achievements, config, audit, stats). Sections below mentioning local JSON mock data, local storage or **PROPOSED** endpoints are historical. See `Saleeb App/docs/API_INTEGRATION_STATUS.md`, `Saleeb App/docs/QA_TEST_PLAN.md` and `docs/RELEASE_SCALE_PLAN.md`.
+
 One integrated gamification module (`lib/features/gamification`). It is family-first: every record carries a `familyId`, and nothing crosses a family boundary except an explicit, admin-created cross-family competition.
 
 > **Status:** everything below under "Implemented" runs on local JSON mock data (`assets/mock/gamification/`, saved changes in local storage). Section "Proposed production API" is only a design for a future backend; none of it exists yet.

@@ -1,19 +1,13 @@
 using Microsoft.EntityFrameworkCore;
+using Saleeb.Application.Modules.Organisation;
 
 namespace Saleeb.Application.Features;
-
-public interface IStudentsService
+public sealed class StudentsOperations
 {
-    Task<PagedResult<StudentRowDto>> List(PageQuery p, Guid? familyId, Guid? groupId, CancellationToken ct);
-    Task<StudentDetailDto> Get(Guid id, CancellationToken ct);
-}
-
-public sealed class StudentsService : ServiceBase, IStudentsService
-{
-    private readonly IAppDbContext _db;
+    private readonly IOrganisationDbContext _db;
  private readonly IAccessService _a;
 
-    public StudentsService(IAppDbContext db, IAccessService a) { _db = db; _a = a; }
+    public StudentsOperations(IOrganisationDbContext db, IAccessService a) { _db = db; _a = a; }
 
     private static readonly Dictionary<string, System.Linq.Expressions.Expression<Func<User, object?>>> Sort = new() { ["name"] = u => u.FullName, ["joinedAt"] = u => u.JoinedAt };
 

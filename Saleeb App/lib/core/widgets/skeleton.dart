@@ -1,9 +1,13 @@
 import 'dart:math' as math;
 
 import 'package:flutter/material.dart';
-import 'package:saleeb_app/core/constants/app_colors.dart';
+import 'package:saleeb_app/core/theme/saleeb_palette.dart';
 
 /// Shimmering placeholder block used while data loads.
+///
+/// The shimmer takes its colours from the active [SaleebPalette] so it follows
+/// the season and dark mode, and it stops its ticker when the app goes to the
+/// background or animations are disabled.
 class SkeletonBox extends StatefulWidget {
   const SkeletonBox({
     this.width,
@@ -21,12 +25,19 @@ class SkeletonBox extends StatefulWidget {
 }
 
 class _SkeletonBoxState extends State<SkeletonBox>
-    with SingleTickerProviderStateMixin {
+    with SingleTickerProviderStateMixin, WidgetsBindingObserver {
   late final AnimationController _controller = AnimationController(
     vsync: this,
     duration: const Duration(milliseconds: 1300),
   );
   bool? _reduceMotion;
+  bool _foreground = true;
+
+  @override
+  void initState() {
+    super.initState();
+    WidgetsBinding.instance.addObserver(this);
+  }
 
   @override
   void didChangeDependencies() {
@@ -38,18 +49,41 @@ class _SkeletonBoxState extends State<SkeletonBox>
       _controller.stop();
       _controller.value = 0.5;
     } else {
-      _controller.repeat();
+      _syncTicker();
+    }
+  }
+
+  @override
+  void didChangeAppLifecycleState(AppLifecycleState state) {
+    final foreground = state == AppLifecycleState.resumed;
+    if (foreground == _foreground) return;
+    _foreground = foreground;
+    _syncTicker();
+  }
+
+  void _syncTicker() {
+    final shouldAnimate = _foreground && _reduceMotion == false;
+    if (shouldAnimate) {
+      if (!_controller.isAnimating) _controller.repeat();
+    } else {
+      _controller.stop();
     }
   }
 
   @override
   void dispose() {
+    WidgetsBinding.instance.removeObserver(this);
     _controller.dispose();
     super.dispose();
   }
 
   @override
   Widget build(BuildContext context) {
+    final palette = context.palette;
+    final base = palette.lavender.withValues(alpha: palette.isDark ? 0.55 : 0.60);
+    final highlight = Color.lerp(palette.lavender, palette.surface, 0.78)
+            ?.withValues(alpha: 0.92) ??
+        palette.surface;
     return AnimatedBuilder(
       animation: _controller,
       builder: (_, _) {
@@ -62,11 +96,7 @@ class _SkeletonBoxState extends State<SkeletonBox>
             gradient: LinearGradient(
               begin: Alignment(-1.5 + 3 * t, 0),
               end: Alignment(-0.5 + 3 * t, 0),
-              colors: [
-                AppColors.lavender.withValues(alpha: 0.55),
-                AppColors.white.withValues(alpha: 0.85),
-                AppColors.lavender.withValues(alpha: 0.55),
-              ],
+              colors: [base, highlight, base],
             ),
           ),
         );

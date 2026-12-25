@@ -41,6 +41,7 @@ class FeedVideoTile extends StatefulWidget {
     required this.media,
     required this.gallery,
     required this.index,
+    this.radius = 16,
     super.key,
   });
 
@@ -48,6 +49,7 @@ class FeedVideoTile extends StatefulWidget {
   final String media;
   final List<String> gallery;
   final int index;
+  final double radius;
 
   String get playbackId => '$postId:$index';
 
@@ -316,7 +318,7 @@ class _FeedVideoTileState extends State<FeedVideoTile>
     final controller = _controller;
     final active = _activeVideo.value == widget.playbackId;
     return ClipRRect(
-      borderRadius: BorderRadius.circular(16),
+      borderRadius: BorderRadius.circular(widget.radius),
       child: LayoutBuilder(
         builder: (context, constraints) {
           final width = constraints.maxWidth.isFinite
@@ -333,7 +335,7 @@ class _FeedVideoTileState extends State<FeedVideoTile>
               width: double.infinity,
               height: height,
               child: ColoredBox(
-                color: Colors.black,
+                color: AppColors.black,
                 child: Stack(
                   alignment: Alignment.center,
                   children: [
@@ -350,7 +352,7 @@ class _FeedVideoTileState extends State<FeedVideoTile>
                       Center(
                         child: Text(
                           context.t('feed.videoUnavailable'),
-                          style: const TextStyle(color: Colors.white70),
+                          style: const TextStyle(color: AppColors.white70),
                           textAlign: TextAlign.center,
                         ),
                       )
@@ -359,7 +361,7 @@ class _FeedVideoTileState extends State<FeedVideoTile>
                         active
                             ? Icons.hourglass_top_rounded
                             : Icons.play_circle_fill_rounded,
-                        color: Colors.white70,
+                        color: AppColors.white70,
                         size: active ? 38 : 58,
                       ),
                     if (controller != null && controller.value.isInitialized)
@@ -372,7 +374,7 @@ class _FeedVideoTileState extends State<FeedVideoTile>
                             value.isPlaying
                                 ? Icons.pause_circle_filled_rounded
                                 : Icons.play_circle_fill_rounded,
-                            color: Colors.white70,
+                            color: AppColors.white70,
                             size: 58,
                           ),
                         ),
@@ -410,8 +412,8 @@ class _FeedVideoTileState extends State<FeedVideoTile>
                           allowScrubbing: true,
                           colors: VideoProgressColors(
                             playedColor: AppColors.gold,
-                            bufferedColor: Colors.white38,
-                            backgroundColor: Colors.white24,
+                            bufferedColor: AppColors.white38,
+                            backgroundColor: AppColors.white24,
                           ),
                         ),
                       ),
@@ -435,13 +437,13 @@ class _VideoControl extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => Material(
-    color: Colors.black54,
+    color: AppColors.black54,
     shape: const CircleBorder(),
     child: IconButton(
       tooltip: tooltip,
       visualDensity: VisualDensity.compact,
       onPressed: onTap,
-      icon: Icon(icon, color: Colors.white, size: 20),
+      icon: Icon(icon, color: AppColors.white, size: 20),
     ),
   );
 }

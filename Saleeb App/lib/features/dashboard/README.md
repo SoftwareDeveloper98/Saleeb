@@ -1,5 +1,7 @@
 # Web admin dashboard (`/dash`)
 
+> **Status (2026-12-24): remote API backed.** `RemoteDashboardRepository` (`data/remote_dashboard_repository.dart`) and `RemoteUserAdminRepository` (`data/remote_user_admin_repository.dart`) call the authenticated API; sidebar modules are still filtered by effective server-backed permissions. Sections below mentioning mock data, local storage or **PROPOSED** endpoints are historical. See `Saleeb App/docs/API_INTEGRATION_STATUS.md`, `Saleeb App/docs/QA_TEST_PLAN.md` and `docs/RELEASE_SCALE_PLAN.md`.
+
 > **Status legend** — ✅ implemented in this repository · 🟡 mock only (works, but data lives on the device) · 🧭 PROPOSED (not implemented anywhere; a contract suggestion for the future backend). No backend exists yet; every endpoint below is **PROPOSED**.
 
 ## 1. Overview

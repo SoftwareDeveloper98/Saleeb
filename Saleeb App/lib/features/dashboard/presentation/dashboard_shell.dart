@@ -11,6 +11,7 @@ import 'package:saleeb_app/core/constants/app_colors.dart';
 import 'package:saleeb_app/core/constants/app_strings.dart';
 import 'package:saleeb_app/core/l10n/l10n.dart';
 import 'package:saleeb_app/core/routing/nav.dart';
+import 'package:saleeb_app/core/theme/app_design.dart';
 import 'package:saleeb_app/core/theme/app_text_theme.dart';
 import 'package:saleeb_app/core/widgets/app_image.dart';
 import 'package:saleeb_app/core/widgets/user_avatar.dart';
@@ -73,7 +74,7 @@ class _DashboardShellState extends State<DashboardShell> {
         });
         return Scaffold(
           backgroundColor: AppColors.cream,
-          drawer: compact ? Drawer(backgroundColor: AppColors.ivory, child: SafeArea(child: nav)) : null,
+          drawer: compact ? Drawer(width: 300, backgroundColor: AppColors.ivory, child: SafeArea(child: nav)) : null,
           body: Row(
             children: [
               if (!compact) AnimatedContainer(duration: const Duration(milliseconds: 180), width: expanded ? 264 : 76, child: nav),
@@ -121,15 +122,18 @@ class _Sidebar extends StatelessWidget {
     final active = dashModuleForPath(location);
     String? lastGroup;
     return Container(
-      decoration: BoxDecoration(color: AppColors.ivory, border: Border(right: BorderSide(color: AppColors.gold.withValues(alpha: 0.35)))),
+      decoration: BoxDecoration(
+        color: AppColors.ivory,
+        border: BorderDirectional(end: BorderSide(color: AppColors.gold.withValues(alpha: 0.28))),
+      ),
       child: Column(
         children: [
           Padding(
-            padding: const EdgeInsets.fromLTRB(14, 18, 14, 10),
+            padding: EdgeInsets.fromLTRB(expanded ? 14 : 8, 16, expanded ? 14 : 8, 8),
             child: Row(
               mainAxisAlignment: expanded ? MainAxisAlignment.start : MainAxisAlignment.center,
               children: [
-                ClipRRect(borderRadius: BorderRadius.circular(10), child: const AppImage(AppAssets.icon, width: 40, height: 40, fit: BoxFit.contain)),
+                ClipRRect(borderRadius: BorderRadius.circular(12), child: const AppImage(AppAssets.icon, width: 40, height: 40, fit: BoxFit.contain)),
                 if (expanded) ...[
                   const SizedBox(width: 10),
                   Expanded(
@@ -145,7 +149,45 @@ class _Sidebar extends StatelessWidget {
               ],
             ),
           ),
-          const Divider(height: 1),
+          if (expanded)
+            Padding(
+              padding: const EdgeInsets.fromLTRB(12, 0, 12, 8),
+              child: Material(
+                color: AppColors.blush.withValues(alpha: 0.55),
+                borderRadius: BorderRadius.circular(16),
+                child: InkWell(
+                  borderRadius: BorderRadius.circular(16),
+                  onTap: () {
+                    onNavigate();
+                    context.push(AppRoutes.profile(user.id));
+                  },
+                  child: Padding(
+                    padding: const EdgeInsets.all(10),
+                    child: Row(
+                      children: [
+                        UserAvatar(name: user.displayName, imagePath: user.avatar, radius: 18),
+                        const SizedBox(width: 10),
+                        Expanded(
+                          child: Column(
+                            crossAxisAlignment: CrossAxisAlignment.start,
+                            children: [
+                              Text(user.displayName, style: AppText.h3, maxLines: 1, overflow: TextOverflow.ellipsis),
+                              Text(_roleLabel(context), style: AppText.caption, maxLines: 1, overflow: TextOverflow.ellipsis),
+                            ],
+                          ),
+                        ),
+                      ],
+                    ),
+                  ),
+                ),
+              ),
+            )
+          else
+            Padding(
+              padding: const EdgeInsets.only(bottom: 8),
+              child: UserAvatar(name: user.displayName, imagePath: user.avatar, radius: 16, ring: false),
+            ),
+          Divider(height: 1, color: AppColors.gold.withValues(alpha: 0.25)),
           Expanded(
             child: ListView(
               padding: const EdgeInsets.symmetric(vertical: 8, horizontal: 8),
@@ -160,7 +202,7 @@ class _Sidebar extends StatelessWidget {
               ],
             ),
           ),
-          const Divider(height: 1),
+          Divider(height: 1, color: AppColors.gold.withValues(alpha: 0.25)),
           Padding(
             padding: const EdgeInsets.all(8),
             child: _NavTile(
@@ -181,11 +223,18 @@ class _Sidebar extends StatelessWidget {
   }
 
   Widget _groupLabel(BuildContext context, String g) => Padding(
-    padding: const EdgeInsets.fromLTRB(12, 14, 12, 4),
-    child: Text(context.t('dash.g.$g'), style: AppText.caption.copyWith(fontWeight: FontWeight.w800, letterSpacing: 0.4)),
+    padding: const EdgeInsetsDirectional.fromSTEB(12, 16, 12, 6),
+    child: Text(context.t('dash.g.$g'), style: AppText.caption.copyWith(color: AppColors.purple, fontWeight: FontWeight.w800)),
   );
 
   Widget _noop(Object _) => const SizedBox.shrink();
+}
+
+String _roleLabel(BuildContext context) {
+  final user = context.me;
+  final custom = Rbac.customRoleOf(user.id);
+  if (custom == null) return context.t(user.role.labelKey);
+  return context.isArabic ? custom.nameAr : custom.nameEn;
 }
 
 class _NavTile extends StatelessWidget {
@@ -202,20 +251,38 @@ class _NavTile extends StatelessWidget {
   Widget build(BuildContext context) {
     final text = label ?? context.t(module!.labelKey);
     final ic = icon ?? module!.icon;
-    final fg = selected ? AppColors.white : AppColors.textDark;
+    final iconColor = selected ? AppColors.onWine : AppColors.wine;
     final tile = Material(
-      color: selected ? AppColors.wine : Colors.transparent,
-      borderRadius: BorderRadius.circular(12),
+      color: selected ? AppColors.wine.withValues(alpha: expanded ? 0.1 : 1) : Colors.transparent,
+      borderRadius: BorderRadius.circular(14),
       child: InkWell(
-        borderRadius: BorderRadius.circular(12),
+        borderRadius: BorderRadius.circular(14),
         onTap: onTap,
         child: Padding(
-          padding: EdgeInsets.symmetric(horizontal: expanded ? 12 : 0, vertical: 11),
+          padding: EdgeInsets.symmetric(horizontal: expanded ? 8 : 0, vertical: 6),
           child: Row(
             mainAxisAlignment: expanded ? MainAxisAlignment.start : MainAxisAlignment.center,
             children: [
-              Icon(ic, color: fg, size: 22),
-              if (expanded) ...[const SizedBox(width: 12), Expanded(child: Text(text, style: AppText.body.copyWith(color: fg, fontWeight: selected ? FontWeight.w800 : FontWeight.w600), maxLines: 1, overflow: TextOverflow.ellipsis))],
+              Container(
+                width: 36,
+                height: 36,
+                decoration: BoxDecoration(
+                  color: selected ? AppColors.wine : AppColors.lavender.withValues(alpha: 0.85),
+                  borderRadius: BorderRadius.circular(12),
+                ),
+                child: Icon(ic, color: iconColor, size: 20),
+              ),
+              if (expanded) ...[
+                const SizedBox(width: 10),
+                Expanded(
+                  child: Text(
+                    text,
+                    style: AppText.body.copyWith(color: selected ? AppColors.wine : AppColors.textDark, fontWeight: selected ? FontWeight.w800 : FontWeight.w600),
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                  ),
+                ),
+              ],
             ],
           ),
         ),
@@ -251,13 +318,62 @@ class _TopBar extends StatelessWidget {
     final user = context.me;
     final crumbs = _crumbs(context);
     final unread = context.select((NotificationsBloc b) => b.state.unreadCount);
+    final pageTitle = crumbs.isEmpty ? '' : crumbs.last;
+    final actions = <Widget>[
+      if (!compact) SizedBox(width: 280, child: _Search(modules: modules)),
+      if (compact) IconButton(icon: const Icon(Icons.search_rounded), onPressed: () => showSearch(context: context, delegate: _ModuleSearch(modules, context))),
+      _QuickActions(user: user, light: compact),
+      IconButton(
+        tooltip: context.t('dash.notifications'),
+        onPressed: () => context.push(AppRoutes.servantNotifications),
+        icon: Badge(isLabelVisible: unread > 0, label: Text('$unread'), child: const Icon(Icons.notifications_none_rounded)),
+      ),
+      _AccountMenu(compact: compact),
+    ];
+    if (compact) {
+      // Keep the banner clear of the status bar, like the branded page header.
+      final top = MediaQuery.paddingOf(context).top;
+      // Phone header: same gradient banner style as the branded page header.
+      return Container(
+        padding: EdgeInsets.fromLTRB(6, top + 6, 6, 10),
+        decoration: BoxDecoration(
+          gradient: AppColors.wineGradient,
+          borderRadius: const BorderRadiusDirectional.only(
+            bottomStart: Radius.circular(AppRadii.hero),
+            bottomEnd: Radius.circular(AppRadii.hero),
+          ),
+          boxShadow: [BoxShadow(color: AppColors.wine.withValues(alpha: 0.16), blurRadius: 18, offset: const Offset(0, 6))],
+        ),
+        child: IconTheme(
+          data: IconThemeData(color: AppColors.onWineGradient),
+          child: Row(
+            children: [
+              Builder(builder: (ctx) => IconButton(tooltip: context.t('dash.menu'), icon: const Icon(Icons.menu_rounded, size: 26), onPressed: () => Scaffold.of(ctx).openDrawer())),
+              Expanded(
+                child: Text(
+                  pageTitle,
+                  style: AppText.h2.copyWith(color: AppColors.onWineGradient, fontWeight: FontWeight.w900),
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                ),
+              ),
+              ...actions,
+            ],
+          ),
+        ),
+      );
+    }
     return Container(
       constraints: const BoxConstraints(minHeight: 64),
       padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
-      decoration: BoxDecoration(color: AppColors.white, border: Border(bottom: BorderSide(color: AppColors.gold.withValues(alpha: 0.35)))),
+      decoration: BoxDecoration(
+        color: AppColors.white,
+        border: Border(bottom: BorderSide(color: AppColors.gold.withValues(alpha: 0.28))),
+        boxShadow: [BoxShadow(color: AppColors.wine.withValues(alpha: 0.04), blurRadius: 12, offset: const Offset(0, 4))],
+      ),
       child: Row(
         children: [
-          if (compact) Builder(builder: (ctx) => IconButton(tooltip: context.t('dash.menu'), icon: const Icon(Icons.menu), onPressed: () => Scaffold.of(ctx).openDrawer())) else IconButton(tooltip: context.t('dash.toggleMenu'), icon: const Icon(Icons.menu_open), onPressed: onToggle),
+          IconButton(tooltip: context.t('dash.toggleMenu'), icon: const Icon(Icons.menu_open), onPressed: onToggle),
           Flexible(
             flex: 3,
             child: Row(
@@ -270,15 +386,7 @@ class _TopBar extends StatelessWidget {
             ),
           ),
           const Spacer(),
-          if (!compact) SizedBox(width: 280, child: _Search(modules: modules)),
-          if (compact) IconButton(icon: const Icon(Icons.search), onPressed: () => showSearch(context: context, delegate: _ModuleSearch(modules, context))),
-          _QuickActions(user: user),
-          IconButton(
-            tooltip: context.t('dash.notifications'),
-            onPressed: () => context.push(AppRoutes.servantNotifications),
-            icon: Badge(isLabelVisible: unread > 0, label: Text('$unread'), child: const Icon(Icons.notifications_none_rounded)),
-          ),
-          _AccountMenu(compact: compact),
+          ...actions,
         ],
       ),
     );
@@ -302,7 +410,15 @@ class _Search extends StatelessWidget {
     fieldViewBuilder: (context, ctrl, focus, _) => TextField(
       controller: ctrl,
       focusNode: focus,
-      decoration: InputDecoration(prefixIcon: const Icon(Icons.search), hintText: context.t('dash.searchModules'), isDense: true, filled: true, fillColor: AppColors.cream, border: OutlineInputBorder(borderRadius: BorderRadius.circular(12), borderSide: BorderSide.none)),
+      decoration: InputDecoration(
+        prefixIcon: const Icon(Icons.search_rounded),
+        hintText: context.t('dash.searchModules'),
+        isDense: true,
+        filled: true,
+        fillColor: AppColors.cream,
+        contentPadding: const EdgeInsets.symmetric(vertical: 12),
+        border: OutlineInputBorder(borderRadius: BorderRadius.circular(24), borderSide: BorderSide.none),
+      ),
     ),
   );
 }
@@ -343,9 +459,12 @@ class _ModuleSearch extends SearchDelegate<void> {
 }
 
 class _QuickActions extends StatelessWidget {
-  const _QuickActions({required this.user});
+  const _QuickActions({required this.user, this.light = false});
 
   final dynamic user;
+
+  /// True on the gradient phone header, where the icon must be white.
+  final bool light;
 
   @override
   Widget build(BuildContext context) {
@@ -360,9 +479,9 @@ class _QuickActions extends StatelessWidget {
     if (items.isEmpty) return const SizedBox.shrink();
     return PopupMenuButton<String>(
       tooltip: context.t('dash.quick'),
-      icon: Icon(Icons.add_circle_outline, color: AppColors.wine),
+      icon: Icon(Icons.add_circle_outline, color: light ? AppColors.onWineGradient : AppColors.wine),
       onSelected: (r) => r.startsWith('/dash') ? context.go(r) : context.pushGuarded(r),
-      itemBuilder: (_) => [for (final i in items) PopupMenuItem(value: i.$3, child: Row(children: [Icon(i.$1, size: 20), const SizedBox(width: 10), Text(context.t(i.$2))]))],
+      itemBuilder: (_) => [for (final i in items) PopupMenuItem(value: i.$3, child: Row(children: [Icon(i.$1, size: 20), const SizedBox(width: 10), Flexible(child: Text(context.t(i.$2)))])),],
     );
   }
 }
@@ -422,7 +541,21 @@ class _AccountMenu extends StatelessWidget {
             padding: const EdgeInsets.symmetric(horizontal: 4),
             child: compact
                 ? const Icon(Icons.more_vert_rounded)
-                : Row(mainAxisSize: MainAxisSize.min, children: [Text(user.displayName, style: AppText.body), const Icon(Icons.arrow_drop_down)]),
+                : Row(
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
+                      ConstrainedBox(
+                        constraints: const BoxConstraints(maxWidth: 180),
+                        child: Text(
+                          user.displayName,
+                          style: AppText.body,
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
+                        ),
+                      ),
+                      const Icon(Icons.arrow_drop_down),
+                    ],
+                  ),
           ),
         ),
       ],

@@ -2,41 +2,21 @@ using Microsoft.EntityFrameworkCore;
 using System.ComponentModel.DataAnnotations;
 using System.Security.Cryptography;
 using System.Text.Json;
+using Saleeb.Application.Modules.Identity.Contracts;
+using Saleeb.Application.Modules.Accounts;
 
 namespace Saleeb.Application.Features;
-
-public interface IAccountsService
+public sealed partial class AccountsOperations
 {
-    Task<PagedResult<AccountRowDto>> List(PageQuery p, string? role, Guid? familyId, Guid? groupId, bool? active, CancellationToken ct);
-    Task<AccountDetailDto> Get(Guid id, CancellationToken ct);
-    Task<List<PendingStudentRegistrationDto>> PendingStudentRegistrations(Guid? familyId, Guid? groupId, CancellationToken ct);
-    Task<ApiResult> ReviewStudentRegistration(Guid id, RegistrationReviewRequest r, CancellationToken ct);
-    Task<ApiResult> Create(CreateAccountRequest r, CancellationToken ct);
-    Task<AccountDetailDto> Update(Guid id, UpdateAccountRequest r, CancellationToken ct);
-    Task<ApiResult> SetStatus(Guid id, StatusRequest r, CancellationToken ct);
-    Task<TempPasswordDto> ResetPassword(Guid id, CancellationToken ct);
-    Task<ApiResult> SetPassword(Guid id, SetPasswordRequest r, CancellationToken ct);
-    Task<ApiResult> Delete(Guid id, CancellationToken ct);
-    Task<ApiResult> Reassign(ReassignRequest r, CancellationToken ct);
-    Task<ApiResult> AuthorizeCopy(CopyLogRequest r, CancellationToken ct);
-    Task AuthorizeTemplateDownload(CancellationToken ct);
-    Task<UserImportPreviewDto> PreviewImport(List<UserImportRowInput> rows, CancellationToken ct);
-    Task<UserImportResultDto> ImportUsers(List<UserImportRowInput> rows, CancellationToken ct);
-    Task<List<UserDataExportRow>> ExportRealData(UserDataExportRequest request, CancellationToken ct);
-    Task<List<AccountHistoryDto>> History(CancellationToken ct);
-}
-
-public sealed partial class AccountsService : ServiceBase, IAccountsService
-{
-    private readonly IAppDbContext _db;
+    private readonly IAccountsDbContext _db;
  private readonly IAccessService _a;
  private readonly IPasswordService _pw;
  private readonly IAuthStateCache _auth;
-    private readonly PermissionWorkspaceStore _store;
+    private readonly ICustomRoleStore _store;
     private readonly IPointsService _points;
     private const int StudentRegistrationBonus = 50;
 
-    public AccountsService(IAppDbContext db, IAccessService a, IPasswordService pw, IAuthStateCache auth, PermissionWorkspaceStore store, IPointsService points) { _db = db; _a = a; _pw = pw; _auth = auth; _store = store; _points = points; }
+    public AccountsOperations(IAccountsDbContext db, IAccessService a, IPasswordService pw, IAuthStateCache auth, ICustomRoleStore store, IPointsService points) { _db = db; _a = a; _pw = pw; _auth = auth; _store = store; _points = points; }
 
 
     private static readonly Dictionary<string, System.Linq.Expressions.Expression<Func<User, object?>>> Sort = new() { ["fullName"] = u => u.FullName, ["createdAt"] = u => u.CreatedAt, ["role"] = u => u.Role, ["joinedAt"] = u => u.JoinedAt };
@@ -217,7 +197,7 @@ public sealed partial class AccountsService : ServiceBase, IAccountsService
             reviewedId = user.Id;
         });
         _auth.Invalidate(reviewedId);
-        return NoContent();
+        return ApiResult.NoContent();
     }
 
     public async Task<ApiResult> Create(CreateAccountRequest r, CancellationToken ct)
@@ -252,7 +232,7 @@ public sealed partial class AccountsService : ServiceBase, IAccountsService
                 EnsureRequired(address.Apartment, "address.apartment", 40);
             }
         }
-        var nationalId = await NationalIdRules.ResolveNewAsync(_db, r.NationalId, ct);
+        var nationalId = await NationalIdRules.ResolveNewAsync(_db.Users, r.NationalId, ct);
         var groupIds = (r.GroupIds ?? new()).Concat(r.GroupId.HasValue ? new[] { r.GroupId.Value } : Array.Empty<Guid>()).Distinct().ToList();
         if (r.Role == Roles.Student && groupIds.Count != 1) throw ApiException.Validation("groupIds", "Choose exactly one class for the student.");
         if (r.Role == Roles.Servant && groupIds.Count == 0) throw ApiException.Validation("groupIds", "Assign the servant to at least one class.");
@@ -302,7 +282,7 @@ public sealed partial class AccountsService : ServiceBase, IAccountsService
         _db.AuditLogs.Add(new AuditLog { ActorId = _a.UserId, Action = "account.create", Entity = "User", EntityId = u.Id.ToString(), Detail = $"{r.Role};family:{r.FamilyId};stages:{string.Join(',', stageIds)};groups:{string.Join(',', groupIds)}" });
         await _db.SaveChangesAsync(ct);
         if (!string.IsNullOrEmpty(customRoleId)) await ApplyCustomRoleAsync(u.Id, customRoleId, ct);
-        return Created($"api/v1/accounts/{u.Id}", new CreatedAccountDto(u.Id, u.Username ?? u.Phone!, u.FullName, u.Role, nationalId, generated));
+        return ApiResult.Created($"api/v1/accounts/{u.Id}", new CreatedAccountDto(u.Id, u.Username ?? u.Phone!, u.FullName, u.Role, nationalId, generated));
     }
 
     public async Task<AccountDetailDto> Update(Guid id, UpdateAccountRequest r, CancellationToken ct)
@@ -393,7 +373,7 @@ public sealed partial class AccountsService : ServiceBase, IAccountsService
         if (!r.Active) { u.CredentialVersion++; await _db.RefreshTokens.Where(t => t.UserId == id && t.RevokedAt == null).ExecuteUpdateAsync(s => s.SetProperty(t => t.RevokedAt, DateTime.UtcNow), ct); }
         _db.AuditLogs.Add(new AuditLog { ActorId = _a.UserId, Action = r.Active ? "account.activate" : "account.deactivate", Entity = "User", EntityId = id.ToString() });
         await _db.SaveChangesAsync(ct); _auth.Invalidate(id);
-        return NoContent();
+        return ApiResult.NoContent();
     }
 
     public async Task<TempPasswordDto> ResetPassword(Guid id, CancellationToken ct)
@@ -418,7 +398,7 @@ public sealed partial class AccountsService : ServiceBase, IAccountsService
         u.PasswordHash = _pw.Hash(r.Password); u.MustChangePassword = true; u.CredentialVersion++;
         await _db.RefreshTokens.Where(t => t.UserId == id && t.RevokedAt == null).ExecuteUpdateAsync(s => s.SetProperty(t => t.RevokedAt, DateTime.UtcNow), ct);
         _db.AuditLogs.Add(new AuditLog { ActorId = _a.UserId, Action = "account.set_password", Entity = "User", EntityId = id.ToString() });
-        await _db.SaveChangesAsync(ct); _auth.Invalidate(id); return NoContent();
+        await _db.SaveChangesAsync(ct); _auth.Invalidate(id); return ApiResult.NoContent();
     }
 
     /// <summary>Deletes an account (soft: it stops working at once, its history stays). Admin only; nobody deletes themselves or another admin.</summary>
@@ -434,7 +414,7 @@ public sealed partial class AccountsService : ServiceBase, IAccountsService
         u.Status = "inactive"; u.CredentialVersion++;
         await _db.RefreshTokens.Where(t => t.UserId == id && t.RevokedAt == null).ExecuteUpdateAsync(x => x.SetProperty(t => t.RevokedAt, DateTime.UtcNow), ct);
         _db.AuditLogs.Add(new AuditLog { ActorId = s.UserId, Action = "account.delete", Entity = "User", EntityId = id.ToString(), Detail = u.Role });
-        await _db.SaveChangesAsync(ct); _auth.Invalidate(id); return NoContent();
+        await _db.SaveChangesAsync(ct); _auth.Invalidate(id); return ApiResult.NoContent();
     }
 
     /// <summary>Moves students to another group of the same family (accounts.bulk_assign). All or nothing: every student must be in the caller's scope.</summary>
@@ -450,7 +430,7 @@ public sealed partial class AccountsService : ServiceBase, IAccountsService
         foreach (var a in open) { if (a.GroupId == g.Id) continue; a.To = now; }
         foreach (var sid in ids.Where(i => !open.Any(a => a.UserId == i && a.GroupId == g.Id))) _db.GroupAssignments.Add(new GroupAssignment { GroupId = g.Id, UserId = sid, AssignmentRole = "student", From = now, CreatedBy = _a.UserId });
         foreach (var sid in ids) _db.AuditLogs.Add(new AuditLog { ActorId = _a.UserId, Action = "account.reassign", Entity = "User", EntityId = sid.ToString(), Detail = g.Name });
-        await _db.SaveChangesAsync(ct); return NoContent();
+        await _db.SaveChangesAsync(ct); return ApiResult.NoContent();
     }
 
     /// <summary>Asked BEFORE the app builds a copy/export of people's data: checks accounts.copy (one) or accounts.bulk_copy (many) for every account, and records that a copy happened (counts and a flag, never the data).</summary>
@@ -475,7 +455,7 @@ public sealed partial class AccountsService : ServiceBase, IAccountsService
             }
         }
         _db.AuditLogs.Add(new AuditLog { ActorId = s.UserId, Action = ids.Count > 1 ? "account.bulk_copy" : "account.copy", Entity = "User", EntityId = ids[0].ToString(), Detail = $"count={ids.Count},{r.Format}{(r.Sensitive ? ",sensitive" : "")}" });
-        await _db.SaveChangesAsync(ct); return NoContent();
+        await _db.SaveChangesAsync(ct); return ApiResult.NoContent();
     }
 
     /// <summary>Recent account actions about accounts the caller may see (accounts.view_history), newest first.</summary>

@@ -204,10 +204,10 @@ if ($Live) {
         for ($run = 1; $run -le 2; $run++) {
             $liveArgs = @('test', '--no-pub', '--reporter', 'compact', '-j', '1') + $liveFiles + @(
                 "--dart-define=API_BASE_URL=$baseUrl",
-                '--dart-define=LIVE_USER=STU-0001',
-                '--dart-define=LIVE_USER2=STU-0010',
-                '--dart-define=LIVE_STAFF=SEC-1001',
-                '--dart-define=LIVE_ADMIN=01000000000',
+                '--dart-define=LIVE_USER=32000000000001',
+                '--dart-define=LIVE_USER2=32000000000010',
+                '--dart-define=LIVE_STAFF=32000000000013',
+                '--dart-define=LIVE_ADMIN=30000000000001',
                 '--dart-define=LIVE_PASSWORD=Demo12345',
                 '--dart-define=LIVE_ADMIN_PASSWORD=ChangeMe123'
             )

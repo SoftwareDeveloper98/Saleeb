@@ -7,12 +7,14 @@ import 'package:saleeb_app/app/app_routes.dart';
 import 'package:saleeb_app/app/injection_container.dart';
 import 'package:saleeb_app/core/constants/app_colors.dart';
 import 'package:saleeb_app/core/l10n/l10n.dart';
+import 'package:saleeb_app/core/layout/responsive.dart';
 import 'package:saleeb_app/core/performance/lifecycle_timer.dart';
 import 'package:saleeb_app/core/routing/nav.dart';
 import 'package:saleeb_app/core/theme/app_text_theme.dart';
 import 'package:saleeb_app/core/time/trusted_clock.dart';
 import 'package:saleeb_app/core/widgets/app_image.dart';
 import 'package:saleeb_app/core/widgets/saleeb_header.dart';
+import 'package:saleeb_app/core/widgets/saleeb_refresh.dart';
 import 'package:saleeb_app/features/family_content/presentation/content_widgets.dart';
 import 'package:saleeb_app/features/shop/domain/shop_core.dart';
 import 'package:saleeb_app/features/shop/domain/shop_repository.dart';
@@ -35,13 +37,16 @@ class ShopBody extends StatelessWidget {
   final double maxWidth;
 
   @override
-  Widget build(BuildContext context) => Align(
-    alignment: Alignment.topCenter,
-    child: ConstrainedBox(
-      constraints: BoxConstraints(maxWidth: maxWidth),
-      child: ListView(padding: const EdgeInsets.fromLTRB(16, 0, 16, 28), children: children),
-    ),
-  );
+  Widget build(BuildContext context) {
+    final gutter = MediaQuery.sizeOf(context).width >= 1000 ? 24.0 : 16.0;
+    return ReadableWidth(
+      maxWidth: maxWidth,
+      child: ListView(
+        padding: EdgeInsets.fromLTRB(gutter, 0, gutter, 28),
+        children: children,
+      ),
+    );
+  }
 }
 
 /// Student → Shop. Everything on it comes from the student's OWN family: the
@@ -113,7 +118,7 @@ class _Home extends StatelessWidget {
     return RevealMore(
       signature: '$q|$cat|$onlyOffers',
       total: list.length,
-      builder: (context, shown) => RefreshIndicator(
+      builder: (context, shown) => SaleebRefresh(
       onRefresh: onRefresh,
       child: ShopBody(
         children: [
@@ -137,13 +142,13 @@ class _Home extends StatelessWidget {
                       child: Column(
                         crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
-                          Text(context.t('shop.discover'), style: AppText.caption.copyWith(color: Colors.white.withValues(alpha: 0.82), fontWeight: FontWeight.w700)),
+                          Text(context.t('shop.discover'), style: AppText.caption.copyWith(color: AppColors.white.withValues(alpha: 0.82), fontWeight: FontWeight.w700)),
                           const SizedBox(height: 4),
                           Text(
                             home.config.title(ar),
                             maxLines: 2,
                             overflow: TextOverflow.ellipsis,
-                            style: AppText.h2.copyWith(color: Colors.white, fontWeight: FontWeight.w900),
+                            style: AppText.h2.copyWith(color: AppColors.white, fontWeight: FontWeight.w900),
                           ),
                         ],
                       ),
@@ -152,8 +157,8 @@ class _Home extends StatelessWidget {
                     Container(
                       width: 46,
                       height: 46,
-                      decoration: BoxDecoration(color: Colors.white.withValues(alpha: 0.16), borderRadius: BorderRadius.circular(16)),
-                      child: const Icon(Icons.auto_awesome_rounded, color: Colors.white, size: 25),
+                      decoration: BoxDecoration(color: AppColors.white.withValues(alpha: 0.16), borderRadius: BorderRadius.circular(16)),
+                      child: const Icon(Icons.auto_awesome_rounded, color: AppColors.white, size: 25),
                     ),
                   ],
                 ),
@@ -165,7 +170,7 @@ class _Home extends StatelessWidget {
                   children: [
                     _BalancePill(currency: cur, balance: home.balance, onTap: () => context.push(ShopRoutes.wallet), light: true),
                     OutlinedButton.icon(
-                      style: OutlinedButton.styleFrom(foregroundColor: Colors.white, side: BorderSide(color: Colors.white.withValues(alpha: 0.55)), backgroundColor: Colors.white.withValues(alpha: 0.08)),
+                      style: OutlinedButton.styleFrom(foregroundColor: AppColors.white, side: BorderSide(color: AppColors.white.withValues(alpha: 0.55)), backgroundColor: AppColors.white.withValues(alpha: 0.08)),
                       onPressed: () => context.push(ShopRoutes.orders),
                       icon: const Icon(Icons.receipt_long_outlined, size: 18),
                       label: Text(context.t('shop.myOrders')),
@@ -242,11 +247,16 @@ class _Home extends StatelessWidget {
               builder: (context, box) {
                 // Phones: 2 columns. Tablets / web: as many ~210 px cards as fit.
                 final cols = (box.maxWidth / 210).floor().clamp(2, 6);
+                // Height follows the real tile width and the user's text size,
+                // so large text never clips the price or the name.
+                final scale = MediaQuery.textScalerOf(context).scale(1).clamp(1.0, 1.8);
+                final tileWidth = (box.maxWidth - 12 * (cols - 1)) / cols;
+                final extent = (tileWidth * 0.82 + 88 * scale).clamp(190.0, 440.0);
                 return GridView.builder(
                   shrinkWrap: true,
                   physics: const NeverScrollableScrollPhysics(),
                   itemCount: shown,
-                  gridDelegate: SliverGridDelegateWithFixedCrossAxisCount(crossAxisCount: cols, mainAxisSpacing: 12, crossAxisSpacing: 12, childAspectRatio: box.maxWidth < 420 ? 0.66 : 0.74),
+                  gridDelegate: SliverGridDelegateWithFixedCrossAxisCount(crossAxisCount: cols, mainAxisSpacing: 12, crossAxisSpacing: 12, mainAxisExtent: extent),
                   itemBuilder: (context, i) => ProductCard(product: list[i], quote: home.quotes[list[i].id]!, currency: cur, balance: home.balance),
                 );
               },
@@ -268,13 +278,13 @@ class _BalancePill extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final c = hexColor(currency.color);
-    final foreground = light ? Colors.white : c;
+    final foreground = light ? AppColors.white : c;
     return InkWell(
       borderRadius: BorderRadius.circular(24),
       onTap: onTap,
       child: Container(
         padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 8),
-        decoration: BoxDecoration(color: light ? Colors.white.withValues(alpha: 0.16) : c.withValues(alpha: 0.14), borderRadius: BorderRadius.circular(24), border: Border.all(color: light ? Colors.white.withValues(alpha: 0.45) : c)),
+        decoration: BoxDecoration(color: light ? AppColors.white.withValues(alpha: 0.16) : c.withValues(alpha: 0.14), borderRadius: BorderRadius.circular(24), border: Border.all(color: light ? AppColors.white.withValues(alpha: 0.45) : c)),
         child: Row(
           mainAxisSize: MainAxisSize.min,
           children: [
@@ -302,7 +312,7 @@ class _Chip extends StatelessWidget {
     padding: const EdgeInsetsDirectional.only(end: 6),
     child: ChoiceChip(
       avatar: image != null && image!.isNotEmpty ? ClipOval(child: AppImage(image!, width: 24, height: 24, variant: ImageVariant.thumb)) : (icon == null ? null : Icon(icon, size: 16)),
-      label: Text(label, style: TextStyle(fontWeight: selected ? FontWeight.w800 : FontWeight.w600, color: selected ? Colors.white : AppColors.textDark)),
+      label: Text(label, style: TextStyle(fontWeight: selected ? FontWeight.w800 : FontWeight.w600, color: selected ? AppColors.white : AppColors.textDark)),
       selected: selected,
       selectedColor: AppColors.wine,
       backgroundColor: AppColors.card,
@@ -345,15 +355,18 @@ class ProductCard extends StatelessWidget {
                 child: Stack(
                   fit: StackFit.expand,
                   children: [
-                    product.images.isEmpty
-                        ? Container(
-                            decoration: BoxDecoration(gradient: LinearGradient(colors: [AppColors.lavender, AppColors.goldSoft])),
-                            child: Icon(Icons.redeem_rounded, size: 48, color: AppColors.wine.withValues(alpha: 0.78)),
-                          )
-                        : AppImage(product.images.first, fit: BoxFit.cover),
+                    Hero(
+                      tag: 'shop-product-image-${product.id}',
+                      child: product.images.isEmpty
+                          ? Container(
+                              decoration: BoxDecoration(gradient: LinearGradient(colors: [AppColors.lavender, AppColors.goldSoft])),
+                              child: Icon(Icons.redeem_rounded, size: 48, color: AppColors.wine.withValues(alpha: 0.78)),
+                            )
+                          : AppImage(product.images.first, fit: BoxFit.cover),
+                    ),
                     if (quote.discounted) PositionedDirectional(top: 8, start: 8, child: _Badge('-${context.l10n.number(quote.percentOff)}%', AppColors.danger)),
-                    if (out) Positioned.fill(child: Container(color: Colors.black38, alignment: Alignment.center, child: Text(context.t('shop.soldOut'), style: AppText.h3.copyWith(color: Colors.white)))),
-                    if (low) PositionedDirectional(bottom: 8, end: 8, child: _Badge(context.t('shop.fewLeft', {'n': context.l10n.number(product.quantity!)}), const Color(0xFFB26A00))),
+                    if (out) Positioned.fill(child: Container(color: AppColors.black38, alignment: Alignment.center, child: Text(context.t('shop.soldOut'), style: AppText.h3.copyWith(color: AppColors.white)))),
+                    if (low) PositionedDirectional(bottom: 8, end: 8, child: _Badge(context.t('shop.fewLeft', {'n': context.l10n.number(product.quantity!)}), AppColors.warning)),
                   ],
                 ),
               ),
@@ -387,7 +400,7 @@ class _Badge extends StatelessWidget {
   Widget build(BuildContext context) => Container(
     padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
     decoration: BoxDecoration(color: color, borderRadius: BorderRadius.circular(10)),
-    child: Text(text, style: const TextStyle(color: Colors.white, fontSize: 11, fontWeight: FontWeight.w800)),
+    child: Text(text, style: const TextStyle(color: AppColors.white, fontSize: 11, fontWeight: FontWeight.w800)),
   );
 }
 
@@ -502,16 +515,16 @@ class _OffersRow extends StatelessWidget {
                       ),
                       child: Row(
                         children: [
-                          if (p != null && p.images.isNotEmpty) ClipRRect(borderRadius: BorderRadius.circular(12), child: AppImage(p.images.first, width: 64, height: 64)) else const Icon(Icons.local_offer_rounded, size: 40, color: Colors.white),
+                          if (p != null && p.images.isNotEmpty) ClipRRect(borderRadius: BorderRadius.circular(12), child: AppImage(p.images.first, width: 64, height: 64)) else const Icon(Icons.local_offer_rounded, size: 40, color: AppColors.white),
                           const SizedBox(width: 10),
                           Expanded(
                             child: Column(
                               crossAxisAlignment: CrossAxisAlignment.start,
                               mainAxisAlignment: MainAxisAlignment.center,
                               children: [
-                                Text(o.title(ar), maxLines: 1, overflow: TextOverflow.ellipsis, style: AppText.h3.copyWith(color: Colors.white)),
-                                Text(p?.name(ar) ?? '', maxLines: 1, overflow: TextOverflow.ellipsis, style: AppText.caption.copyWith(color: Colors.white.withValues(alpha: 0.78))),
-                                Row(children: [const Icon(Icons.timer_outlined, size: 14, color: Colors.white), const SizedBox(width: 4), OfferCountdown(end: o.end!, style: AppText.caption.copyWith(color: Colors.white, fontWeight: FontWeight.w800))]),
+                                Text(o.title(ar), maxLines: 1, overflow: TextOverflow.ellipsis, style: AppText.h3.copyWith(color: AppColors.white)),
+                                Text(p?.name(ar) ?? '', maxLines: 1, overflow: TextOverflow.ellipsis, style: AppText.caption.copyWith(color: AppColors.white.withValues(alpha: 0.78))),
+                                Row(children: [const Icon(Icons.timer_outlined, size: 14, color: AppColors.white), const SizedBox(width: 4), OfferCountdown(end: o.end!, style: AppText.caption.copyWith(color: AppColors.white, fontWeight: FontWeight.w800))]),
                               ],
                             ),
                           ),

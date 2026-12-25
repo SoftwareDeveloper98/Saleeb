@@ -1,5 +1,7 @@
 # Agpeya (prayer hours)
 
+> **Status (2026-12-24): bundled asset packs.** `AssetAgpeyaRepository` (`data/asset_agpeya_repository.dart`) reads shipped/imported asset packs; the backend `/api/v1/agpeya` endpoints exist for server-managed content but are not used by the app screens (no text is bundled server-side). Sections below mentioning mock seed files or **PROPOSED** endpoints are historical. See `Saleeb App/docs/API_INTEGRATION_STATUS.md`, `Saleeb App/docs/QA_TEST_PLAN.md` and `docs/RELEASE_SCALE_PLAN.md`.
+
 > **Status legend** — ✅ implemented in this repository · 🟡 mock only (works, but data lives on the device) · 🧭 PROPOSED (not implemented anywhere; a contract suggestion for the future backend). No backend exists yet; every endpoint below is **PROPOSED**.
 
 ## 1. Overview

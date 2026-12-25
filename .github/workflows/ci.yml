@@ -43,6 +43,13 @@ jobs:
         working-directory: Saleeb Backend
         run: dotnet build Saleeb.sln -c Release --no-restore --nologo
 
+      - name: Install EF CLI for migration checks
+        run: dotnet tool install --global dotnet-ef --version 10.0.16
+
+      - name: EF migration snapshot matches the model
+        working-directory: Saleeb Backend
+        run: dotnet ef migrations has-pending-model-changes --project src/Saleeb.Infrastructure --startup-project src/Saleeb.Infrastructure --configuration Release --no-build
+
       - name: Backend architecture, unit and SQLite integration tests
         working-directory: Saleeb Backend
         run: dotnet test Saleeb.sln -c Release --no-build --nologo --logger 'trx;LogFileName=backend-tests.trx' --results-directory ../artifacts/backend

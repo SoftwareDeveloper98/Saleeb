@@ -147,6 +147,12 @@ namespace Saleeb.Infrastructure.Persistence.Migrations
                         .HasMaxLength(100)
                         .HasColumnType("nvarchar(100)");
 
+                    b.Property<byte[]>("RowVersion")
+                        .IsConcurrencyToken()
+                        .IsRequired()
+                        .ValueGeneratedOnAddOrUpdate()
+                        .HasColumnType("rowversion");
+
                     b.Property<DateTime?>("UpdatedAt")
                         .HasColumnType("datetime2");
 
@@ -351,6 +357,8 @@ namespace Saleeb.Infrastructure.Persistence.Migrations
                     b.HasKey("Id");
 
                     b.HasIndex("At");
+
+                    b.HasIndex("Entity", "At");
 
                     b.HasIndex("Entity", "EntityId");
 
@@ -1622,6 +1630,10 @@ namespace Saleeb.Infrastructure.Persistence.Migrations
                         .HasColumnType("uniqueidentifier");
 
                     b.HasKey("Id");
+
+                    b.HasIndex("RefId")
+                        .IsUnique()
+                        .HasFilter("[Type] = 'refund' AND [IsDeleted] = 0 AND [RefId] IS NOT NULL");
 
                     b.HasIndex("StudentId");
 
@@ -2965,6 +2977,13 @@ namespace Saleeb.Infrastructure.Persistence.Migrations
                     b.Property<Guid>("FamilyId")
                         .HasColumnType("uniqueidentifier");
 
+                    b.Property<string>("IdempotencyKey")
+                        .IsRequired()
+                        .ValueGeneratedOnAdd()
+                        .HasMaxLength(200)
+                        .HasColumnType("nvarchar(200)")
+                        .HasDefaultValue("");
+
                     b.Property<bool>("IsDeleted")
                         .HasColumnType("bit");
 
@@ -2998,6 +3017,10 @@ namespace Saleeb.Infrastructure.Persistence.Migrations
                         .HasColumnType("uniqueidentifier");
 
                     b.HasKey("Id");
+
+                    b.HasIndex("IdempotencyKey")
+                        .IsUnique()
+                        .HasFilter("[IdempotencyKey] <> ''");
 
                     b.HasIndex("SourceId")
                         .IsUnique()

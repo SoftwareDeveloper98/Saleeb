@@ -67,9 +67,13 @@ void main() {
     // settings + publishing
     final cfg = (await stu.settings(su)).valueOrNull!;
     expect(cfg.communityReact, isTrue);
-    expect((await sec.saveSettings(au, cfg.copyWith(communityShare: false))).failureOrNull, isNull);
-    expect((await stu.settings(su)).valueOrNull!.communityShare, isFalse);
-    await sec.saveSettings(au, cfg);
+    final nextShare = !cfg.communityShare;
+    expect((await sec.saveSettings(au, cfg.copyWith(communityShare: nextShare))).failureOrNull, isNull);
+    // Each signed-in repository caches settings reads for 45s; read the saved
+    // values through a fresh student repository as another device would.
+    expect((await RemoteInteractionRepository(ds, () => su.familyId).settings(su)).valueOrNull!.communityShare, nextShare);
+    expect((await sec.saveSettings(au, cfg)).failureOrNull, isNull);
+    expect((await RemoteInteractionRepository(ds, () => su.familyId).settings(su)).valueOrNull!.communityShare, cfg.communityShare);
     final students = (await sec.publishStudents(au, fam)).valueOrNull!;
     final me = students.firstWhere((s) => s.id == su.id);
     expect((await sec.setStudentPublishing(au, familyId: fam, studentId: su.id, reels: !me.reels)).failureOrNull, isNull);

@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+﻿import 'package:flutter/material.dart';
 import 'package:saleeb_app/core/widgets/skeleton.dart';
 import 'package:saleeb_app/app/injection_container.dart';
 import 'package:saleeb_app/core/constants/app_colors.dart';
@@ -66,12 +66,12 @@ class _ResetRequestsPageState extends State<ResetRequestsPage> {
   }
 
   Color _color(ResetStatus s) => switch (s) {
-    ResetStatus.pending => Colors.orange.shade800,
-    ResetStatus.inReview => Colors.blue.shade700,
-    ResetStatus.approved => Colors.teal.shade700,
-    ResetStatus.completed => Colors.green.shade700,
-    ResetStatus.rejected => Colors.red.shade700,
-    ResetStatus.cancelled || ResetStatus.expired => Colors.grey.shade700,
+    ResetStatus.pending => AppColors.warning,
+    ResetStatus.inReview => AppColors.info,
+    ResetStatus.approved => AppColors.teal,
+    ResetStatus.completed => AppColors.success,
+    ResetStatus.rejected => AppColors.danger,
+    ResetStatus.cancelled || ResetStatus.expired => AppColors.neutral,
   };
 
   @override
@@ -81,7 +81,7 @@ class _ResetRequestsPageState extends State<ResetRequestsPage> {
     return ManagementFrame(
       title: context.t('reset.title'),
       embedded: widget.embedded,
-      actions: [if (pending > 0) Padding(padding: const EdgeInsets.symmetric(horizontal: 8), child: StatusChip('${context.t('reset.pendingCount')}: $pending', Colors.orange.shade800))],
+      actions: [if (pending > 0) Padding(padding: const EdgeInsets.symmetric(horizontal: 8), child: StatusChip('${context.t('reset.pendingCount')}: $pending', AppColors.warning))],
       child: _loading
           ? const SkeletonScreen()
           : all == null

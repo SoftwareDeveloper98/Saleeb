@@ -1,35 +1,16 @@
 using Microsoft.EntityFrameworkCore;
 using System.ComponentModel.DataAnnotations;
+using Saleeb.Application.Modules.Events;
 
 namespace Saleeb.Application.Features;
-
-public interface IEventsService
+public sealed class EventsOperations
 {
-    Task<PagedResult<EventDto>> List(Guid familyId, PageQuery p, bool? upcoming, bool? published, CancellationToken ct);
-    Task<ApiResult> Create(Guid familyId, EventWrite w, CancellationToken ct);
-    Task<EventDto> Update(Guid familyId, Guid id, EventWrite w, CancellationToken ct);
-    Task<ApiResult> Publish(Guid familyId, Guid id, string op, CancellationToken ct);
-    Task<ApiResult> Delete(Guid familyId, Guid id, CancellationToken ct);
-    Task<EventDto> Register(Guid familyId, Guid id, CancellationToken ct);
-    Task<ApiResult> Unregister(Guid familyId, Guid id, CancellationToken ct);
-    Task<PagedResult<AttendeeDto>> Registrations(Guid familyId, Guid id, PageQuery p, CancellationToken ct);
-    Task<ApiResult> Archive(Guid familyId, Guid id, bool archived, CancellationToken ct);
-    Task<List<EventCandidateDto>> Candidates(Guid familyId, Guid id, CancellationToken ct);
-    Task<ApiResult> AddRegistration(Guid familyId, Guid id, Guid userId, CancellationToken ct);
-    Task<ApiResult> RemoveRegistration(Guid familyId, Guid id, Guid userId, CancellationToken ct);
-    Task<ApiResult> SetAttended(Guid familyId, Guid id, Guid userId, bool attended, CancellationToken ct);
-    Task<AnnounceResult> Announce(Guid familyId, Guid id, string message, CancellationToken ct);
-    Task<List<EventLogDto>> History(Guid familyId, Guid id, CancellationToken ct);
-}
-
-public sealed class EventsService : ServiceBase, IEventsService
-{
-    private readonly IAppDbContext _db;
+    private readonly IEventsDbContext _db;
  private readonly IAccessService _a;
  private readonly INotifier _n;
  private readonly IClock _clock;
 
-    public EventsService(IAppDbContext db, IAccessService a, INotifier n, IClock c) { _db = db; _a = a; _n = n; _clock = c; }
+    public EventsOperations(IEventsDbContext db, IAccessService a, INotifier n, IClock c) { _db = db; _a = a; _n = n; _clock = c; }
 
     public async Task<PagedResult<EventDto>> List(Guid familyId, PageQuery p, bool? upcoming, bool? published, CancellationToken ct)
     {
@@ -50,7 +31,7 @@ public sealed class EventsService : ServiceBase, IEventsService
         if (w.EndsAt.HasValue && w.EndsAt <= w.StartsAt) throw ApiException.Validation("endsAt", "End must be after start.");
         var e = new FamilyEvent { FamilyId = familyId, Title = w.Title.Trim(), TitleEn = string.IsNullOrWhiteSpace(w.TitleEn) ? null : w.TitleEn.Trim(), Description = w.Description, DescriptionEn = w.DescriptionEn, Location = w.Location, LocationEn = w.LocationEn, Image = MediaReference.Validate(w.Image, "image"), StartsAt = w.StartsAt.ToUniversalTime(), EndsAt = w.EndsAt?.ToUniversalTime(), Capacity = w.Capacity, CreatedBy = _a.UserId };
         _db.Events.Add(e); Log(familyId, e.Id, "created", e.Title); await _db.SaveChangesAsync(ct);
-        return Created("", new EventDto(e.Id, familyId, e.Title, e.Description, e.Location, e.Image, e.StartsAt, e.EndsAt, e.Capacity, e.Published, 0, false, e.Archived, 0, e.TitleEn, e.DescriptionEn, e.LocationEn));
+        return ApiResult.Created("", new EventDto(e.Id, familyId, e.Title, e.Description, e.Location, e.Image, e.StartsAt, e.EndsAt, e.Capacity, e.Published, 0, false, e.Archived, 0, e.TitleEn, e.DescriptionEn, e.LocationEn));
     }
 
 
@@ -81,13 +62,13 @@ public sealed class EventsService : ServiceBase, IEventsService
             var students = await _db.FamilyMembers.Where(m => m.FamilyId == familyId && m.RoleInFamily == Roles.Student && _db.Users.Any(u => u.Id == m.UserId && u.Status == "active")).Select(m => m.UserId).Take(5000).ToListAsync(ct);
             await _n.SendManyAsync(students.Select(u => new NotificationMessage(u, "فعالية جديدة", e.Title, "event", $"/events/{e.Id}", "New event", e.TitleEn ?? e.Title)), ct);
         }
-        return NoContent();
+        return ApiResult.NoContent();
     }
 
     public async Task<ApiResult> Delete(Guid familyId, Guid id, CancellationToken ct)
     {
         await _a.EnsureFamilyAsync(familyId, ct); await _a.RequirePermissionAsync("events.delete", familyId, ct);
-        var e = await Load(familyId, id, ct); e.IsDeleted = true; await _db.SaveChangesAsync(ct); return NoContent();
+        var e = await Load(familyId, id, ct); e.IsDeleted = true; await _db.SaveChangesAsync(ct); return ApiResult.NoContent();
     }
 
     public async Task<EventDto> Register(Guid familyId, Guid id, CancellationToken ct)
@@ -108,7 +89,7 @@ public sealed class EventsService : ServiceBase, IEventsService
     {
         await _a.EnsureFamilyAsync(familyId, ct); await Load(familyId, id, ct); var me = _a.UserId;
         if (await _db.EventRegistrations.IgnoreQueryFilters().Where(r => r.EventId == id && r.UserId == me).ExecuteDeleteAsync(ct) > 0) { Log(familyId, id, "unregistered", me.ToString()); await _db.SaveChangesAsync(ct); }
-        return NoContent();
+        return ApiResult.NoContent();
     }
 
     public async Task<PagedResult<AttendeeDto>> Registrations(Guid familyId, Guid id, PageQuery p, CancellationToken ct)
@@ -125,7 +106,7 @@ public sealed class EventsService : ServiceBase, IEventsService
         await _a.EnsureFamilyAsync(familyId, ct); await _a.RequirePermissionAsync("events.edit", familyId, ct);
         var e = await Load(familyId, id, ct);
         if (e.Archived != archived) { e.Archived = archived; Log(familyId, id, archived ? "archived" : "restored", e.Title); await _db.SaveChangesAsync(ct); }
-        return NoContent();
+        return ApiResult.NoContent();
     }
 
     public async Task<List<EventCandidateDto>> Candidates(Guid familyId, Guid id, CancellationToken ct)
@@ -147,7 +128,7 @@ public sealed class EventsService : ServiceBase, IEventsService
         _db.EventRegistrations.Add(new EventRegistration { EventId = id, UserId = userId, CreatedBy = _a.UserId }); Log(familyId, id, "registered", userId.ToString());
         await _db.SaveChangesAsync(ct);
         await _n.SendAsync(userId, "تم تسجيلك في فعالية", e.Title, "event", ct, $"/events/{id}", "You are registered for an event", e.TitleEn ?? e.Title);
-        return NoContent();
+        return ApiResult.NoContent();
     }
 
     public async Task<ApiResult> RemoveRegistration(Guid familyId, Guid id, Guid userId, CancellationToken ct)
@@ -156,7 +137,7 @@ public sealed class EventsService : ServiceBase, IEventsService
         await _a.EnsureStudentAsync(userId, familyId, ct);
         var r = await _db.EventRegistrations.FirstOrDefaultAsync(x => x.EventId == id && x.UserId == userId, ct) ?? throw ApiException.NotFound("Registration");
         r.IsDeleted = true; Log(familyId, id, "unregistered", userId.ToString());
-        await _db.SaveChangesAsync(ct); return NoContent();
+        await _db.SaveChangesAsync(ct); return ApiResult.NoContent();
     }
 
     public async Task<ApiResult> SetAttended(Guid familyId, Guid id, Guid userId, bool attended, CancellationToken ct)
@@ -166,7 +147,7 @@ public sealed class EventsService : ServiceBase, IEventsService
         await _a.EnsureStudentAsync(userId, familyId, ct);
         var r = await _db.EventRegistrations.FirstOrDefaultAsync(x => x.EventId == id && x.UserId == userId, ct) ?? throw ApiException.NotFound("Registration");
         if (r.Attended != attended) { r.Attended = attended; r.AttendedAt = attended ? _clock.UtcNow : null; Log(familyId, id, "attended", userId + ":" + (attended ? "yes" : "no")); await _db.SaveChangesAsync(ct); }
-        return NoContent();
+        return ApiResult.NoContent();
     }
 
     public async Task<AnnounceResult> Announce(Guid familyId, Guid id, string message, CancellationToken ct)

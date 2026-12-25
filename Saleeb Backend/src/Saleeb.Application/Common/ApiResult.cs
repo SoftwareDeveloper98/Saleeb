@@ -8,12 +8,3 @@ public sealed record ApiResult(int Status, object? Body = null, string? Location
     public static ApiResult StatusCode(int status, object? body) => new(status, body);
     public static ApiResult Ok(object? body = null) => new(200, body);
 }
-
-/// <summary>Base class of application services: lets use-case code say Created(...)/NoContent() without knowing about HTTP.</summary>
-public abstract class ServiceBase
-{
-    protected static ApiResult Created(string location, object body) => ApiResult.Created(location, body);
-    protected static ApiResult NoContent() => ApiResult.NoContent();
-    protected static ApiResult StatusCode(int status, object? body) => ApiResult.StatusCode(status, body);
-    protected static ApiResult Ok(object? body = null) => ApiResult.Ok(body);
-}

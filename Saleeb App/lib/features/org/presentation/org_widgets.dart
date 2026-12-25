@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+﻿import 'package:flutter/material.dart';
 import 'package:saleeb_app/core/constants/app_colors.dart';
 import 'package:saleeb_app/core/l10n/l10n.dart';
 import 'package:saleeb_app/core/theme/app_text_theme.dart';
@@ -185,16 +185,16 @@ class OrgStat extends StatelessWidget {
       children: [
         Icon(icon, size: 18, color: AppColors.wine),
         const SizedBox(width: 6),
-        Text(value, style: AppText.h3),
+        Flexible(child: Text(value, style: AppText.h3, maxLines: 1, overflow: TextOverflow.ellipsis)),
         const SizedBox(width: 4),
-        Text(label, style: AppText.caption),
+        Flexible(child: Text(label, style: AppText.caption, maxLines: 1, overflow: TextOverflow.ellipsis)),
       ],
     ),
   );
 }
 
 Color orgStatusColor(OrgStatus s) => switch (s) {
-  OrgStatus.active => Colors.green.shade700,
-  OrgStatus.inactive => Colors.orange.shade800,
-  OrgStatus.archived => Colors.grey.shade600,
+  OrgStatus.active => AppColors.success,
+  OrgStatus.inactive => AppColors.warning,
+  OrgStatus.archived => AppColors.neutral,
 };

@@ -3,40 +3,34 @@ using Microsoft.Extensions.Logging;
 using Microsoft.Extensions.Options;
 using Saleeb.Application.Abstractions;
 using Saleeb.Application.Common;
+using Saleeb.Application.Modules.Identity;
 
 namespace Saleeb.Application.Features;
 
 public sealed record DeleteAccountRequest(
     [property: System.ComponentModel.DataAnnotations.Required, System.ComponentModel.DataAnnotations.StringLength(128)] string Password,
     bool Confirm);
-
-public interface IAccountDeletionService
-{
-    /// <summary>Self-service account deletion: verifies the current password, revokes sessions and irreversibly de-identifies personal data.</summary>
-    Task<ApiResult> DeleteOwnAccount(DeleteAccountRequest request, CancellationToken ct);
-}
-
 /// <summary>
 /// In-app account deletion (Google Play / App Store requirement). The user row is retained with an
 /// unusable credential (audit/legal retention) while profile fields, media assets, posts, comments,
 /// messages, friendships, memberships and device tokens are de-identified or soft-deleted.
 /// </summary>
-public sealed class AccountDeletionService : ServiceBase, IAccountDeletionService
+public sealed class AccountDeletionOperations
 {
-    private readonly IAppDbContext _db;
+    private readonly IAccountDeletionDbContext _db;
     private readonly IAccessService _a;
     private readonly IPasswordService _pw;
     private readonly IAuthStateCache _auth;
     private readonly StorageOptions _st;
-    private readonly ILogger<AccountDeletionService> _log;
+    private readonly ILogger<AccountDeletionOperations> _log;
 
-    public AccountDeletionService(
-        IAppDbContext db,
+    public AccountDeletionOperations(
+        IAccountDeletionDbContext db,
         IAccessService a,
         IPasswordService pw,
         IAuthStateCache auth,
         IOptions<StorageOptions> st,
-        ILogger<AccountDeletionService> log)
+        ILogger<AccountDeletionOperations> log)
     {
         _db = db;
         _a = a;
@@ -193,6 +187,6 @@ public sealed class AccountDeletionService : ServiceBase, IAccountDeletionServic
         }
 
         _log.LogInformation("Account {UserId} completed self-service deletion.", id);
-        return NoContent();
+        return ApiResult.NoContent();
     }
 }

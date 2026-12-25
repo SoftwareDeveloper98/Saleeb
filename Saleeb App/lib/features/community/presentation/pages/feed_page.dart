@@ -10,10 +10,13 @@ import 'package:saleeb_app/core/async/paged_async_cubit.dart';
 import 'package:saleeb_app/core/auth/rbac.dart';
 import 'package:saleeb_app/core/constants/app_colors.dart';
 import 'package:saleeb_app/core/l10n/l10n.dart';
+import 'package:saleeb_app/core/layout/responsive.dart';
 import 'package:saleeb_app/core/feedback/touch_feedback.dart';
 import 'package:saleeb_app/core/routing/nav.dart';
+import 'package:saleeb_app/core/widgets/animations.dart';
 import 'package:saleeb_app/core/widgets/app_snack.dart';
 import 'package:saleeb_app/core/widgets/saleeb_header.dart';
+import 'package:saleeb_app/core/widgets/saleeb_refresh.dart';
 import 'package:saleeb_app/features/community/domain/feed_domain.dart';
 import 'package:saleeb_app/features/community/domain/interaction_core.dart' show ContentKind;
 import 'package:saleeb_app/features/community/presentation/widgets/interaction_widgets.dart';
@@ -93,18 +96,17 @@ class FeedPage extends StatelessWidget {
             isEmpty: (d) => d.isEmpty,
             emptyTitle: context.t('feed.empty'),
             emptyIcon: Icons.forum_outlined,
-            builder: (context, posts, busy) => RefreshIndicator(
+            builder: (context, posts, busy) => SaleebRefresh(
               onRefresh: () => context.read<FeedCubit>().load(),
               child: LoadMoreOnScroll<FeedCubit, FeedPost>(child: ListView.separated(
-                padding: const EdgeInsets.fromLTRB(16, 4, 16, 24),
+                padding: EdgeInsets.fromLTRB(context.pageGutter(), 4, context.pageGutter(), 24),
                 itemCount: posts.length + 2,
                 separatorBuilder: (_, _) => const SizedBox(height: 12),
                 itemBuilder: (context, i) {
                   if (i == 0) {
-                    return Center(
-                      child: ConstrainedBox(
-                        constraints: const BoxConstraints(maxWidth: 760),
-                        child: Column(
+                    return ReadableWidth(
+                      maxWidth: 760,
+                      child: Column(
                           children: [
                             if (busy) const LinearProgressIndicator(minHeight: 2),
                             PublishGate(
@@ -119,15 +121,16 @@ class FeedPage extends StatelessWidget {
                             ),
                           ],
                         ),
-                      ),
                     );
                   }
                   if (i == posts.length + 1) return const PagedFooter<FeedCubit, FeedPost>();
                   final post = posts[i - 1];
-                  return Center(
-                    child: ConstrainedBox(
-                      constraints: const BoxConstraints(maxWidth: 760),
-                      child: PostCard(
+                  return ReadableWidth(
+                    maxWidth: 760,
+                    child: FadeSlideIn(
+                        key: ValueKey('in-${post.id}'),
+                        index: i - 1,
+                        child: PostCard(
                         key: ValueKey(post.id),
                         post: post,
                         autoPlayVideo: true,
@@ -138,7 +141,7 @@ class FeedPage extends StatelessWidget {
                         onOpen: () => context.push(AppRoutes.post(post.id)),
                         onMenu: (a) => _menu(context, post, a),
                       ),
-                    ),
+                      ),
                   );
                 },
               )),

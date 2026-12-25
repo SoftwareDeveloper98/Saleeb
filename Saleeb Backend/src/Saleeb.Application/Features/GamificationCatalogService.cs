@@ -1,28 +1,16 @@
 using Microsoft.EntityFrameworkCore;
+using Saleeb.Application.Modules.Points.Contracts;
 using System.ComponentModel.DataAnnotations;
+using Saleeb.Application.Modules.Gamification;
 
 namespace Saleeb.Application.Features;
-
-public interface IGamificationCatalogService
+public sealed class GamificationCatalogOperations
 {
-    Task<List<CategoryDto>> Categories(Guid familyId, CancellationToken ct);
-    Task<ApiResult> CreateCategory(Guid familyId, CategoryWrite w, CancellationToken ct);
-    Task<ApiResult> DeleteCategory(Guid familyId, Guid id, CancellationToken ct);
-    Task<List<AchievementDto>> Achievements(Guid familyId, CancellationToken ct);
-    Task<ApiResult> CreateAchievement(Guid familyId, AchievementWrite w, CancellationToken ct);
-    Task<ApiResult> DeleteAchievement(Guid familyId, Guid id, CancellationToken ct);
-    Task<AchievementDto> UpdateAchievement(Guid familyId, Guid id, AchievementEdit w, CancellationToken ct);
-    Task<ApiResult> GrantAchievement(Guid familyId, Guid id, Guid studentId, CancellationToken ct);
-    Task<Dictionary<string, int>> AchievementCounts(Guid familyId, CancellationToken ct);
-}
-
-public sealed class GamificationCatalogService : ServiceBase, IGamificationCatalogService
-{
-    private readonly IAppDbContext _db;
+    private readonly IGamificationDbContext _db;
     private readonly IAccessService _a;
 
     private readonly INotifier _notify;
-    public GamificationCatalogService(IAppDbContext db, IAccessService a, INotifier n) { _db = db; _a = a; _notify = n; }
+    public GamificationCatalogOperations(IGamificationDbContext db, IAccessService a, INotifier n) { _db = db; _a = a; _notify = n; }
 
 
 
@@ -34,7 +22,7 @@ public sealed class GamificationCatalogService : ServiceBase, IGamificationCatal
         await _a.EnsureFamilyAsync(familyId, ct); await _a.RequirePermissionAsync("gamification.settings_manage", familyId, ct);
         var c = new GamiCategory { FamilyId = familyId, NameAr = w.NameAr, NameEn = w.NameEn, Icon = w.Icon };
         _db.GamiCategories.Add(c); await _db.SaveChangesAsync(ct);
-        return Created($"api/v1/families/{familyId}/gamification/categories/{c.Id}", new CategoryDto(c.Id, c.NameAr, c.NameEn, c.Icon));
+        return ApiResult.Created($"api/v1/families/{familyId}/gamification/categories/{c.Id}", new CategoryDto(c.Id, c.NameAr, c.NameEn, c.Icon));
     }
 
 
@@ -42,7 +30,7 @@ public sealed class GamificationCatalogService : ServiceBase, IGamificationCatal
     {
         await _a.EnsureFamilyAsync(familyId, ct); await _a.RequirePermissionAsync("gamification.settings_manage", familyId, ct);
         var c = await _db.GamiCategories.FirstOrDefaultAsync(x => x.Id == id && x.FamilyId == familyId, ct) ?? throw ApiException.NotFound("Category");
-        c.IsDeleted = true; await _db.SaveChangesAsync(ct); return NoContent();
+        c.IsDeleted = true; await _db.SaveChangesAsync(ct); return ApiResult.NoContent();
     }
 
 
@@ -58,7 +46,7 @@ public sealed class GamificationCatalogService : ServiceBase, IGamificationCatal
         await _a.EnsureFamilyAsync(familyId, ct); await _a.RequirePermissionAsync("gamification.achievements_manage", familyId, ct);
         var a = new Achievement { FamilyId = familyId, TitleAr = w.TitleAr, TitleEn = w.TitleEn, Icon = w.Icon, PointsThreshold = w.PointsThreshold };
         _db.Achievements.Add(a); await _db.SaveChangesAsync(ct);
-        return Created("", new AchievementDto(a.Id, a.TitleAr, a.TitleEn, a.Icon, a.PointsThreshold, false));
+        return ApiResult.Created("", new AchievementDto(a.Id, a.TitleAr, a.TitleEn, a.Icon, a.PointsThreshold, false));
     }
 
 
@@ -66,7 +54,7 @@ public sealed class GamificationCatalogService : ServiceBase, IGamificationCatal
     {
         await _a.EnsureFamilyAsync(familyId, ct); await _a.RequirePermissionAsync("gamification.achievements_manage", familyId, ct);
         var a = await _db.Achievements.FirstOrDefaultAsync(x => x.Id == id && x.FamilyId == familyId, ct) ?? throw ApiException.NotFound("Achievement");
-        a.IsDeleted = true; await _db.SaveChangesAsync(ct); return NoContent();
+        a.IsDeleted = true; await _db.SaveChangesAsync(ct); return ApiResult.NoContent();
     }
 
 
@@ -89,7 +77,7 @@ public sealed class GamificationCatalogService : ServiceBase, IGamificationCatal
         _db.StudentAchievements.Add(new StudentAchievement { FamilyId = familyId, StudentId = studentId, AchievementId = id, CreatedBy = _a.UserId });
         await _db.SaveChangesAsync(ct);
         await _notify.SendAsync(studentId, a.TitleAr, a.TitleAr, "achievement", ct, null, a.TitleEn, a.TitleEn);
-        return NoContent();
+        return ApiResult.NoContent();
     }
 
     /// <summary>How many students earned each achievement of the family (by achievement id).</summary>

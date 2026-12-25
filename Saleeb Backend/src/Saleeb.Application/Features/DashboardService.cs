@@ -2,21 +2,16 @@ using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Options;
 using System.ComponentModel.DataAnnotations;
 using System.Text.Json;
+using Saleeb.Application.Modules.Content;
 
 namespace Saleeb.Application.Features;
-
-public interface IDashboardService
+public sealed class DashboardOperations
 {
-    Task<DashboardDto> Get(Guid familyId, CancellationToken ct);
-}
-
-public sealed class DashboardService : ServiceBase, IDashboardService
-{
-    private readonly IAppDbContext _db;
+    private readonly IContentDbContext _db;
  private readonly IAccessService _a;
  private readonly IClock _clock;
 
-    public DashboardService(IAppDbContext db, IAccessService a, IClock c) { _db = db; _a = a; _clock = c; }
+    public DashboardOperations(IContentDbContext db, IAccessService a, IClock c) { _db = db; _a = a; _clock = c; }
 
     public async Task<DashboardDto> Get(Guid familyId, CancellationToken ct)
     {

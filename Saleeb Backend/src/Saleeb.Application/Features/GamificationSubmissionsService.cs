@@ -1,24 +1,17 @@
 using Microsoft.EntityFrameworkCore;
 using System.ComponentModel.DataAnnotations;
+using Saleeb.Application.Modules.Gamification;
 
 namespace Saleeb.Application.Features;
-
-public interface IGamificationSubmissionsService
+public sealed class GamificationSubmissionsOperations
 {
-    Task<ApiResult> Submit(Guid familyId, Guid id, SubmitRequest r, CancellationToken ct);
-    Task<PagedResult<SubmissionDto>> Submissions(Guid familyId, PageQuery p, string? status, Guid? challengeId, CancellationToken ct);
-    Task<SubmissionDto> Review(Guid familyId, Guid submissionId, ReviewRequest r, CancellationToken ct);
-}
-
-public sealed class GamificationSubmissionsService : ServiceBase, IGamificationSubmissionsService
-{
-    private readonly IAppDbContext _db;
+    private readonly IGamificationDbContext _db;
     private readonly IAccessService _a;
     private readonly IPointsService _points;
     private readonly INotifier _notify;
     private readonly IClock _clock;
 
-    public GamificationSubmissionsService(IAppDbContext db, IAccessService a, IPointsService p, INotifier n, IClock c) { _db = db; _a = a; _points = p; _notify = n; _clock = c; }
+    public GamificationSubmissionsOperations(IGamificationDbContext db, IAccessService a, IPointsService p, INotifier n, IClock c) { _db = db; _a = a; _points = p; _notify = n; _clock = c; }
 
 
 
@@ -40,7 +33,7 @@ public sealed class GamificationSubmissionsService : ServiceBase, IGamificationS
         if (!c.RequiresReview) await ApproveAsync(sub, c, null, null, ct);
         var name = await _db.Users.Where(u => u.Id == s.UserId).Select(u => u.DisplayName ?? u.FullName).FirstAsync(ct);
         var titleEn = await TitleEnAsync(id, ct);
-        return Created($"api/v1/families/{familyId}/gamification/submissions/{sub.Id}", new SubmissionDto(sub.Id, id, c.Title, s.UserId, name, sub.Text, sub.MediaUrl, sub.Status, sub.ReviewNote, sub.CreatedAt, sub.ReviewedAt, c.Points, titleEn, sub.TextEn));
+        return ApiResult.Created($"api/v1/families/{familyId}/gamification/submissions/{sub.Id}", new SubmissionDto(sub.Id, id, c.Title, s.UserId, name, sub.Text, sub.MediaUrl, sub.Status, sub.ReviewNote, sub.CreatedAt, sub.ReviewedAt, c.Points, titleEn, sub.TextEn));
     }
 
 

@@ -21,6 +21,14 @@ class LocalStorage {
   Future<void> setTouchSoundsEnabled(bool enabled) =>
       _prefs.setBool(_touchSoundsKey, enabled);
 
+  static const _seasonChimeKey = 'season_chime_enabled';
+
+  /// Soft platform chime when the active season changes (on by default).
+  bool get seasonChimeEnabled => _prefs.getBool(_seasonChimeKey) ?? true;
+
+  Future<void> setSeasonChimeEnabled(bool enabled) =>
+      _prefs.setBool(_seasonChimeKey, enabled);
+
   bool get onboardingSeen => _prefs.getBool(_onboardingKey) ?? false;
 
   static const _onboardingRevKey = 'onboarding_seen_rev';

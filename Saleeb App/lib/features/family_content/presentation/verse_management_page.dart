@@ -1,4 +1,5 @@
-import 'package:flutter/material.dart';
+﻿import 'package:flutter/material.dart';
+import 'package:saleeb_app/core/constants/app_colors.dart';
 import 'package:saleeb_app/core/media/media_models.dart';
 import 'package:saleeb_app/core/media/media_selector.dart';
 import 'package:saleeb_app/app/injection_container.dart';
@@ -158,12 +159,12 @@ class _VerseManagementPageState extends State<VerseManagementPage> {
   }
 
   Color _stateColor(VerseState s) => switch (s) {
-    VerseState.active => Colors.green,
-    VerseState.scheduled => Colors.blueGrey,
-    VerseState.pending => Colors.orange,
-    VerseState.approved => Colors.teal,
-    VerseState.rejected => Colors.red,
-    VerseState.expired || VerseState.archived || VerseState.draft => Colors.grey,
+    VerseState.active => AppColors.success,
+    VerseState.scheduled => AppColors.slate,
+    VerseState.pending => AppColors.warning,
+    VerseState.approved => AppColors.teal,
+    VerseState.rejected => AppColors.danger,
+    VerseState.expired || VerseState.archived || VerseState.draft => AppColors.neutral,
   };
 
   @override

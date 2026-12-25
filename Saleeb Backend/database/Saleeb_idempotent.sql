@@ -7974,3 +7974,69 @@ END;
 COMMIT;
 GO
 
+BEGIN TRANSACTION;
+IF NOT EXISTS (
+    SELECT * FROM [__EFMigrationsHistory]
+    WHERE [MigrationId] = N'20261224080134_Phase0ConcurrencyAndAudit'
+)
+BEGIN
+    ALTER TABLE [AppSettings] ADD [RowVersion] rowversion NOT NULL;
+END;
+
+IF NOT EXISTS (
+    SELECT * FROM [__EFMigrationsHistory]
+    WHERE [MigrationId] = N'20261224080134_Phase0ConcurrencyAndAudit'
+)
+BEGIN
+    EXEC(N'CREATE UNIQUE INDEX [IX_CurrencyTransactions_RefId] ON [CurrencyTransactions] ([RefId]) WHERE [Type] = ''refund'' AND [IsDeleted] = 0 AND [RefId] IS NOT NULL');
+END;
+
+IF NOT EXISTS (
+    SELECT * FROM [__EFMigrationsHistory]
+    WHERE [MigrationId] = N'20261224080134_Phase0ConcurrencyAndAudit'
+)
+BEGIN
+    CREATE INDEX [IX_AuditLogs_Entity_At] ON [AuditLogs] ([Entity], [At]);
+END;
+
+IF NOT EXISTS (
+    SELECT * FROM [__EFMigrationsHistory]
+    WHERE [MigrationId] = N'20261224080134_Phase0ConcurrencyAndAudit'
+)
+BEGIN
+    INSERT INTO [__EFMigrationsHistory] ([MigrationId], [ProductVersion])
+    VALUES (N'20261224080134_Phase0ConcurrencyAndAudit', N'10.0.16');
+END;
+
+COMMIT;
+GO
+
+BEGIN TRANSACTION;
+IF NOT EXISTS (
+    SELECT * FROM [__EFMigrationsHistory]
+    WHERE [MigrationId] = N'20261225051037_Phase3PointsIdempotency'
+)
+BEGIN
+    ALTER TABLE [PointsTransactions] ADD [IdempotencyKey] nvarchar(200) NOT NULL DEFAULT N'';
+END;
+
+IF NOT EXISTS (
+    SELECT * FROM [__EFMigrationsHistory]
+    WHERE [MigrationId] = N'20261225051037_Phase3PointsIdempotency'
+)
+BEGIN
+    EXEC(N'CREATE UNIQUE INDEX [IX_PointsTransactions_IdempotencyKey] ON [PointsTransactions] ([IdempotencyKey]) WHERE [IdempotencyKey] <> ''''');
+END;
+
+IF NOT EXISTS (
+    SELECT * FROM [__EFMigrationsHistory]
+    WHERE [MigrationId] = N'20261225051037_Phase3PointsIdempotency'
+)
+BEGIN
+    INSERT INTO [__EFMigrationsHistory] ([MigrationId], [ProductVersion])
+    VALUES (N'20261225051037_Phase3PointsIdempotency', N'10.0.16');
+END;
+
+COMMIT;
+GO
+

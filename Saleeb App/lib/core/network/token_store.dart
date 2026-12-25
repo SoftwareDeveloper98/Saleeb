@@ -1,7 +1,5 @@
-/// Holds the API tokens. The mock build never issues real tokens.
-///
-/// TODO(backend): back this with flutter_secure_storage and fill it from the
-/// real login response (JWT access token + refresh token).
+/// Holds the API tokens. Production persists them through
+/// `SecureTokenStore`; tests use [InMemoryTokenStore].
 abstract interface class TokenStore {
   String? get accessToken;
   String? get refreshToken;
@@ -32,8 +30,8 @@ class InMemoryTokenStore implements TokenStore {
   }
 }
 
-/// Called when the API answers 401. The real implementation will exchange the
-/// refresh token for a new access token and return it (or `null` to log out).
+/// Called when the API answers 401. Exchanges the refresh token for a new
+/// access token and returns it (or `null` to log out).
 abstract interface class RefreshTokenHandler {
   Future<String?> refresh();
 }

@@ -1,5 +1,6 @@
-import 'package:go_router/go_router.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter/physics.dart';
+import 'package:go_router/go_router.dart';
 
 /// Fades and slides a child in; stagger lists with [index].
 class FadeSlideIn extends StatelessWidget {
@@ -99,21 +100,178 @@ class _BounceOnChangeState extends State<BounceOnChange>
   }
 }
 
-/// Fade + slide route transition used by every pushed page.
+/// Staggers a list of children in, one after another.
+class Stagger extends StatelessWidget {
+  const Stagger({
+    required this.children,
+    this.offset = 18,
+    this.start = 0,
+    super.key,
+  });
+
+  final List<Widget> children;
+  final double offset;
+  final int start;
+
+  @override
+  Widget build(BuildContext context) => Column(
+    crossAxisAlignment: CrossAxisAlignment.stretch,
+    children: [
+      for (var i = 0; i < children.length; i++)
+        FadeSlideIn(index: start + i, offset: offset, child: children[i]),
+    ],
+  );
+}
+
+/// Gives any tappable surface a springy press-in / release motion.
+///
+/// The scale is driven by a real [SpringSimulation]: a firm, well-damped
+/// spring on press-in and a slightly bouncier settle on release. With
+/// animations disabled it becomes a plain tap target with no motion.
+class TapScale extends StatefulWidget {
+  const TapScale({
+    required this.child,
+    this.onTap,
+    this.pressedScale = 0.94,
+    this.semanticLabel,
+    super.key,
+  });
+
+  final Widget child;
+  final VoidCallback? onTap;
+  final double pressedScale;
+  final String? semanticLabel;
+
+  @override
+  State<TapScale> createState() => _TapScaleState();
+}
+
+class _TapScaleState extends State<TapScale> with SingleTickerProviderStateMixin {
+  late final AnimationController _controller = AnimationController.unbounded(
+    vsync: this,
+    value: 1,
+  );
+  bool _down = false;
+
+  static const _pressSpring = SpringDescription(
+    mass: 0.5,
+    stiffness: 700,
+    damping: 38,
+  );
+  static const _releaseSpring = SpringDescription(
+    mass: 0.55,
+    stiffness: 520,
+    damping: 25,
+  );
+
+  void _set(bool value) {
+    if (widget.onTap == null || _down == value) return;
+    _down = value;
+    _animateTo(
+      value ? widget.pressedScale : 1.0,
+      spring: value ? _pressSpring : _releaseSpring,
+    );
+  }
+
+  void _animateTo(double target, {required SpringDescription spring}) {
+    if (!mounted) return;
+    if (MediaQuery.disableAnimationsOf(context)) {
+      _controller.value = target;
+      return;
+    }
+    _controller.animateWith(
+      SpringSimulation(spring, _controller.value, target, _controller.velocity),
+    );
+  }
+
+  @override
+  void didUpdateWidget(TapScale old) {
+    super.didUpdateWidget(old);
+    if (widget.onTap == null && _down) {
+      _down = false;
+      _animateTo(1.0, spring: _releaseSpring);
+    }
+  }
+
+  @override
+  void dispose() {
+    _controller.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final reduceMotion = MediaQuery.disableAnimationsOf(context);
+    final child = widget.onTap == null
+        ? widget.child
+        : GestureDetector(
+            behavior: HitTestBehavior.opaque,
+            onTapDown: (_) => _set(true),
+            onTapUp: (_) => _set(false),
+            onTapCancel: () => _set(false),
+            onTap: widget.onTap,
+            child: widget.child,
+          );
+    final labelled = widget.semanticLabel == null
+        ? child
+        : Semantics(label: widget.semanticLabel, button: true, child: child);
+    if (reduceMotion) {
+      return labelled;
+    }
+    return AnimatedBuilder(
+      animation: _controller,
+      child: labelled,
+      builder: (_, c) => Transform.scale(
+        scale: _controller.value.clamp(0.8, 1.03),
+        child: c,
+      ),
+    );
+  }
+}
+
+/// Shared-axis route transition (fade + horizontal slide) used by every pushed
+/// page. The slide follows the reading direction (RTL slides from the start
+/// edge) and the outgoing page drifts slightly the other way.
+///
+/// With animations disabled the route appears instantly without motion.
 Page<void> fadeSlidePage(Widget child, {required LocalKey key, String? name}) {
   return CustomTransitionPage<void>(
     key: key,
     name: name,
     child: child,
     transitionDuration: const Duration(milliseconds: 280),
+    reverseTransitionDuration: const Duration(milliseconds: 240),
     transitionsBuilder: (context, animation, secondary, c) {
       if (MediaQuery.disableAnimationsOf(context)) return c;
-      final curved = CurvedAnimation(parent: animation, curve: Curves.easeOutCubic);
+      final rtl = Directionality.of(context) == TextDirection.rtl;
+      final dir = rtl ? -1.0 : 1.0;
+      final incoming = CurvedAnimation(
+        parent: animation,
+        curve: Curves.easeOutCubic,
+        reverseCurve: Curves.easeInCubic,
+      );
+      final outgoing = CurvedAnimation(
+        parent: secondary,
+        curve: Curves.easeOutCubic,
+        reverseCurve: Curves.easeInCubic,
+      );
       return FadeTransition(
-        opacity: curved,
+        opacity: incoming,
         child: SlideTransition(
-          position: Tween(begin: const Offset(0.06, 0), end: Offset.zero).animate(curved),
-          child: c,
+          position: Tween(
+            begin: Offset(0.075 * dir, 0),
+            end: Offset.zero,
+          ).animate(incoming),
+          child: SlideTransition(
+            position: Tween(
+              begin: Offset.zero,
+              end: Offset(-0.03 * dir, 0),
+            ).animate(outgoing),
+            child: FadeTransition(
+              opacity: Tween(begin: 1.0, end: 0.86).animate(outgoing),
+              child: c,
+            ),
+          ),
         ),
       );
     },

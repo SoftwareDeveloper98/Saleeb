@@ -1,5 +1,7 @@
 # First-installation onboarding (`first_installation`)
 
+> **Status (2026-12-24): API with shipped-asset fallback.** `AssetOnboardingRepository` (`data/asset_onboarding_repository.dart`) calls `api/v1/onboarding` and shows the editor-published pages; it falls back to shipped onboarding pages only when nothing is published or the server is unreachable. Sections below mentioning mock seed files, local storage or **PROPOSED** endpoints are historical. See `Saleeb App/docs/API_INTEGRATION_STATUS.md`, `Saleeb App/docs/QA_TEST_PLAN.md` and `docs/RELEASE_SCALE_PLAN.md`.
+
 > **Status legend** — ✅ implemented in this repository · 🟡 mock only (works, but data lives on the device) · 🧭 PROPOSED (not implemented anywhere; a contract suggestion for the future backend). No backend exists yet; every endpoint below is **PROPOSED**.
 
 ## 1. Overview

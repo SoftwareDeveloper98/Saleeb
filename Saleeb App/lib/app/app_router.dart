@@ -69,6 +69,7 @@ import 'package:saleeb_app/features/social/presentation/avatar_approval_page.dar
 import 'package:saleeb_app/features/community/presentation/pages/post_detail_page.dart';
 import 'package:saleeb_app/features/engagement/presentation/pages/events_pages.dart';
 import 'package:saleeb_app/features/settings/presentation/pages/more_pages.dart';
+import 'package:saleeb_app/features/seasons/presentation/season_gallery_page.dart';
 import 'package:saleeb_app/features/staff/presentation/pages/staff_pages.dart';
 import 'package:saleeb_app/core/permissions/authorization_service.dart';
 import 'package:saleeb_app/features/internal_onboarding/presentation/tour_replay_page.dart';
@@ -396,6 +397,7 @@ abstract final class AppRouter {
         _page(AppRoutes.settings, (_) => const SettingsPage()),
         _page(AppRoutes.myInfo, (ctx) => UserDetailsPage(userId: ctx.me.id, self: true)),
         _page(AppRoutes.about, (_) => const AboutPage()),
+        _page(AppRoutes.seasonGallery, (_) => const SeasonGalleryPage()),
         _page(
           AppRoutes.feed,
           (c) => BlocProvider(

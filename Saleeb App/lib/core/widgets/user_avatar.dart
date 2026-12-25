@@ -49,7 +49,7 @@ class UserAvatar extends StatelessWidget {
         gradient: LinearGradient(
           begin: Alignment.topLeft,
           end: Alignment.bottomRight,
-          colors: [Color(0xFFFFE08A), AppColors.gold],
+          colors: [AppColors.goldSheen, AppColors.gold],
         ),
       ),
       child: content,

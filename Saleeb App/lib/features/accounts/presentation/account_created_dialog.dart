@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+﻿import 'package:flutter/material.dart';
 import 'package:saleeb_app/core/constants/app_colors.dart';
 import 'package:saleeb_app/core/l10n/l10n.dart';
 import 'package:saleeb_app/core/theme/app_text_theme.dart';
@@ -35,7 +35,7 @@ class _AccountCreatedDialog extends StatelessWidget {
       child: AlertDialog(
         scrollable: true,
         title: Row(children: [
-          Icon(Icons.check_circle_rounded, color: Colors.green.shade700),
+          Icon(Icons.check_circle_rounded, color: AppColors.success),
           const SizedBox(width: 8),
           Expanded(child: Text(context.t('acct.created'), style: AppText.h2)),
         ]),

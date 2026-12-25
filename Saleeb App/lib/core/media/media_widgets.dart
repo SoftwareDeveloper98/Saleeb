@@ -4,6 +4,7 @@ import 'package:saleeb_app/app/app_routes.dart';
 import 'package:saleeb_app/core/media/media_ref.dart';
 import 'package:saleeb_app/core/media/media_viewer.dart';
 import 'package:saleeb_app/core/widgets/app_image.dart';
+import 'package:saleeb_app/core/constants/app_colors.dart';
 
 /// A photo, or a dark play tile for a video, that opens the full-screen
 /// viewer (zoom / pan / close) when tapped. [gallery] + [index] let the
@@ -37,9 +38,9 @@ class MediaTile extends StatelessWidget {
           ? Container(
               width: width,
               height: height ?? 190,
-              color: Colors.black,
+              color: AppColors.black,
               alignment: Alignment.center,
-              child: const Icon(Icons.play_circle_fill_rounded, color: Colors.white70, size: 56),
+              child: const Icon(Icons.play_circle_fill_rounded, color: AppColors.white70, size: 56),
             )
           : AppImage(media, height: height ?? 190, width: width, fit: BoxFit.cover),
     );

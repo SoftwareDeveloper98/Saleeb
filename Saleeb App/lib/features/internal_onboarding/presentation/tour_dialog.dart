@@ -22,7 +22,7 @@ Future<TourResult> showTourDialog(
     context: context,
     barrierDismissible: false,
     barrierLabel: 'tour',
-    barrierColor: Colors.black54,
+    barrierColor: AppColors.black54,
     transitionDuration: MediaQuery.disableAnimationsOf(context) ? Duration.zero : const Duration(milliseconds: 220),
     pageBuilder: (ctx, _, _) => SafeArea(
       child: Center(child: TourDialog(plan: plan, arabic: arabic, onAction: onAction)),

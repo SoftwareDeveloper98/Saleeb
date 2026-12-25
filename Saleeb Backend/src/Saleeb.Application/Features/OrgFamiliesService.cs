@@ -1,26 +1,14 @@
 using Microsoft.EntityFrameworkCore;
 using System.ComponentModel.DataAnnotations;
+using Saleeb.Application.Modules.Organisation;
 
 namespace Saleeb.Application.Features;
-
-public interface IOrgFamiliesService
+public sealed class OrgFamiliesOperations
 {
-    Task<PagedResult<FamilyDto>> ListFamilies(PageQuery p, CancellationToken ct);
-    Task<FamilyDto> GetFamily(Guid familyId, CancellationToken ct);
-    Task<ApiResult> CreateFamily(FamilyWrite w, CancellationToken ct);
-    Task<FamilyDto> UpdateFamily(Guid familyId, FamilyWrite w, CancellationToken ct);
-    Task<ApiResult> DeleteFamily(Guid familyId, CancellationToken ct);
-    Task<ApiResult> AddFamilyMember(Guid familyId, FamilyMemberRequest r, CancellationToken ct);
-    Task<ApiResult> RemoveFamilyMember(Guid familyId, Guid userId, CancellationToken ct);
-    Task<ApiResult> MoveFamilyMember(Guid familyId, Guid userId, MoveMemberRequest r, CancellationToken ct);
-}
-
-public sealed class OrgFamiliesService : ServiceBase, IOrgFamiliesService
-{
-    private readonly IAppDbContext _db;
+    private readonly IOrganisationDbContext _db;
     private readonly IAccessService _a;
 
-    public OrgFamiliesService(IAppDbContext db, IAccessService a) { _db = db; _a = a; }
+    public OrgFamiliesOperations(IOrganisationDbContext db, IAccessService a) { _db = db; _a = a; }
 
 
 
@@ -51,7 +39,7 @@ public sealed class OrgFamiliesService : ServiceBase, IOrgFamiliesService
         _db.AttendancePolicies.Add(new AttendancePolicy { FamilyId = f.Id });
         Audit("family.create", f.Id);
         await _db.SaveChangesAsync(ct);
-        return Created($"/api/v1/families/{f.Id}", new FamilyDto(f.Id, f.Name, f.Description ?? "", f.Tagline ?? "", f.Logo, f.Enabled, null, f.NameEn, f.DescriptionEn, f.TaglineEn));
+        return ApiResult.Created($"/api/v1/families/{f.Id}", new FamilyDto(f.Id, f.Name, f.Description ?? "", f.Tagline ?? "", f.Logo, f.Enabled, null, f.NameEn, f.DescriptionEn, f.TaglineEn));
     }
 
     private static string? Clean(string? v) => string.IsNullOrWhiteSpace(v) ? null : v.Trim();
@@ -80,7 +68,7 @@ public sealed class OrgFamiliesService : ServiceBase, IOrgFamiliesService
         var f = await _db.Families.FirstAsync(x => x.Id == familyId, ct);
         f.IsDeleted = true; Audit("family.delete", familyId);
         await _db.SaveChangesAsync(ct);
-        return NoContent();
+        return ApiResult.NoContent();
     }
 
 
@@ -98,7 +86,7 @@ public sealed class OrgFamiliesService : ServiceBase, IOrgFamiliesService
         _db.FamilyMembers.Add(new FamilyMember { FamilyId = familyId, UserId = r.UserId, RoleInFamily = r.Role, CreatedBy = _a.UserId });
         Audit("family.member.add", familyId, r.UserId.ToString());
         await _db.SaveChangesAsync(ct);
-        return NoContent();
+        return ApiResult.NoContent();
     }
 
 
@@ -112,7 +100,7 @@ public sealed class OrgFamiliesService : ServiceBase, IOrgFamiliesService
         m.IsDeleted = true;
         Audit("family.member.remove", familyId, userId.ToString());
         await _db.SaveChangesAsync(ct);
-        return NoContent();
+        return ApiResult.NoContent();
     }
 
 
@@ -133,7 +121,7 @@ public sealed class OrgFamiliesService : ServiceBase, IOrgFamiliesService
         _db.FamilyMembers.Add(new FamilyMember { FamilyId = r.ToFamilyId, UserId = userId, RoleInFamily = m.RoleInFamily });
         Audit("family.member.move", familyId, userId + "->" + r.ToFamilyId);
         await _db.SaveChangesAsync(ct);
-        return NoContent();
+        return ApiResult.NoContent();
     }
 
 

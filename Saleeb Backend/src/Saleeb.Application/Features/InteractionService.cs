@@ -1,5 +1,6 @@
 using System.Text.Json.Nodes;
 using Microsoft.EntityFrameworkCore;
+using Saleeb.Application.Modules.Interaction;
 
 namespace Saleeb.Application.Features;
 
@@ -21,51 +22,28 @@ public sealed record ChoicesDto(CommentCategoryDto Category, List<CommentTemplat
 /// <summary>The effective "may this student publish?" rule: own switch, else the family default, else no.</summary>
 public static class PublishPolicy
 {
-    public static async Task<bool> StudentMayAsync(IAppDbContext db, Guid familyId, Guid studentId, string kind, CancellationToken ct)
+    public static Task<bool> StudentMayAsync(IInteractionDbContext db, Guid familyId, Guid studentId, string kind, CancellationToken ct) =>
+        StudentMayAsync(db.StudentPublishGrants, db.ContentSettings, familyId, studentId, kind, ct);
+
+    public static Task<bool> StudentMayAsync(Saleeb.Application.Modules.Community.ICommunityDbContext db, Guid familyId, Guid studentId, string kind, CancellationToken ct) =>
+        StudentMayAsync(db.StudentPublishGrants, db.ContentSettings, familyId, studentId, kind, ct);
+
+    private static async Task<bool> StudentMayAsync(DbSet<StudentPublishGrant> grants, DbSet<ContentSetting> settings, Guid familyId, Guid studentId, string kind, CancellationToken ct)
     {
-        var own = await db.StudentPublishGrants.Where(g => g.FamilyId == familyId && g.StudentId == studentId && g.Kind == kind).OrderByDescending(g => g.CreatedAt).Select(g => (bool?)g.Allowed).FirstOrDefaultAsync(ct);
+        var own = await grants.Where(g => g.FamilyId == familyId && g.StudentId == studentId && g.Kind == kind).OrderByDescending(g => g.CreatedAt).Select(g => (bool?)g.Allowed).FirstOrDefaultAsync(ct);
         if (own != null) return own.Value;
-        var row = await db.ContentSettings.FirstOrDefaultAsync(c => c.FamilyId == familyId && c.Key == InteractionService.DefaultKey, ct);
+        var row = await settings.FirstOrDefaultAsync(c => c.FamilyId == familyId && c.Key == InteractionOperations.DefaultKey, ct);
         return row != null && JsonNode.Parse(row.Json) is JsonObject o && o[kind] is JsonValue v && v.TryGetValue<bool>(out var b) && b;
     }
 }
-
-public interface IInteractionService
-{
-    Task<JsonObject> Settings(Guid familyId, CancellationToken ct);
-    Task<JsonObject> SaveSettings(Guid familyId, JsonObject body, CancellationToken ct);
-    Task<List<PublishStateDto>> PublishState(Guid familyId, CancellationToken ct);
-    Task<OwnPublishingDto> OwnPublishing(Guid familyId, CancellationToken ct);
-    Task<ApiResult> SetStudentPublishing(Guid familyId, Guid studentId, PublishSet w, CancellationToken ct);
-    Task<JsonObject> FamilyDefault(Guid familyId, CancellationToken ct);
-    Task<ApiResult> SetFamilyDefault(Guid familyId, PublishSet w, CancellationToken ct);
-    Task<List<PublishAuditDto>> PublishAudit(Guid familyId, CancellationToken ct);
-    Task<ReactionState> React(Guid familyId, string kind, Guid contentId, string? reaction, CancellationToken ct);
-    Task<SaveState> ToggleSave(Guid familyId, string kind, Guid contentId, CancellationToken ct);
-    Task<ShareState> Share(Guid familyId, string kind, Guid contentId, CancellationToken ct);
-    Task<List<SavedDto>> Saved(Guid familyId, string? kind, CancellationToken ct);
-    Task<List<ChoicesDto>> Choices(Guid familyId, string kind, Guid contentId, CancellationToken ct);
-    Task<ApiResult> SubmitPredefined(Guid familyId, string kind, Guid contentId, Guid templateId, Guid? mentionUserId, CancellationToken ct);
-    Task<ApiResult> RemoveComment(Guid commentId, CancellationToken ct);
-    Task<List<CommentCategoryDto>> Categories(Guid familyId, CancellationToken ct);
-    Task<List<CommentTemplateDto>> Templates(Guid familyId, CancellationToken ct);
-    Task<CommentCategoryDto> SaveCategory(Guid familyId, Guid? id, CommentCategoryWrite w, CancellationToken ct);
-    Task<ApiResult> DeleteCategory(Guid familyId, Guid id, CancellationToken ct);
-    Task<ApiResult> ReorderCategories(Guid familyId, List<Guid> ids, CancellationToken ct);
-    Task<CommentTemplateDto> SaveTemplate(Guid familyId, Guid? id, CommentTemplateWrite w, CancellationToken ct);
-    Task<ApiResult> DeleteTemplate(Guid familyId, Guid id, CancellationToken ct);
-    Task<ApiResult> ReorderTemplates(Guid familyId, Guid categoryId, List<Guid> ids, CancellationToken ct);
-    Task<List<ChoicesDto>> Preview(Guid familyId, string kind, CancellationToken ct);
-}
-
 /// <summary>Student-facing interaction rules of the community: reactions, saves, predefined comments, settings and who may publish.</summary>
-public sealed class InteractionService : ServiceBase, IInteractionService
+public sealed class InteractionOperations
 {
     internal const string SettingsKey = "interaction.settings";
     internal const string DefaultKey = "interaction.publishDefault";
     private static readonly string[] Kinds = { "community", "reel" };
-    private readonly IAppDbContext _db; private readonly IAccessService _a; private readonly IClock _clock; private readonly INotifier _notify; private readonly ContentStore _store;
-    public InteractionService(IAppDbContext db, IAccessService a, IClock c, INotifier notify, ContentStore store) { _db = db; _a = a; _clock = c; _notify = notify; _store = store; }
+    private readonly IInteractionDbContext _db; private readonly IAccessService _a; private readonly IClock _clock; private readonly INotifier _notify; private readonly ContentStore _store;
+    public InteractionOperations(IInteractionDbContext db, IAccessService a, IClock c, INotifier notify, ContentStore store) { _db = db; _a = a; _clock = c; _notify = notify; _store = store; }
 
     private static bool B(JsonNode? n, bool d) => n is JsonValue v && v.TryGetValue<bool>(out var b) ? b : d;
     private static string S(JsonNode? n, string d = "") => n is JsonValue v && v.TryGetValue<string>(out var s) ? s : d;
@@ -169,7 +147,7 @@ public sealed class InteractionService : ServiceBase, IInteractionService
         if (w.Community != null) await SetOne(familyId, studentId, "community", w.Community.Value, scope, ct);
         if (w.Reels != null) await SetOne(familyId, studentId, "reels", w.Reels.Value, scope, ct);
         if (w.ProfileContent != null) await SetOne(familyId, studentId, "profile", w.ProfileContent.Value, scope, ct);
-        await _db.SaveChangesAsync(ct); return NoContent();
+        await _db.SaveChangesAsync(ct); return ApiResult.NoContent();
     }
 
     public async Task<JsonObject> FamilyDefault(Guid familyId, CancellationToken ct)
@@ -189,7 +167,7 @@ public sealed class InteractionService : ServiceBase, IInteractionService
         var cur = await FamilyDefault(familyId, ct);
         void Change(string key, bool? v) { if (v == null) return; var before = B(cur[key], false); if (before != v) Audit(familyId, "publishing", "*", "publish." + key, $"{before}|{v}|family"); cur[key] = v; }
         Change("community", w.Community); Change("reels", w.Reels); Change("profile", w.ProfileContent);
-        await _store.SetSettingAsync(familyId, DefaultKey, cur, ct); return NoContent();
+        await _store.SetSettingAsync(familyId, DefaultKey, cur, ct); return ApiResult.NoContent();
     }
 
     public async Task<List<PublishAuditDto>> PublishAudit(Guid familyId, CancellationToken ct)
@@ -315,7 +293,7 @@ public sealed class InteractionService : ServiceBase, IInteractionService
                 $"{author.Name} mentioned you in a comment: {en}",
                 $"comment-mention:{c.Id}");
         }
-        return Created("", new CommentDto(c.Id, contentId, me, author.Name, null, c.Text, c.CreatedAt, true, ar, en, templateId, AuthorRole: author.Role));
+        return ApiResult.Created("", new CommentDto(c.Id, contentId, me, author.Name, null, c.Text, c.CreatedAt, true, ar, en, templateId, AuthorRole: author.Role));
     }
 
     public async Task<ApiResult> RemoveComment(Guid commentId, CancellationToken ct)
@@ -325,7 +303,7 @@ public sealed class InteractionService : ServiceBase, IInteractionService
         await _a.EnsureFamilyAsync(post.FamilyId, ct);
         var s = await _a.ScopeAsync(ct);
         if (c.AuthorId != s.UserId && (s.IsStudent || !await _a.CanPermitAsync("community.manage_comments", post.FamilyId, ct))) throw ApiException.Forbidden("You cannot delete this comment.");
-        c.IsDeleted = true; await _db.SaveChangesAsync(ct); return NoContent();
+        c.IsDeleted = true; await _db.SaveChangesAsync(ct); return ApiResult.NoContent();
     }
 
     // ------------------------------------------------------------ management
@@ -360,7 +338,7 @@ public sealed class InteractionService : ServiceBase, IInteractionService
         await _a.EnsureFamilyAsync(familyId, ct); await _a.RequirePermissionAsync("community.manage_comment_categories", familyId, ct);
         var c = await _db.CommentCategories.FirstOrDefaultAsync(x => x.Id == id && x.FamilyId == familyId, ct) ?? throw ApiException.NotFound("Category");
         foreach (var t in await _db.CommentTemplates.Where(t => t.CategoryId == id).ToListAsync(ct)) t.IsDeleted = true;   // published comments keep their snapshot
-        c.IsDeleted = true; Audit(familyId, "interaction", id.ToString(), "category.delete", ""); await _db.SaveChangesAsync(ct); return NoContent();
+        c.IsDeleted = true; Audit(familyId, "interaction", id.ToString(), "category.delete", ""); await _db.SaveChangesAsync(ct); return ApiResult.NoContent();
     }
 
     public async Task<ApiResult> ReorderCategories(Guid familyId, List<Guid> ids, CancellationToken ct)
@@ -370,7 +348,7 @@ public sealed class InteractionService : ServiceBase, IInteractionService
         if (ids.Distinct().Count() != ids.Count || ids.Any(i => rows.All(r => r.Id != i))) throw ApiException.Validation("ids", "Ids must be distinct categories of this family.");
         var n = 0; foreach (var i in ids) rows.First(r => r.Id == i).DisplayOrder = n++;
         foreach (var r in rows.Where(r => !ids.Contains(r.Id)).OrderBy(r => r.DisplayOrder)) r.DisplayOrder = n++;
-        await _db.SaveChangesAsync(ct); return NoContent();
+        await _db.SaveChangesAsync(ct); return ApiResult.NoContent();
     }
 
     public async Task<CommentTemplateDto> SaveTemplate(Guid familyId, Guid? id, CommentTemplateWrite w, CancellationToken ct)
@@ -395,7 +373,7 @@ public sealed class InteractionService : ServiceBase, IInteractionService
     {
         await _a.EnsureFamilyAsync(familyId, ct); await _a.RequirePermissionAsync("community.manage_comment_templates", familyId, ct);
         var t = await _db.CommentTemplates.FirstOrDefaultAsync(x => x.Id == id && x.FamilyId == familyId, ct) ?? throw ApiException.NotFound("Template");
-        t.IsDeleted = true; Audit(familyId, "interaction", id.ToString(), "template.delete", ""); await _db.SaveChangesAsync(ct); return NoContent();
+        t.IsDeleted = true; Audit(familyId, "interaction", id.ToString(), "template.delete", ""); await _db.SaveChangesAsync(ct); return ApiResult.NoContent();
     }
 
     public async Task<ApiResult> ReorderTemplates(Guid familyId, Guid categoryId, List<Guid> ids, CancellationToken ct)
@@ -405,6 +383,6 @@ public sealed class InteractionService : ServiceBase, IInteractionService
         if (ids.Distinct().Count() != ids.Count || ids.Any(i => rows.All(r => r.Id != i))) throw ApiException.Validation("ids", "Ids must be distinct templates of this category.");
         var n = 0; foreach (var i in ids) rows.First(r => r.Id == i).DisplayOrder = n++;
         foreach (var r in rows.Where(r => !ids.Contains(r.Id)).OrderBy(r => r.DisplayOrder)) r.DisplayOrder = n++;
-        await _db.SaveChangesAsync(ct); return NoContent();
+        await _db.SaveChangesAsync(ct); return ApiResult.NoContent();
     }
 }

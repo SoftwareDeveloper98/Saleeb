@@ -2,6 +2,7 @@ using Microsoft.EntityFrameworkCore;
 using Saleeb.Application.Abstractions;
 using Saleeb.Application.Common;
 using Saleeb.Domain;
+using Saleeb.Application.Modules.ChurchManagement;
 
 namespace Saleeb.Application.Features.ChurchManagement;
 
@@ -14,12 +15,12 @@ public static class ChurchManagementPermissions
 }
 
 /// <summary>Shared rules and persistence helpers for the Church Management services.</summary>
-public abstract class ChurchManagementService : ServiceBase
+public abstract class ChurchManagementOperations
 {
-    protected readonly IAppDbContext _db;
+    protected readonly IChurchManagementDbContext _db;
     protected readonly IAccessService _a;
 
-    protected ChurchManagementService(IAppDbContext db, IAccessService a) { _db = db; _a = a; }
+    protected ChurchManagementOperations(IChurchManagementDbContext db, IAccessService a) { _db = db; _a = a; }
 
     /// <summary>Text that must be present and, once trimmed, fit the column limit.</summary>
     protected static string Required(string? value, int max, string field, string message)

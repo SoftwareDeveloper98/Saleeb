@@ -1,4 +1,3 @@
-using Microsoft.Data.Sqlite;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Diagnostics.HealthChecks;
 using Microsoft.Extensions.Options;
@@ -17,11 +16,10 @@ public class AuditStampingTests
         public bool IsAuthenticated { get; }
     }
 
-    private static (SqliteConnection Connection, AppDbContext Db) NewDb(ICurrentUser? user = null)
+    private static (SqlServerTestDatabase Connection, AppDbContext Db) NewDb(ICurrentUser? user = null)
     {
-        var connection = new SqliteConnection("Data Source=:memory:");
-        connection.Open();
-        var options = new DbContextOptionsBuilder<AppDbContext>().UseSqlite(connection).Options;
+        var connection = new SqlServerTestDatabase();
+        var options = new DbContextOptionsBuilder<AppDbContext>().UseSqlServer(connection.ConnectionString).Options;
         var db = user == null ? new AppDbContext(options) : new AppDbContext(options, user);
         db.Database.EnsureCreated();
         return (connection, db);

@@ -1,5 +1,7 @@
 # Unified management — Events, Store, Moderation
 
+> **Status (2026-12-24): remote API backed, no repository of its own.** Management pages compose feature repositories such as `RemoteFeedRepository`, `RemoteInteractionRepository`, `RemoteShopRepository`, `RemoteEventsRepository` and `RemoteGamiRepository`; the server enforces permissions, scope and moderation state. Sections below mentioning mock seed files, local storage or **PROPOSED** endpoints are historical. See `Saleeb App/docs/API_INTEGRATION_STATUS.md`, `Saleeb App/docs/QA_TEST_PLAN.md` and `docs/RELEASE_SCALE_PLAN.md`.
+
 > **Status legend** — ✅ implemented in this repository · 🟡 mock only (works, but data lives on the device) · 🧭 PROPOSED (not implemented anywhere; a contract suggestion for the future backend). No backend exists yet; every endpoint below is **PROPOSED**.
 
 ## 1. Overview

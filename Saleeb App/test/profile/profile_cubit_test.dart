@@ -4,7 +4,6 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:mocktail/mocktail.dart';
 import 'package:saleeb_app/core/error/failures.dart';
 import 'package:saleeb_app/core/result/result.dart';
-import 'package:saleeb_app/core/utils/form_status.dart';
 import 'package:saleeb_app/features/attendance/presentation/cubit/sessions_cubit.dart';
 import 'package:saleeb_app/features/profile/domain/entities/student_profile.dart';
 import 'package:saleeb_app/features/profile/domain/repositories/profile_repository.dart';
@@ -40,12 +39,6 @@ const _profile = StudentProfile(
     ),
   ],
   guardian: Guardian(name: 'Guardian', phone: '01000000002', relation: 'Father'),
-);
-
-const _update = ProfileUpdate(
-  fullName: 'Ali Hassan Updated',
-  confessionFather: 'Fr. John',
-  talents: ['Choir'],
 );
 
 void main() {
@@ -151,111 +144,6 @@ void main() {
       await sub.cancel();
 
       expect(seen, isEmpty);
-    });
-  });
-
-  group('EditProfileCubit', () {
-    EditProfileCubit build() => EditProfileCubit(
-      studentId: 's-1',
-      update: UpdateStudentProfile(repo),
-    );
-
-    test('starts idle', () {
-      final cubit = build();
-      addTearDown(cubit.close);
-      expect(cubit.state.status, FormStatus.initial);
-      expect(cubit.state.failure, isNull);
-    });
-
-    test('save submits the update and finishes with success', () async {
-      final gate = Completer<Result<StudentProfile>>();
-      when(() => repo.updateProfile('s-1', _update)).thenAnswer((_) => gate.future);
-      final cubit = build();
-      addTearDown(cubit.close);
-      final seen = <EditProfileState>[];
-      final sub = cubit.stream.listen(seen.add);
-      addTearDown(sub.cancel);
-
-      final saving = cubit.save(_update);
-      await Future<void>.delayed(Duration.zero);
-      expect(cubit.state.status, FormStatus.submitting);
-      expect(seen, [const EditProfileState(status: FormStatus.submitting)]);
-
-      gate.complete(const Ok(_profile));
-      await saving;
-      await Future<void>.delayed(Duration.zero);
-
-      expect(cubit.state.status, FormStatus.success);
-      expect(cubit.state.failure, isNull);
-      expect(seen.last, const EditProfileState(status: FormStatus.success));
-      verify(() => repo.updateProfile('s-1', _update)).called(1);
-    });
-
-    test('save failure exposes the failure', () async {
-      when(() => repo.updateProfile('s-1', _update)).thenAnswer(
-        (_) async => const Result<StudentProfile>.err(NetworkFailure()),
-      );
-      final cubit = build();
-      addTearDown(cubit.close);
-
-      await cubit.save(_update);
-
-      expect(cubit.state.status, FormStatus.failure);
-      expect(cubit.state.failure, const NetworkFailure());
-    });
-
-    test('a second save while submitting is ignored', () async {
-      final gate = Completer<Result<StudentProfile>>();
-      when(() => repo.updateProfile('s-1', _update)).thenAnswer((_) => gate.future);
-      final cubit = build();
-      addTearDown(cubit.close);
-
-      final first = cubit.save(_update);
-      await Future<void>.delayed(Duration.zero);
-      expect(cubit.state.status, FormStatus.submitting);
-      await cubit.save(_update);
-
-      gate.complete(const Ok(_profile));
-      await first;
-
-      expect(cubit.state.status, FormStatus.success);
-      verify(() => repo.updateProfile('s-1', _update)).called(1);
-    });
-
-    test('can save again after a failure', () async {
-      var calls = 0;
-      when(() => repo.updateProfile('s-1', _update)).thenAnswer(
-        (_) async => calls++ == 0
-            ? const Result<StudentProfile>.err(NetworkFailure())
-            : const Ok(_profile),
-      );
-      final cubit = build();
-      addTearDown(cubit.close);
-
-      await cubit.save(_update);
-      expect(cubit.state.status, FormStatus.failure);
-
-      await cubit.save(_update);
-      expect(cubit.state.status, FormStatus.success);
-      expect(cubit.state.failure, isNull);
-      verify(() => repo.updateProfile('s-1', _update)).called(2);
-    });
-
-    test('closing while submitting publishes nothing after close', () async {
-      final gate = Completer<Result<StudentProfile>>();
-      when(() => repo.updateProfile('s-1', _update)).thenAnswer((_) => gate.future);
-      final cubit = build();
-      final seen = <EditProfileState>[];
-      final sub = cubit.stream.listen(seen.add);
-
-      final saving = cubit.save(_update);
-      await Future<void>.delayed(Duration.zero);
-      await cubit.close();
-      gate.complete(const Ok(_profile));
-      await saving;
-      await sub.cancel();
-
-      expect(seen, [const EditProfileState(status: FormStatus.submitting)]);
     });
   });
 }

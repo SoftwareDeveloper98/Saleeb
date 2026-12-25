@@ -40,7 +40,7 @@ dependencies:
 
   # Logging (debug builds only; release builds are silent)
   logger: ^2.6.2 # pretty colored console output (LoggerService)
-  talker_flutter: ^5.3.0 # searchable in-app diagnostics and sharing
+  talker_flutter: 5.3.0 # pinned: 5.4.x's material_ui widgets require material_ui localizations not provided by Flutter MaterialApp
   talker_dio_logger: ^5.3.0 # typed Dio request/response/error events
   share_plus: ^13.3.1 # compatible with AGP 9 built-in Kotlin; Talker uses it for report sharing
 

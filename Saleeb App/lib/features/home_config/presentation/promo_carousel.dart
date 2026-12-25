@@ -173,7 +173,7 @@ class _Arrow extends StatelessWidget {
   Widget build(BuildContext context) => AnimatedOpacity(
     opacity: onTap == null ? 0.25 : 1,
     duration: const Duration(milliseconds: 200),
-    child: Material(color: Colors.black45, shape: const CircleBorder(), child: IconButton(tooltip: label, icon: DirectionalIcon(icon, color: Colors.white), onPressed: onTap)),
+    child: Material(color: AppColors.black45, shape: const CircleBorder(), child: IconButton(tooltip: label, icon: DirectionalIcon(icon, color: AppColors.white), onPressed: onTap)),
   );
 }
 
@@ -203,7 +203,7 @@ class BannerCard extends StatelessWidget {
             fit: StackFit.expand,
             children: [
               i.image == null ? Container(decoration: BoxDecoration(gradient: LinearGradient(colors: [accent, Color.lerp(accent, AppColors.gold, 0.5)!]))) : AppImage(i.image!),
-              Container(decoration: BoxDecoration(gradient: LinearGradient(begin: Alignment.topCenter, end: Alignment.bottomCenter, colors: [Colors.transparent, Colors.black.withValues(alpha: 0.68)]))),
+              Container(decoration: BoxDecoration(gradient: LinearGradient(begin: Alignment.topCenter, end: Alignment.bottomCenter, colors: [Colors.transparent, AppColors.black.withValues(alpha: 0.68)]))),
               LayoutBuilder(
                 builder: (context, constraints) {
                   final textScale = MediaQuery.textScalerOf(context).scale(1);
@@ -236,7 +236,7 @@ class BannerCard extends StatelessWidget {
                             overflow: TextOverflow.ellipsis,
                             style: AppText.caption.copyWith(
                               fontWeight: FontWeight.w800,
-                              color: Colors.black87,
+                              color: AppColors.black87,
                             ),
                           ),
                         ),
@@ -245,7 +245,7 @@ class BannerCard extends StatelessWidget {
                         maxLines: compact ? 1 : 2,
                         overflow: TextOverflow.ellipsis,
                         style: (compact ? AppText.h3 : AppText.h2).copyWith(
-                          color: Colors.white,
+                          color: AppColors.white,
                         ),
                       ),
                       if (!compact && i.subtitle(ar).isNotEmpty)
@@ -253,7 +253,7 @@ class BannerCard extends StatelessWidget {
                           i.subtitle(ar),
                           maxLines: 1,
                           overflow: TextOverflow.ellipsis,
-                          style: AppText.body.copyWith(color: Colors.white),
+                          style: AppText.body.copyWith(color: AppColors.white),
                         ),
                       if (!compact && i.description(ar).isNotEmpty)
                         Text(
@@ -261,7 +261,7 @@ class BannerCard extends StatelessWidget {
                           maxLines: 2,
                           overflow: TextOverflow.ellipsis,
                           style: AppText.caption.copyWith(
-                            color: Colors.white70,
+                            color: AppColors.white70,
                           ),
                         ),
                       if (cta.isNotEmpty && i.route != null)
@@ -273,7 +273,7 @@ class BannerCard extends StatelessWidget {
                               vertical: compact ? 4 : 6,
                             ),
                             decoration: BoxDecoration(
-                              color: Colors.white,
+                              color: AppColors.white,
                               borderRadius: BorderRadius.circular(16),
                             ),
                             child: Text(

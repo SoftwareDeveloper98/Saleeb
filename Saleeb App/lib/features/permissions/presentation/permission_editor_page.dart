@@ -1,4 +1,5 @@
-import 'package:flutter/material.dart';
+﻿import 'package:flutter/material.dart';
+import 'package:saleeb_app/core/constants/app_colors.dart';
 import 'package:saleeb_app/app/injection_container.dart';
 import 'package:saleeb_app/core/dialogs/app_dialogs.dart';
 import 'package:saleeb_app/core/l10n/l10n.dart';
@@ -193,8 +194,8 @@ class _PermissionEditorPageState extends State<PermissionEditorPage> {
                       for (final k in diff)
                         DataRow(cells: [
                           DataCell(Text(_name(ra[k]!.def))),
-                          DataCell(Icon(ra[k]!.allowed ? Icons.check_circle : Icons.cancel_outlined, color: ra[k]!.allowed ? Colors.green : Colors.grey)),
-                          DataCell(Icon(rb[k]!.allowed ? Icons.check_circle : Icons.cancel_outlined, color: rb[k]!.allowed ? Colors.green : Colors.grey)),
+                          DataCell(Icon(ra[k]!.allowed ? Icons.check_circle : Icons.cancel_outlined, color: ra[k]!.allowed ? AppColors.success : AppColors.neutral)),
+                          DataCell(Icon(rb[k]!.allowed ? Icons.check_circle : Icons.cancel_outlined, color: rb[k]!.allowed ? AppColors.success : AppColors.neutral)),
                         ]),
                     ],
                   ),
@@ -294,7 +295,7 @@ class _PermissionEditorPageState extends State<PermissionEditorPage> {
       contentPadding: const EdgeInsetsDirectional.only(start: 16, end: 4),
       title: Row(children: [
         Flexible(child: Text(_name(d), style: p != null ? const TextStyle(fontWeight: FontWeight.w700) : null)),
-        if (d.sensitive) Padding(padding: const EdgeInsetsDirectional.only(start: 4), child: Tooltip(message: context.t('acc.sensitive.tag'), child: const Icon(Icons.warning_amber_rounded, size: 16, color: Colors.orange))),
+        if (d.sensitive) Padding(padding: const EdgeInsetsDirectional.only(start: 4), child: Tooltip(message: context.t('acc.sensitive.tag'), child: const Icon(Icons.warning_amber_rounded, size: 16, color: AppColors.warning))),
         if (d.requiresApproval) Padding(padding: const EdgeInsetsDirectional.only(start: 4), child: Tooltip(message: context.t('acc.approval.tag'), child: const Icon(Icons.verified_user_outlined, size: 16))),
       ]),
       subtitle: Text(lines.join(' · '), style: AppText.caption),

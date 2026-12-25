@@ -12,6 +12,7 @@ import 'package:saleeb_app/core/widgets/saleeb_header.dart';
 import 'package:saleeb_app/features/community/presentation/widgets/post_widgets.dart' show showFailure;
 import 'package:saleeb_app/core/widgets/user_avatar.dart';
 import 'package:saleeb_app/features/social/domain/social_domain.dart';
+import 'package:saleeb_app/core/widgets/saleeb_refresh.dart';
 
 class AvatarApprovalPage extends StatefulWidget {
   const AvatarApprovalPage({super.key});
@@ -66,7 +67,7 @@ class _AvatarApprovalPageState extends State<AvatarApprovalPage> {
                     ? const Center(child: CircularProgressIndicator())
                     : _items!.isEmpty
                         ? Center(child: Text(context.t('social.noAvatarRequests'), style: AppText.bodyMuted))
-                        : RefreshIndicator(
+                        : SaleebRefresh(
                             onRefresh: _load,
                             child: ListView.separated(
                               padding: const EdgeInsets.all(16),

@@ -841,9 +841,9 @@ class _FamilyWorkspacePageState extends State<FamilyWorkspacePage> {
           }
         },
         itemBuilder: (_) => [
-          PopupMenuItem(value: '*', child: Row(children: [const Icon(Icons.apps_rounded, size: 18), const SizedBox(width: 8), Text(context.t('fam.all'))])),
+          PopupMenuItem(value: '*', child: Row(children: [const Icon(Icons.apps_rounded, size: 18), const SizedBox(width: 8), Flexible(child: Text(context.t('fam.all')))])),
           const PopupMenuDivider(),
-          for (final f in list) PopupMenuItem(value: f.id, child: Row(children: [if (f.id == current) const Icon(Icons.check, size: 18) else const SizedBox(width: 18), const SizedBox(width: 8), Text(f.displayName)])),
+          for (final f in list) PopupMenuItem(value: f.id, child: Row(children: [if (f.id == current) const Icon(Icons.check, size: 18) else const SizedBox(width: 18), const SizedBox(width: 8), Flexible(child: Text(f.displayName, maxLines: 1, overflow: TextOverflow.ellipsis))])),
         ],
         child: Chip(avatar: const Icon(Icons.swap_horiz, size: 18), label: Text(context.t('fam.switch'))),
       );

@@ -4,6 +4,8 @@ using Microsoft.AspNetCore.Mvc;
 using Microsoft.Extensions.DependencyInjection;
 using Saleeb.Application.Features;
 using Saleeb.Application.Services;
+using Saleeb.Application.Common.Messaging;
+using Saleeb.Application.Modules.HotCampaign;
 
 namespace Saleeb.Api.Features;
 
@@ -15,22 +17,23 @@ public sealed record HotTrackRequest(string Event);
 [ApiController, Route("api/v1/hot-campaigns"), Authorize, Produces("application/json")]
 public sealed class HotCampaignController : ControllerBase
 {
-    private readonly IHotCampaignService _svc;
-    public HotCampaignController(IHotCampaignService svc) => _svc = svc;
+    private readonly IMessenger _m;
+
+    public HotCampaignController(IMessenger m) => _m = m;
 
     /// <summary>What the Home Screen floats for the caller right now (+ teaser, linger and the next change instant).</summary>
-    [HttpGet("floating")] public async Task<JsonObject> Floating(CancellationToken ct) => await _svc.Floating(ct);
-    [HttpGet("{id:guid}/view")] public async Task<JsonObject> View(Guid id, CancellationToken ct) => await _svc.ViewFor(id, ct);
-    [HttpPost("{id:guid}/track")] public async Task<IActionResult> Track(Guid id, HotTrackRequest r, CancellationToken ct) => (await _svc.Track(id, r.Event, ct)).ToActionResult();
+    [HttpGet("floating")] public async Task<JsonObject> Floating(CancellationToken ct) => await _m.Send(new HotCampaignFloatingRequest(), ct);
+    [HttpGet("{id:guid}/view")] public async Task<JsonObject> View(Guid id, CancellationToken ct) => await _m.Send(new HotCampaignViewForRequest(id), ct);
+    [HttpPost("{id:guid}/track")] public async Task<IActionResult> Track(Guid id, HotTrackRequest r, CancellationToken ct) => (await _m.Send(new HotCampaignTrackRequest(id, r.Event), ct)).ToActionResult();
 
-    [HttpGet] public async Task<JsonArray> List([FromQuery] Guid? familyId, CancellationToken ct) => await _svc.List(familyId, ct);
-    [HttpGet("families/{familyId:guid}/base-wheels")] public async Task<JsonArray> BaseWheels(Guid familyId, CancellationToken ct) => await _svc.BaseWheels(familyId, ct);
+    [HttpGet] public async Task<JsonArray> List([FromQuery] Guid? familyId, CancellationToken ct) => await _m.Send(new HotCampaignListRequest(familyId), ct);
+    [HttpGet("families/{familyId:guid}/base-wheels")] public async Task<JsonArray> BaseWheels(Guid familyId, CancellationToken ct) => await _m.Send(new HotCampaignBaseWheelsRequest(familyId), ct);
     /// <summary>Creates or updates (the client supplies the id of a new campaign).</summary>
-    [HttpPut("{id:guid}")] public async Task<JsonObject> Save(Guid id, JsonObject b, CancellationToken ct) => await _svc.Save(id, b, ct);
-    [HttpPut("{id:guid}/lifecycle")] public async Task<IActionResult> Lifecycle(Guid id, HotLifecycleRequest r, CancellationToken ct) => (await _svc.SetLifecycle(id, r.Lifecycle, ct)).ToActionResult();
-    [HttpPut("{id:guid}/enabled")] public async Task<IActionResult> Enabled(Guid id, HotEnabledRequest r, CancellationToken ct) => (await _svc.SetEnabled(id, r.Enabled, ct)).ToActionResult();
-    [HttpDelete("{id:guid}")] public async Task<IActionResult> Delete(Guid id, CancellationToken ct) => (await _svc.Delete(id, ct)).ToActionResult();
-    [HttpGet("{id:guid}/analytics")] public async Task<JsonObject> Analytics(Guid id, CancellationToken ct) => await _svc.Analytics(id, ct);
+    [HttpPut("{id:guid}")] public async Task<JsonObject> Save(Guid id, JsonObject b, CancellationToken ct) => await _m.Send(new HotCampaignSaveRequest(id, b), ct);
+    [HttpPut("{id:guid}/lifecycle")] public async Task<IActionResult> Lifecycle(Guid id, HotLifecycleRequest r, CancellationToken ct) => (await _m.Send(new HotCampaignSetLifecycleRequest(id, r.Lifecycle), ct)).ToActionResult();
+    [HttpPut("{id:guid}/enabled")] public async Task<IActionResult> Enabled(Guid id, HotEnabledRequest r, CancellationToken ct) => (await _m.Send(new HotCampaignSetEnabledRequest(id, r.Enabled), ct)).ToActionResult();
+    [HttpDelete("{id:guid}")] public async Task<IActionResult> Delete(Guid id, CancellationToken ct) => (await _m.Send(new HotCampaignDeleteRequest(id), ct)).ToActionResult();
+    [HttpGet("{id:guid}/analytics")] public async Task<JsonObject> Analytics(Guid id, CancellationToken ct) => await _m.Send(new HotCampaignAnalyticsRequest(id), ct);
 }
 
 /// <summary>Sends due campaign notifications once per run (survives restarts: sent keys are stored).</summary>

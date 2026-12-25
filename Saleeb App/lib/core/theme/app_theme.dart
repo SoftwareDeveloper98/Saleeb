@@ -1,11 +1,43 @@
 import 'package:flutter/material.dart';
 import 'package:saleeb_app/core/constants/app_colors.dart';
 import 'package:saleeb_app/core/theme/app_design.dart';
+import 'package:saleeb_app/core/theme/app_look.dart';
 import 'package:saleeb_app/core/theme/app_text_theme.dart';
+import 'package:saleeb_app/core/theme/saleeb_palette.dart';
+import 'package:saleeb_app/features/seasons/domain/season_theme.dart';
 
 abstract final class AppTheme {
-  static ThemeData get light {
-    final scheme = ColorScheme.light(
+  static ThemeData get light => lightFor(ThemeShape.classic);
+
+  static ThemeData get dark => darkFor(ThemeShape.classic);
+
+  /// The light theme with the shape tokens of a season theme.
+  ///
+  /// Built inside a palette scope so the light and dark themes always get
+  /// their own (light / dark-adjusted) palette even when they are created
+  /// back-to-back while the app is in dark mode.
+  static ThemeData lightFor(ThemeShape shape, {String? headerImage}) =>
+      AppColors.withPalette(
+        AppColors.basePalette,
+        dark: false,
+        build: () => _build(dark: false, shape: shape, headerImage: headerImage),
+      );
+
+  /// The dark theme with the shape tokens of a season theme.
+  static ThemeData darkFor(ThemeShape shape, {String? headerImage}) =>
+      AppColors.withPalette(
+        AppColors.basePalette,
+        dark: true,
+        build: () => _build(dark: true, shape: shape, headerImage: headerImage),
+      );
+
+  static ThemeData _build({required bool dark, ThemeShape shape = ThemeShape.classic, String? headerImage}) {
+    final look = SaleebLook.ofPalette(dark: dark, shape: shape).copyWith(headerImage: headerImage);
+    final seeded = ColorScheme.fromSeed(
+      seedColor: AppColors.wine,
+      brightness: dark ? Brightness.dark : Brightness.light,
+    );
+    final scheme = seeded.copyWith(
       primary: AppColors.wine,
       onPrimary: AppColors.onWine,
       secondary: AppColors.gold,
@@ -17,16 +49,20 @@ abstract final class AppTheme {
       error: AppColors.danger,
       onError: AppColors.white,
     );
-    final outline = AppColors.wine.withValues(alpha: 0.2);
-    final subtleOutline = AppColors.wine.withValues(alpha: 0.12);
+    final outline = AppColors.wine.withValues(alpha: dark ? 0.30 : 0.2);
+    final subtleOutline = AppColors.wine.withValues(alpha: dark ? 0.22 : 0.12);
     final rounded = RoundedRectangleBorder(
       borderRadius: BorderRadius.circular(AppRadii.control),
     );
 
     return ThemeData(
       useMaterial3: true,
-      brightness: Brightness.light,
+      brightness: dark ? Brightness.dark : Brightness.light,
       colorScheme: scheme,
+      extensions: [
+        look,
+        SaleebPalette(palette: AppColors.palette, isDark: dark),
+      ],
       scaffoldBackgroundColor: AppColors.cream,
       canvasColor: AppColors.cream,
       textTheme: AppTextTheme.light,
@@ -44,11 +80,14 @@ abstract final class AppTheme {
       cardTheme: CardThemeData(
         color: AppColors.card,
         surfaceTintColor: Colors.transparent,
-        shadowColor: AppColors.wine.withValues(alpha: 0.08),
-        elevation: AppElevation.card,
+        shadowColor: dark
+            ? AppColors.black.withValues(alpha: 0.35)
+            : AppColors.wine.withValues(alpha: 0.08),
+        elevation: AppElevation.flat,
         margin: const EdgeInsets.all(AppSpace.xs),
         shape: RoundedRectangleBorder(
-          borderRadius: BorderRadius.circular(AppRadii.card),
+          borderRadius: BorderRadius.circular(look.cardRadius),
+          side: BorderSide(color: look.cardBorder),
         ),
       ),
       listTileTheme: ListTileThemeData(
@@ -76,7 +115,7 @@ abstract final class AppTheme {
         ),
         clipBehavior: Clip.antiAlias,
         showDragHandle: true,
-        dragHandleColor: AppColors.gold.withValues(alpha: 0.72),
+        dragHandleColor: AppColors.wine.withValues(alpha: 0.30),
         dragHandleSize: const Size(40, 4),
       ),
       drawerTheme: DrawerThemeData(
@@ -146,11 +185,11 @@ abstract final class AppTheme {
           borderSide: BorderSide(color: AppColors.wine, width: 3),
           borderRadius: BorderRadius.circular(AppRadii.pill),
         ),
-        dividerColor: AppColors.gold.withValues(alpha: 0.24),
+        dividerColor: AppColors.wine.withValues(alpha: 0.12),
         overlayColor: WidgetStatePropertyAll(AppColors.wine.withValues(alpha: 0.06)),
       ),
       dividerTheme: DividerThemeData(
-        color: AppColors.gold.withValues(alpha: 0.25),
+        color: AppColors.wine.withValues(alpha: dark ? 0.20 : 0.10),
         thickness: 1,
         space: 1,
       ),
@@ -286,14 +325,14 @@ abstract final class AppTheme {
       ),
       progressIndicatorTheme: ProgressIndicatorThemeData(
         color: AppColors.wine,
-        linearTrackColor: AppColors.gold.withValues(alpha: 0.24),
-        circularTrackColor: AppColors.gold.withValues(alpha: 0.2),
+        linearTrackColor: AppColors.lavender,
+        circularTrackColor: AppColors.lavender,
         linearMinHeight: 4,
         refreshBackgroundColor: AppColors.ivory,
       ),
       sliderTheme: SliderThemeData(
         activeTrackColor: AppColors.wine,
-        inactiveTrackColor: AppColors.gold.withValues(alpha: 0.28),
+        inactiveTrackColor: AppColors.lavender,
         thumbColor: AppColors.wine,
         overlayColor: AppColors.wine.withValues(alpha: 0.12),
         valueIndicatorColor: AppColors.textDark,

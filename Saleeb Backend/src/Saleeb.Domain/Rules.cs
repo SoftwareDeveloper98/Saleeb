@@ -38,11 +38,29 @@ public static class PriceCalculator
     }
 }
 
+/// <summary>Stored attendance record statuses shared with the API/Flutter contract.</summary>
+public static class AttendanceStatuses
+{
+    public const string Present = "present";
+    public const string Late = "late";
+    public const string Absent = "absent";
+    public const string Excused = "excused";
+    public static readonly string[] All = [Present, Late, Absent, Excused];
+    public static bool IsValid(string? status) => status is Present or Late or Absent or Excused;
+}
+
+/// <summary>Stored attendance session statuses.</summary>
+public static class AttendanceSessionStatuses
+{
+    public const string Open = "open";
+    public const string Closed = "closed";
+}
+
 /// <summary>Attendance status from the scan time vs the session start and the family policy.</summary>
 public static class AttendanceRules
 {
-    public static string StatusFor(DateTime sessionStartUtc, DateTime scanUtc, int lateAfterMinutes) => scanUtc > sessionStartUtc.AddMinutes(lateAfterMinutes) ? "late" : "present";
-    public static int PointsFor(string status, AttendancePolicy p) => status == "present" ? p.PointsForPresent : status == "late" ? p.PointsForLate : 0;
+    public static string StatusFor(DateTime sessionStartUtc, DateTime scanUtc, int lateAfterMinutes) => scanUtc > sessionStartUtc.AddMinutes(lateAfterMinutes) ? AttendanceStatuses.Late : AttendanceStatuses.Present;
+    public static int PointsFor(string status, AttendancePolicy p) => status == AttendanceStatuses.Present ? p.PointsForPresent : status == AttendanceStatuses.Late ? p.PointsForLate : 0;
 }
 
 /// <summary>

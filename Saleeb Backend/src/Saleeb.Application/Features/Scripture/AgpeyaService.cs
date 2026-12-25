@@ -1,19 +1,11 @@
 using Microsoft.Extensions.Options;
 
 namespace Saleeb.Application.Features.Scripture;
-
-public interface IAgpeyaService
-{
-    IReadOnlyList<AgpeyaHourDto> Hours();
-    /// <summary>Returns null until authorized prayer text is supplied through configuration.</summary>
-    AgpeyaPrayerDto? Prayer(string hourId);
-}
-
 /// <summary>
 /// The seven canonical Agpeya hours. Their order and suggested times are fixed metadata;
 /// prayer text comes only from configuration (<c>Agpeya:Hours:{id}</c>) and is never bundled.
 /// </summary>
-public sealed class AgpeyaService : IAgpeyaService
+public sealed class AgpeyaService
 {
     private static readonly AgpeyaHourDto[] CanonicalHours =
     {

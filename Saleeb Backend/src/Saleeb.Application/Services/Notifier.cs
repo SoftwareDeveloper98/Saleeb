@@ -4,6 +4,7 @@ using Microsoft.Extensions.Logging;
 using Saleeb.Application.Abstractions;
 using Saleeb.Application.Common;
 using Saleeb.Domain;
+using Saleeb.Application.Modules.Notifications;
 
 namespace Saleeb.Application.Services;
 
@@ -14,10 +15,10 @@ namespace Saleeb.Application.Services;
 /// </summary>
 public sealed class Notifier : INotifier
 {
-    private readonly IAppDbContext _db;
+    private readonly INotificationsDbContext _db;
     private readonly IServiceProvider _sp;
 
-    public Notifier(IAppDbContext db, IServiceProvider sp, ILogger<Notifier> log)
+    public Notifier(INotificationsDbContext db, IServiceProvider sp, ILogger<Notifier> log)
     {
         _db = db;
         _sp = sp;

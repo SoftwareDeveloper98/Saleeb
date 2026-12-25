@@ -6,7 +6,7 @@ using Microsoft.EntityFrameworkCore;
 
 namespace Saleeb.Application.Features;
 
-public sealed partial class AccountsService
+public sealed partial class AccountsOperations
 {
     private const int MaxImportRows = 1000;
     private static readonly Regex ImportPhone = new(@"^\+?[0-9]{8,15}$", RegexOptions.Compiled | RegexOptions.CultureInvariant);

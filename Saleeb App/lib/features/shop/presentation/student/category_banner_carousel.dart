@@ -222,12 +222,12 @@ class _Arrow extends StatelessWidget {
   Widget build(BuildContext context) {
     // The directional icon keeps the logical previous/next meaning in RTL.
     return Material(
-      color: Colors.black45,
+      color: AppColors.black45,
       shape: const CircleBorder(),
       child: InkWell(
         customBorder: const CircleBorder(),
         onTap: onTap,
-        child: Padding(padding: const EdgeInsets.all(6), child: DirectionalIcon(icon, color: Colors.white, size: 22)),
+        child: Padding(padding: const EdgeInsets.all(6), child: DirectionalIcon(icon, color: AppColors.white, size: 22)),
       ),
     );
   }
@@ -269,7 +269,7 @@ class _Slide extends StatelessWidget {
                         child: Container(
                           padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
                           decoration: BoxDecoration(color: AppColors.danger, borderRadius: BorderRadius.circular(10)),
-                          child: Text('-${context.l10n.number(q.percentOff)}%', style: const TextStyle(color: Colors.white, fontSize: 11, fontWeight: FontWeight.w800)),
+                          child: Text('-${context.l10n.number(q.percentOff)}%', style: const TextStyle(color: AppColors.white, fontSize: 11, fontWeight: FontWeight.w800)),
                         ),
                       ),
                   ],

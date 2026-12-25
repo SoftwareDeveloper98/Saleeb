@@ -2,26 +2,18 @@ using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Caching.Memory;
 using Saleeb.Application.Abstractions;
 using Saleeb.Application.Common;
+using Saleeb.Application.Modules.Branding;
 
 namespace Saleeb.Application.Branding;
 
 /// <summary>Branding as stored. <paramref name="LogoFile"/> is a stored file name (null = the logo shipped with the app); the API turns it into a URL.</summary>
 public sealed record BrandingState(string Name, string Subtitle, string? LogoFile, string Version);
-
-public interface IBrandingService
-{
-    Task<BrandingState> GetAsync(CancellationToken ct = default);
-    Task<BrandingState> SaveAsync(string name, string subtitle, CancellationToken ct = default);
-    Task<BrandingState> SetLogoAsync(string fileName, byte[] bytes, CancellationToken ct = default);
-    Task<BrandingState> ResetAsync(CancellationToken ct = default);
-}
-
 /// <summary>
 /// Use cases for the application branding (logo, name, subtitle). One configuration for the whole app.
 /// Values live in AboutEntries (keys branding.*) and the logo in the file storage: no schema change was needed.
 /// Reads are cached in memory and the cache is dropped on every change.
 /// </summary>
-public sealed class BrandingService : IBrandingService
+public sealed class BrandingOperations
 {
     public const string DefaultName = "أسرتي", DefaultSubtitle = "على الله";
     public const long MaxLogoBytes = 2 * 1024 * 1024;
@@ -29,8 +21,8 @@ public sealed class BrandingService : IBrandingService
     private const string KName = "branding.name", KSub = "branding.subtitle", KLogo = "branding.logo", CacheKey = "branding.state";
     private static readonly HashSet<string> Exts = new() { ".png", ".jpg", ".jpeg", ".webp" };
 
-    private readonly IAppDbContext _db; private readonly ICurrentUser _user; private readonly IFileStorage _files; private readonly IMemoryCache _cache;
-    public BrandingService(IAppDbContext db, ICurrentUser user, IFileStorage files, IMemoryCache cache) { _db = db; _user = user; _files = files; _cache = cache; }
+    private readonly IBrandingDbContext _db; private readonly ICurrentUser _user; private readonly IFileStorage _files; private readonly IMemoryCache _cache;
+    public BrandingOperations(IBrandingDbContext db, ICurrentUser user, IFileStorage files, IMemoryCache cache) { _db = db; _user = user; _files = files; _cache = cache; }
 
     public async Task<BrandingState> GetAsync(CancellationToken ct = default)
     {

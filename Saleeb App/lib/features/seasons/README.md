@@ -1,5 +1,7 @@
 # Liturgical seasons and automatic theming
 
+> **Status (2026-12-24): remote API backed.** `RemoteSeasonRepository` (`data/remote_season_repository.dart`) calls the authenticated API for seasons, themes, scheduled ranges and content; the server serves built-in season palettes and applies family scope. Sections below mentioning `assets/mock/seasons/`, `MockSeasonRepository`, local storage or **PROPOSED** endpoints are historical. See `Saleeb App/docs/API_INTEGRATION_STATUS.md`, `Saleeb App/docs/QA_TEST_PLAN.md` and `docs/RELEASE_SCALE_PLAN.md`.
+
 > **Status:** the season catalog, administration API, and remote Flutter repository are implemented. The backend serves built-in season palettes and overlays administrator edits; the client resolves the active date locally.
 
 ## 1. Overview
@@ -7,6 +9,17 @@
 Coptic-calendar-driven season engine: resolves the active season from the calendar or a manual override and applies theme, decorations, banner and content. Admin pages for settings, calendar, themes and content. See `docs/SEASONS.md`.
 
 **Implemented:** Coptic calendar, resolver, themes, effects/decorations/banner, admin (settings, calendar, themes editor, content), server-delivered catalog, and administrator-only writes. The season engine resolves movable feasts locally from the bundled calendar rules.
+
+## 1.1 Theme extras (Phase 5 + 6)
+
+- **Shape tokens** (`shape` in a theme JSON): `card` = `rounded` (default) | `sharp` | `glass` | `paper`; `header` = `gradient` (default) | `solid` | `image` (uses the theme `bannerImage`) | `glass`. They map to `SaleebLook` (`cardRadius`, `cardBorder`, `cardShadow`, `headerStyle`) in `core/theme/app_look.dart`; no pixel values come from JSON, so text sizes and touch targets stay the same. `SaleebCard` and `SaleebHeader` follow them.
+- **Effects** (`seasonEffectTypes`): `none`, `snow`, `lights`, `sparkles`, `petals`, `dust`, `stars`, `confetti`, `rain`, `leaves`, `lanterns`, `doves`, `bokeh`, `icons` (glyph name in `value` from `seasonIcons`). All are drawn by one painter; the total particle budget is shared across effects (`SeasonEffectsOverlay.normalBudget`, 90) and drops to `lowPowerBudget` (32) when frame timings show slow frames. The ticker stops in the background and when the OS reduces motion.
+- **Decorations** (`seasonDecorationKinds`): `icon`, `cross`, `image`, `pattern`, `border`, `ribbon`; `seasonIcons` is the glyph whitelist.
+- **Occasions**: five built-in `kind: "occasion"` seasons and themes (`occasion_ramadan`, `occasion_back_to_school`, `occasion_summer`, `occasion_mothers_day`, `occasion_exams`). They ship `enabled: false` with a low priority; an admin enables one and may raise its priority. Ramadan and exams week use one-off `range` dates that the admin updates each year.
+- **Season sticker**: `SeasonSticker` shows the active feast/fast name on the profile header; the home bento tile and season banner also show it.
+- **Season change chime**: `TouchFeedback.chime()` plays a soft platform sound when the real season changes, controlled by `LocalStorage.seasonChimeEnabled` (Settings switch) and the touch sounds switch.
+- **Web icon**: when a theme sets `platformAssets.webIcon`, the app calls `saleebSetFavicon` (defined in `web/index.html`) to update the browser tab icon. Android/iOS launcher icon switching needs native icon assets and platform builds; the official logo stays the in-app brand.
+- **Palette blending**: `SeasonPalette.lerp` blends colours, so `SaleebPalette.lerp` animates between themes instead of switching at 50%.
 
 ## 2. User flow
 

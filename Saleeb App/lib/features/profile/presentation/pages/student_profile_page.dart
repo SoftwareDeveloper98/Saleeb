@@ -3,7 +3,9 @@ import 'package:go_router/go_router.dart';
 import 'package:flutter/material.dart';
 import 'package:saleeb_app/app/app_routes.dart';
 import 'package:saleeb_app/core/constants/app_colors.dart';
+import 'package:saleeb_app/core/theme/saleeb_palette.dart';
 import 'package:saleeb_app/core/l10n/l10n.dart';
+import 'package:saleeb_app/core/layout/responsive.dart';
 import 'package:saleeb_app/core/routing/nav.dart';
 import 'package:saleeb_app/core/theme/app_text_theme.dart';
 import 'package:saleeb_app/core/widgets/saleeb_buttons.dart';
@@ -21,6 +23,8 @@ import 'package:saleeb_app/features/auth/presentation/bloc/auth_bloc.dart';
 import 'package:saleeb_app/features/profile/domain/entities/student_profile.dart';
 import 'package:saleeb_app/features/profile/domain/talent_catalog.dart';
 import 'package:saleeb_app/features/profile/presentation/cubit/profile_cubit.dart';
+import 'package:saleeb_app/features/seasons/presentation/season_sticker.dart';
+import 'package:saleeb_app/core/widgets/saleeb_refresh.dart';
 
 IconData achievementIcon(String key) => switch (key) {
   'calendar' => Icons.event_available_rounded,
@@ -65,19 +69,37 @@ class _Body extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final p = profile;
-    return RefreshIndicator(
-      color: AppColors.wine,
+    return SaleebRefresh(
       onRefresh: () => context.read<ProfileCubit>().load(silent: true),
-      child: ListView(
+      child: ReadableWidth(
+        maxWidth: 760,
+        child: ListView(
         padding: const EdgeInsets.fromLTRB(16, 0, 16, 24),
         children: [
           SaleebCard(
+            radius: 26,
+            gradient: LinearGradient(
+              begin: AlignmentDirectional.topStart,
+              end: AlignmentDirectional.bottomEnd,
+              colors: [
+                context.palette.primaryLight,
+                context.palette.primaryDark,
+              ],
+            ),
+            borderColor: AppColors.white.withValues(alpha: 0.18),
             child: Row(
               children: [
-                UserAvatar(
-                  name: p.displayName,
-                  imagePath: p.avatar,
-                  radius: 38,
+                Container(
+                  padding: const EdgeInsets.all(3),
+                  decoration: BoxDecoration(
+                    shape: BoxShape.circle,
+                    color: AppColors.white.withValues(alpha: 0.9),
+                  ),
+                  child: UserAvatar(
+                    name: p.displayName,
+                    imagePath: p.avatar,
+                    radius: 38,
+                  ),
                 ),
                 const SizedBox(width: 14),
                 Expanded(
@@ -86,13 +108,19 @@ class _Body extends StatelessWidget {
                     children: [
                       Text(
                         p.fullName,
+                        maxLines: 2,
+                        overflow: TextOverflow.ellipsis,
                         style: AppText.h1.copyWith(fontSize: 19),
                       ),
                       const SizedBox(height: 4),
                       GoldPill(p.displayGradeName, rays: false, large: false),
+                      const SizedBox(height: 6),
+                      const SeasonSticker(),
                       const SizedBox(height: 4),
                       Text(
                         '${p.displayFamilyName} • ${p.displayClassName}',
+                        maxLines: 2,
+                        overflow: TextOverflow.ellipsis,
                         style: AppText.caption,
                       ),
                     ],
@@ -234,13 +262,16 @@ class _Body extends StatelessWidget {
                 color: AppColors.textMuted,
               ),
               const SizedBox(width: 6),
-              Text(
-                context.t('profile.privacyNote'),
-                style: AppText.caption,
+              Flexible(
+                child: Text(
+                  context.t('profile.privacyNote'),
+                  style: AppText.caption,
+                ),
               ),
             ],
           ),
         ],
+      ),
       ),
     );
   }
@@ -261,7 +292,9 @@ class _Row extends StatelessWidget {
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           SizedBox(
-            width: 104,
+            // Grows with the system text size so long labels never collide
+            // with their value on small phones or large-font settings.
+            width: 104 * MediaQuery.textScalerOf(context).scale(1).clamp(1.0, 1.5),
             child: Text('$label:', style: AppText.bodyMuted),
           ),
           Expanded(

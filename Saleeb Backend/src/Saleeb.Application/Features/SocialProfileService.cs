@@ -1,33 +1,9 @@
 using Microsoft.EntityFrameworkCore;
 using System.Text.Json;
+using Saleeb.Application.Modules.SocialProfile;
 
 namespace Saleeb.Application.Features;
-
-public interface ISocialProfileService
-{
-    Task<MyProfileDto> Me(CancellationToken ct);
-    Task<MyProfileDto> UpdateMe(MyProfileWrite w, CancellationToken ct);
-    Task<ApiResult> UpdateStudentProfile(StudentBioWrite w, CancellationToken ct);
-    Task<ApiResult> RequestAvatar(AvatarRequestWrite w, CancellationToken ct);
-    Task<List<PendingAvatarReviewDto>> PendingAvatars(CancellationToken ct);
-    Task<ApiResult> ReviewAvatar(Guid studentId, bool approve, CancellationToken ct);
-    Task<PublicProfileDto> Profile(Guid userId, CancellationToken ct);
-    Task<FriendsOverviewDto> Overview(CancellationToken ct);
-    Task<List<PersonDto>> Search(string? q, CancellationToken ct);
-    Task<List<PersonDto>> Mutual(Guid userId, CancellationToken ct);
-    Task<ApiResult> Request(Guid userId, CancellationToken ct);
-    Task<ApiResult> Cancel(Guid userId, CancellationToken ct);
-    Task<ApiResult> Accept(Guid userId, CancellationToken ct);
-    Task<ApiResult> Decline(Guid userId, CancellationToken ct);
-    Task<ApiResult> Unfriend(Guid userId, CancellationToken ct);
-    Task<ProfileLayoutDto> Layout(Guid familyId, CancellationToken ct);
-    Task<ProfileLayoutDto> LayoutDraft(Guid familyId, CancellationToken ct);
-    Task<ProfileLayoutDto> SaveLayoutDraft(Guid familyId, ProfileLayoutWrite w, CancellationToken ct);
-    Task<ProfileLayoutDto> PublishLayout(Guid familyId, CancellationToken ct);
-    Task<ApiResult> DiscardLayoutDraft(Guid familyId, CancellationToken ct);
-}
-
-public sealed class SocialProfileService : ServiceBase, ISocialProfileService
+public sealed class SocialProfileOperations
 {
     private const int MaxJsonBytes = 128 * 1024;
     private static readonly IReadOnlyDictionary<string, (string English, string Arabic)> StudentBioPhrases = new Dictionary<string, (string, string)>
@@ -84,11 +60,11 @@ public sealed class SocialProfileService : ServiceBase, ISocialProfileService
         ["everyday"] = ("I hope to grow and learn every day.", "أتمنى أن أتطور وأتعلم كل يوم."),
     };
 
-    private readonly IAppDbContext _db;
+    private readonly ISocialProfileDbContext _db;
     private readonly IAccessService _a;
     private readonly IClock _clock;
 
-    public SocialProfileService(IAppDbContext db, IAccessService a, IClock c) { _db = db; _a = a; _clock = c; }
+    public SocialProfileOperations(ISocialProfileDbContext db, IAccessService a, IClock c) { _db = db; _a = a; _clock = c; }
 
     private static string NameOf(User u) => u.DisplayName ?? u.FullName;
     private static List<string> Talents(string? json) { try { return string.IsNullOrWhiteSpace(json) ? new() : JsonSerializer.Deserialize<List<string>>(json) ?? new(); } catch (JsonException) { return new(); } }
@@ -212,7 +188,7 @@ public sealed class SocialProfileService : ServiceBase, ISocialProfileService
         return f == null ? "none" : f.Status == "accepted" ? "friends" : f.Status == "pending" ? (f.RequesterId == me ? "requestSent" : "requestReceived") : f.Status == "declined" ? "requestRejected" : f.Status == "cancelled" ? "requestCancelled" : "none";
     }
 
-    /// <summary>Mirrors ChatService.CanChat so the profile only shows a chat button the server will accept.</summary>
+    /// <summary>Mirrors ChatOperations.CanChat so the profile only shows a chat button the server will accept.</summary>
     private async Task<bool> CanChatAsync(Guid me, Guid other, CancellationToken ct)
     {
         if (me == other) return false;
@@ -273,20 +249,20 @@ public sealed class SocialProfileService : ServiceBase, ISocialProfileService
         if (f is { Status: "pending" }) throw ApiException.Conflict(f.RequesterId == me ? "Request already sent." : "This student already sent you a request; accept it.", "request_exists");
         if (f != null) { f.RequesterId = me; f.ReceiverId = userId; f.Status = "pending"; f.UpdatedBy = me; }
         else _db.Friendships.Add(new Friendship { RequesterId = me, ReceiverId = userId, CreatedBy = me });
-        await _db.SaveChangesAsync(ct); return NoContent();
+        await _db.SaveChangesAsync(ct); return ApiResult.NoContent();
     }
 
     private async Task<Friendship> Pending(Guid me, Guid other, bool iAmReceiver, CancellationToken ct) =>
         await _db.Friendships.FirstOrDefaultAsync(x => x.Status == "pending" && (iAmReceiver ? x.ReceiverId == me && x.RequesterId == other : x.RequesterId == me && x.ReceiverId == other), ct) ?? throw ApiException.NotFound("Friend request");
 
-    public async Task<ApiResult> Cancel(Guid userId, CancellationToken ct) { var f = await Pending(_a.UserId, userId, false, ct); f.Status = "cancelled"; f.UpdatedBy = _a.UserId; await _db.SaveChangesAsync(ct); return NoContent(); }
-    public async Task<ApiResult> Accept(Guid userId, CancellationToken ct) { var f = await Pending(_a.UserId, userId, true, ct); f.Status = "accepted"; f.UpdatedBy = _a.UserId; await _db.SaveChangesAsync(ct); return NoContent(); }
-    public async Task<ApiResult> Decline(Guid userId, CancellationToken ct) { var f = await Pending(_a.UserId, userId, true, ct); f.Status = "declined"; f.UpdatedBy = _a.UserId; await _db.SaveChangesAsync(ct); return NoContent(); }
+    public async Task<ApiResult> Cancel(Guid userId, CancellationToken ct) { var f = await Pending(_a.UserId, userId, false, ct); f.Status = "cancelled"; f.UpdatedBy = _a.UserId; await _db.SaveChangesAsync(ct); return ApiResult.NoContent(); }
+    public async Task<ApiResult> Accept(Guid userId, CancellationToken ct) { var f = await Pending(_a.UserId, userId, true, ct); f.Status = "accepted"; f.UpdatedBy = _a.UserId; await _db.SaveChangesAsync(ct); return ApiResult.NoContent(); }
+    public async Task<ApiResult> Decline(Guid userId, CancellationToken ct) { var f = await Pending(_a.UserId, userId, true, ct); f.Status = "declined"; f.UpdatedBy = _a.UserId; await _db.SaveChangesAsync(ct); return ApiResult.NoContent(); }
 
     public async Task<ApiResult> Unfriend(Guid userId, CancellationToken ct)
     {
         var me = _a.UserId; var f = await _db.Friendships.FirstOrDefaultAsync(x => x.Status == "accepted" && ((x.RequesterId == me && x.ReceiverId == userId) || (x.RequesterId == userId && x.ReceiverId == me)), ct) ?? throw ApiException.NotFound("Friendship");
-        f.Status = "cancelled"; f.UpdatedBy = me; await _db.SaveChangesAsync(ct); return NoContent();
+        f.Status = "cancelled"; f.UpdatedBy = me; await _db.SaveChangesAsync(ct); return ApiResult.NoContent();
     }
 
     // ------------------------------------------------------------------ profile layout (My Account page)
@@ -342,6 +318,6 @@ public sealed class SocialProfileService : ServiceBase, ISocialProfileService
         await _a.EnsureFamilyAsync(familyId, ct); await _a.RequirePermissionAsync("profile_layout.manage", familyId, ct);
         var d = await _db.ProfileLayouts.FirstOrDefaultAsync(x => x.FamilyId == familyId && x.Status == "draft", ct);
         if (d != null) { d.IsDeleted = true; d.UpdatedBy = _a.UserId; await _db.SaveChangesAsync(ct); }
-        return NoContent();
+        return ApiResult.NoContent();
     }
 }

@@ -28,7 +28,7 @@ Staff need `community.reels_create` to publish photo/video content. Students nee
 
 ## Upload and delivery notes
 
-Flutter streams file bytes to `/media`, reports transfer progress, then creates the post. A failed post request can leave an unreferenced media asset, so a production deployment should add orphan cleanup. The current storage implementation serves the original uploaded file; transcoding, adaptive HLS/DASH renditions, CDN delivery and automated poster-frame generation are not implemented yet. Configure media storage and its public base URL before production use, and enforce suitable reverse-proxy request limits.
+Flutter streams file bytes to `/media`, reports transfer progress, then creates the post. A failed post request can leave an unreferenced media asset, so a production deployment should add orphan cleanup. Image uploads have embedded metadata stripped (JPEG/PNG/WebP; no re-encode, GIF unchanged) and videos are stored byte-for-byte after magic-byte/type/size checks; transcoding, adaptive HLS/DASH renditions, CDN delivery, malware scanning and automated poster-frame generation are not implemented yet. Configure media storage and its public base URL before production use, and enforce suitable reverse-proxy request limits.
 
 ## Tests
 

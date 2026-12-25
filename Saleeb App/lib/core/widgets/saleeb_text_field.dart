@@ -193,7 +193,6 @@ Future<String?> showOptionPicker(
   String? selectedId,
   Map<String, Widget>? leading,
 }) {
-  final search = TextEditingController();
   return showModalBottomSheet<String>(
     context: context,
     isScrollControlled: true,
@@ -202,67 +201,106 @@ Future<String?> showOptionPicker(
     shape: const RoundedRectangleBorder(
       borderRadius: BorderRadius.vertical(top: Radius.circular(AppRadii.sheet)),
     ),
-    builder: (sheetContext) => StatefulBuilder(
-      builder: (context, setSheetState) {
-        final media = MediaQuery.of(context);
-        final availableHeight = (media.size.height - media.viewInsets.bottom - media.padding.top)
-            .clamp(0.0, media.size.height)
-            .toDouble();
-        final needle = search.text.trim().toLowerCase();
-        final filtered = needle.isEmpty
-            ? options
-            : options.where((option) => option.label.toLowerCase().contains(needle)).toList();
-        return SafeArea(
-          child: SizedBox(
-            height: availableHeight * 0.82,
-            child: Padding(
-              padding: EdgeInsetsDirectional.fromSTEB(
-                AppSpace.lg,
-                AppSpace.md,
-                AppSpace.lg,
-                AppSpace.sm,
-              ),
-              child: Column(
-                children: [
-                  Text(title, style: AppText.h2),
-                  const SizedBox(height: AppSpace.md),
-                  TextField(
-                    controller: search,
-                    onChanged: (_) => setSheetState(() {}),
-                    decoration: InputDecoration(
-                      hintText: context.t('common.search'),
-                      prefixIcon: const Icon(Icons.search_rounded),
-                      filled: true,
-                      fillColor: Colors.white,
-                      border: OutlineInputBorder(borderRadius: BorderRadius.circular(16), borderSide: BorderSide.none),
-                      contentPadding: const EdgeInsets.symmetric(vertical: 12),
-                    ),
-                  ),
-                  const SizedBox(height: AppSpace.sm),
-                  Expanded(
-                    child: filtered.isEmpty
-                        ? Center(child: Text(context.t('state.empty'), style: AppText.bodyMuted))
-                        : ListView.builder(
-                            itemCount: filtered.length,
-                            itemBuilder: (context, index) {
-                              final option = filtered[index];
-                              return ListTile(
-                                leading: leading?[option.id],
-                                title: Text(option.label, style: AppText.body),
-                                trailing: option.id == selectedId
-                                    ? Icon(Icons.check_circle, color: AppColors.wine)
-                                    : null,
-                                onTap: () => Navigator.of(sheetContext).pop(option.id),
-                              );
-                            },
-                          ),
-                  ),
-                ],
-              ),
-            ),
-          ),
-        );
-      },
+    builder: (sheetContext) => _OptionPickerSheet(
+      title: title,
+      options: options,
+      selectedId: selectedId,
+      leading: leading,
     ),
-  ).whenComplete(search.dispose);
+  );
+}
+
+class _OptionPickerSheet extends StatefulWidget {
+  const _OptionPickerSheet({
+    required this.title,
+    required this.options,
+    this.selectedId,
+    this.leading,
+  });
+
+  final String title;
+  final List<({String id, String label})> options;
+  final String? selectedId;
+  final Map<String, Widget>? leading;
+
+  @override
+  State<_OptionPickerSheet> createState() => _OptionPickerSheetState();
+}
+
+class _OptionPickerSheetState extends State<_OptionPickerSheet> {
+  late final TextEditingController _searchController;
+
+  @override
+  void initState() {
+    super.initState();
+    _searchController = TextEditingController();
+  }
+
+  @override
+  void dispose() {
+    _searchController.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final media = MediaQuery.of(context);
+    final availableHeight = (media.size.height - media.viewInsets.bottom - media.padding.top)
+        .clamp(0.0, media.size.height)
+        .toDouble();
+    final needle = _searchController.text.trim().toLowerCase();
+    final filtered = needle.isEmpty
+        ? widget.options
+        : widget.options.where((option) => option.label.toLowerCase().contains(needle)).toList();
+    return SafeArea(
+      child: SizedBox(
+        height: availableHeight * 0.82,
+        child: Padding(
+          padding: const EdgeInsetsDirectional.fromSTEB(
+            AppSpace.lg,
+            AppSpace.md,
+            AppSpace.lg,
+            AppSpace.sm,
+          ),
+          child: Column(
+            children: [
+              Text(widget.title, style: AppText.h2),
+              const SizedBox(height: AppSpace.md),
+              TextField(
+                controller: _searchController,
+                onChanged: (_) => setState(() {}),
+                decoration: InputDecoration(
+                  hintText: context.t('common.search'),
+                  prefixIcon: const Icon(Icons.search_rounded),
+                  filled: true,
+                  fillColor: AppColors.white,
+                  border: OutlineInputBorder(borderRadius: BorderRadius.circular(16), borderSide: BorderSide.none),
+                  contentPadding: const EdgeInsets.symmetric(vertical: 12),
+                ),
+              ),
+              const SizedBox(height: AppSpace.sm),
+              Expanded(
+                child: filtered.isEmpty
+                    ? Center(child: Text(context.t('state.empty'), style: AppText.bodyMuted))
+                    : ListView.builder(
+                        itemCount: filtered.length,
+                        itemBuilder: (context, index) {
+                          final option = filtered[index];
+                          return ListTile(
+                            leading: widget.leading?[option.id],
+                            title: Text(option.label, style: AppText.body),
+                            trailing: option.id == widget.selectedId
+                                ? Icon(Icons.check_circle, color: AppColors.wine)
+                                : null,
+                            onTap: () => Navigator.of(context).pop(option.id),
+                          );
+                        },
+                      ),
+              ),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
 }

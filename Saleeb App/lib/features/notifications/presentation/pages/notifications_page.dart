@@ -16,6 +16,7 @@ import 'package:saleeb_app/features/notifications/domain/entities/app_notificati
 import 'package:saleeb_app/features/notifications/presentation/bloc/notifications_bloc.dart';
 import 'package:saleeb_app/features/notifications/presentation/notification_presentation.dart';
 import 'package:saleeb_app/features/notifications/presentation/widgets/notification_tile.dart';
+import 'package:saleeb_app/core/widgets/saleeb_refresh.dart';
 
 /// Used by both roles. [asTab] hides the back button (servant bottom tab).
 class NotificationsPage extends StatelessWidget {
@@ -88,8 +89,7 @@ class NotificationsPage extends StatelessWidget {
             message: context.t('notif.emptyMsg'),
           );
         }
-        return RefreshIndicator(
-          color: AppColors.wine,
+        return SaleebRefresh(
           onRefresh: () async => bloc.add(const NotificationsRefreshed()),
           child: WindowedListView<AppNotification>(
             pageSize: 25,

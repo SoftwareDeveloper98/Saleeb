@@ -35,16 +35,21 @@ class UserQrPage extends StatelessWidget {
           }
           final qr = state.qr;
           if (state.status == UserQrStatus.loading || qr == null) {
-            return const Padding(
-              padding: EdgeInsets.fromLTRB(20, 8, 20, 24),
+            return Padding(
+              padding: const EdgeInsets.fromLTRB(20, 8, 20, 24),
               child: SaleebCard(
-                padding: EdgeInsets.all(18),
-                child: Column(
-                  children: [
-                    SkeletonBox(width: 230, height: 230, radius: 16),
-                    SizedBox(height: 14),
-                    SkeletonBox(width: 180, height: 14, radius: 7),
-                  ],
+                padding: const EdgeInsets.all(18),
+                child: LayoutBuilder(
+                  builder: (context, box) {
+                    final side = (box.maxWidth - 32).clamp(120.0, 230.0).toDouble();
+                    return Column(
+                      children: [
+                        SkeletonBox(width: side, height: side, radius: 16),
+                        const SizedBox(height: 14),
+                        const SkeletonBox(width: 180, height: 14, radius: 7),
+                      ],
+                    );
+                  },
                 ),
               ),
             );
@@ -62,29 +67,34 @@ class UserQrPage extends StatelessWidget {
                   children: [
                     _Identity(qr: qr),
                     const SizedBox(height: 16),
-                    Container(
-                      padding: const EdgeInsets.all(14),
-                      decoration: BoxDecoration(
-                        color: AppColors.white,
-                        borderRadius: BorderRadius.circular(22),
-                        border: Border.all(color: AppColors.gold, width: 2),
-                      ),
-                      child: Opacity(
-                        opacity: state.expired ? 0.3 : 1,
-                        child: QrImageView(
-                          data: qr.payload,
-                          size: 230,
-                          backgroundColor: AppColors.white,
-                          eyeStyle: const QrEyeStyle(
-                            eyeShape: QrEyeShape.square,
-                            color: AppColors.purple,
+                    LayoutBuilder(
+                      builder: (context, box) {
+                        final side = (box.maxWidth - 32).clamp(120.0, 230.0).toDouble();
+                        return Container(
+                          padding: const EdgeInsets.all(14),
+                          decoration: BoxDecoration(
+                            color: AppColors.white,
+                            borderRadius: BorderRadius.circular(22),
+                            border: Border.all(color: AppColors.gold, width: 2),
                           ),
-                          dataModuleStyle: const QrDataModuleStyle(
-                            dataModuleShape: QrDataModuleShape.square,
-                            color: AppColors.purple,
+                          child: Opacity(
+                            opacity: state.expired ? 0.3 : 1,
+                            child: QrImageView(
+                              data: qr.payload,
+                              size: side,
+                              backgroundColor: AppColors.white,
+                              eyeStyle: const QrEyeStyle(
+                                eyeShape: QrEyeShape.square,
+                                color: AppColors.purple,
+                              ),
+                              dataModuleStyle: const QrDataModuleStyle(
+                                dataModuleShape: QrDataModuleShape.square,
+                                color: AppColors.purple,
+                              ),
+                            ),
                           ),
-                        ),
-                      ),
+                        );
+                      },
                     ),
                     const SizedBox(height: 14),
                     ClipRRect(
@@ -194,7 +204,14 @@ class _Identity extends StatelessWidget {
                   style: AppText.bodyMuted,
                 ),
               ),
-              Text(ar(nid), style: AppText.h3.copyWith(fontSize: 15)),
+              const SizedBox(width: 8),
+              Flexible(
+                child: Text(
+                  ar(nid),
+                  textAlign: TextAlign.end,
+                  style: AppText.h3.copyWith(fontSize: 15),
+                ),
+              ),
             ],
           ),
         ],

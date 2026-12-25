@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:saleeb_app/core/constants/app_colors.dart';
 import 'package:saleeb_app/app/injection_container.dart';
 import 'package:saleeb_app/core/dialogs/app_dialogs.dart';
 import 'package:saleeb_app/core/l10n/l10n.dart';
@@ -108,8 +109,8 @@ class _HotCampaignBannerState extends State<HotCampaignBanner> {
                           Container(
                             margin: const EdgeInsetsDirectional.only(end: 8),
                             padding: const EdgeInsets.symmetric(horizontal: 7, vertical: 2),
-                            decoration: BoxDecoration(gradient: const LinearGradient(colors: [Color(0xFFE53935), Color(0xFFFF8F00)]), borderRadius: BorderRadius.circular(10)),
-                            child: Text(a.badgeText, style: const TextStyle(color: Colors.white, fontSize: 11, fontWeight: FontWeight.w900)),
+                            decoration: BoxDecoration(gradient: const LinearGradient(colors: [AppColors.danger, AppColors.warning]), borderRadius: BorderRadius.circular(10)),
+                            child: Text(a.badgeText, style: const TextStyle(color: AppColors.white, fontSize: 11, fontWeight: FontWeight.w900)),
                           ),
                         Expanded(child: Text(c.title(context), style: AppText.h3.copyWith(color: onColor))),
                       ],
@@ -122,10 +123,12 @@ class _HotCampaignBannerState extends State<HotCampaignBanner> {
           ),
           if (c.description(context).isNotEmpty) Padding(padding: const EdgeInsets.only(top: 6), child: Text(c.description(context), style: AppText.caption.copyWith(color: onColor.withValues(alpha: 0.85)))),
           const SizedBox(height: 10),
-          Row(
+          Wrap(
+            spacing: 6,
+            runSpacing: 4,
+            crossAxisAlignment: WrapCrossAlignment.center,
             children: [
               Icon(active ? Icons.timer_outlined : Icons.schedule, size: 18, color: look.border),
-              const SizedBox(width: 6),
               Text('${context.t(statusKey)} ', style: AppText.body.copyWith(color: onColor)),
               if (target != null && (a.showCountdown || scheduled))
                 HotCountdown(target: target, now: _repo.now, style: AppText.h3.copyWith(color: look.border), onDone: active ? _ended : _load),

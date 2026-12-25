@@ -125,12 +125,25 @@ void main() {
 
     final opts = (await accounts.options(au)).valueOrNull!;
     expect(opts.families, isNotEmpty);
-    final famId = opts.families.first.id;
+    expect(opts.groups, isNotEmpty);
+    // Pick an active class of an active stage, not a leftover archived one
+    // from an earlier run against the same API process.
+    final tree = (await org.tree(au)).valueOrNull!;
+    final active = [
+      for (final f in tree)
+        for (final s in f.stages)
+          if (s.stage.status == OrgStatus.active)
+            for (final g in s.groups)
+              if (g.group.status == OrgStatus.active) (f.familyId, g.group.id),
+    ];
+    final (famId, groupId) = active.first;
+    expect(opts.families.any((f) => f.id == famId), isTrue);
+    expect(opts.groups.any((g) => g.id == groupId && g.extra.contains(famId)), isTrue);
     final page = (await accounts.page(au, const AccountQuery(), const PageRequest(size: 5))).valueOrNull!;
     expect(page.items, isNotEmpty);
 
     final phone = '0155${DateTime.now().millisecondsSinceEpoch % 10000000}'.padRight(11, '0').substring(0, 11);
-    final created = (await accounts.create(au, AccountDraft(role: UserRole.student, fullName: 'طالب اختبار حي', phone: phone, familyId: famId))).valueOrNull!;
+    final created = (await accounts.create(au, AccountDraft(role: UserRole.student, fullName: 'طالب اختبار حي', phone: phone, familyId: famId, groupId: groupId))).valueOrNull!;
     expect(created.initialPassword, isNotNull);
     final det = (await accounts.details(au, created.id)).valueOrNull!;
     expect(det.row.fullName, 'طالب اختبار حي');
@@ -154,6 +167,9 @@ void main() {
     expect((await org.unplaceStudent(au, created.id)).failureOrNull, isNull);
     expect((await org.updateGroup(au, group, 'فصل اختبار معدل')).failureOrNull, isNull);
     expect((await org.setGroupStatus(au, group, OrgStatus.archived)).failureOrNull, isNull);
+    // Remove the temporary structure so repeated runs start from the same state.
+    await ad.delete<void>('families/$famId/groups/$group');
+    await ad.delete<void>('families/$famId/stages/$stage');
   });
 
   test('live home-config + user-admin + reset stub', skip: skip, () async {

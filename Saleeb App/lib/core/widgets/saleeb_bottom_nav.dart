@@ -29,41 +29,76 @@ class SaleebBottomNav extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return SafeArea(
-      top: false,
-      child: Container(
-        margin: const EdgeInsets.fromLTRB(12, 0, 12, 10),
-        padding: const EdgeInsets.all(6),
-        decoration: BoxDecoration(
-          gradient: AppColors.cardGradient,
-          borderRadius: BorderRadius.circular(30),
-          border: Border.all(color: AppColors.gold.withValues(alpha: 0.4)),
-          boxShadow: [
-            BoxShadow(
-              color: AppColors.wine.withValues(alpha: 0.18),
-              blurRadius: 18,
-              offset: const Offset(0, 6),
-            ),
-          ],
-        ),
-        child: LayoutBuilder(
-          builder: (context, constraints) {
-            final textScale = MediaQuery.textScalerOf(context).scale(1);
-            final showLabels = items.isNotEmpty && constraints.maxWidth / items.length >= 64 && textScale <= 1.3;
-            return Row(
-              children: [
-                for (var i = 0; i < items.length; i++)
-                  Expanded(
-                    child: _NavButton(
-                      data: items[i],
-                      selected: i == currentIndex,
-                      showLabel: showLabels,
-                      onTap: () => onTap(i),
+    return Container(
+      decoration: BoxDecoration(
+        color: AppColors.card,
+        border: Border(top: BorderSide(color: AppColors.lavender.withValues(alpha: 0.9))),
+        boxShadow: [
+          BoxShadow(
+            color: AppColors.textDark.withValues(alpha: 0.06),
+            blurRadius: 10,
+            offset: const Offset(0, -2),
+          ),
+        ],
+      ),
+      child: SafeArea(
+        top: false,
+        child: SizedBox(
+          height: 60,
+          child: LayoutBuilder(
+            builder: (context, box) {
+              final n = items.length;
+              final slot = n == 0 ? box.maxWidth : box.maxWidth / n;
+              final pillWidth = (slot * 0.72).clamp(28.0, 76.0);
+              final pillLeft = currentIndex.clamp(0, n <= 0 ? 0 : n - 1) * slot +
+                  (slot - pillWidth) / 2;
+              final reduce = MediaQuery.disableAnimationsOf(context);
+              // Hide labels before they crowd, so each tab keeps its icon and
+              // its screen-reader name on narrow phones and large text.
+              final scale = MediaQuery.textScalerOf(context).scale(1);
+              final longest = items.fold<int>(
+                0,
+                (m, e) => e.label.length > m ? e.label.length : m,
+              );
+              final showLabels = n > 0 && slot >= longest * 6.6 * scale + 8;
+              return Stack(
+                children: [
+                  if (n > 0)
+                    AnimatedPositionedDirectional(
+                      duration: reduce
+                          ? Duration.zero
+                          : AppMotion.accessible(context, AppMotion.standard),
+                      curve: Curves.easeOutBack,
+                      start: pillLeft,
+                      top: 7,
+                      width: pillWidth,
+                      height: 30,
+                      child: DecoratedBox(
+                        decoration: BoxDecoration(
+                          color: AppColors.wine.withValues(alpha: 0.12),
+                          borderRadius: BorderRadius.circular(AppRadii.pill),
+                        ),
+                      ),
+                    ),
+                  Positioned.fill(
+                    child: Row(
+                      children: [
+                        for (var i = 0; i < items.length; i++)
+                          Expanded(
+                            child: _NavButton(
+                              data: items[i],
+                              selected: i == currentIndex,
+                              showLabel: showLabels,
+                              onTap: () => onTap(i),
+                            ),
+                          ),
+                      ],
                     ),
                   ),
-              ],
-            );
-          },
+                ],
+              );
+            },
+          ),
         ),
       ),
     );
@@ -85,7 +120,7 @@ class _NavButton extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final color = selected ? AppColors.onWineGradient : AppColors.wine;
+    final color = selected ? AppColors.wine : AppColors.textMuted;
     return Tooltip(
       message: data.label,
       excludeFromSemantics: true,
@@ -97,70 +132,60 @@ class _NavButton extends StatelessWidget {
           color: Colors.transparent,
           child: InkWell(
             enableFeedback: false,
-            borderRadius: BorderRadius.circular(AppRadii.control),
             onTap: () {
               TouchFeedback.selection();
               onTap();
             },
-            child: ConstrainedBox(
-              constraints: const BoxConstraints(minHeight: 48),
-              child: AnimatedContainer(
-                duration: AppMotion.accessible(context, AppMotion.standard),
-                curve: Curves.easeOut,
-                padding: const EdgeInsets.symmetric(vertical: 8),
-                decoration: BoxDecoration(
-                  gradient: selected ? AppColors.wineGradient : null,
-                  borderRadius: BorderRadius.circular(24),
-                  border: selected ? Border.all(color: AppColors.gold, width: 1.2) : null,
-                ),
-                child: Column(
-                  mainAxisSize: MainAxisSize.min,
+            child: Column(
+              mainAxisAlignment: MainAxisAlignment.center,
+              children: [
+                Stack(
+                  clipBehavior: Clip.none,
                   children: [
-                    Stack(
-                      clipBehavior: Clip.none,
-                      children: [
-                        AnimatedScale(
-                          scale: selected ? 1.12 : 1,
-                          duration: AppMotion.accessible(context, AppMotion.standard),
-                          child: Icon(data.icon, color: color, size: 26),
-                        ),
-                        if (data.badge > 0)
-                          PositionedDirectional(
-                            end: -6,
-                            top: -4,
-                            child: Container(
-                              constraints: const BoxConstraints(minWidth: 16),
-                              padding: const EdgeInsets.symmetric(horizontal: 4),
-                              decoration: BoxDecoration(
-                                color: AppColors.danger,
-                                borderRadius: BorderRadius.circular(9),
-                                border: Border.all(color: AppColors.white, width: 1),
-                              ),
-                              child: Text(
-                                data.badge > 9 ? '+${ar(9)}' : ar(data.badge),
-                                textAlign: TextAlign.center,
-                                style: AppText.caption.copyWith(color: AppColors.white, fontSize: 9, height: 1.4),
-                              ),
-                            ),
-                          ),
-                      ],
+                    AnimatedScale(
+                      scale: selected ? 1.1 : 1,
+                      duration: AppMotion.accessible(context, AppMotion.quick),
+                      child: Icon(data.icon, color: color, size: 25),
                     ),
-                    if (showLabel) ...[
-                      const SizedBox(height: 2),
-                      Text(
-                        data.label,
-                        maxLines: 1,
-                        overflow: TextOverflow.ellipsis,
-                        style: AppText.caption.copyWith(
-                          color: selected ? AppColors.onWineGradient : AppColors.textDark,
-                          fontWeight: FontWeight.w700,
-                          fontSize: 11,
+                    if (data.badge > 0)
+                      PositionedDirectional(
+                        end: -8,
+                        top: -5,
+                        child: Container(
+                          constraints: const BoxConstraints(minWidth: 16),
+                          padding: const EdgeInsets.symmetric(horizontal: 4),
+                          decoration: BoxDecoration(
+                            color: AppColors.danger,
+                            borderRadius: BorderRadius.circular(9),
+                            border: Border.all(color: AppColors.white, width: 1),
+                          ),
+                          child: Text(
+                            data.badge > 9 ? '+${ar(9)}' : ar(data.badge),
+                            textAlign: TextAlign.center,
+                            style: AppText.caption.copyWith(color: AppColors.white, fontSize: 9, height: 1.4),
+                          ),
                         ),
                       ),
-                    ],
                   ],
                 ),
-              ),
+                if (showLabel) ...[
+                  const SizedBox(height: 3),
+                  ExcludeSemantics(
+                    child: Text(
+                      data.label,
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                      textAlign: TextAlign.center,
+                      style: AppText.caption.copyWith(
+                        color: color,
+                        fontWeight: selected ? FontWeight.w800 : FontWeight.w600,
+                        fontSize: 11,
+                        height: 1.1,
+                      ),
+                    ),
+                  ),
+                ],
+              ],
             ),
           ),
         ),

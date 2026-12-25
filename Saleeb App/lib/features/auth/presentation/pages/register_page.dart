@@ -17,6 +17,7 @@ import 'package:saleeb_app/core/widgets/saleeb_buttons.dart';
 import 'package:saleeb_app/core/widgets/saleeb_card.dart';
 import 'package:saleeb_app/core/widgets/saleeb_text_field.dart';
 import 'package:saleeb_app/core/widgets/stafro_chip.dart';
+import 'package:saleeb_app/features/auth/domain/entities/app_user.dart';
 import 'package:saleeb_app/features/auth/domain/entities/football_team_option.dart';
 import 'package:saleeb_app/features/auth/presentation/auth_failure_message.dart';
 import 'package:saleeb_app/features/auth/presentation/cubit/register_cubit.dart';
@@ -117,7 +118,7 @@ class _RegisterPageState extends State<RegisterPage> {
       context,
       title: context.t('auth.grade'),
       selectedId: _gradeId,
-      options: [for (final g in state.grades) (id: g.id, label: g.name)],
+      options: [for (final g in state.grades) (id: g.id, label: _gradeLabel(g))],
     );
     if (!mounted || id == null) return;
     setState(() {
@@ -142,6 +143,10 @@ class _RegisterPageState extends State<RegisterPage> {
     if (id != null) setState(() { _groupId = id; _groupError = false; });
   }
 
+  String _gradeLabel(GradeOption grade) => context.isArabic
+      ? grade.name
+      : (grade.nameEn?.trim().isNotEmpty == true ? grade.nameEn! : grade.name);
+
   String _teamLabel(FootballTeamOption team) => context.isArabic
       ? '${team.nameAr} · ${team.countryAr}'
       : '${team.name} · ${team.country}';
@@ -155,7 +160,7 @@ class _RegisterPageState extends State<RegisterPage> {
       height: 42,
       padding: const EdgeInsets.all(5),
       decoration: BoxDecoration(
-        color: Colors.white,
+        color: AppColors.white,
         shape: BoxShape.circle,
         border: Border.all(color: AppColors.gold.withValues(alpha: 0.45)),
       ),
@@ -330,7 +335,7 @@ class _RegisterPageState extends State<RegisterPage> {
       builder: (context, state) {
         final gradeName = state.grades
             .where((g) => g.id == _gradeId)
-            .map((g) => g.name)
+            .map(_gradeLabel)
             .firstOrNull;
         final groupName = state.groups
             .where((g) => g.id == _groupId)

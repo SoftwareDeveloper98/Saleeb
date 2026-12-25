@@ -131,7 +131,7 @@ class _ShopOfferBannerState extends State<ShopOfferBanner> with SingleTickerProv
                   children: [
                     Row(
                       children: [
-                        const Icon(Icons.bolt, color: Color(0xFFE53935), size: 20),
+                        const Icon(Icons.bolt, color: AppColors.danger, size: 20),
                         const SizedBox(width: 4),
                         Expanded(
                           child: Text(
@@ -197,8 +197,8 @@ class _OfferCard extends StatelessWidget {
       builder: (context, child) => Container(
         decoration: BoxDecoration(
           borderRadius: BorderRadius.circular(22),
-          gradient: LinearGradient(colors: [accent, Color.lerp(accent, const Color(0xFFE53935), 0.45)!]),
-          boxShadow: [BoxShadow(color: const Color(0xFFFFB300).withValues(alpha: 0.18 + 0.22 * glow.value), blurRadius: 10 + 12 * glow.value, spreadRadius: 0.5 + glow.value)],
+          gradient: LinearGradient(colors: [accent, Color.lerp(accent, AppColors.danger, 0.45)!]),
+          boxShadow: [BoxShadow(color: AppColors.gold.withValues(alpha: 0.18 + 0.22 * glow.value), blurRadius: 10 + 12 * glow.value, spreadRadius: 0.5 + glow.value)],
         ),
         child: child,
       ),
@@ -215,8 +215,8 @@ class _OfferCard extends StatelessWidget {
                   borderRadius: BorderRadius.circular(16),
                   child: Stack(
                     children: [
-                      if (p.images.isNotEmpty) AppImage(o.image ?? p.images.first, width: 110, height: double.infinity) else Container(width: 110, color: Colors.white24, child: const Icon(Icons.card_giftcard, color: Colors.white, size: 40)),
-                      if (offer.quote.discounted) PositionedDirectional(top: 6, start: 6, child: Container(padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3), decoration: BoxDecoration(color: const Color(0xFFFFB300), borderRadius: BorderRadius.circular(10)), child: Text('-${context.l10n.number(offer.quote.percentOff)}%', style: const TextStyle(fontWeight: FontWeight.w900, fontSize: 12)))),
+                      if (p.images.isNotEmpty) AppImage(o.image ?? p.images.first, width: 110, height: double.infinity) else Container(width: 110, color: AppColors.white24, child: const Icon(Icons.card_giftcard, color: AppColors.white, size: 40)),
+                      if (offer.quote.discounted) PositionedDirectional(top: 6, start: 6, child: Container(padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3), decoration: BoxDecoration(color: AppColors.gold, borderRadius: BorderRadius.circular(10)), child: Text('-${context.l10n.number(offer.quote.percentOff)}%', style: const TextStyle(fontWeight: FontWeight.w900, fontSize: 12)))),
                     ],
                   ),
                 ),
@@ -226,31 +226,31 @@ class _OfferCard extends StatelessWidget {
                     crossAxisAlignment: CrossAxisAlignment.start,
                     mainAxisAlignment: MainAxisAlignment.center,
                     children: [
-                      Text(p.name(ar), maxLines: 1, overflow: TextOverflow.ellipsis, style: AppText.h3.copyWith(color: Colors.white)),
+                      Text(p.name(ar), maxLines: 1, overflow: TextOverflow.ellipsis, style: AppText.h3.copyWith(color: AppColors.white)),
                       const SizedBox(height: 4),
                       Wrap(
                         crossAxisAlignment: WrapCrossAlignment.center,
                         spacing: 6,
                         children: [
-                          CurrencyAmount(offer.config.currency, offer.quote.unit, size: 22, style: AppText.h2.copyWith(color: Colors.white, fontWeight: FontWeight.w900)),
-                          Text(context.l10n.number(offer.quote.regular), style: AppText.caption.copyWith(color: Colors.white70, decoration: TextDecoration.lineThrough)),
+                          CurrencyAmount(offer.config.currency, offer.quote.unit, size: 22, style: AppText.h2.copyWith(color: AppColors.white, fontWeight: FontWeight.w900)),
+                          Text(context.l10n.number(offer.quote.regular), style: AppText.caption.copyWith(color: AppColors.white70, decoration: TextDecoration.lineThrough)),
                         ],
                       ),
                       const SizedBox(height: 4),
                       if (countdown) ...[
                         Row(
                           children: [
-                            const Icon(Icons.timer_outlined, size: 16, color: Colors.white),
+                            const Icon(Icons.timer_outlined, size: 16, color: AppColors.white),
                             const SizedBox(width: 4),
-                            OfferCountdown(end: o.end!, onDone: onDone, style: AppText.h3.copyWith(color: Colors.white, fontWeight: FontWeight.w800)),
+                            OfferCountdown(end: o.end!, onDone: onDone, style: AppText.h3.copyWith(color: AppColors.white, fontWeight: FontWeight.w800)),
                           ],
                         ),
-                        Text(localizeDigits('${ShopTime.hhmm(o.start!)} – ${ShopTime.hhmm(o.end!)}'), style: AppText.caption.copyWith(color: Colors.white70)),
+                        Text(localizeDigits('${ShopTime.hhmm(o.start!)} – ${ShopTime.hhmm(o.end!)}'), style: AppText.caption.copyWith(color: AppColors.white70)),
                       ] else
                         // Offer ends silently: onDone still fires through a hidden countdown.
                         Offstage(child: OfferCountdown(end: o.end!, onDone: onDone)),
                       const SizedBox(height: 4),
-                      Align(alignment: AlignmentDirectional.centerEnd, child: Container(padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 5), decoration: BoxDecoration(color: Colors.white, borderRadius: BorderRadius.circular(14)), child: Text(context.t('shop.shopNow'), style: AppText.caption.copyWith(color: accent, fontWeight: FontWeight.w900)))),
+                      Align(alignment: AlignmentDirectional.centerEnd, child: Container(padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 5), decoration: BoxDecoration(color: AppColors.white, borderRadius: BorderRadius.circular(14)), child: Text(context.t('shop.shopNow'), style: AppText.caption.copyWith(color: accent, fontWeight: FontWeight.w900)))),
                     ],
                   ),
                 ),
@@ -281,7 +281,7 @@ class _PreviewOffers extends StatelessWidget {
       children: [
         Row(
           children: [
-            const Icon(Icons.bolt, color: Color(0xFFE53935), size: 20),
+            const Icon(Icons.bolt, color: AppColors.danger, size: 20),
             const SizedBox(width: 4),
             Expanded(
               child: Text(
@@ -307,19 +307,19 @@ class _PreviewOffers extends StatelessWidget {
           decoration: BoxDecoration(
             borderRadius: BorderRadius.circular(22),
             gradient: LinearGradient(
-              colors: [AppColors.wine, const Color(0xFFE53935)],
+              colors: [AppColors.wine, AppColors.danger],
             ),
           ),
           child: Column(
             mainAxisSize: MainAxisSize.min,
             children: [
-              const Icon(Icons.local_offer_outlined, color: Colors.white),
+              const Icon(Icons.local_offer_outlined, color: AppColors.white),
               Text(
                 context.t('home.offersPreview'),
-                style: AppText.body.copyWith(color: Colors.white),
+                style: AppText.body.copyWith(color: AppColors.white),
               ),
               if (countdown)
-                Text('02:30:15', style: AppText.h3.copyWith(color: Colors.white)),
+                Text('02:30:15', style: AppText.h3.copyWith(color: AppColors.white)),
             ],
           ),
         ),

@@ -1,38 +1,14 @@
 using System.Text.Json.Nodes;
 using Microsoft.EntityFrameworkCore;
+using Saleeb.Application.Modules.Content;
 
 namespace Saleeb.Application.Features;
-
-public interface ITourService
-{
-    Task<JsonObject> Published(Guid? familyId, CancellationToken ct);
-    Task<JsonObject> Draft(Guid familyId, CancellationToken ct);
-    Task<ApiResult> SaveDraft(Guid familyId, JsonObject config, CancellationToken ct);
-    Task<JsonObject> Workflow(Guid familyId, CancellationToken ct);
-    Task<ApiResult> Submit(Guid familyId, CancellationToken ct);
-    Task<ApiResult> Review(Guid familyId, string decision, string? comment, CancellationToken ct);
-    Task<ApiResult> Publish(Guid familyId, DateTime? at, List<string>? reshow, CancellationToken ct);
-    Task<JsonObject> Schedule(Guid familyId, CancellationToken ct);
-    Task<ApiResult> CancelSchedule(Guid familyId, CancellationToken ct);
-    Task<ApiResult> Unpublish(Guid familyId, CancellationToken ct);
-    Task<ApiResult> Discard(Guid familyId, CancellationToken ct);
-    Task<ApiResult> Reset(Guid familyId, CancellationToken ct);
-    Task<ApiResult> Copy(Guid from, Guid to, CancellationToken ct);
-    Task<JsonObject> Stats(Guid familyId, CancellationToken ct);
-    Task<JsonObject> Summary(Guid familyId, CancellationToken ct);
-    Task<JsonArray> Groups(Guid familyId, CancellationToken ct);
-    Task<JsonObject> Pending(string? route, string? seasonId, string[] exclude, CancellationToken ct);
-    Task<ApiResult> Mark(string campaignId, string what, CancellationToken ct);
-    Task<JsonArray> Replayable(CancellationToken ct);
-    Task<JsonObject> Plan(string campaignId, string? seasonId, Guid? familyId, CancellationToken ct);
-}
-
 /// <summary>The In-App Introduction: one tour config per family with draft / review / publish / schedule, and per-user progress. Which campaign a user sees is decided here.</summary>
-public sealed class TourService : ServiceBase, ITourService
+public sealed class TourOperations
 {
     private const string Kind = "introduction"; private const int MaxCampaigns = 30, MaxSlides = 12;
-    private readonly IAppDbContext _db; private readonly IAccessService _a; private readonly IClock _clock; private readonly ContentAccess _acc; private readonly ContentStore _store;
-    public TourService(IAppDbContext db, IAccessService a, IClock c, ContentAccess acc, ContentStore store) { _db = db; _a = a; _clock = c; _acc = acc; _store = store; }
+    private readonly IContentDbContext _db; private readonly IAccessService _a; private readonly IClock _clock; private readonly ContentAccess _acc; private readonly ContentStore _store;
+    public TourOperations(IContentDbContext db, IAccessService a, IClock c, ContentAccess acc, ContentStore store) { _db = db; _a = a; _clock = c; _acc = acc; _store = store; }
 
     private DateTime Now => DateTime.SpecifyKind(_clock.UtcNow, DateTimeKind.Utc);
     private static string S(JsonNode? n) => n is JsonValue v && v.TryGetValue<string>(out var s) ? s : "";
@@ -168,7 +144,7 @@ public sealed class TourService : ServiceBase, ITourService
         var w = await LoadWf(familyId, ct);
         if (w.Status is not ("draft" or "scheduled")) await SaveWf(familyId, new("draft", 0, null, w.Notes), ct);
         await _store.LogAsync(Kind, "intro", familyId, "intro_edit", w.Status, "draft");
-        await _db.SaveChangesAsync(ct); return NoContent();
+        await _db.SaveChangesAsync(ct); return ApiResult.NoContent();
     }
 
     public async Task<JsonObject> Workflow(Guid familyId, CancellationToken ct) { await Need("view", familyId, ct); await Settle(familyId, ct); return WfJson(await LoadWf(familyId, ct)); }
@@ -185,7 +161,7 @@ public sealed class TourService : ServiceBase, ITourService
         if (decision != null) { notes = JsonNode.Parse(w.Notes.ToJsonString())!.AsArray(); var t = (comment ?? "").Trim(); notes.Add(new JsonObject { ["byId"] = _a.UserId.ToString(), ["at"] = Iso(Now), ["decision"] = decision, ["text"] = t.Length > 1000 ? t[..1000] : t }); }
         await SaveWf(fam, new(r.Status!, act == WorkflowAction.Submit ? 0 : r.Step, act == WorkflowAction.Submit ? _a.UserId : w.SubmittedBy, notes), ct);
         await _store.LogAsync(Kind, "intro", fam, log, w.Status, r.Status);
-        await _db.SaveChangesAsync(ct); return NoContent();
+        await _db.SaveChangesAsync(ct); return ApiResult.NoContent();
     }
 
     public Task<ApiResult> Submit(Guid fam, CancellationToken ct) => Move(fam, WorkflowAction.Submit, "submit", null, null, "intro_submit", ct);
@@ -204,7 +180,7 @@ public sealed class TourService : ServiceBase, ITourService
         var w = await LoadWf(fam, ct); var policy = await _store.PolicyAsync(fam, ct); var hasDraft = await Doc(fam, "tour.draft", ct) != null;
         var r = ContentWorkflow.Apply(hasDraft ? w.Status : "approved", WorkflowAction.Publish, policy, w.Step, admin, !later, true);
         if (!r.Ok) throw ApiException.Validation("tour", r.ErrorKey!);
-        if (!hasDraft) return NoContent();
+        if (!hasDraft) return ApiResult.NoContent();
         var c = await DraftOf(fam, ct); var bad = Validate(c); if (bad != null) throw ApiException.Validation("tour", bad);
         if (reshow is { Count: > 0 }) foreach (var k in Campaigns(c)) if (reshow.Contains(S(k["id"]))) k["revision"] = I(k["revision"], 1) + 1; // only the picked campaigns are shown again
         await SetDoc(fam, "tour.draft", c, ct);
@@ -212,7 +188,7 @@ public sealed class TourService : ServiceBase, ITourService
         else { await SetDoc(fam, "tour.published", c, ct); await SetDoc(fam, "tour.scheduled", null, ct); }
         await SaveWf(fam, w with { Status = r.Status! }, ct);
         await _store.LogAsync(Kind, "intro", fam, later ? "intro_schedule" : "intro_publish", w.Status, r.Status, reshow is { Count: > 0 } ? $"reshow {reshow.Count}" : "");
-        await _db.SaveChangesAsync(ct); return NoContent();
+        await _db.SaveChangesAsync(ct); return ApiResult.NoContent();
     }
 
     public async Task<JsonObject> Schedule(Guid fam, CancellationToken ct)
@@ -225,7 +201,7 @@ public sealed class TourService : ServiceBase, ITourService
     {
         await Need("publish", fam, ct); await SetDoc(fam, "tour.scheduled", null, ct);
         var w = await LoadWf(fam, ct); if (w.Status == "scheduled") await SaveWf(fam, w with { Status = "approved" }, ct);
-        await _store.LogAsync(Kind, "intro", fam, "intro_unschedule"); await _db.SaveChangesAsync(ct); return NoContent();
+        await _store.LogAsync(Kind, "intro", fam, "intro_unschedule"); await _db.SaveChangesAsync(ct); return ApiResult.NoContent();
     }
 
     public async Task<ApiResult> Unpublish(Guid fam, CancellationToken ct)
@@ -233,21 +209,21 @@ public sealed class TourService : ServiceBase, ITourService
         await EnsureFamily(fam, ct); await Need("publish", fam, ct);
         await SetDoc(fam, "tour.published", Empty(), ct); await SetDoc(fam, "tour.scheduled", null, ct); // empty = show nothing, not "fall back to the default"
         var w = await LoadWf(fam, ct); await SaveWf(fam, new("draft", 0, w.SubmittedBy, w.Notes), ct);
-        await _store.LogAsync(Kind, "intro", fam, "intro_unpublish", w.Status, "draft"); await _db.SaveChangesAsync(ct); return NoContent();
+        await _store.LogAsync(Kind, "intro", fam, "intro_unpublish", w.Status, "draft"); await _db.SaveChangesAsync(ct); return ApiResult.NoContent();
     }
 
     public async Task<ApiResult> Discard(Guid fam, CancellationToken ct)
     {
         await EnsureFamily(fam, ct); await Need("edit", fam, ct);
         await SetDoc(fam, "tour.draft", await PublishedOf(fam, ct), ct); var w = await LoadWf(fam, ct); await SaveWf(fam, new("draft", 0, null, w.Notes), ct);
-        await _store.LogAsync(Kind, "intro", fam, "intro_discard"); await _db.SaveChangesAsync(ct); return NoContent();
+        await _store.LogAsync(Kind, "intro", fam, "intro_discard"); await _db.SaveChangesAsync(ct); return ApiResult.NoContent();
     }
 
     public async Task<ApiResult> Reset(Guid fam, CancellationToken ct)
     {
         await EnsureFamily(fam, ct); await Need("edit", fam, ct);
         await SetDoc(fam, "tour.draft", Norm(await Doc(fam, "tour.default", ct) ?? Empty()), ct); var w = await LoadWf(fam, ct); await SaveWf(fam, new("draft", 0, null, w.Notes), ct);
-        await _store.LogAsync(Kind, "intro", fam, "intro_reset"); await _db.SaveChangesAsync(ct); return NoContent();
+        await _store.LogAsync(Kind, "intro", fam, "intro_reset"); await _db.SaveChangesAsync(ct); return ApiResult.NoContent();
     }
 
     public async Task<ApiResult> Copy(Guid from, Guid to, CancellationToken ct)
@@ -257,7 +233,7 @@ public sealed class TourService : ServiceBase, ITourService
         var src = await PublishedOf(from, ct); var copy = Clone(src);
         foreach (var k in Campaigns(copy)) { k["groupIds"] = new JsonArray(); k["userIds"] = new JsonArray(); k["revision"] = 1; } // group targeting is family-specific
         await SetDoc(to, "tour.draft", copy, ct); var w = await LoadWf(to, ct); await SaveWf(to, new("draft", 0, null, w.Notes), ct);
-        await _store.LogAsync(Kind, "intro", to, "intro_copy", detail: $"from {from}"); await _db.SaveChangesAsync(ct); return NoContent();
+        await _store.LogAsync(Kind, "intro", to, "intro_copy", detail: $"from {from}"); await _db.SaveChangesAsync(ct); return ApiResult.NoContent();
     }
 
     public async Task<JsonObject> Stats(Guid fam, CancellationToken ct)
@@ -344,7 +320,7 @@ public sealed class TourService : ServiceBase, ITourService
             case "skipped": if (p.ShownCount == 0) p.ShownCount = 1; p.LastShownAt ??= now; p.SkippedAt = now; break;
             default: throw ApiException.Validation("what", "tour.err.mark");
         }
-        await _db.SaveChangesAsync(ct); return NoContent();
+        await _db.SaveChangesAsync(ct); return ApiResult.NoContent();
     }
 
     public async Task<JsonArray> Replayable(CancellationToken ct)

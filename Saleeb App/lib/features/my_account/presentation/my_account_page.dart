@@ -17,6 +17,7 @@ import 'package:saleeb_app/features/auth/presentation/bloc/auth_bloc.dart';
 import 'package:saleeb_app/features/my_account/domain/my_account_repository.dart';
 import 'package:saleeb_app/features/my_account/presentation/account_layout.dart';
 import 'package:saleeb_app/features/my_account/presentation/account_sections.dart';
+import 'package:saleeb_app/core/widgets/saleeb_refresh.dart';
 
 /// The student's "My Account" tab. The family layout still controls which
 /// cards appear and their order; bio and hobby edits are self-service while
@@ -73,8 +74,7 @@ class _MyAccountPageState extends State<MyAccountPage> {
           ? ErrorState(onRetry: _load)
           : v == null
           ? const SkeletonList(count: 4, itemHeight: 110)
-          : RefreshIndicator(
-              color: AppColors.wine,
+          : SaleebRefresh(
               onRefresh: _load,
               child: AccountPageBody(
                 header: AccountHeader(view: v, onEdit: onEdit),

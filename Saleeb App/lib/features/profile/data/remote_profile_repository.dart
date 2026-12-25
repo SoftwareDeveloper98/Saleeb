@@ -5,7 +5,7 @@ import 'package:saleeb_app/core/result/result.dart';
 import 'package:saleeb_app/features/profile/domain/entities/student_profile.dart';
 import 'package:saleeb_app/features/profile/domain/repositories/profile_repository.dart';
 
-/// The signed-in student's profile from `GET/PUT api/v1/me/profile`, plus the
+/// The signed-in student's profile from `GET api/v1/me/profile`, plus the
 /// points total and earned achievements from the gamification module.
 ///
 /// The API serves the *signed-in* person only: another student's id is a
@@ -59,25 +59,6 @@ class RemoteProfileRepository implements ProfileRepository {
   Future<Result<StudentProfile>> getProfile(String studentId) async {
     if (studentId != _myId()) return const Result.err(NotFoundFailure('profile'));
     try {
-      return Result.ok(await _load());
-    } on Object catch (e) {
-      return Result.err(apiFailure(e));
-    }
-  }
-
-  @override
-  Future<Result<StudentProfile>> updateProfile(String studentId, ProfileUpdate update) async {
-    if (studentId != _myId()) return const Result.err(NotFoundFailure('profile'));
-    try {
-      await _dio.put<void>('me/profile', data: {
-        'fullName': update.fullName,
-        if (update.birthDate != null) 'birthDate': update.birthDate!.toIso8601String(),
-        if (update.confessionFather != null) 'confessionFather': update.confessionFather,
-        if (update.confessionFatherEn != null) 'confessionFatherEn': update.confessionFatherEn,
-        if (update.bio != null) 'bio': update.bio,
-        if (update.bioEn != null) 'bioEn': update.bioEn,
-        if (update.talents.isNotEmpty) 'talents': update.talents,
-      });
       return Result.ok(await _load());
     } on Object catch (e) {
       return Result.err(apiFailure(e));

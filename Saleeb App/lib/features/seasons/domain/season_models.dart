@@ -128,7 +128,7 @@ class SeasonRule {
   );
 }
 
-enum SeasonKind { fast, feast, season, custom, regular }
+enum SeasonKind { fast, feast, season, custom, occasion, regular }
 
 /// An occasion of the liturgical year: *when* it is, how important it is, and
 /// which theme and content it uses. Looks (themes) and words (content) are

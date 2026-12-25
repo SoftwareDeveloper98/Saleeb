@@ -1,4 +1,4 @@
-import 'package:saleeb_app/core/widgets/windowed_list_view.dart';
+﻿import 'package:saleeb_app/core/widgets/windowed_list_view.dart';
 import 'dart:async';
 
 import 'package:flutter/material.dart';
@@ -482,12 +482,12 @@ class _AccountsPageState extends State<AccountsPage> {
             child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
               Row(children: [
                 Expanded(child: Text(r.fullName, style: AppText.h3)),
-                StatusChip(context.t(r.active ? 'org.status.active' : 'org.status.inactive'), r.active ? Colors.green.shade700 : Colors.orange.shade800),
+                StatusChip(context.t(r.active ? 'org.status.active' : 'org.status.inactive'), r.active ? AppColors.success : AppColors.warning),
               ]),
               const SizedBox(height: 4),
               Text('${context.t(r.role.labelKey)} · ${r.accountId}', style: AppText.bodyMuted),
               if (r.email != null || r.phone != null) Text([if (r.email != null) r.email!, if (r.phone != null) r.phone!].join(' · '), style: AppText.caption),
-              if (widget.familyId == null && r.displayFamilyName.isNotEmpty) Padding(padding: const EdgeInsets.only(top: 2), child: Row(children: [Icon(Icons.family_restroom, size: 14, color: AppColors.wine), const SizedBox(width: 4), Text(r.displayFamilyName, style: AppText.caption.copyWith(fontWeight: FontWeight.w700))])),
+              if (widget.familyId == null && r.displayFamilyName.isNotEmpty) Padding(padding: const EdgeInsets.only(top: 2), child: Row(children: [Icon(Icons.family_restroom, size: 14, color: AppColors.wine), const SizedBox(width: 4), Flexible(child: Text(r.displayFamilyName, style: AppText.caption.copyWith(fontWeight: FontWeight.w700)))])),
               if (r.displayPlacement.isNotEmpty) Text(r.displayPlacement, style: AppText.caption),
               if (r.mustChangePassword) Padding(padding: const EdgeInsets.only(top: 4), child: StatusChip(context.t('acct.mustChange'), AppColors.wine)),
               if (!_selecting)

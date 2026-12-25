@@ -2,9 +2,10 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:go_router/go_router.dart';
 import 'package:flutter/material.dart';
 import 'package:saleeb_app/app/app_routes.dart';
-import 'package:saleeb_app/core/constants/app_colors.dart';
 import 'package:saleeb_app/core/l10n/l10n.dart';
+import 'package:saleeb_app/core/layout/responsive.dart';
 import 'package:saleeb_app/core/widgets/saleeb_header.dart';
+import 'package:saleeb_app/core/widgets/saleeb_refresh.dart';
 import 'package:saleeb_app/core/widgets/skeleton.dart';
 import 'package:saleeb_app/core/widgets/state_views.dart';
 import 'package:saleeb_app/features/attendance/presentation/cubit/sessions_cubit.dart';
@@ -36,11 +37,13 @@ class SessionsPage extends StatelessWidget {
                   message: context.t('attendance.sessions.emptyMsg'),
                 );
               }
-              return RefreshIndicator(
-                color: AppColors.wine,
+              final gutter = MediaQuery.sizeOf(context).width >= 1000 ? 24.0 : 16.0;
+              return ReadableWidth(
+                maxWidth: 820,
+                child: SaleebRefresh(
                 onRefresh: () => context.read<SessionsCubit>().load(),
                 child: ListView.separated(
-                  padding: const EdgeInsets.fromLTRB(16, 4, 16, 24),
+                  padding: EdgeInsets.fromLTRB(gutter, 4, gutter, 24),
                   itemCount: state.sessions.length,
                   separatorBuilder: (_, _) => const SizedBox(height: 12),
                   itemBuilder: (_, i) {
@@ -56,6 +59,7 @@ class SessionsPage extends StatelessWidget {
                     );
                   },
                 ),
+              ),
               );
           }
         },

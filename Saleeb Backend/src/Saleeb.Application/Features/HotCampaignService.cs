@@ -1,33 +1,17 @@
 using System.Text.Json.Nodes;
 using Microsoft.EntityFrameworkCore;
 using static Saleeb.Application.Features.HotEngine;
+using Saleeb.Application.Modules.HotCampaign;
 
 namespace Saleeb.Application.Features;
-
-public interface IHotCampaignService
-{
-    Task<JsonObject> Floating(CancellationToken ct);
-    Task<JsonObject> ViewFor(Guid id, CancellationToken ct);
-    Task<ApiResult> Track(Guid id, string ev, CancellationToken ct);
-    Task<JsonArray> List(Guid? familyId, CancellationToken ct);
-    Task<JsonArray> BaseWheels(Guid familyId, CancellationToken ct);
-    Task<JsonObject> Save(Guid id, JsonObject body, CancellationToken ct);
-    Task<ApiResult> SetLifecycle(Guid id, string lifecycle, CancellationToken ct);
-    Task<ApiResult> SetEnabled(Guid id, bool enabled, CancellationToken ct);
-    Task<ApiResult> Delete(Guid id, CancellationToken ct);
-    Task<JsonObject> Analytics(Guid id, CancellationToken ct);
-    /// <summary>What the wheel needs to judge a spin on campaign <paramref name="id"/> for the caller (student) - or a failure.</summary>
-    Task<HotAccess> AccessAsync(Guid id, IReadOnlyList<WheelSpinRec> mine, CancellationToken ct);
-}
-
-/// <summary>Result of <see cref="IHotCampaignService.AccessAsync"/>: the campaign, its effective wheel and why the caller may not spin now (if so).</summary>
+/// <summary>Result of <see cref="HotCampaignOperations.AccessAsync"/>: the campaign, its effective wheel and why the caller may not spin now (if so).</summary>
 public sealed record HotAccess(ContentItem Item, JsonObject Campaign, JsonObject Wheel, DateTime? WindowEnd, string? DenyKey, bool OwnPrizes, Guid? BaseWheelId, int? ExtraSpinCost);
 
-public sealed class HotCampaignService : ServiceBase, IHotCampaignService
+public sealed class HotCampaignOperations
 {
     internal const string Kind = "hotCampaign";
-    private readonly IAppDbContext _db; private readonly IAccessService _a; private readonly IClock _clock;
-    public HotCampaignService(IAppDbContext db, IAccessService a, IClock c) { _db = db; _a = a; _clock = c; }
+    private readonly IHotCampaignDbContext _db; private readonly IAccessService _a; private readonly IClock _clock;
+    public HotCampaignOperations(IHotCampaignDbContext db, IAccessService a, IClock c) { _db = db; _a = a; _clock = c; }
 
     private DateTime Now => DateTime.SpecifyKind(_clock.UtcNow, DateTimeKind.Utc);
     private Task<bool> Can(string action, Guid fam, CancellationToken ct) => _a.CanPermitAsync("lucky_wheel." + action, fam, ct);
@@ -91,12 +75,12 @@ public sealed class HotCampaignService : ServiceBase, IHotCampaignService
     public async Task<ApiResult> Track(Guid id, string ev, CancellationToken ct)
     {
         if (ev is not ("impression" or "click" or "visit")) throw ApiException.Validation("event", "hot.err.event");
-        var s = await _a.ScopeAsync(ct); if (!s.IsStudent) return NoContent(); // manager previews do not count
+        var s = await _a.ScopeAsync(ct); if (!s.IsStudent) return ApiResult.NoContent(); // manager previews do not count
         var i = await Find(id, ct); if (!await InAudience(Json(i), i.FamilyId, ct)) throw ApiException.NotFound("Hot campaign");
         var since = Now.AddSeconds(-10);
-        if (await _db.HotEvents.AnyAsync(e => e.CampaignId == id && e.UserId == _a.UserId && e.Event == ev && e.At > since, ct)) return NoContent(); // ignore bursts
+        if (await _db.HotEvents.AnyAsync(e => e.CampaignId == id && e.UserId == _a.UserId && e.Event == ev && e.At > since, ct)) return ApiResult.NoContent(); // ignore bursts
         _db.HotEvents.Add(new HotEventRec { CampaignId = id, UserId = _a.UserId, Event = ev, At = Now, CreatedBy = _a.UserId });
-        await _db.SaveChangesAsync(ct); return NoContent();
+        await _db.SaveChangesAsync(ct); return ApiResult.NoContent();
     }
 
     // ---------------------------------------------------------------- wheel gateway
@@ -180,14 +164,14 @@ public sealed class HotCampaignService : ServiceBase, IHotCampaignService
         if (!Guid.TryParse(S(Pr(c)["baseWheelId"]), out var id)) return (null, null, null);
         var d = await _db.LuckyWheels.FirstOrDefaultAsync(w => w.Id == id, ct); if (d == null) return (null, null, null);
         var j = JsonNode.Parse(d.Json) as JsonObject ?? new JsonObject(); j["id"] = d.Id.ToString(); j["familyId"] = d.FamilyId.ToString();
-        return (WheelService.Validate(j).errors.Count == 0, d.FamilyId, j);
+        return (WheelRules.Validate(j).errors.Count == 0, d.FamilyId, j);
     }
 
     private async Task<List<string>> ValidateAll(JsonObject c, CancellationToken ct)
     {
         var (bv, bf, bj) = await BaseOf(c, ct);
         var own = S(Pr(c)["source"]) == "campaign";
-        var ownValid = own && ((Pr(c)["prizes"] as JsonArray)?.Count ?? 0) > 0 && WheelService.Validate(EffectiveWheel(c, bj)).errors.Count == 0;
+        var ownValid = own && ((Pr(c)["prizes"] as JsonArray)?.Count ?? 0) > 0 && WheelRules.Validate(EffectiveWheel(c, bj)).errors.Count == 0;
         return Validate(c, bf, bv, ownValid);
     }
 
@@ -228,13 +212,13 @@ public sealed class HotCampaignService : ServiceBase, IHotCampaignService
             var errors = await ValidateAll(c, ct); if (errors.Count > 0) throw ApiException.Validation("campaign", errors[0]);
             var cf = await ConflictAsync(c, ct); if (cf != null) throw ApiException.Validation("campaign", cf);
         }
-        Patch(i, o => o["lifecycle"] = lifecycle); await _db.SaveChangesAsync(ct); return NoContent();
+        Patch(i, o => o["lifecycle"] = lifecycle); await _db.SaveChangesAsync(ct); return ApiResult.NoContent();
     }
 
     public async Task<ApiResult> SetEnabled(Guid id, bool enabled, CancellationToken ct)
     {
         var i = await Find(id, ct); await Need("publish_campaign", i.FamilyId, ct);
-        Patch(i, o => o["enabled"] = enabled); await _db.SaveChangesAsync(ct); return NoContent();
+        Patch(i, o => o["enabled"] = enabled); await _db.SaveChangesAsync(ct); return ApiResult.NoContent();
     }
 
     private void Patch(ContentItem i, Action<JsonObject> f) { var o = JsonNode.Parse(i.Json) as JsonObject ?? new JsonObject(); f(o); i.Json = o.ToJsonString(); i.UpdatedBy = _a.UserId; i.Version++; }
@@ -243,7 +227,7 @@ public sealed class HotCampaignService : ServiceBase, IHotCampaignService
     {
         var i = await Find(id, ct); await Need("delete_campaign", i.FamilyId, ct);
         if (await _db.WheelSpins.AnyAsync(s => s.CampaignId == id, ct)) throw ApiException.Validation("campaign", "hot.err.hasSpins");
-        i.IsDeleted = true; await _db.SaveChangesAsync(ct); return NoContent();
+        i.IsDeleted = true; await _db.SaveChangesAsync(ct); return ApiResult.NoContent();
     }
 
     public async Task<JsonObject> Analytics(Guid id, CancellationToken ct)
@@ -261,15 +245,15 @@ public sealed class HotCampaignService : ServiceBase, IHotCampaignService
 public sealed class HotNotificationDispatcher
 {
     private static readonly TimeSpan Grace = TimeSpan.FromMinutes(10); // a due notification older than this is skipped (the server was down)
-    private readonly IAppDbContext _db; private readonly IClock _clock; private readonly INotifier _notify;
-    public HotNotificationDispatcher(IAppDbContext db, IClock c, INotifier n) { _db = db; _clock = c; _notify = n; }
+    private readonly IHotCampaignDbContext _db; private readonly IClock _clock; private readonly INotifier _notify;
+    public HotNotificationDispatcher(IHotCampaignDbContext db, IClock c, INotifier n) { _db = db; _clock = c; _notify = n; }
 
     public async Task<int> DispatchDueAsync(CancellationToken ct)
     {
         var now = DateTime.SpecifyKind(_clock.UtcNow, DateTimeKind.Utc); var created = 0;
-        foreach (var item in await _db.ContentItems.Where(x => x.Kind == HotCampaignService.Kind).ToListAsync(ct))
+        foreach (var item in await _db.ContentItems.Where(x => x.Kind == HotCampaignOperations.Kind).ToListAsync(ct))
         {
-            var c = HotCampaignService.Json(item);
+            var c = HotCampaignOperations.Json(item);
             if (S(c["lifecycle"]) != "published" || !B(c["enabled"], true) || RecPaused(c)) continue;
             var active = (c["notifications"] as JsonArray)?.OfType<JsonObject>().Where(n => B(n["enabled"], true)).ToList() ?? new(); if (active.Count == 0) continue;
             var lookback = RunLength(c) + TimeSpan.FromDays(1); List<Guid>? audience = null;

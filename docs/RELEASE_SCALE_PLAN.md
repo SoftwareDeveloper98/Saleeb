@@ -9,7 +9,61 @@ This is an engineering readiness plan, not a penetration test, legal opinion, or
 
 ---
 
-## 1. Executive verdict
+## 0. Current implementation status (2026-12-24)
+
+The baseline audit below is the historical 2026-12-23 snapshot. Since then the repository-side P0, P1 and P2 items that can be delivered without external accounts/infrastructure have been implemented and verified locally. External inputs (domains/TLS, store accounts, signing keys, Firebase/APNs/SMS/email credentials, production infrastructure, physical devices, legal approval) are still required before launch.
+
+### 0.1 Verification snapshot (current)
+
+| Check | Result | Notes |
+|---|---|---|
+| `dotnet build Saleeb.sln -c Release --nologo --no-restore` | **PASS** | 0 errors; 4 known warnings (2 obsolete-API CS0618 in `FirebasePushSender.cs`, 2 nullable CS8600 in generated migration code) |
+| `dotnet test Saleeb.sln -c Release --no-build --nologo` | **PASS: 260/260** | Architecture 11/11, Unit 100/100, Integration 149/149 on throw-away SQLite with real migrations/seed |
+| `dotnet ef migrations has-pending-model-changes` (Release) | **PASS** | No pending model changes; **39 migrations**, latest `20261223140000_AddPushOutboxAndWorkerLease` |
+| SQL script vs EF migrations | **PASS** | `Saleeb_idempotent.sql` regenerated for all 39 migrations: 90 application tables (91 `CREATE TABLE` incl. history), 173 indexes, 55 unique indexes |
+| `node tools/generate-api-docs.mjs --check` | **PASS** | 360 paths, 458 operations, 38 tags in `docs/swagger.json` + `docs/API_Documentation.md` |
+| `flutter analyze --no-pub --fatal-infos lib` | **PASS** | No issues found |
+| `flutter test --no-pub --reporter compact` | **PASS** | **1306 passed, 25 skipped (live without `LIVE_*`), 0 failed**; 129 Dart test files (109 offline + 20 live) |
+| `python -X utf8 -m unittest discover -s test -p "*_test.py"` | **PASS** | 7 release preflight tests |
+| `python tool/check_release_config.py` | **FAIL (expected)** | Fail-closed: release domains, Apple Team ID, signing secrets and association placeholders are external inputs |
+
+### 0.2 Disposition of findings
+
+| ID | Status | What landed |
+|---|---|---|
+| **P0-01** CI/tests | **Closed in repository** | All 14 backend and 7 Flutter baseline failures fixed in production code only; all 10 previously failing test names pass. Permission catalog keeps tested `All` = 223 keys and adds `Extended` (3 account-import keys) + `RuntimeAll` = 226 runtime keys so defaults/workspace/guards use the complete runtime set. |
+| **P0-02** Schema deployment | **Closed in repository** | `Saleeb_idempotent.sql` regenerated for all 39 migrations; `has-pending-model-changes` clean; SQL Server rehearsal remains an owner action. |
+| **P0-03** SQL Server transactions | **Implemented** | Explicit transactions in registration approval, legacy challenge completion and daily spin run through the configured execution strategy; unit/integration coverage green on SQLite. |
+| **P0-04** Forced password change | **Implemented** | `StudentKeyboardGuard` exempts the change-password route so forced changes are possible while the student no-text policy stays in place. |
+| **P0-05** Registration scoping | **Implemented** | Pending/rejected applicants no longer leak: roster, audience, counts, leaderboard, contacts and notifications filter `Users.Status == "active"`; rejection soft-deletes pending membership/assignment rows; review remains atomic/idempotent. |
+| **P0-06** Password recovery | **Implemented** | `IRecoverySender` + `RecoveryDeliveryOptions` (`none`/`webhook`/`smtp`), retries, cooldown; demo echoes `123456` only in demo/testing, production returns `code: null` + audit outcome; staff reset lookup matches National IDs. Provider credentials remain external. |
+| **P0-07** Media privacy/uploads | **Implemented in repository** | `/media` hardened (nosniff); `MediaMetadataSanitizer` strips embedded EXIF/XMP/text metadata (GPS, device ids) from JPEG/PNG/WebP containers without re-encoding; per-user quotas `Storage:MaxFilesPerUser=500`, `MaxBytesPerUser=512 MB` (`409 storage_quota_exceeded`); `MediaReference.Validate` rejects local paths/unsafe schemes; shared Flutter `core/media/media_upload.dart` uploads picker refs through `POST api/v1/media`. Object storage/CDN remains external. |
+| **P0-08** Account deletion | **Implemented** | In-app `POST api/v1/me/account-deletion` (204; wrong password 401 `invalid_credentials`) deactivates user, revokes tokens, clears PII/content, soft-deletes relations and audits; public web pages and `POST api/v1/public/account-deletion-requests` added. |
+| **P0-09** Legal/privacy/minors | **Implemented in repository** | Legal documents version `2026-12-23` served at `/privacy`, `/terms`, `/community-standards`, `/account-deletion`, `/legal/{key}`, `GET api/v1/legal/documents`; `UserConsents` + consent API; registration accepts `acceptedLegalVersion`, `birthDate`, `guardianName`, `guardianPhone`, `guardianConsent`; Flutter Settings legal links, account-deletion dialog, registration minor/guardian fields. Legal sign-off remains external. |
+| **P0-10** Store identity/signing/links | **Repository side implemented** | `PrivacyInfo.xcprivacy` added; `Runner.entitlements` has `aps-environment=development` + `applinks:saleeb.app`; preflight fail-closed. Real Team ID/fingerprint/signing/store accounts remain external. |
+| **P0-11** Moderation ops/content rights | **Repository docs added** | `docs/MODERATION_OPERATIONS.md`, `Saleeb App/docs/STORE_REVIEW_GUIDE.md`, `assets/content/LICENSES.md`, `assets/content/agpeya/README.md`. Operational staffing/SLA and content licensing remain owner actions. |
+| **P1-01** Single-replica architecture | **Partial (fail-closed)** | DB-backed push outbox claims and worker leases for birthday/football/hot-campaign workers are in place. Auth-state cache, rate limiters and wheel locks are still process-local; Redis/object storage/CDN and `ReplicaCount >= 2` remain future work requiring infrastructure. |
+| **P1-02** Rate limits/proxy trust | **Implemented** | `UseRateLimiter()` after `UseAuthentication()` and before `UseAuthorization()`; write partition `user:<sub>` else `ip:<remote>`, auth keyed `ip:<remote>`; forwarded headers trust loopback + `ReverseProxy:KnownProxies`/`KnownNetworks`, `ForwardLimit` clamped 1..5. |
+| **P1-03** Notification outbox | **Implemented** | Transactional `PushOutboxMessages` + `PushOutboxWorker`/`PushOutboxDispatcher`: row claims, exponential backoff, dead-letter status, OpenTelemetry metrics, localized `TitleEn`/`BodyEn` payload data, batching, no provider calls in request paths. |
+| **P1-04** Workers on replicas | **Implemented in repository** | Birthday, football-results and hot-campaign workers use DB-backed `WorkerLeases`; push dispatcher claims rows per batch. |
+| **P1-05** Data access/performance | **Implemented** | `AsNoTracking`/projections, batched recipient handling, capped pagination, caching for slow-changing catalogs, composite indexes (`PerformanceIndexes` migration). |
+| **P1-06** Flutter polling | **Implemented** | `LifecyclePeriodicTimer` pauses/cancels timers in background lifecycle states and restarts on resume with `skipWhileBusy`; carousels and HotCampaignCubit safety timer use `tickOnResume:false`. |
+| **P1-08** CI/docs drift | **Implemented** | Docs regenerated and updated; API-doc drift check passes; toolchain versions aligned in docs/config. |
+| **P1-09** Fonts/content/assets | **Implemented in repository** | `google_fonts` removed; Cairo bundled as assets; license/asset READMEs updated. Non-public-domain content licensing remains an owner action. |
+| **P1-10** Security hardening | **Repository controls implemented** | Rate-limit/proxy fixes, media validation/quotas, account deletion tokens/PII cleanup, legal consent records, `/media` headers, worker leases. Pen test/SAST remains external. |
+| **P1-11** Bilingual completeness | **Implemented** | Additive English fields parsed/written/displayed in Flutter; remaining hardcoded Arabic UI moved to l10n with parity tests; push payloads carry English fields for clients. |
+| **P1-12** New feature verification | **Implemented** | Registration/approval hierarchy, avatar approval, profile/bio, friendships, chat moderation, QR, legal and deletion flows covered by the green backend/Flutter suites. |
+| **P2-01** Flutter polish | **Implemented** | Splash minimum reduced to 900 ms (`AppConfig.splashDuration`), bundled Cairo, lifecycle-aware timers, `talker_flutter` pinned 5.3.0 (avoids `material_ui` localization crash), stale docs updated. |
+| **P2-02..P2-06** | **Mixed** | Store metadata/reviewer accounts, release branching/hotfix runbooks, coverage/load stages, and DB archival/edition decisions remain owner/deployment work. API docs/DB hygiene completed in repository. |
+
+### 0.3 Remaining blockers
+
+- External: production domains/TLS, Play/App Store accounts, signing credentials, Play App Signing SHA-256, Apple Team ID, Firebase/APNs credentials, recovery SMS/email provider credentials, production SQL Server/Redis/object storage/CDN, device/macOS build validation, load/soak/failover/restore drills, security review, legal/content approvals.
+- Repository: none known for the verified gates above. Horizontal multi-replica scale (P1-01) is deliberately incomplete and fail-closed until shared cache/rate-limit/lock stores are provisioned.
+
+---
+
+## 1. Baseline audit verdict (2026-12-23, historical)
 
 **DO NOT submit to Google Play or the Apple App Store yet, and do not open registration to a large public audience yet.**
 
@@ -28,7 +82,7 @@ The product is feature-rich and the architecture is sound, but the repository is
 
 **What is already solid:** clean Flutter architecture with lint guards and `flutter analyze --no-pub lib` passing; additive bilingual schema and migration; National ID + password login and personal QR code; fail-closed release preflight (PR #36 `a206c88` now also validates app flavor, real public HTTPS DNS origins, Android/iOS bundle identity, `assetlinks.json`/AASA structure and placeholders, Associated Domains vs `WEB_HOST`, and optional signing-environment/published-link checks, covered by 7 Python tests); Android target SDK 36 and fail-closed release signing; a CI pipeline with backend build/tests, API-doc drift check, Flutter analyze/tests, live SQLite QA and a SQL Server integration job; Serilog + OpenTelemetry wiring, health checks, RFC 7807 errors, JWT credential-version revocation, refresh-token reuse detection, production deployment validator; real Firebase push sender (not a stub); no secrets committed to Git. PR #36 did not touch any production code or resolve any P0 finding.
 
-### Current verification snapshot
+### Baseline verification snapshot (2026-12-23, superseded by section 0.1)
 
 | Check | Result | Notes |
 |---|---|---|
@@ -335,7 +389,7 @@ Goal: controlled public launch and capacity-led growth.
 
 ---
 
-## Appendix A - Failing tests observed on 2026-12-23
+## Appendix A - Failing tests observed on 2026-12-23 (historical baseline; all fixed in production code)
 
 ### Backend (14 failed / 246 passed / 260 total)
 
@@ -369,7 +423,7 @@ Passing: Architecture 11/11; Unit 98/100; Integration 137/149.
 - `test/my_account/my_account_flow_test.dart`: "updateProfile accepts string birth dates and empty picture clears the avatar" (expectation failed)
 - `test/widgets/skeleton_screen_test.dart`: "page skeleton fits a short bounded viewport without overflow" (expected exactly 2 `SkeletonBox` widgets, found 4)
 
-## Appendix B - Migrations missing from `Saleeb_idempotent.sql`
+## Appendix B - Migrations that were missing from `Saleeb_idempotent.sql` on 2026-12-23 (regenerated since)
 
 1. `20261221081707_BilingualAndNationalId`
 2. `20261221100000_BilingualChallengeSubmissionText`
@@ -381,7 +435,7 @@ Passing: Architecture 11/11; Unit 98/100; Integration 137/149.
 8. `20261222100000_HierarchicalStudentApprovals`
 9. `20261223100000_StudentAvatarApproval`
 
-## Appendix C - Pending-registration scoping audit
+## Appendix C - Pending-registration scoping audit (baseline evidence; active-status filters now applied)
 
 Queries that include pending/rejected students because they join `FamilyMembers`/`GroupAssignments` without filtering `Users.Status == "active"`:
 
@@ -401,7 +455,7 @@ Queries that include pending/rejected students because they join `FamilyMembers`
 
 Also `PendingStudentRegistrations` (`AccountsService.cs:80-124`) identifies applications via active `GroupAssignment` rows, so any redesign must keep a way to find pending applications without exposing them to roster/audience queries.
 
-## Appendix D - Bilingual additive wiring checklist
+## Appendix D - Bilingual additive wiring checklist (baseline gaps; since implemented)
 
 Backend DTOs already expose additive English fields; Flutter parsing/writing/display gaps found:
 

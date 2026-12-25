@@ -23,7 +23,7 @@ class NotificationTile extends StatelessWidget {
       onTap: onTap,
       padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 12),
       gradient: unread
-          ? const LinearGradient(colors: [Color(0xFFFCE9F0), Color(0xFFF7DCE8)])
+          ? LinearGradient(colors: [AppColors.blush, AppColors.lavender])
           : AppColors.cardGradient,
       child: Row(
         children: [

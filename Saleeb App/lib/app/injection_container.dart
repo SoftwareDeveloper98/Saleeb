@@ -99,6 +99,7 @@ import 'package:saleeb_app/features/dashboard/domain/user_admin.dart';
 import 'package:saleeb_app/core/config/app_config.dart';
 import 'package:saleeb_app/core/assets/shipped_json.dart';
 import 'package:saleeb_app/core/l10n/l10n.dart';
+import 'package:saleeb_app/core/theme/appearance_cubit.dart';
 import 'package:saleeb_app/core/network/dio_client.dart';
 import 'package:saleeb_app/core/push/push_service.dart';
 import 'package:saleeb_app/core/push/firebase_push_service.dart';
@@ -156,6 +157,7 @@ Future<void> configureDependencies({
       () => FirebasePushService(sl<Dio>(), sl<LoggerService>()),
     )
     ..registerLazySingleton<LocaleCubit>(() => LocaleCubit(sl()))
+    ..registerLazySingleton<AppearanceCubit>(() => AppearanceCubit(sl()))
     ..registerLazySingleton<DashboardRepository>(() => RemoteDashboardRepository(sl<Dio>()))
     ..registerLazySingleton<DialogThemeManager>(() => DialogThemeManager(sl<LocalStorage>()))
     ..registerLazySingleton<FamilyRepository>(() => RemoteFamilyRepository(sl<Dio>()))
@@ -402,7 +404,6 @@ void _registerUseCases() {
     ..registerLazySingleton(() => MarkAllNotificationsRead(sl()))
     // profile
     ..registerLazySingleton(() => GetStudentProfile(sl()))
-    ..registerLazySingleton(() => UpdateStudentProfile(sl()))
     // home / rewards
     ..registerLazySingleton(() => GetStudentHome(sl()))
     ..registerLazySingleton(() => GetPointsBalance(sl()))

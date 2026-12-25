@@ -1,5 +1,7 @@
 # Family-first administration & strict family isolation
 
+> **Status (2026-12-24): remote API backed.** `RemoteFamilyRepository` (`data/remote_family_repository.dart`) and the remote accounts/org repositories serve family workspaces and member administration; the server enforces family isolation and hierarchy rules. Sections below mentioning mock JSON, local storage or **PROPOSED** endpoints are historical. See `Saleeb App/docs/API_INTEGRATION_STATUS.md`, `Saleeb App/docs/QA_TEST_PLAN.md` and `docs/RELEASE_SCALE_PLAN.md`.
+
 Everything runs on mock JSON. Sections marked **PROPOSED** describe the backend the mock stands in for; no backend endpoint exists yet.
 
 ## 1. Admin: family-first navigation (implemented)

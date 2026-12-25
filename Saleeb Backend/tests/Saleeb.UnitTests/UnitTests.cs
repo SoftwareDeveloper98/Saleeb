@@ -1,5 +1,4 @@
 using System.Text.Json;
-using Microsoft.Data.Sqlite;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Configuration;
 using Saleeb.Api.Common;
@@ -130,15 +129,15 @@ public class TextAndJsonTests
 
 public class PagingTests : IDisposable
 {
-    private readonly SqliteConnection _c = new("Data Source=:memory:");
+    private readonly SqlServerTestDatabase _database = new();
     private readonly AppDbContext _db;
     public PagingTests()
     {
-        _c.Open(); _db = new AppDbContext(new DbContextOptionsBuilder<AppDbContext>().UseSqlite(_c).Options); _db.Database.EnsureCreated();
+        _db = new AppDbContext(new DbContextOptionsBuilder<AppDbContext>().UseSqlServer(_database.ConnectionString).Options); _db.Database.EnsureCreated();
         for (var i = 1; i <= 25; i++) _db.Families.Add(new Family { Name = $"Family {i:00}" });
         _db.Families.Add(new Family { Name = "Deleted", IsDeleted = true }); _db.SaveChanges();
     }
-    public void Dispose() { _db.Dispose(); _c.Dispose(); }
+    public void Dispose() { _db.Dispose(); _database.Dispose(); }
 
     [Fact] public async Task Counts_pages_and_flags_are_correct()
     {

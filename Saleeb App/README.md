@@ -73,7 +73,7 @@ flutter test --no-pub
 
 `scripts\run_qa.ps1` (or `scripts/run_qa.sh` on Linux/macOS) runs the backend build/tests (`..\Saleeb Backend`) plus the Flutter analyzer and full offline suite. Add `-Live` (`--live`) to also start a throw-away seeded SQLite API, run the 25 live HTTP tests twice for idempotency, and clean up the process, database and logs afterwards.
 
-Current local run: backend 227/227 tests; Flutter offline 1223 passed, 25 live tests skipped without `LIVE_*` defines, 0 failed; `flutter analyze --no-pub lib` clean; live suite 25/25 twice. Full-repo `flutter analyze --no-pub` additionally reports 48 non-error style lints in QA test files (no errors, no `lib/` findings; see `docs/QA_TEST_PLAN.md`).
+Current local run (2026-12-24): backend 260/260 tests (11 architecture + 100 unit + 149 integration); Flutter offline 1306 passed, 25 live tests skipped without `LIVE_*` defines, 0 failed; `flutter analyze --no-pub --fatal-infos lib` clean; 7 release-preflight Python tests pass; live suite last verified 25/25 twice (2026-12-20).
 
 ## 4. Flavor
 
@@ -105,7 +105,7 @@ Arabic (default, RTL) and English (LTR), switched at runtime in Settings. Tables
 | Notifications, Settings, Placeholder | [notifications](lib/features/notifications/README.md), [settings](lib/features/settings/README.md), [placeholder](lib/features/placeholder/README.md) |
 | **Permissions** | [lib/core/permissions/README.md](lib/core/permissions/README.md) |
 
-Feature READMEs follow a common structure: overview, user flow, architecture, data models, backend API contract, integration and testing notes. Many older READMEs still carry "PROPOSED" markers from the design phase; the implemented API and the remaining deliberate gaps are tracked in [docs/API_INTEGRATION_STATUS.md](docs/API_INTEGRATION_STATUS.md).
+Feature READMEs follow a common structure: overview, user flow, architecture, data models, backend API contract, integration and testing notes. Many older READMEs still carry historical "mock/PROPOSED" sections from the design phase; those are superseded by the live API and are tracked in [docs/API_INTEGRATION_STATUS.md](docs/API_INTEGRATION_STATUS.md). Newer capabilities include National ID login for every role, personal QR access (`GET auth/me/qr`), legal documents/consent and in-app account deletion (`features/legal`, `features/settings`), and shared media upload (`core/media/media_upload.dart`).
 
 ## 7. Admin management (web and mobile)
 
@@ -139,20 +139,20 @@ Before release: replace placeholder API/web domains and association metadata, pr
 
 ## 10. Demo accounts (seeded with `Seed__DemoData=true`, password = `Seed__DemoPassword`)
 
-Every user type has seeded accounts: student, servant, assistant secretary, secretary and the demo administrator `ADM-1001`. Staff sign in with **account ID or phone** (the backend seed stores no emails). Students sign in with their **Student ID**. Passwords (set by the backend launch profiles and re-applied on every start): **`Demo12345`** for every account in this table except the admins, **`Admin@123`** for the demo admin `ADM-1001` and the bootstrap admin `01000000000` (`Seed__DemoPassword`, `Seed__DemoAdminPassword`, `Seed__AdminPassword`, `Seed__ResetPasswords`); no passwords live in the seed files. `Seed__AdminPhone` / `Seed__AdminPassword` additionally create the separate bootstrap administrator (e.g. `01000000000` in the local dev / production-preview scripts). Full details and rules: [lib/features/accounts/README.md](lib/features/accounts/README.md).
+Every user type has seeded accounts: student, servant, assistant secretary, secretary and the demo administrator `ADM-1001`. **Every role signs in with its 14-digit National ID plus password**; phone numbers, usernames, emails and account IDs are not accepted for login (`RecoveryOptions:AllowLegacyIdentifiers` is off outside development/testing). National IDs live in `Saleeb Backend/src/Saleeb.Infrastructure/Seed/Data/users.json`. Passwords (set by the backend launch profiles and re-applied on every start): **`Demo12345`** for every account in this table except the admins, **`Admin@123`** for the demo admin `ADM-1001` and the bootstrap admin (National ID `01000000000` in local dev/production-preview scripts, `Seed__AdminPassword`); `Seed__ResetPasswords=false` keeps in-app password changes. No passwords live in the seed files. Full details and rules: [lib/features/accounts/README.md](lib/features/accounts/README.md).
 
-| Role | Account ID | Phone | Name | Notes |
-|---|---|---|---|---|
-| Student (مخدوم) | `STU-0001` | `01000000001` | مينا ماجد صبحي | family 1; legacy engagement demo data |
-| Student (family 2) | `STU-0012` | `01000000012` | روماني بولس | family 2 |
-| Servant (خادم) | `SVT-1001` | `01000000100` | كيرلس ميخائيل | |
-| Servant (خادم) | `SVT-1002` | `01000000200` | مينا رزق | |
-| Servant + custom role | `SVT-1003` | `01000001011` | أندرو سمير | custom role `role-group-leader` |
-| Secretary (أمين) | `SEC-1001` | `01000000300` | أحمد سمير | family 1 |
-| Secretary (family 2) | `SEC-1002` | `01000001030` | بولا نادر | family 2 |
-| Assistant secretary (أمين مساعد) | `AST-1001` | `01000000400` | محمد فؤاد | |
-| Assistant secretary + custom role | `AST-1002` | `01000001012` | بيشوي نادر | custom role `role-content-editor` |
-| Admin | `ADM-1001` | `01000000500` | أبونا بيشوي | seeded demo admin (family 1) |
+| Role | Account ID | National ID | Phone | Name | Notes |
+|---|---|---|---|---|---|
+| Student (مخدوم) | `STU-0001` | `32000000000001` | `01000000001` | مينا ماجد صبحي | family 1; legacy engagement demo data |
+| Student (family 2) | `STU-0012` | `32000000000030` | `01000000012` | روماني بولس | family 2 |
+| Servant (خادم) | `SVT-1001` | `32000000000011` | `01000000100` | كيرلس ميخائيل | |
+| Servant (خادم) | `SVT-1002` | `32000000000012` | `01000000200` | مينا رزق | |
+| Servant + custom role | `SVT-1003` | `32000000000016` | `01000001011` | أندرو سمير | custom role `role-group-leader` |
+| Secretary (أمين) | `SEC-1001` | `32000000000013` | `01000000300` | أحمد سمير | family 1 |
+| Secretary (family 2) | `SEC-1002` | `32000000000026` | `01000001030` | بولا نادر | family 2 |
+| Assistant secretary (أمين مساعد) | `AST-1001` | `32000000000014` | `01000000400` | محمد فؤاد | |
+| Assistant secretary + custom role | `AST-1002` | `32000000000017` | `01000001012` | بيشوي نادر | custom role `role-content-editor` |
+| Admin | `ADM-1001` | `32000000000015` | `01000000500` | أبونا بيشوي | seeded demo admin (family 1) |
 
 Demo seed also includes accounts for all five roles, the RBAC workspace, per-family gamification config, competition/challenge extras, the cross-family competition `GC-X-01`, the video reel post `FP-RL-01` and legacy engagement progress for `STU-0001`.
 
@@ -167,8 +167,9 @@ Demo seed also includes accounts for all five roles, the RBAC workspace, per-fam
 * `docs/ADMIN_MANAGEMENT.md`, `docs/SEASONS.md`, `docs/DASHBOARD_AND_WHEEL.md`.
 * `docs/QA_TEST_PLAN.md` - test strategy, coverage matrix, harness/live-suite rules, QA scripts and the latest verification record.
 * `docs/TEMPLATE_REVIEW.md` - review of the `Bloc Flutter/grifols_donorhub` template: what was adopted, adapted or rejected, the analyzer cleanup, and the current QA baseline.
-* `docs/PHASE_B.md` – what was built, what is mock, exact limitations.
-* `docs/ARCHITECTURE.md`, `docs/DESIGN_SYSTEM.md`, `docs/SPRINT1.md`.
+* `docs/PHASE_B.md` – historical mock-era delivery notes and limitations.
+* `docs/ARCHITECTURE.md`, `docs/DESIGN_SYSTEM.md` (bundled Cairo font), `docs/SPRINT1.md` (historical).
+* `docs/DIAGNOSTICS.md` - debug logging, redaction and the in-app Talker diagnostics screen.
 * `docs/DEEP_LINKS.md` – App Links, Universal Links, web URLs, `osrety://` scheme (legacy `saleeb://` links remain supported).
 
 

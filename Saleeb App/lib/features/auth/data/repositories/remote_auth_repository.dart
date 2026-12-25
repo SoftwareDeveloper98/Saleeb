@@ -243,8 +243,13 @@ class RemoteAuthRepository implements AuthRepository {
     try {
       final res = await _dio.get<List<dynamic>>('auth/grades');
       return Result.ok([
-        for (final g in res.data ?? const [])
-          GradeOption(id: '${(g as Map)['id']}', name: '${g['name']}'),
+        for (final raw in res.data ?? const [])
+          if (raw case final Map g)
+            GradeOption(
+              id: '${g['id']}',
+              name: '${g['name']}',
+              nameEn: g['nameEn'] as String?,
+            ),
       ]);
     } on DioException catch (e) {
       return Result.err(mapError(e));

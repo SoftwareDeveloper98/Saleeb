@@ -2,11 +2,13 @@ import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:go_router/go_router.dart';
 import 'package:saleeb_app/core/constants/app_colors.dart';
+import 'package:saleeb_app/core/theme/saleeb_palette.dart';
 import 'package:saleeb_app/core/l10n/l10n.dart';
 import 'package:saleeb_app/core/theme/app_text_theme.dart';
 import 'package:saleeb_app/core/widgets/app_image.dart';
 import 'package:saleeb_app/core/widgets/saleeb_card.dart';
 import 'package:saleeb_app/features/seasons/domain/season_content.dart';
+import 'package:saleeb_app/features/seasons/domain/season_models.dart';
 import 'package:saleeb_app/features/seasons/presentation/season_cubit.dart';
 
 /// The seasonal greeting + banner + links, shown at the top of the home
@@ -67,19 +69,42 @@ class SeasonBanner extends StatelessWidget {
         final body = !showBody ? '' : (bOver.isNotEmpty ? bOver : (c == null ? '' : pick(c.bannerBodyAr, c.bannerBodyEn, arabic: ar)));
         final image = showImage ? (c?.bannerImage ?? s.theme.bannerImage) : null;
         final foreground = AppColors.onWineGradient;
+        final next = _nextOccurrence(s, season.id);
         return Padding(
           padding: padding,
           child: SaleebCard(
             padding: EdgeInsets.zero,
+            radius: 26,
             gradient: AppColors.wineGradient,
+            borderColor: AppColors.white.withValues(alpha: 0.18),
             child: Stack(
               children: [
                 if (image != null)
                   Positioned.fill(
-                    child: Opacity(opacity: 0.18, child: ClipRRect(borderRadius: BorderRadius.circular(22), child: AppImage(image, fit: BoxFit.cover))),
+                    child: ClipRRect(
+                      borderRadius: BorderRadius.circular(25),
+                      child: Stack(
+                        fit: StackFit.expand,
+                        children: [
+                          Opacity(opacity: 0.20, child: AppImage(image, fit: BoxFit.cover)),
+                          DecoratedBox(
+                            decoration: BoxDecoration(
+                              gradient: LinearGradient(
+                                begin: AlignmentDirectional.centerStart,
+                                end: AlignmentDirectional.centerEnd,
+                                colors: [
+                                  context.palette.primaryDark.withValues(alpha: 0.55),
+                                  Colors.transparent,
+                                ],
+                              ),
+                            ),
+                          ),
+                        ],
+                      ),
+                    ),
                   ),
                 Padding(
-                  padding: const EdgeInsets.all(16),
+                  padding: const EdgeInsets.all(18),
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
@@ -110,6 +135,13 @@ class SeasonBanner extends StatelessWidget {
                         Text(body, style: AppText.body.copyWith(color: foreground)),
                       ],
                       if (showLinks && c != null && !c.isEmpty) _Links(content: c, arabic: ar, kinds: linkKinds, max: maxLinks),
+                      if (next != null)
+                        _NextTeaser(
+                          name: pick(next.$1.nameAr, next.$1.nameEn, arabic: ar),
+                          dateLabel: context.l10n.date(next.$2.start),
+                          startsInDays: _daysUntil(s.today, next.$2.start),
+                          foreground: foreground,
+                        ),
                     ],
                   ),
                 ),
@@ -120,6 +152,100 @@ class SeasonBanner extends StatelessWidget {
       },
     );
   }
+}
+
+/// The next season (not the current one) that starts after today, if any.
+(SeasonDefinition, DateSpan)? _nextOccurrence(SeasonState s, String currentId) {
+  final catalog = s.catalog;
+  final resolver = catalog.resolver();
+  final today = s.today;
+  (SeasonDefinition, DateSpan)? best;
+  for (final def in catalog.seasons) {
+    if (!def.enabled || def.id == currentId || def.id == 'regular') continue;
+    if (def.rule.type == SeasonRuleType.none) continue;
+    final seen = <String>{};
+    for (final anchor in [today, DateTime.utc(today.year + 1, 6, 1)]) {
+      for (final span in resolver.occurrences(def, anchor)) {
+        final key = '${span.start.year}-${span.start.month}-${span.start.day}';
+        if (!seen.add(key)) continue;
+        if (!span.start.isAfter(today)) continue;
+        if (span.start.difference(today).inDays > 400) continue;
+        if (best == null || span.start.isBefore(best.$2.start)) best = (def, span);
+      }
+    }
+  }
+  return best;
+}
+
+/// Whole days between two calendar dates (never negative).
+int _daysUntil(DateTime today, DateTime start) {
+  final a = DateTime.utc(today.year, today.month, today.day);
+  final b = DateTime.utc(start.year, start.month, start.day);
+  final days = b.difference(a).inDays;
+  return days < 0 ? 0 : days;
+}
+
+class _NextTeaser extends StatelessWidget {
+  const _NextTeaser({
+    required this.name,
+    required this.dateLabel,
+    required this.startsInDays,
+    required this.foreground,
+  });
+
+  final String name;
+  final String dateLabel;
+  final int startsInDays;
+  final Color foreground;
+
+  String _countdown(BuildContext context) {
+    if (startsInDays <= 0) return context.t('season.startsToday');
+    if (startsInDays == 1) return context.t('season.startsTomorrow');
+    return context.t('season.startsInDays', {'n': startsInDays});
+  }
+
+  @override
+  Widget build(BuildContext context) => Container(
+    margin: const EdgeInsets.only(top: 12),
+    padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
+    decoration: BoxDecoration(
+      color: AppColors.white.withValues(alpha: 0.12),
+      borderRadius: BorderRadius.circular(14),
+      border: Border.all(color: AppColors.white.withValues(alpha: 0.12)),
+    ),
+    child: Row(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Icon(Icons.upcoming_rounded, size: 18, color: AppColors.goldLight),
+        const SizedBox(width: 8),
+        Expanded(
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Text(
+                '${context.t('season.upNext')}: $name',
+                maxLines: 2,
+                overflow: TextOverflow.ellipsis,
+                style: AppText.caption.copyWith(
+                  color: foreground,
+                  fontWeight: FontWeight.w700,
+                ),
+              ),
+              const SizedBox(height: 2),
+              Text(
+                '$dateLabel · ${_countdown(context)}',
+                maxLines: 2,
+                overflow: TextOverflow.ellipsis,
+                style: AppText.caption.copyWith(
+                  color: foreground.withValues(alpha: 0.85),
+                ),
+              ),
+            ],
+          ),
+        ),
+      ],
+    ),
+  );
 }
 
 class _Tag extends StatelessWidget {

@@ -1,4 +1,4 @@
-import 'dart:typed_data';
+﻿import 'dart:typed_data';
 
 import 'package:flutter/material.dart';
 import 'package:saleeb_app/core/widgets/skeleton.dart';
@@ -169,7 +169,7 @@ class _SelectorBodyState extends State<_SelectorBody> with SingleTickerProviderS
               },
           ]),
         ),
-        if (_error != null) Padding(padding: const EdgeInsets.fromLTRB(16, 4, 16, 0), child: Text(_error!, style: AppText.caption.copyWith(color: Colors.red.shade700))),
+        if (_error != null) Padding(padding: const EdgeInsets.fromLTRB(16, 4, 16, 0), child: Text(_error!, style: AppText.caption.copyWith(color: AppColors.danger))),
         Padding(
           padding: const EdgeInsets.all(12),
           child: Row(children: [
@@ -194,8 +194,8 @@ class _SelectorBodyState extends State<_SelectorBody> with SingleTickerProviderS
             padding: const EdgeInsets.only(bottom: 10),
             child: Stack(children: [
               _frame(Image.memory(p.bytes, fit: BoxFit.contain)),
-              PositionedDirectional(top: 6, end: 6, child: CircleAvatar(radius: 16, backgroundColor: Colors.black54, child: IconButton(padding: EdgeInsets.zero, iconSize: 18, color: Colors.white, icon: const Icon(Icons.close), tooltip: context.t('media.remove'), onPressed: () => setState(() => _picked.removeAt(i))))),
-              PositionedDirectional(bottom: 6, start: 8, child: Text(p.name, style: AppText.caption.copyWith(color: Colors.white, backgroundColor: Colors.black45))),
+              PositionedDirectional(top: 6, end: 6, child: CircleAvatar(radius: 16, backgroundColor: AppColors.black54, child: IconButton(padding: EdgeInsets.zero, iconSize: 18, color: AppColors.white, icon: const Icon(Icons.close), tooltip: context.t('media.remove'), onPressed: () => setState(() => _picked.removeAt(i))))),
+              PositionedDirectional(bottom: 6, start: 8, child: Text(p.name, style: AppText.caption.copyWith(color: AppColors.white, backgroundColor: AppColors.black45))),
             ]),
           ),
       ]);
@@ -212,7 +212,7 @@ class _SelectorBodyState extends State<_SelectorBody> with SingleTickerProviderS
         onChanged: (_) => setState(() => _urlOk = null),
       ),
       const SizedBox(height: 8),
-      if (u.isNotEmpty && !valid.ok) Text(context.t(valid.messageKey), style: AppText.caption.copyWith(color: Colors.red.shade700)),
+      if (u.isNotEmpty && !valid.ok) Text(context.t(valid.messageKey), style: AppText.caption.copyWith(color: AppColors.danger)),
       if (u.isNotEmpty && valid.ok)
         _frame(Image.network(
           u,
@@ -224,7 +224,7 @@ class _SelectorBodyState extends State<_SelectorBody> with SingleTickerProviderS
           loadingBuilder: (_, child, p) => p == null ? child : const SkeletonBox(height: 200, radius: 14),
           errorBuilder: (_, _, _) => Center(child: Padding(padding: const EdgeInsets.all(16), child: Text(context.t('media.err.unreachable'), textAlign: TextAlign.center, style: AppText.caption))),
         )),
-      if (_urlOk != null) Padding(padding: const EdgeInsets.only(top: 6), child: Text(context.t('media.url.ok'), style: AppText.caption.copyWith(color: Colors.green.shade700))),
+      if (_urlOk != null) Padding(padding: const EdgeInsets.only(top: 6), child: Text(context.t('media.url.ok'), style: AppText.caption.copyWith(color: AppColors.success))),
     ]);
   }
 
@@ -265,12 +265,12 @@ class _SelectorBodyState extends State<_SelectorBody> with SingleTickerProviderS
                         borderRadius: BorderRadius.circular(11),
                         child: Stack(fit: StackFit.expand, children: [
                           AppImage(a.ref, variant: ImageVariant.thumb),
-                          PositionedDirectional(start: 0, end: 0, bottom: 0, child: Container(color: Colors.black54, padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 3), child: Row(children: [
-                            Icon(a.source == MediaSourceType.bundled ? Icons.inventory_2_outlined : a.source == MediaSourceType.uploaded ? Icons.cloud_done_outlined : Icons.link, size: 12, color: Colors.white),
+                          PositionedDirectional(start: 0, end: 0, bottom: 0, child: Container(color: AppColors.black54, padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 3), child: Row(children: [
+                            Icon(a.source == MediaSourceType.bundled ? Icons.inventory_2_outlined : a.source == MediaSourceType.uploaded ? Icons.cloud_done_outlined : Icons.link, size: 12, color: AppColors.white),
                             const SizedBox(width: 4),
-                            Expanded(child: Text(a.name, maxLines: 1, overflow: TextOverflow.ellipsis, style: AppText.caption.copyWith(color: Colors.white, fontSize: 11))),
+                            Expanded(child: Text(a.name, maxLines: 1, overflow: TextOverflow.ellipsis, style: AppText.caption.copyWith(color: AppColors.white, fontSize: 11))),
                           ]))),
-                          if (on) const PositionedDirectional(top: 6, end: 6, child: CircleAvatar(radius: 11, backgroundColor: Colors.white, child: Icon(Icons.check, size: 16))),
+                          if (on) const PositionedDirectional(top: 6, end: 6, child: CircleAvatar(radius: 11, backgroundColor: AppColors.white, child: Icon(Icons.check, size: 16))),
                         ]),
                       ),
                     ),

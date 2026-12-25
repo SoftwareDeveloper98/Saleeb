@@ -119,9 +119,9 @@ class ReactionButton extends StatelessWidget {
   Widget build(BuildContext context) {
     final active = myReaction != null;
     final reactionColor = switch (myReaction) {
-      'like' => const Color(0xFF1877F2),
-      'love' => const Color(0xFFE53958),
-      'angry' => const Color(0xFFE36A32),
+      'like' => AppColors.like,
+      'love' => AppColors.love,
+      'angry' => AppColors.angry,
       _ => AppColors.wine,
     };
     return Semantics(
@@ -198,11 +198,13 @@ class PostCard extends StatelessWidget {
       ..sort((a, b) => b.value.compareTo(a.value));
     return SaleebCard(
       onTap: onOpen,
-      padding: const EdgeInsets.fromLTRB(14, 12, 14, 6),
+      padding: EdgeInsets.zero,
       child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
+        crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-          Row(
+          Padding(
+            padding: const EdgeInsets.fromLTRB(14, 12, 6, 0),
+            child: Row(
             children: [
               ProfileTap(
                 userId: post.author.id,
@@ -221,7 +223,7 @@ class PostCard extends StatelessWidget {
                             child: Text(post.author.name, style: AppText.h3, overflow: TextOverflow.ellipsis),
                           ),
                         ),
-                        RoleChip(person: post.author),
+                        Flexible(child: RoleChip(person: post.author)),
                       ],
                     ),
                     Text(
@@ -242,23 +244,35 @@ class PostCard extends StatelessWidget {
                 ],
               ),
             ],
+            ),
           ),
-          const SizedBox(height: 8),
-          Text(post.displayText, style: AppText.body, maxLines: expanded ? null : 6, overflow: expanded ? null : TextOverflow.ellipsis),
-          for (final (i, m) in post.media.indexed) ...[
-            const SizedBox(height: 8),
-            if (autoPlayVideo && MediaRef.isVideo(m))
-              FeedVideoTile(
-                key: ValueKey('${post.id}/video/$i'),
-                postId: post.id,
-                media: m,
-                gallery: post.media,
-                index: i,
-              )
-            else
-              MediaTile(media: m, gallery: post.media, index: i),
+          Padding(
+            padding: const EdgeInsets.fromLTRB(14, 8, 14, 0),
+            child: Text(post.displayText, style: AppText.body, maxLines: expanded ? null : 6, overflow: expanded ? null : TextOverflow.ellipsis),
+          ),
+          // Media runs edge to edge inside the card.
+          if (post.media.isNotEmpty) ...[
+            const SizedBox(height: 10),
+            for (final (i, m) in post.media.indexed) ...[
+              if (i > 0) const SizedBox(height: 2),
+              if (autoPlayVideo && MediaRef.isVideo(m))
+                FeedVideoTile(
+                  key: ValueKey('${post.id}/video/$i'),
+                  postId: post.id,
+                  media: m,
+                  gallery: post.media,
+                  index: i,
+                  radius: 0,
+                )
+              else
+                MediaTile(media: m, gallery: post.media, index: i, radius: 0, height: 230),
+            ],
           ],
-          const SizedBox(height: 8),
+          Padding(
+            padding: const EdgeInsets.fromLTRB(14, 8, 14, 6),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
           Row(
             children: [
               for (final e in top.take(3)) Text(emojiOfReaction(e.key), style: const TextStyle(fontSize: 14)),
@@ -266,13 +280,25 @@ class PostCard extends StatelessWidget {
                 const SizedBox(width: 4),
                 Text(l.number(post.totalReactions), style: AppText.caption),
               ],
-              const Spacer(),
-              Text('${l.number(post.commentCount)} ${l.t('feed.comments')}', style: AppText.caption),
+              const SizedBox(width: 8),
+              Expanded(
+                child: Text(
+                  '${l.number(post.commentCount)} ${l.t('feed.comments')}',
+                  style: AppText.caption,
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  textAlign: TextAlign.end,
+                ),
+              ),
             ],
           ),
           const Divider(height: 14),
-          Row(
-            mainAxisAlignment: MainAxisAlignment.spaceAround,
+          // Wraps to a second line on compact phones / large text instead of
+          // squeezing the four actions into one overflowing row.
+          Wrap(
+            alignment: WrapAlignment.spaceAround,
+            crossAxisAlignment: WrapCrossAlignment.center,
+            runSpacing: 2,
             children: [
               StudentInteractionGate(
                 kind: ContentKind.community,
@@ -307,6 +333,9 @@ class PostCard extends StatelessWidget {
                 ),
               ),
             ],
+          ),
+              ],
+            ),
           ),
         ],
       ),

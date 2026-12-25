@@ -1,28 +1,14 @@
 using Microsoft.EntityFrameworkCore;
 using System.ComponentModel.DataAnnotations;
+using Saleeb.Application.Modules.Organisation;
 
 namespace Saleeb.Application.Features;
-
-public interface IOrgStructureService
+public sealed class OrgStructureOperations
 {
-    Task<List<StageDto>> Stages(Guid familyId, CancellationToken ct);
-    Task<ApiResult> CreateStage(Guid familyId, StageWrite w, CancellationToken ct);
-    Task<StageDto> UpdateStage(Guid familyId, Guid stageId, StageWrite w, CancellationToken ct);
-    Task<ApiResult> DeleteStage(Guid familyId, Guid stageId, CancellationToken ct);
-    Task<PagedResult<GroupDto>> Groups(Guid familyId, PageQuery p, Guid? stageId, CancellationToken ct);
-    Task<ApiResult> CreateGroup(Guid familyId, GroupWrite w, CancellationToken ct);
-    Task<GroupDto> UpdateGroup(Guid familyId, Guid groupId, GroupWrite w, CancellationToken ct);
-    Task<ApiResult> DeleteGroup(Guid familyId, Guid groupId, CancellationToken ct);
-    Task<StageDto> SetStageStatus(Guid familyId, Guid stageId, string status, CancellationToken ct);
-    Task<GroupDto> SetGroupStatus(Guid familyId, Guid groupId, string status, CancellationToken ct);
-}
-
-public sealed class OrgStructureService : ServiceBase, IOrgStructureService
-{
-    private readonly IAppDbContext _db;
+    private readonly IOrganisationDbContext _db;
     private readonly IAccessService _a;
 
-    public OrgStructureService(IAppDbContext db, IAccessService a) { _db = db; _a = a; }
+    public OrgStructureOperations(IOrganisationDbContext db, IAccessService a) { _db = db; _a = a; }
 
 
 
@@ -38,7 +24,7 @@ public sealed class OrgStructureService : ServiceBase, IOrgStructureService
         await _a.EnsureFamilyAsync(familyId, ct); await _a.RequirePermissionAsync("org.manage_stages", familyId, ct);
         var s = new Stage { FamilyId = familyId, Name = w.Name.Trim(), NameEn = string.IsNullOrWhiteSpace(w.NameEn) ? null : w.NameEn.Trim(), Order = w.Order, CreatedBy = _a.UserId };
         _db.Stages.Add(s); Audit("stage.create", s.Id); await _db.SaveChangesAsync(ct);
-        return Created($"api/v1/families/{familyId}/stages/{s.Id}", new StageDto(s.Id, s.FamilyId, s.Name, s.Order, s.Status, s.NameEn));
+        return ApiResult.Created($"api/v1/families/{familyId}/stages/{s.Id}", new StageDto(s.Id, s.FamilyId, s.Name, s.Order, s.Status, s.NameEn));
     }
 
 
@@ -57,7 +43,7 @@ public sealed class OrgStructureService : ServiceBase, IOrgStructureService
         var s = await _db.Stages.FirstOrDefaultAsync(x => x.Id == stageId && x.FamilyId == familyId, ct) ?? throw ApiException.NotFound("Stage");
         if (await _db.Groups.AnyAsync(g => g.StageId == stageId, ct)) throw ApiException.Conflict("The stage still has groups.", "stage_not_empty");
         s.IsDeleted = true; Audit("stage.delete", s.Id); await _db.SaveChangesAsync(ct);
-        return NoContent();
+        return ApiResult.NoContent();
     }
 
 
@@ -83,7 +69,7 @@ public sealed class OrgStructureService : ServiceBase, IOrgStructureService
         if (stage.Status != "active") throw ApiException.Conflict("The stage is not active.", "stage_inactive");
         var g = new Group { FamilyId = familyId, StageId = w.StageId, Name = w.Name.Trim(), NameEn = string.IsNullOrWhiteSpace(w.NameEn) ? null : w.NameEn.Trim(), Order = w.Order, CreatedBy = _a.UserId };
         _db.Groups.Add(g); Audit("group.create", g.Id); await _db.SaveChangesAsync(ct);
-        return Created($"api/v1/families/{familyId}/groups/{g.Id}", new GroupDto(g.Id, familyId, g.StageId, g.Name, g.Order, 0, g.Status, g.NameEn));
+        return ApiResult.Created($"api/v1/families/{familyId}/groups/{g.Id}", new GroupDto(g.Id, familyId, g.StageId, g.Name, g.Order, 0, g.Status, g.NameEn));
     }
 
 
@@ -104,7 +90,7 @@ public sealed class OrgStructureService : ServiceBase, IOrgStructureService
         var now = DateTime.UtcNow;
         if (await _db.GroupAssignments.AnyAsync(a => a.GroupId == groupId && (a.To == null || a.To > now), ct)) throw ApiException.Conflict("The group still has members.", "group_not_empty");
         g.IsDeleted = true; Audit("group.delete", g.Id); await _db.SaveChangesAsync(ct);
-        return NoContent();
+        return ApiResult.NoContent();
     }
 
 

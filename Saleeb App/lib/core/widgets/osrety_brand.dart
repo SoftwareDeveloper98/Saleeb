@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:saleeb_app/core/constants/app_colors.dart';
 import 'package:saleeb_app/core/constants/app_assets.dart';
 import 'package:saleeb_app/core/l10n/l10n.dart';
 import 'package:saleeb_app/core/theme/app_text_theme.dart';
@@ -22,14 +23,14 @@ class OsretyBrand extends StatelessWidget {
   final bool inverse;
   final bool center;
 
-  static const navy = Color(0xFF17345B);
-  static const ochre = Color(0xFFAA6B27);
-  static const white = Color(0xFFFFFCF6);
+  static const navy = AppColors.brandNavy;
+  static const ochre = AppColors.brandOchre;
+  static const white = AppColors.brandCream;
 
   @override
   Widget build(BuildContext context) {
     final ink = inverse ? white : navy;
-    final accent = inverse ? const Color(0xFFFFD58A) : ochre;
+    final accent = inverse ? AppColors.brandAccent : ochre;
     return Column(
       mainAxisSize: MainAxisSize.min,
       crossAxisAlignment: center ? CrossAxisAlignment.center : CrossAxisAlignment.start,

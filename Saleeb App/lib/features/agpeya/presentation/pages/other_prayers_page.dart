@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:saleeb_app/core/constants/app_colors.dart';
 import 'package:saleeb_app/core/l10n/l10n.dart';
+import 'package:saleeb_app/core/layout/responsive.dart';
 import 'package:saleeb_app/core/routing/nav.dart';
 import 'package:saleeb_app/core/theme/app_text_theme.dart';
 import 'package:saleeb_app/core/widgets/saleeb_card.dart';
@@ -31,10 +32,9 @@ class AgpeyaOtherPrayersPage extends StatelessWidget {
       child: ListView(
         padding: const EdgeInsets.fromLTRB(16, 8, 16, 28),
         children: [
-          Center(
-            child: ConstrainedBox(
-              constraints: const BoxConstraints(maxWidth: 760),
-              child: Column(
+          ReadableWidth(
+            maxWidth: 760,
+            child: Column(
                 crossAxisAlignment: CrossAxisAlignment.stretch,
                 children: [
                   SaleebCard(
@@ -62,7 +62,6 @@ class AgpeyaOtherPrayersPage extends StatelessWidget {
                     _PrayerTopicCard(id: prayer.$1, icon: prayer.$2),
                 ],
               ),
-            ),
           ),
         ],
       ),

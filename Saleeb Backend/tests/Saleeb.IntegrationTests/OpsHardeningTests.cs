@@ -19,7 +19,7 @@ public class OpsHardeningTests
     private readonly TestApp _t;
     public OpsHardeningTests(TestApp t) => _t = t;
 
-    /// <summary>Second host reusing the fixture's SQLite database with extra configuration overrides.</summary>
+    /// <summary>Second host reusing the fixture's SQL Server database with extra configuration overrides.</summary>
     private sealed class OverrideFactory : WebApplicationFactory<Program>
     {
         private readonly Dictionary<string, string?> _settings;

@@ -50,7 +50,7 @@ Set these values in `.env`:
 | `SWAGGER_ENABLED` | `false` |
 | `MIGRATE_ON_UP` | `true` |
 
-Never commit `.env`. Optional merged-module settings (`Scripture__DefaultEdition`, `Scripture__ImporterUserId`, `Agpeya__Hours__*`, …) are listed in `docs/SCRIPTURE.md` and `docs/Deployment_Guide.md` §3; add them to the `api` service environment or `appsettings.Production.json`.
+Never commit `.env`. Optional merged-module and hardening settings (`Scripture__DefaultEdition`, `Scripture__ImporterUserId`, `Agpeya__Hours__*`, `RecoveryDelivery__*`, `PushOutbox__*`, `Legal__*`, `ReverseProxy__*`, `Storage__MaxFilesPerUser`/`MaxBytesPerUser`, `Deployment__ReplicaCount`, …) are listed in `docs/SCRIPTURE.md` and `docs/Deployment_Guide.md` §3; add them to the `api` service environment or `appsettings.Production.json`. Consent is forced on in Production, and `REPLICA_COUNT`/`Deployment__ReplicaCount` must stay 1.
 
 ### 6. Start
 ```bash
@@ -58,7 +58,7 @@ docker compose up -d --build
 docker compose logs -f api
 curl -s localhost:8080/health/ready      # must return Healthy
 ```
-`docker compose up` runs in order: `db-init` (creates the database and the login `saleeb_app`, data read/write only), `migrate` (applies pending migrations), then `api` (connects as `saleeb_app`, not `sa`).
+`docker compose up` runs in order: `db-init` (creates the database and the login `saleeb_app`, data read/write only), `migrate` (applies pending migrations from the 39-migration script as `sa`), then `api` (connects as `saleeb_app`, not `sa`). Production config is validated at startup and fails closed on unsafe settings (non-SQL Server provider, startup migrations, demo seeding, Swagger, missing storage base URL, `Deployment__ReplicaCount != 1`).
 
 ### 7. HTTPS (nginx + Let's Encrypt)
 ```bash
@@ -131,11 +131,11 @@ flutter run -t lib/main_production.dart --dart-define-from-file=env/production.e
 Plain `http` works only for debug/local runs. Production must be `https` and the origin must be listed in `Cors__AllowedOrigins` / `CORS_ORIGIN_0` for the Flutter **Web/PWA** build.
 
 ### Current status of the app
-- **Fully remote:** auth, shop/wallet/admin, rewards, gamification, attendance, events, community/feed/moderation/reels, notifications, home + home config, dashboard, accounts/password reset, organisation, profile/my account, permissions, chat, social, lucky wheel, hot campaigns, seasons, onboarding + tours, daily verse, content policy, branding, media uploads.
+- **Fully remote:** auth (National ID login), personal QR, legal consents/account deletion, shop/wallet/admin, rewards, gamification, attendance, events, community/feed/moderation/reels, notifications (durable push outbox), home + home config, dashboard, accounts/password reset, organisation, profile/my account, permissions, chat, social, lucky wheel, hot campaigns, seasons, onboarding + tours, daily verse, content policy, branding, media uploads.
 - `ApiRefreshHandler` rotates refresh tokens (stores both new access and refresh tokens before retrying) and `ApiError` parses the RFC 7807 envelope (`status`, `code`, `title`/`detail`, `errors`).
-- Operations the API does not offer return `ApiUnsupportedFailure` (never faked data); the exact list lives in `Saleeb App/docs/API_INTEGRATION_STATUS.md`. The Bible and Agpeya screens use bundled/imported asset packs (`AssetBibleRepository`, `AssetAgpeyaRepository`), not the `/api/v1/bible` and `/api/v1/agpeya` endpoints.
+- Operations the API does not offer return `ApiUnsupportedFailure` (never faked data); the exact list lives in `Saleeb App/docs/API_INTEGRATION_STATUS.md`. The Bible and Agpeya screens use bundled/imported asset packs (`AssetBibleRepository`, `AssetAgpeyaRepository`), not the `/api/v1/bible` and `/api/v1/agpeya` endpoints. The local media catalog (`core/media`) stores device assets on-device and uploads picked assets to `POST /api/v1/media` (server validates, strips embedded image metadata (no re-encode) and enforces per-user quotas).
 - Client password fields enforce the same policy as the server (`AppConfig.minPasswordLength = 8`, at least one letter and one digit via `Validators.passwordIssue`, Unicode-aware) and show a strength indicator on new-password fields.
-- Endpoint contract: `docs/swagger.json` and `docs/API_Documentation.md`. Whenever a Flutter change alters an endpoint, the matching backend change must be made too.
+- Endpoint contract: 360 paths / 458 operations / 38 areas in `docs/swagger.json` and `docs/API_Documentation.md` (regenerate both after API changes). Whenever a Flutter change alters an endpoint, the matching backend change must be made too.
 
 ### Quick check
 1. `curl https://api.yourdomain.com/health/ready` returns `Healthy`.
@@ -148,5 +148,6 @@ Plain `http` works only for debug/local runs. Production must be `https` and the
 - `health/ready` is not Healthy: `docker compose logs db db-init migrate api`.
 - 502 from nginx: the `api` container is not running (`docker compose ps -a`).
 - CORS error from a web build: `CORS_ORIGIN_0` must match the origin exactly.
-- Uploads fail: `client_max_body_size 60m;` is missing in nginx.
+- Uploads fail: `client_max_body_size 60m;` is missing in nginx, the file exceeds 5 MB (image) / 50 MB (video), or the per-user quota (500 files / 512 MB, `409 storage_quota_exceeded`) is reached.
+- API exits on Production startup: read the validation error — check `Database__Provider=SqlServer`, no startup migrations, `Seed__DemoData=false`, `Swagger__Enabled=false`, `Storage__PublicBaseUrl` set, and `Deployment__ReplicaCount=1`.
 - App cannot reach the API on Android: check that the URL is `https` and ends with `/api/v1/`.

@@ -67,7 +67,7 @@ class _OnboardingFlowState extends State<OnboardingFlow> {
     if (pages.isEmpty) return const SizedBox.shrink();
     final current = pages[_index.clamp(0, pages.length - 1)];
     final onDark = current.layout == 'fullImage' || (current.background != null && Color(current.background!).computeLuminance() < 0.4);
-    final chrome = onDark ? Colors.white : AppColors.wine;
+    final chrome = onDark ? AppColors.white : AppColors.wine;
     return Directionality(
       textDirection: ar ? TextDirection.rtl : TextDirection.ltr,
       child: Column(
@@ -145,8 +145,8 @@ class _OnboardingPage extends StatelessWidget {
     final bg = page.background == null ? null : Color(page.background!);
     final full = page.layout == 'fullImage';
     final dark = full || (bg != null && bg.computeLuminance() < 0.4);
-    final titleColor = dark ? Colors.white : null;
-    final subColor = dark ? Colors.white.withValues(alpha: 0.9) : null;
+    final titleColor = dark ? AppColors.white : null;
+    final subColor = dark ? AppColors.white.withValues(alpha: 0.9) : null;
 
     final texts = Column(
       crossAxisAlignment: _cross,
@@ -168,7 +168,7 @@ class _OnboardingPage extends StatelessWidget {
           fit: StackFit.expand,
           children: [
             if (page.image != null) AppImage(page.image!) else Container(color: bg ?? AppColors.wine),
-            Container(decoration: BoxDecoration(gradient: LinearGradient(begin: Alignment.topCenter, end: Alignment.bottomCenter, colors: [Colors.black.withValues(alpha: 0.25), Colors.black.withValues(alpha: 0.7)]))),
+            Container(decoration: BoxDecoration(gradient: LinearGradient(begin: Alignment.topCenter, end: Alignment.bottomCenter, colors: [AppColors.black.withValues(alpha: 0.25), AppColors.black.withValues(alpha: 0.7)]))),
             Padding(
               padding: const EdgeInsets.fromLTRB(24, 8, 24, 16),
               child: Column(children: [logo, const Spacer(), texts]),
@@ -189,7 +189,7 @@ class _OnboardingPage extends StatelessWidget {
             children: [
               logo,
               const SizedBox(height: 24),
-              CircleAvatar(radius: 48, backgroundColor: (dark ? Colors.white : AppColors.wine).withValues(alpha: 0.12), child: Icon(homeIcon(page.icon, Icons.auto_awesome_outlined), size: 48, color: dark ? Colors.white : AppColors.wine)),
+              CircleAvatar(radius: 48, backgroundColor: (dark ? AppColors.white : AppColors.wine).withValues(alpha: 0.12), child: Icon(homeIcon(page.icon, Icons.auto_awesome_outlined), size: 48, color: dark ? AppColors.white : AppColors.wine)),
               const SizedBox(height: 24),
               texts,
             ],

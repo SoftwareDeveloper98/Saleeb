@@ -1,5 +1,4 @@
 import 'package:flutter/material.dart';
-import 'package:saleeb_app/core/widgets/directional_icon.dart';
 import 'package:saleeb_app/features/auth/domain/entities/app_user.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:go_router/go_router.dart';
@@ -16,6 +15,7 @@ import 'package:saleeb_app/core/routing/nav.dart';
 import 'package:saleeb_app/core/theme/app_text_theme.dart';
 import 'package:saleeb_app/core/widgets/animations.dart';
 import 'package:saleeb_app/core/widgets/app_image.dart';
+import 'package:saleeb_app/core/widgets/menu_hub.dart';
 import 'package:saleeb_app/core/widgets/saleeb_buttons.dart';
 import 'package:saleeb_app/core/widgets/saleeb_card.dart';
 import 'package:saleeb_app/core/widgets/saleeb_header.dart';
@@ -51,34 +51,19 @@ class StaffToolsPage extends StatelessWidget {
           if (Rbac.has(me, Permission.manageRoles)) (Icons.verified_user_outlined, 'dash.m.permissions', '/dash/permissions'),
         ];
         final tools = sl<ManagementNavigationBuilder>().build(me);
-        final items = <(IconData, String, String)>[
-          ...fixed,
-          for (final t in tools) (t.icon, t.labelKey, t.module.mobileRoute),
-        ];
+        HubItem item((IconData, String, String) e) => HubItem(icon: e.$1, label: context.t(e.$2), onTap: () => context.pushGuarded(e.$3));
+        final primary = [for (final e in fixed) item(e)];
+        final modules = [for (final t in tools) HubItem(icon: t.icon, label: context.t(t.labelKey), onTap: () => context.pushGuarded(t.module.mobileRoute))];
         return SaleebPage(
           title: context.t('staff.tools'),
           onBack: context.backOrHome,
-          child: items.isEmpty
+          child: primary.isEmpty && modules.isEmpty
               ? failureView(context, const UnauthorizedFailure(), () {})
-              : ListView(
-                  padding: const EdgeInsets.all(16),
-                  children: [
-                    for (final (i, e) in items.indexed)
-                      FadeSlideIn(
-                        index: i,
-                        child: SaleebCard(
-                          margin: const EdgeInsets.only(bottom: 10),
-                          onTap: () => context.pushGuarded(e.$3),
-                          child: Row(
-                            children: [
-                              Icon(e.$1, color: AppColors.wine),
-                              const SizedBox(width: 12),
-                              Expanded(child: Text(context.t(e.$2), style: AppText.h3)),
-                              const DirectionalIcon(Icons.chevron_right),
-                            ],
-                          ),
-                        ),
-                      ),
+              : MenuHub(
+                  sections: [
+                    if (primary.isNotEmpty) HubSection(shortcuts: true, items: primary.take(4).toList()),
+                    if (primary.isNotEmpty) HubSection(title: context.t('dash.g.people'), items: primary),
+                    if (modules.isNotEmpty) HubSection(title: context.t('dash.hub.open'), items: modules),
                   ],
                 ),
         );

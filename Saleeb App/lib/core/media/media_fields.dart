@@ -133,7 +133,7 @@ class MediaGalleryField extends StatelessWidget {
                   top: 2,
                   end: 2,
                   child: PopupMenuButton<String>(
-                    icon: const CircleAvatar(radius: 13, backgroundColor: Colors.black54, child: Icon(Icons.more_vert, size: 16, color: Colors.white)),
+                    icon: const CircleAvatar(radius: 13, backgroundColor: AppColors.black54, child: Icon(Icons.more_vert, size: 16, color: AppColors.white)),
                     onSelected: (v) {
                       switch (v) {
                         case 'main':

@@ -1,31 +1,16 @@
 using Microsoft.EntityFrameworkCore;
 using System.Text.Json;
+using Saleeb.Application.Modules.Gamification;
 
 namespace Saleeb.Application.Features;
-
-public interface IGamificationCompetitionsService
+public sealed class GamificationCompetitionsOperations
 {
-    Task<PagedResult<CompetitionDto>> Competitions(Guid familyId, PageQuery p, string? status, Guid? groupId, CancellationToken ct);
-    Task<ApiResult> CreateCompetition(Guid familyId, CompetitionWrite w, CancellationToken ct);
-    Task<CompetitionDto> UpdateCompetition(Guid familyId, Guid id, CompetitionWrite w, CancellationToken ct);
-    Task<CompetitionDto> CompetitionAction(Guid familyId, Guid id, string op, CancellationToken ct);
-    Task<ApiResult> DeleteCompetition(Guid familyId, Guid id, CancellationToken ct);
-    // Global (cross-family) collection used by /api/v1/gamification/cross-family-competitions.
-    Task<PagedResult<CompetitionDto>> CrossFamilyCompetitions(PageQuery p, string? status, CancellationToken ct);
-    Task<ApiResult> CreateCrossFamilyCompetition(CompetitionWrite w, CancellationToken ct);
-    Task<CompetitionDto> UpdateCrossFamilyCompetition(Guid id, CompetitionWrite w, CancellationToken ct);
-    Task<CompetitionDto> CrossFamilyCompetitionAction(Guid id, string op, CancellationToken ct);
-    Task<ApiResult> DeleteCrossFamilyCompetition(Guid id, CancellationToken ct);
-}
-
-public sealed class GamificationCompetitionsService : ServiceBase, IGamificationCompetitionsService
-{
-    private readonly IAppDbContext _db;
+    private readonly IGamificationDbContext _db;
     private readonly IAccessService _a;
     private readonly IClock _clock;
     private readonly ContentStore _store;
 
-    public GamificationCompetitionsService(IAppDbContext db, IAccessService a, IClock c, ContentStore store) { _db = db; _a = a; _clock = c; _store = store; }
+    public GamificationCompetitionsOperations(IGamificationDbContext db, IAccessService a, IClock c, ContentStore store) { _db = db; _a = a; _clock = c; _store = store; }
 
     public async Task<PagedResult<CompetitionDto>> Competitions(Guid familyId, PageQuery p, string? status, Guid? groupId, CancellationToken ct)
     {
@@ -104,7 +89,7 @@ public sealed class GamificationCompetitionsService : ServiceBase, IGamification
         _db.Competitions.Add(c);
         await GamiMeta.SaveAsync(_db, "competition", familyId, c.Id, w.Scope == "groups" ? w.GroupIds : null, null, extra, ct);
         await _store.LogAsync("gami", c.Id.ToString(), familyId, "createCompetition", detail: c.Title); await _db.SaveChangesAsync(ct);
-        return Created($"api/v1/families/{familyId}/gamification/competitions/{c.Id}", await FullAsync(c, ct));
+        return ApiResult.Created($"api/v1/families/{familyId}/gamification/competitions/{c.Id}", await FullAsync(c, ct));
     }
 
     public async Task<CompetitionDto> UpdateCompetition(Guid familyId, Guid id, CompetitionWrite w, CancellationToken ct)
@@ -172,7 +157,7 @@ public sealed class GamificationCompetitionsService : ServiceBase, IGamification
         var (c, extra) = await LoadCompetitionAsync(familyId, id, ct);
         if (GamiCross.IsCross(extra)) await RequireCrossAsync(familyId, c, extra, "gamification.competitions_delete", allowManager: true, ct);
         else await _a.RequirePermissionAsync("gamification.competitions_delete", familyId, ct);
-        c.IsDeleted = true; await _store.LogAsync("gami", c.Id.ToString(), familyId, "deleteCompetition", detail: c.Title); await _db.SaveChangesAsync(ct); return NoContent();
+        c.IsDeleted = true; await _store.LogAsync("gami", c.Id.ToString(), familyId, "deleteCompetition", detail: c.Title); await _db.SaveChangesAsync(ct); return ApiResult.NoContent();
     }
 
     public async Task<ApiResult> DeleteCrossFamilyCompetition(Guid id, CancellationToken ct)
@@ -181,7 +166,7 @@ public sealed class GamificationCompetitionsService : ServiceBase, IGamification
         var c = await _db.Competitions.FirstOrDefaultAsync(x => x.Id == id, ct) ?? throw ApiException.NotFound("Competition");
         var extra = await ExtraOfAsync(c.Id, ct);
         if (!GamiCross.IsCross(extra)) throw ApiException.NotFound("Competition");
-        c.IsDeleted = true; await _store.LogAsync("gami", c.Id.ToString(), c.FamilyId, "deleteCompetition", detail: c.Title); await _db.SaveChangesAsync(ct); return NoContent();
+        c.IsDeleted = true; await _store.LogAsync("gami", c.Id.ToString(), c.FamilyId, "deleteCompetition", detail: c.Title); await _db.SaveChangesAsync(ct); return ApiResult.NoContent();
     }
 
     private async Task<PagedResult<CompetitionDto>> EnrichAsync(PagedResult<CompetitionDto> r, CancellationToken ct)

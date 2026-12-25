@@ -1,5 +1,7 @@
 # Hot Campaigns: scheduled Lucky Wheel campaigns and the floating Home widget
 
+> **Status (2026-12-24): remote API backed.** `RemoteHotCampaignRepository` (`data/remote_hot_campaign_repository.dart`) calls the authenticated API (campaigns, wheel spins, lives, stats, notifications); the server enforces timing, permissions and family scope. Sections below mentioning mock JSON, local storage, `MockDatabase` or **PROPOSED** endpoints are historical. See `Saleeb App/docs/API_INTEGRATION_STATUS.md`, `Saleeb App/docs/QA_TEST_PLAN.md` and `docs/RELEASE_SCALE_PLAN.md`.
+
 > **Family model (current):** a campaign belongs to exactly one family and is a *mode* of the family Lucky Wheel; its permissions are the `lucky_wheel` actions of that family. See [../lucky_wheel/LUCKY_WHEEL_FAMILY.md](../lucky_wheel/LUCKY_WHEEL_FAMILY.md); where this file differs (`hot_campaigns` module, `spinsPerRun`/`extraSpins`, family audience) the family document wins.
 
 

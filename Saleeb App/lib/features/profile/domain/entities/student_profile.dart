@@ -114,26 +114,3 @@ class StudentProfile extends Equatable {
   ];
 }
 
-/// Editable fields.
-class ProfileUpdate extends Equatable {
-  const ProfileUpdate({
-    required this.fullName,
-    this.birthDate,
-    this.confessionFather,
-    this.talents = const [],
-    this.confessionFatherEn,
-    this.bio,
-    this.bioEn,
-  });
-
-  final String fullName;
-  final DateTime? birthDate;
-  final String? confessionFather;
-  final List<String> talents;
-  final String? confessionFatherEn;
-  final String? bio;
-  final String? bioEn;
-
-  @override
-  List<Object?> get props => [fullName, birthDate, confessionFather, talents, confessionFatherEn, bio, bioEn];
-}

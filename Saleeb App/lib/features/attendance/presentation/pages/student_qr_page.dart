@@ -64,32 +64,43 @@ class StudentQrPage extends StatelessWidget {
                       ],
                     ),
                     const SizedBox(height: 16),
-                    Container(
-                      padding: const EdgeInsets.all(14),
-                      decoration: BoxDecoration(
-                        color: AppColors.white,
-                        borderRadius: BorderRadius.circular(22),
-                        border: Border.all(color: AppColors.gold, width: 2),
-                      ),
-                      child: qr == null
-                          ? const SkeletonBox(
-                              width: 230,
-                              height: 230,
-                              radius: 12,
-                            )
-                          : QrImageView(
-                              data: qr.payload,
-                              size: 230,
-                              backgroundColor: AppColors.white,
-                              eyeStyle: const QrEyeStyle(
-                                eyeShape: QrEyeShape.square,
-                                color: AppColors.purple,
-                              ),
-                              dataModuleStyle: const QrDataModuleStyle(
-                                dataModuleShape: QrDataModuleShape.square,
-                                color: AppColors.purple,
-                              ),
-                            ),
+                    LayoutBuilder(
+                      builder: (context, box) {
+                        // Keeps the QR inside the card on compact phones and
+                        // scales it up to 230 on roomy screens.
+                        final side = (box.maxWidth - 32)
+                            .clamp(120.0, 230.0)
+                            .toDouble();
+                        return Container(
+                          padding: const EdgeInsets.all(14),
+                          decoration: BoxDecoration(
+                            color: AppColors.white,
+                            borderRadius: BorderRadius.circular(22),
+                            border: Border.all(color: AppColors.gold, width: 2),
+                          ),
+                          child: qr == null
+                              ? SkeletonBox(
+                                  width: side,
+                                  height: side,
+                                  radius: 12,
+                                )
+                              : QrImageView(
+                                  data: qr.payload,
+                                  size: side,
+                                  backgroundColor: AppColors.white,
+                                  eyeStyle: const QrEyeStyle(
+                                    eyeShape: QrEyeShape.square,
+                                    color: AppColors.purple,
+                                  ),
+                                  dataModuleStyle:
+                                      const QrDataModuleStyle(
+                                        dataModuleShape:
+                                            QrDataModuleShape.square,
+                                        color: AppColors.purple,
+                                      ),
+                                ),
+                        );
+                      },
                     ),
                     const SizedBox(height: 14),
                     ClipRRect(

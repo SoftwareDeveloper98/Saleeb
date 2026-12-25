@@ -19,6 +19,7 @@ import 'package:saleeb_app/core/widgets/saleeb_header.dart';
 import 'package:saleeb_app/features/community/presentation/widgets/post_widgets.dart';
 import 'package:saleeb_app/features/engagement/domain/engagement_domain.dart';
 import 'package:saleeb_app/features/engagement/presentation/engagement_cubits.dart';
+import 'package:saleeb_app/core/widgets/saleeb_refresh.dart';
 
 IconData eventIcon(String type) => switch (type) {
   'trip' => Icons.directions_bus_outlined,
@@ -123,7 +124,7 @@ class EventsPage extends StatelessWidget {
             isEmpty: (d) => d.isEmpty,
             emptyTitle: context.t('events.empty'),
             emptyIcon: Icons.event_busy_outlined,
-            builder: (context, list, _) => RefreshIndicator(
+            builder: (context, list, _) => SaleebRefresh(
               onRefresh: () => context.read<EventsCubit>().load(),
               child: ListView.builder(
                 padding: const EdgeInsets.all(16),

@@ -1,6 +1,7 @@
 import 'dart:math' as math;
 
 import 'package:flutter/material.dart';
+import 'package:saleeb_app/core/constants/app_colors.dart';
 import 'package:saleeb_app/core/widgets/directional_icon.dart';
 import 'package:saleeb_app/core/widgets/floating_draggable.dart';
 import 'package:saleeb_app/features/hot_campaigns/domain/hot_campaign_models.dart';
@@ -272,8 +273,8 @@ class _HotWheelDockState extends State<HotWheelDock> with TickerProviderStateMix
                 child: Container(
                   width: 22,
                   height: 22,
-                  decoration: BoxDecoration(shape: BoxShape.circle, color: Colors.black.withValues(alpha: 0.35)),
-                  child: DirectionalIcon(chevron, size: 18, color: Colors.white),
+                  decoration: BoxDecoration(shape: BoxShape.circle, color: AppColors.black.withValues(alpha: 0.35)),
+                  child: DirectionalIcon(chevron, size: 18, color: AppColors.white),
                 ),
               ),
             ),
@@ -294,7 +295,7 @@ class _HotWheelDockState extends State<HotWheelDock> with TickerProviderStateMix
                   child: Container(
                     width: 28,
                     height: 28,
-                    decoration: BoxDecoration(shape: BoxShape.circle, color: look.background, border: Border.all(color: look.border, width: 1.5), boxShadow: const [BoxShadow(color: Color(0x55000000), blurRadius: 4, offset: Offset(0, 2))]),
+                    decoration: BoxDecoration(shape: BoxShape.circle, color: look.background, border: Border.all(color: look.border, width: 1.5), boxShadow: const [BoxShadow(color: AppColors.shadow, blurRadius: 4, offset: Offset(0, 2))]),
                     child: Icon(Icons.close_rounded, size: 16, color: look.icon),
                   ),
                 ),
@@ -319,8 +320,8 @@ class _DockGlowPainter extends CustomPainter {
   final double expanded;
   final bool still;
 
-  static const _purple = Color(0xFF8E3BFF);
-  static const _orange = Color(0xFFFF8F00);
+  static const _purple = AppColors.purple;
+  static const _orange = AppColors.warning;
 
   @override
   void paint(Canvas canvas, Size size) {
@@ -347,7 +348,7 @@ class _DockGlowPainter extends CustomPainter {
       final tw = math.pow(math.max(0, math.sin(math.pi * ph)), 4).toDouble();
       final alpha = (tw * (0.85 - 0.4 * expanded) + 0.35 * burst).clamp(0.0, 1.0);
       if (alpha < 0.03) continue;
-      _star(canvas, p, 2.2 + 2.6 * tw, Colors.white.withValues(alpha: alpha));
+      _star(canvas, p, 2.2 + 2.6 * tw, AppColors.white.withValues(alpha: alpha));
     }
   }
 

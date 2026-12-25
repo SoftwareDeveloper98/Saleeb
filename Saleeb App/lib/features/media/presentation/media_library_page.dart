@@ -170,8 +170,8 @@ class _Tile extends StatelessWidget {
           borderRadius: BorderRadius.circular(14),
           child: Stack(fit: StackFit.expand, children: [
             ColoredBox(color: AppColors.lavender, child: AppImage(asset.ref, variant: ImageVariant.thumb)),
-            PositionedDirectional(start: 0, end: 0, bottom: 0, child: Container(color: Colors.black54, padding: const EdgeInsets.all(6), child: Text(asset.name, maxLines: 1, overflow: TextOverflow.ellipsis, style: AppText.caption.copyWith(color: Colors.white)))),
-            PositionedDirectional(top: 6, start: 6, child: Icon(asset.source == MediaSourceType.bundled ? Icons.inventory_2_outlined : asset.source == MediaSourceType.uploaded ? Icons.cloud_done_outlined : Icons.link, size: 18, color: Colors.white, shadows: const [Shadow(blurRadius: 4)])),
+            PositionedDirectional(start: 0, end: 0, bottom: 0, child: Container(color: AppColors.black54, padding: const EdgeInsets.all(6), child: Text(asset.name, maxLines: 1, overflow: TextOverflow.ellipsis, style: AppText.caption.copyWith(color: AppColors.white)))),
+            PositionedDirectional(top: 6, start: 6, child: Icon(asset.source == MediaSourceType.bundled ? Icons.inventory_2_outlined : asset.source == MediaSourceType.uploaded ? Icons.cloud_done_outlined : Icons.link, size: 18, color: AppColors.white, shadows: const [Shadow(blurRadius: 4)])),
           ]),
         ),
       );

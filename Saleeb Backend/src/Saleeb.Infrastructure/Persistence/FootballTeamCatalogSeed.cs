@@ -5,7 +5,7 @@ using Saleeb.Domain;
 
 namespace Saleeb.Infrastructure.Persistence;
 
-/// <summary>Seeds the bundled Saleeb-owned team catalog for EnsureCreated deployments (notably SQLite integration tests).</summary>
+/// <summary>Seeds the bundled Saleeb-owned team catalog if the SQL Server catalog is empty.</summary>
 internal static class FootballTeamCatalogSeed
 {
     public static async Task EnsureSeededAsync(AppDbContext db, ILogger logger, CancellationToken ct = default)

@@ -2,6 +2,7 @@ using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.Logging;
 using Saleeb.Application.Abstractions;
+using Saleeb.Application.Modules.Identity.Contracts;
 using Saleeb.Domain;
 using Saleeb.Application.Features;
 

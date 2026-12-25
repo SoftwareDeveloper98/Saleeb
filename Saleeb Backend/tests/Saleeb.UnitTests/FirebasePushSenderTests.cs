@@ -13,7 +13,7 @@ public sealed class FirebasePushSenderTests
     {
         var config = new ConfigurationBuilder().AddInMemoryCollection().Build();
         var options = new DbContextOptionsBuilder<AppDbContext>()
-            .UseSqlite("Data Source=:memory:")
+            .UseSqlServer("Server=localhost;Database=NoNetworkExpected;Integrated Security=True;Connect Timeout=1")
             .Options;
         await using var db = new AppDbContext(options);
         var sender = new FirebasePushSender(config, db, NullLogger<FirebasePushSender>.Instance);
@@ -30,7 +30,7 @@ public sealed class FirebasePushSenderTests
     {
         var config = new ConfigurationBuilder().AddInMemoryCollection().Build();
         var options = new DbContextOptionsBuilder<AppDbContext>()
-            .UseSqlite("Data Source=:memory:")
+            .UseSqlServer("Server=localhost;Database=NoNetworkExpected;Integrated Security=True;Connect Timeout=1")
             .Options;
         await using var db = new AppDbContext(options);
         var sender = new FirebasePushSender(config, db, NullLogger<FirebasePushSender>.Instance);

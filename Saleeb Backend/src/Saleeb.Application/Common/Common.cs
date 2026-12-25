@@ -55,6 +55,36 @@ public static class QueryExtensions
     }
 }
 
+public static class PersistenceErrors
+{
+    /// <summary>
+    /// True when SaveChanges failed because of a unique index or primary key (SQL Server 2601/2627,
+    /// SQLite 2067/1555). Callers use it to map only duplicate-key races to a 409 instead of masking
+    /// unrelated database failures.
+    /// </summary>
+    public static bool IsUniqueViolation(DbUpdateException ex)
+    {
+        for (Exception? e = ex; e != null; e = e.InnerException)
+        {
+            var typeName = e.GetType().FullName;
+            if (typeName == "Microsoft.Data.SqlClient.SqlException")
+            {
+                if (e.GetType().GetProperty("Number")?.GetValue(e) is 2601 or 2627) return true;
+            }
+            else if (typeName == "Microsoft.Data.Sqlite.SqliteException")
+            {
+                if (e.GetType().GetProperty("SqliteExtendedErrorCode")?.GetValue(e) is 2067 or 1555) return true;
+            }
+        }
+        for (Exception? e = ex; e != null; e = e.InnerException)
+        {
+            if (e.Message.Contains("duplicate key", StringComparison.OrdinalIgnoreCase)
+                || e.Message.Contains("UNIQUE constraint failed", StringComparison.OrdinalIgnoreCase)) return true;
+        }
+        return false;
+    }
+}
+
 /// <summary>Business exception translated to RFC 7807 by the global handler.</summary>
 public class ApiException : Exception
 {

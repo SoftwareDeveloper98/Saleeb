@@ -130,7 +130,7 @@ class _Swatches extends StatelessWidget {
             decoration: BoxDecoration(
               color: Color(theme.palette[k] ?? 0xFFCCCCCC),
               shape: BoxShape.circle,
-              border: Border.all(color: Colors.black26, width: 0.5),
+              border: Border.all(color: AppColors.black26, width: 0.5),
             ),
           ),
       ],

@@ -9,10 +9,13 @@ import 'package:saleeb_app/features/home_config/presentation/home_sections_view.
 import 'package:saleeb_app/core/constants/app_colors.dart';
 import 'package:saleeb_app/core/constants/app_strings.dart';
 import 'package:saleeb_app/core/l10n/l10n.dart';
+import 'package:saleeb_app/core/layout/responsive.dart';
 import 'package:saleeb_app/core/routing/nav.dart';
+import 'package:saleeb_app/core/widgets/animations.dart';
 import 'package:saleeb_app/core/widgets/app_background.dart';
 import 'package:saleeb_app/core/widgets/home_welcome_banner.dart';
 import 'package:saleeb_app/core/widgets/saleeb_header.dart';
+import 'package:saleeb_app/core/widgets/saleeb_refresh.dart';
 import 'package:saleeb_app/core/widgets/skeleton.dart';
 import 'package:saleeb_app/core/widgets/state_views.dart';
 import 'package:saleeb_app/core/widgets/user_avatar.dart';
@@ -21,6 +24,7 @@ import 'package:saleeb_app/features/auth/presentation/bloc/auth_bloc.dart';
 import 'package:saleeb_app/features/home/domain/entities/student_home.dart';
 import 'package:saleeb_app/features/hot_campaigns/presentation/hot_wheel_widget.dart';
 import 'package:saleeb_app/features/home/presentation/cubit/student_home_cubit.dart';
+import 'package:saleeb_app/features/home/presentation/widgets/home_bento.dart';
 import 'package:saleeb_app/features/home/presentation/widgets/student_home_discovery.dart';
 import 'package:saleeb_app/features/notifications/presentation/bloc/notifications_bloc.dart';
 import 'package:saleeb_app/features/rewards/presentation/cubit/points_cubit.dart';
@@ -56,8 +60,7 @@ class _StudentHomePageState extends State<StudentHomePage> {
       body: AppBackground(
         child: Stack(
           children: [
-        RefreshIndicator(
-          color: AppColors.wine,
+        SaleebRefresh(
           edgeOffset: 120,
           onRefresh: () async {
             setState(() => _refreshVersion++);
@@ -107,12 +110,31 @@ class _StudentHomePageState extends State<StudentHomePage> {
                     case LoadStatus.success:
                       return Column(
                         children: [
-                          StudentHomeSpotlights(
-                            data: state.data!,
-                            refreshVersion: _refreshVersion,
+                          FadeSlideIn(
+                            index: 0,
+                            child: ReadableWidth(
+                              maxWidth: 1120,
+                              child: Padding(
+                                padding: const EdgeInsets.fromLTRB(16, 0, 16, 12),
+                                child: HomeBento(data: state.data!),
+                              ),
+                            ),
                           ),
-                          _favorites(context),
-                          _Content(data: state.data!),
+                          FadeSlideIn(
+                            index: 1,
+                            child: StudentHomeSpotlights(
+                              data: state.data!,
+                              refreshVersion: _refreshVersion,
+                            ),
+                          ),
+                          FadeSlideIn(
+                            index: 2,
+                            child: _favorites(context),
+                          ),
+                          FadeSlideIn(
+                            index: 3,
+                            child: _Content(data: state.data!),
+                          ),
                         ],
                       );
                   }
@@ -142,11 +164,9 @@ class _Greeting extends StatelessWidget {
     final user = context.watch<AuthBloc>().state.user;
     final unread = context.select((NotificationsBloc b) => b.state.unreadCount);
     final balance = context.select((PointsCubit c) => c.state.balance);
-    return Align(
-      alignment: Alignment.topCenter,
-      child: ConstrainedBox(
-        constraints: const BoxConstraints(maxWidth: 1120),
-        child: HomeWelcomeBanner(
+    return ReadableWidth(
+      maxWidth: 1120,
+      child: HomeWelcomeBanner(
           avatar: Tooltip(
             message: context.t('profile.title'),
             child: InkWell(
@@ -175,7 +195,6 @@ class _Greeting extends StatelessWidget {
             ),
           ],
         ),
-      ),
     );
   }
 }
@@ -189,15 +208,12 @@ class _Content extends StatelessWidget {
   Widget build(BuildContext context) {
     final role = context.read<AuthBloc>().state.user?.role.id ?? 'student';
     return BlocBuilder<HomeConfigCubit, HomeConfigState>(
-      builder: (context, state) => Align(
-        alignment: Alignment.topCenter,
-        child: ConstrainedBox(
-          constraints: const BoxConstraints(maxWidth: 1120),
-          child: HomeSectionsView(
-            config: state.loaded ? state.config : homeFallbackConfig,
-            data: data,
-            roleId: role,
-          ),
+      builder: (context, state) => ReadableWidth(
+        maxWidth: 1120,
+        child: HomeSectionsView(
+          config: state.loaded ? state.config : homeFallbackConfig,
+          data: data,
+          roleId: role,
         ),
       ),
     );

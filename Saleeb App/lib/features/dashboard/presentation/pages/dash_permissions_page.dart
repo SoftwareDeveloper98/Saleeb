@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:saleeb_app/core/constants/app_colors.dart';
 import 'package:saleeb_app/core/widgets/skeleton.dart';
 import 'package:saleeb_app/app/injection_container.dart';
 import 'package:saleeb_app/core/auth/rbac.dart';
@@ -18,6 +19,7 @@ import 'package:saleeb_app/features/auth/domain/entities/app_user.dart';
 import 'package:saleeb_app/features/dashboard/domain/user_admin.dart';
 import 'package:saleeb_app/features/dashboard/presentation/widgets/dash_widgets.dart';
 import 'package:saleeb_app/features/families/domain/family_domain.dart';
+import 'package:saleeb_app/core/widgets/saleeb_refresh.dart';
 
 /// One editable area on this page: a management module for staff, or the
 /// students' own-account abilities.
@@ -308,7 +310,7 @@ class _DashPermissionsPageState extends State<DashPermissionsPage> {
             selected: {switch (g.effectOf(a)) { null => 0, GrantEffect.allow => 1, GrantEffect.deny => 2 }},
             onSelectionChanged: (s) => _write(area.id, g.withAction(a, switch (s.first) { 1 => GrantEffect.allow, 2 => GrantEffect.deny, _ => null })),
           ),
-          if (eff != null) Pill(context.t(eff ? 'perm.effYes' : 'perm.effNo'), color: eff ? Colors.green : Colors.redAccent),
+          if (eff != null) Pill(context.t(eff ? 'perm.effYes' : 'perm.effNo'), color: eff ? AppColors.success : AppColors.danger),
         ],
       ),
     );
@@ -426,7 +428,7 @@ class _DashPermissionsPageState extends State<DashPermissionsPage> {
     ];
     // Built lazily: only the visible cards exist, and a card's controls only
     // while it is expanded (there are 200+ actions across the modules).
-    return RefreshIndicator(
+    return SaleebRefresh(
       onRefresh: _load,
       child: ListView.builder(
         itemCount: header.length + areas.length + 1,

@@ -7,6 +7,7 @@ import 'package:saleeb_app/app/app_routes.dart';
 import 'package:saleeb_app/app/injection_container.dart';
 import 'package:saleeb_app/core/constants/app_colors.dart';
 import 'package:saleeb_app/core/l10n/l10n.dart';
+import 'package:saleeb_app/core/layout/responsive.dart';
 import 'package:saleeb_app/core/routing/nav.dart';
 import 'package:saleeb_app/core/theme/app_text_theme.dart';
 import 'package:saleeb_app/core/widgets/app_image.dart';
@@ -91,7 +92,7 @@ class _ShopProductPageState extends State<ShopProductPage> {
     await showDialog<void>(
       context: context,
       builder: (ctx) => AlertDialog(
-        icon: const Icon(Icons.check_circle, color: Color(0xFF2E7D32), size: 48),
+        icon: const Icon(Icons.check_circle, color: AppColors.success, size: 48),
         title: Text(ctx.t('shop.boughtTitle')),
         content: Column(
           mainAxisSize: MainAxisSize.min,
@@ -147,7 +148,7 @@ class _ShopProductPageState extends State<ShopProductPage> {
               LayoutBuilder(
                 builder: (context, box) {
                   final wide = box.maxWidth >= 760;
-                  final gallery = _Gallery(images: p.images, controller: _page);
+                  final gallery = _Gallery(images: p.images, productId: p.id, controller: _page);
                   final info = _Info(view: v, ar: ar, qty: qty, max: max, onQty: (n) => setState(() => _qty = n), total: total);
                   return wide
                       ? Row(crossAxisAlignment: CrossAxisAlignment.start, children: [Expanded(child: gallery), const SizedBox(width: 24), Expanded(child: info)])
@@ -179,9 +180,10 @@ Widget _row(BuildContext c, String label, Widget value) => Padding(
 );
 
 class _Gallery extends StatefulWidget {
-  const _Gallery({required this.images, required this.controller});
+  const _Gallery({required this.images, required this.productId, required this.controller});
 
   final List<String> images;
+  final String productId;
   final PageController controller;
 
   @override
@@ -202,7 +204,16 @@ class _GalleryState extends State<_Gallery> {
             borderRadius: BorderRadius.circular(22),
             child: imgs.isEmpty
                 ? Container(color: AppColors.lavender, child: const Icon(Icons.card_giftcard, size: 56))
-                : PageView(controller: widget.controller, onPageChanged: (i) => setState(() => _i = i), children: [for (final s in imgs) AppImage(s, fit: BoxFit.cover)]),
+                : PageView(
+                    controller: widget.controller,
+                    onPageChanged: (i) => setState(() => _i = i),
+                    children: [
+                      for (var k = 0; k < imgs.length; k++)
+                        k == 0 && imgs.length == 1
+                            ? Hero(tag: 'shop-product-image-${widget.productId}', child: AppImage(imgs[k], fit: BoxFit.cover))
+                            : AppImage(imgs[k], fit: BoxFit.cover),
+                    ],
+                  ),
           ),
         ),
         if (imgs.length > 1)
@@ -266,19 +277,40 @@ class _Info extends StatelessWidget {
         ],
         const SizedBox(height: 12),
         if (p.purchasable)
-          Row(
+          Wrap(
+            alignment: WrapAlignment.spaceBetween,
+            crossAxisAlignment: WrapCrossAlignment.center,
+            spacing: 12,
+            runSpacing: 8,
             children: [
-              Text(context.t('shop.qty'), style: AppText.bodyMuted),
-              const SizedBox(width: 12),
-              IconButton.outlined(onPressed: qty > 1 ? () => onQty(qty - 1) : null, icon: const Icon(Icons.remove)),
-              Padding(padding: const EdgeInsets.symmetric(horizontal: 12), child: Text(context.l10n.number(qty), style: AppText.h2)),
-              IconButton.outlined(onPressed: qty < max ? () => onQty(qty + 1) : null, icon: const Icon(Icons.add)),
-              const Spacer(),
+              Row(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  Flexible(
+                    child: Text(
+                      context.t('shop.qty'),
+                      style: AppText.bodyMuted,
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                    ),
+                  ),
+                  const SizedBox(width: 12),
+                  IconButton.outlined(onPressed: qty > 1 ? () => onQty(qty - 1) : null, icon: const Icon(Icons.remove)),
+                  Padding(padding: const EdgeInsets.symmetric(horizontal: 12), child: Text(context.l10n.number(qty), style: AppText.h2)),
+                  IconButton.outlined(onPressed: qty < max ? () => onQty(qty + 1) : null, icon: const Icon(Icons.add)),
+                ],
+              ),
               CurrencyAmount(cur, total, style: AppText.h3.copyWith(fontWeight: FontWeight.w800)),
             ],
           ),
         const SizedBox(height: 6),
-        Row(children: [Text('${context.t('shop.yourBalance')}: ', style: AppText.caption), CurrencyAmount(cur, view.balance, size: 16, style: AppText.caption)]),
+        Wrap(
+          crossAxisAlignment: WrapCrossAlignment.center,
+          children: [
+            Text('${context.t('shop.yourBalance')}: ', style: AppText.caption),
+            CurrencyAmount(cur, view.balance, size: 16, style: AppText.caption),
+          ],
+        ),
       ],
     );
   }
@@ -330,7 +362,7 @@ class WalletBody extends StatelessWidget {
               const SizedBox(height: 12),
               Row(
                 children: [
-                  Expanded(child: _Stat(label: context.t('shop.earned'), value: '+${context.l10n.number(wallet.earned)}', color: const Color(0xFF2E7D32))),
+                  Expanded(child: _Stat(label: context.t('shop.earned'), value: '+${context.l10n.number(wallet.earned)}', color: AppColors.success)),
                   const SizedBox(width: 10),
                   Expanded(child: _Stat(label: context.t('shop.spent'), value: '-${context.l10n.number(wallet.spent)}', color: AppColors.danger)),
                 ],
@@ -360,7 +392,7 @@ class _Stat extends StatelessWidget {
   @override
   Widget build(BuildContext context) => Container(
     padding: const EdgeInsets.all(10),
-    decoration: BoxDecoration(color: Colors.white.withValues(alpha: 0.6), borderRadius: BorderRadius.circular(14)),
+    decoration: BoxDecoration(color: AppColors.white.withValues(alpha: 0.6), borderRadius: BorderRadius.circular(14)),
     child: Column(children: [Text(label, style: AppText.caption), Text(value, style: AppText.h3.copyWith(color: color, fontWeight: FontWeight.w800))]),
   );
 }
@@ -380,8 +412,8 @@ class TxTile extends StatelessWidget {
       margin: const EdgeInsets.symmetric(vertical: 4),
       child: ListTile(
         leading: CircleAvatar(
-          backgroundColor: (plus ? const Color(0xFF2E7D32) : AppColors.danger).withValues(alpha: 0.12),
-          child: Icon(switch (tx.type) { TxType.distribution => Icons.card_giftcard, TxType.purchase => Icons.shopping_bag_outlined, TxType.refund => Icons.undo, TxType.reversal => Icons.history, TxType.adjustment => Icons.tune }, color: plus ? const Color(0xFF2E7D32) : AppColors.danger),
+          backgroundColor: (plus ? AppColors.success : AppColors.danger).withValues(alpha: 0.12),
+          child: Icon(switch (tx.type) { TxType.distribution => Icons.card_giftcard, TxType.purchase => Icons.shopping_bag_outlined, TxType.refund => Icons.undo, TxType.reversal => Icons.history, TxType.adjustment => Icons.tune }, color: plus ? AppColors.success : AppColors.danger),
         ),
         title: Text(tx.reason.isEmpty ? context.t('shop.tx.${tx.type.name}') : tx.displayReason(context.isArabic), maxLines: 2, overflow: TextOverflow.ellipsis),
         subtitle: Text('${showStudent && studentName != null ? '$studentName · ' : ''}${context.t('shop.tx.${tx.type.name}')} · ${cairoStamp(context, tx.at)}', style: AppText.caption),
@@ -389,7 +421,7 @@ class TxTile extends StatelessWidget {
           mainAxisAlignment: MainAxisAlignment.center,
           crossAxisAlignment: CrossAxisAlignment.end,
           children: [
-            CurrencyAmount(currency, tx.amount, signed: true, size: 16, style: AppText.chip.copyWith(fontWeight: FontWeight.w800), color: plus ? const Color(0xFF2E7D32) : AppColors.danger),
+            CurrencyAmount(currency, tx.amount, signed: true, size: 16, style: AppText.chip.copyWith(fontWeight: FontWeight.w800), color: plus ? AppColors.success : AppColors.danger),
             Text('${context.l10n.inlineArrow} ${context.l10n.number(tx.newBalance)}', style: AppText.caption),
           ],
         ),
@@ -451,11 +483,9 @@ class _ShopOrdersPageState extends State<ShopOrdersPage> {
     return SaleebPage(
       title: context.t('shop.myOrders'),
       onBack: () => _backToShop(context),
-      child: Align(
-        alignment: Alignment.topCenter,
-        child: ConstrainedBox(
-          constraints: const BoxConstraints(maxWidth: 820),
-          child: PagedListView<ShopOrder>(
+      child: ReadableWidth(
+        maxWidth: 820,
+        child: PagedListView<ShopOrder>(
             key: ValueKey('o-$_gen'),
             controller: _orders,
             separatorHeight: 8,
@@ -470,7 +500,7 @@ class _ShopOrdersPageState extends State<ShopOrdersPage> {
                     const SizedBox(height: 4),
                     Text('${context.t('shop.qty')}: ${context.l10n.number(o.qty)} · ${cairoStamp(context, o.createdAt)}', style: AppText.caption),
                     if (o.note.isNotEmpty || o.noteEn.isNotEmpty) Text(o.displayNote(context.isArabic), style: AppText.caption),
-                    if (o.status == OrderStatus.ready) Padding(padding: const EdgeInsets.only(top: 4), child: Text(context.t('shop.readyHint'), style: AppText.caption.copyWith(color: const Color(0xFF6A1B9A), fontWeight: FontWeight.w700))),
+                    if (o.status == OrderStatus.ready) Padding(padding: const EdgeInsets.only(top: 4), child: Text(context.t('shop.readyHint'), style: AppText.caption.copyWith(color: AppColors.purple, fontWeight: FontWeight.w700))),
                     if (o.status == OrderStatus.pending)
                       Align(alignment: AlignmentDirectional.centerEnd, child: TextButton.icon(onPressed: () => _cancel(o), icon: const Icon(Icons.close, size: 16), label: Text(context.t('shop.cancelOrder')))),
                   ],
@@ -478,7 +508,6 @@ class _ShopOrdersPageState extends State<ShopOrdersPage> {
               ),
             ),
           ),
-        ),
       ),
     );
   }

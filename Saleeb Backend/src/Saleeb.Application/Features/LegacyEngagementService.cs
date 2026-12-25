@@ -1,8 +1,10 @@
 using System.Collections.Concurrent;
 using System.Security.Cryptography;
 using Microsoft.EntityFrameworkCore;
+using Saleeb.Application.Modules.Shop.Contracts;
 using Saleeb.Application.Abstractions;
 using Saleeb.Domain;
+using Saleeb.Application.Modules.Engagement;
 
 namespace Saleeb.Application.Features;
 
@@ -20,40 +22,25 @@ public sealed record LegacySpinResultDto(int SegmentIndex, int Points);
 public sealed record LegacyOfferDto(Guid Id, string Title, ProductDto Reward, int DiscountPercent, DateTime EndsAt);
 
 public sealed record LegacyRedemptionDto(Guid Id, ProductDto Reward, string Code, Guid StudentId);
-
-public interface ILegacyEngagementService
-{
-    Task<List<LegacyAchievementDto>> Achievements(Guid? familyId, CancellationToken ct);
-    Task<List<LegacyChallengeDto>> Challenges(Guid? familyId, CancellationToken ct);
-    Task<ApiResult> JoinChallenge(Guid id, CancellationToken ct);
-    Task<LegacyCompleteDto> CompleteChallenge(Guid id, CancellationToken ct);
-    Task<LegacySpinStatusDto> SpinStatus(Guid? familyId, CancellationToken ct);
-    Task<LegacySpinResultDto> Spin(Guid? familyId, CancellationToken ct);
-    Task<List<LegacyOfferDto>> Offers(Guid? familyId, CancellationToken ct);
-    Task<ProductDto> Reward(Guid? familyId, Guid id, CancellationToken ct);
-    Task<List<LegacyRedemptionDto>> Redemptions(Guid? familyId, CancellationToken ct);
-    Task<LegacyRedemptionDto> Redemption(Guid? familyId, Guid id, CancellationToken ct);
-}
-
 /// <summary>
 /// Adapter over the current gamification and shop tables for the old
 /// <c>api/v1/engagement/*</c> shape. A legacy challenge is joined/completed
 /// directly (no review); the daily spin is once per Cairo day and credits
 /// points; a redemption is a paid shop order with a deterministic coupon code.
 /// </summary>
-public sealed class LegacyEngagementService : ServiceBase, ILegacyEngagementService
+public sealed class LegacyEngagementOperations
 {
     public static readonly int[] SpinSegments = [5, 10, 15, 20, 25, 50];
 
     private static readonly TimeZoneInfo Cairo = FindCairo();
     private static readonly ConcurrentDictionary<Guid, SemaphoreSlim> Locks = new();
 
-    private readonly IAppDbContext _db;
+    private readonly IEngagementDbContext _db;
     private readonly IAccessService _a;
     private readonly IClock _clock;
     private readonly IPointsService _points;
 
-    public LegacyEngagementService(IAppDbContext db, IAccessService a, IClock clock, IPointsService points) { _db = db; _a = a; _clock = clock; _points = points; }
+    public LegacyEngagementOperations(IEngagementDbContext db, IAccessService a, IClock clock, IPointsService points) { _db = db; _a = a; _clock = clock; _points = points; }
 
     private async Task<string?> TitleEnAsync(Guid challengeId, CancellationToken ct)
     {
@@ -144,11 +131,11 @@ public sealed class LegacyEngagementService : ServiceBase, ILegacyEngagementServ
         var (c, s) = await LoadActiveChallengeAsync(id, ct);
         var now = _clock.UtcNow;
         if (now >= c.EndsAt) throw ApiException.Conflict("The challenge has ended.", "challenge_ended");
-        if (await _db.LegacyChallengeProgresses.AnyAsync(p => p.ChallengeId == c.Id && p.StudentId == s.UserId, ct)) return NoContent();
+        if (await _db.LegacyChallengeProgresses.AnyAsync(p => p.ChallengeId == c.Id && p.StudentId == s.UserId, ct)) return ApiResult.NoContent();
         _db.LegacyChallengeProgresses.Add(new LegacyChallengeProgress { FamilyId = c.FamilyId, ChallengeId = c.Id, StudentId = s.UserId, JoinedAt = now, CreatedBy = s.UserId });
         try { await _db.SaveChangesAsync(ct); }
         catch (DbUpdateException) { _db.ChangeTracker.Clear(); /* joined concurrently: idempotent */ }
-        return NoContent();
+        return ApiResult.NoContent();
     }
 
     public async Task<LegacyCompleteDto> CompleteChallenge(Guid id, CancellationToken ct)

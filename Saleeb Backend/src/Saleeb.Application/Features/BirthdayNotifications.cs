@@ -1,6 +1,7 @@
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Logging;
 using Saleeb.Application.Abstractions;
+using Saleeb.Application.Modules.Notifications;
 
 namespace Saleeb.Application.Features;
 
@@ -9,13 +10,13 @@ public sealed class BirthdayNotificationDispatcher
 {
     private static readonly SemaphoreSlim DispatchGate = new(1, 1);
     private static readonly TimeZoneInfo Cairo = FindCairoTimeZone();
-    private readonly IAppDbContext _db;
+    private readonly INotificationsDbContext _db;
     private readonly IClock _clock;
     private readonly INotifier _notifier;
     private readonly ILogger<BirthdayNotificationDispatcher> _log;
 
     public BirthdayNotificationDispatcher(
-        IAppDbContext db,
+        INotificationsDbContext db,
         IClock clock,
         INotifier notifier,
         ILogger<BirthdayNotificationDispatcher> log)

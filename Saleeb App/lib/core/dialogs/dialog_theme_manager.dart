@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:saleeb_app/core/constants/app_colors.dart';
 import 'package:saleeb_app/core/dialogs/dialog_config.dart';
 import 'package:saleeb_app/core/storage/local_storage.dart';
 
@@ -130,10 +131,10 @@ class DialogThemeManager extends ChangeNotifier {
     final surface = follow ? season.surface : null;
 
     // 1. semantic default + seasonal derivation
-    final accent0 = kind == DialogKind.confirm ? (primary ?? const Color(0xFF7A1650)) : Color(_semantic[kind]!);
+    final accent0 = kind == DialogKind.confirm ? (primary ?? AppColors.wine) : Color(_semantic[kind]!);
     var s = KindStyle(
       accent: accent0.toARGB32(),
-      background: dark ? 0xFF2B2229 : (surface ?? Colors.white).toARGB32(),
+      background: dark ? 0xFF2B2229 : (surface ?? AppColors.white).toARGB32(),
       text: dark ? 0xFFF5ECF1 : (season?.textDark != null && follow ? season.textDark!.toARGB32() : 0xFF2B1B24),
       button: (kind == DialogKind.confirm ? accent0 : accent0).toARGB32(),
       icon: null,
@@ -155,7 +156,7 @@ class DialogThemeManager extends ChangeNotifier {
       background: Color(s.background!),
       text: Color(s.text!),
       button: button,
-      buttonText: s.buttonText == null ? (button.computeLuminance() > 0.55 ? const Color(0xFF1B1B1B) : Colors.white) : Color(s.buttonText!),
+      buttonText: s.buttonText == null ? (button.computeLuminance() > 0.55 ? AppColors.ink : AppColors.white) : Color(s.buttonText!),
       icon: dialogIcons[s.icon] ?? defaultIcon(kind),
       radius: s.radius!,
       animation: s.animation!,

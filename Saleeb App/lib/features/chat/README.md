@@ -2,9 +2,9 @@
 
 ## Status
 
-Chat is backed by the Saleeb API through `RemoteChatRepository`. Conversations, messages, reactions, contacts, private/group creation, search, message reporting, and private-chat blocking are implemented. Child-safety and membership rules are enforced by the server. Push delivery is a separate integration and is not active yet; see [`docs/PRODUCTION_READINESS.md`](../../../../docs/PRODUCTION_READINESS.md).
+Chat is backed by the Saleeb API through `RemoteChatRepository`. Conversations, messages, reactions, contacts, private/group creation, search, message reporting, and private-chat blocking are implemented. Child-safety and membership rules are enforced by the server. Chat message sends do not currently create inbox or push-outbox notifications; other features' notifications use the durable push outbox and require Firebase/APNs credentials — see [`docs/FCM_SETUP.md`](../../../docs/FCM_SETUP.md) and [`docs/PRODUCTION_READINESS.md`](../../../../docs/PRODUCTION_READINESS.md).
 
-Not implemented: realtime transport (WebSocket/SignalR), attachment upload pipeline, and typing indicators. Message history currently returns the newest 500 messages.
+Not implemented: realtime transport (WebSocket/SignalR), typing indicators, chat push rows, a dedicated in-chat attachment picker (messages carry a validated `mediaUrl` reference uploaded through `POST api/v1/media`), and server paging beyond the newest 500 messages.
 
 ## Architecture
 

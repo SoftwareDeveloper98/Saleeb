@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:saleeb_app/core/constants/app_colors.dart';
 import 'package:saleeb_app/features/lucky_wheel/domain/wheel_models.dart';
 import 'package:saleeb_app/features/seasons/domain/season_theme.dart';
 import 'package:saleeb_app/features/seasons/presentation/season_cubit.dart';
@@ -70,5 +71,5 @@ Color readableOn(Color bg, [Color? preferred]) {
   }
 
   if (preferred != null && ratio(bg, preferred) >= 4.5) return preferred;
-  return ratio(bg, Colors.white) >= ratio(bg, const Color(0xFF1B1B1B)) ? Colors.white : const Color(0xFF1B1B1B);
+  return ratio(bg, AppColors.white) >= ratio(bg, AppColors.ink) ? AppColors.white : AppColors.ink;
 }

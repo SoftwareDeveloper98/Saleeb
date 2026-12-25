@@ -1,20 +1,12 @@
 using Microsoft.EntityFrameworkCore;
+using Saleeb.Application.Modules.Organisation;
 
 namespace Saleeb.Application.Features;
-
-public interface IOrgAdminService
-{
-    Task<AnnounceResult> Announce(AnnounceRequest r, CancellationToken ct);
-    Task<List<OrgAuditDto>> Audit(Guid? familyId, CancellationToken ct);
-    Task<PlacementDto?> Placement(CancellationToken ct);
-    Task<ApiResult> SetSecretary(Guid familyId, Guid? userId, CancellationToken ct);
-}
-
 /// <summary>Audience announcements, the organisation audit trail, the student's own placement path and replacing the family secretary.</summary>
-public sealed class OrgAdminService : ServiceBase, IOrgAdminService
+public sealed class OrgAdminOperations
 {
-    private readonly IAppDbContext _db; private readonly IAccessService _a; private readonly INotifier _notify;
-    public OrgAdminService(IAppDbContext db, IAccessService a, INotifier n) { _db = db; _a = a; _notify = n; }
+    private readonly IOrganisationDbContext _db; private readonly IAccessService _a; private readonly INotifier _notify;
+    public OrgAdminOperations(IOrganisationDbContext db, IAccessService a, INotifier n) { _db = db; _a = a; _notify = n; }
 
     private static bool Parse(string audience, out string kind, out Guid id)
     {
@@ -112,6 +104,6 @@ public sealed class OrgAdminService : ServiceBase, IOrgAdminService
         }
         _db.AuditLogs.Add(new AuditLog { ActorId = _a.UserId, Action = "family.secretary", Entity = "family", EntityId = familyId.ToString(), Detail = userId?.ToString() ?? "cleared" });
         await _db.SaveChangesAsync(ct);
-        return NoContent();
+        return ApiResult.NoContent();
     }
 }

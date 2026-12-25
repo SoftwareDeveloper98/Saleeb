@@ -6,6 +6,7 @@ import 'package:saleeb_app/core/storage/local_storage.dart';
 import 'package:saleeb_app/app/injection_container.dart';
 import 'package:saleeb_app/core/constants/app_colors.dart';
 import 'package:saleeb_app/core/l10n/l10n.dart';
+import 'package:saleeb_app/core/layout/responsive.dart';
 import 'package:saleeb_app/core/theme/app_text_theme.dart';
 import 'package:saleeb_app/core/utils/arabic.dart';
 import 'package:saleeb_app/core/widgets/app_snack.dart';
@@ -88,10 +89,13 @@ class SessionDetailPage extends StatelessWidget {
               }
               final s = details.session;
               final rows = state.visibleRows;
-              return Column(
+              final gutter = MediaQuery.sizeOf(context).width >= 1000 ? 24.0 : 16.0;
+              return ReadableWidth(
+                maxWidth: 820,
+                child: Column(
                 children: [
                   Padding(
-                    padding: const EdgeInsets.fromLTRB(16, 0, 16, 8),
+                    padding: EdgeInsets.fromLTRB(gutter, 0, gutter, 8),
                     child: SaleebCard(
                       child: Column(
                         children: [
@@ -191,7 +195,7 @@ class SessionDetailPage extends StatelessWidget {
                     ),
                   ),
                   Padding(
-                    padding: const EdgeInsets.symmetric(horizontal: 16),
+                    padding: EdgeInsets.symmetric(horizontal: gutter),
                     child: TextField(
                       onChanged: cubit.setQuery,
                       style: AppText.body,
@@ -203,7 +207,7 @@ class SessionDetailPage extends StatelessWidget {
                           color: AppColors.wine,
                         ),
                         filled: true,
-                        fillColor: AppColors.white.withValues(alpha: 0.85),
+                        fillColor: AppColors.card,
                         contentPadding: const EdgeInsets.symmetric(
                           vertical: 10,
                         ),
@@ -230,7 +234,7 @@ class SessionDetailPage extends StatelessWidget {
                             title: context.t('attendance.noMatches'),
                           )
                         : ListView.separated(
-                            padding: const EdgeInsets.fromLTRB(16, 0, 16, 24),
+                            padding: EdgeInsets.fromLTRB(gutter, 0, gutter, 24),
                             itemCount: rows.length,
                             separatorBuilder: (_, _) =>
                                 const SizedBox(height: 8),
@@ -242,6 +246,7 @@ class SessionDetailPage extends StatelessWidget {
                           ),
                   ),
                 ],
+              ),
               );
             },
           ),

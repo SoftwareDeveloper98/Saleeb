@@ -1,56 +1,20 @@
-using Microsoft.EntityFrameworkCore;
+﻿using Microsoft.EntityFrameworkCore;
 using Saleeb.Application.Abstractions;
 using Saleeb.Application.Common;
 using Saleeb.Domain;
+using Saleeb.Application.Modules.ChurchManagement;
 
 namespace Saleeb.Application.Features.ChurchManagement;
-
-public interface IStudentRegistryService
-{
-    // Guardians
-    Task<PagedResult<GuardianDto>> ListGuardians(PageQuery p, CancellationToken ct);
-    Task<GuardianDto> GetGuardian(Guid id, CancellationToken ct);
-    Task<ApiResult> CreateGuardian(GuardianInput input, CancellationToken ct);
-    Task<ApiResult> UpdateGuardian(Guid id, GuardianInput input, CancellationToken ct);
-    Task<ApiResult> DeleteGuardian(Guid id, CancellationToken ct);
-
-    // Servants (church members who may be assigned as responsible servants)
-    Task<PagedResult<ServantDto>> ListServants(PageQuery p, CancellationToken ct);
-    Task<ServantDto> GetServant(Guid id, CancellationToken ct);
-    Task<ApiResult> CreateServant(ServantInput input, CancellationToken ct);
-    Task<ApiResult> DeleteServant(Guid id, CancellationToken ct);
-
-    // Students
-    Task<PagedResult<StudentDto>> ListStudents(PageQuery p, string? search, Guid? familyId, Guid? classId, Guid? servantId, CancellationToken ct);
-    Task<StudentDto> GetStudent(Guid id, CancellationToken ct);
-    Task<ApiResult> CreateStudent(StudentInput input, CancellationToken ct);
-    Task<ApiResult> UpdateStudent(Guid id, StudentInput input, CancellationToken ct);
-    Task<ApiResult> DeleteStudent(Guid id, CancellationToken ct);
-
-    // Parent links and sensitive details
-    Task<ApiResult> SetParent(Guid studentId, ParentInput input, CancellationToken ct);
-    Task<PrivateStudentInput?> GetPrivateInfo(Guid studentId, CancellationToken ct);
-    Task<ApiResult> SetPrivateInfo(Guid studentId, PrivateStudentInput input, CancellationToken ct);
-
-    // Time-bounded assignments (family, responsible servant, class enrollment)
-    Task<ApiResult> AddFamilyAssignment(Guid studentId, AssignmentInput input, CancellationToken ct);
-    Task<ApiResult> EndFamilyAssignment(Guid studentId, Guid assignmentId, EndAssignmentInput input, CancellationToken ct);
-    Task<ApiResult> AddServantAssignment(Guid studentId, AssignmentInput input, CancellationToken ct);
-    Task<ApiResult> EndServantAssignment(Guid studentId, Guid assignmentId, EndAssignmentInput input, CancellationToken ct);
-    Task<ApiResult> AddEnrollment(Guid studentId, AssignmentInput input, CancellationToken ct);
-    Task<ApiResult> EndEnrollment(Guid studentId, Guid assignmentId, EndAssignmentInput input, CancellationToken ct);
-}
-
 /// <summary>
 /// Student profiles, guardians, servants and their time-bounded assignments, merged from Backend 2's
 /// Church Management module. Assignment periods are [FromDate, ToDate) and never overlap for the same pair;
 /// private information is stored separately and only reachable through <c>church_management.view_private</c>.
 /// </summary>
-public sealed class StudentRegistryService : ChurchManagementService, IStudentRegistryService
+public sealed class StudentRegistryOperations : ChurchManagementOperations
 {
     private const string BaseRoute = "/api/v1/church-management";
 
-    public StudentRegistryService(IAppDbContext db, IAccessService a) : base(db, a) { }
+    public StudentRegistryOperations(IChurchManagementDbContext db, IAccessService a) : base(db, a) { }
 
     // ------------------------------------------------------------ guardians
     public async Task<PagedResult<GuardianDto>> ListGuardians(PageQuery p, CancellationToken ct)
@@ -81,7 +45,7 @@ public sealed class StudentRegistryService : ChurchManagementService, IStudentRe
         _db.Guardians.Add(item);
         Audit("guardian.create", item.Id);
         await SaveAsync(ct);
-        return Created($"{BaseRoute}/guardians/{item.Id}", new GuardianDto(item.Id, item.FullName, item.PhoneNumber));
+        return ApiResult.Created($"{BaseRoute}/guardians/{item.Id}", new GuardianDto(item.Id, item.FullName, item.PhoneNumber));
     }
 
     public async Task<ApiResult> UpdateGuardian(Guid id, GuardianInput input, CancellationToken ct)
@@ -94,7 +58,7 @@ public sealed class StudentRegistryService : ChurchManagementService, IStudentRe
         item.UpdatedBy = _a.UserId;
         Audit("guardian.update", item.Id);
         await SaveAsync(ct);
-        return NoContent();
+        return ApiResult.NoContent();
     }
 
     public async Task<ApiResult> DeleteGuardian(Guid id, CancellationToken ct)
@@ -107,7 +71,7 @@ public sealed class StudentRegistryService : ChurchManagementService, IStudentRe
         item.UpdatedBy = _a.UserId;
         Audit("guardian.delete", item.Id);
         await SaveAsync(ct);
-        return NoContent();
+        return ApiResult.NoContent();
     }
 
     private static (string FullName, string Phone) ValidateGuardian(GuardianInput? input)
@@ -143,7 +107,7 @@ public sealed class StudentRegistryService : ChurchManagementService, IStudentRe
         _db.Servants.Add(item);
         Audit("servant.create", item.Id, input.UserId.ToString());
         await SaveAsync(ct);
-        return Created($"{BaseRoute}/servants/{item.Id}", new ServantDto(item.Id, item.UserId));
+        return ApiResult.Created($"{BaseRoute}/servants/{item.Id}", new ServantDto(item.Id, item.UserId));
     }
 
     public async Task<ApiResult> DeleteServant(Guid id, CancellationToken ct)
@@ -156,7 +120,7 @@ public sealed class StudentRegistryService : ChurchManagementService, IStudentRe
         item.UpdatedBy = _a.UserId;
         Audit("servant.delete", item.Id);
         await SaveAsync(ct);
-        return NoContent();
+        return ApiResult.NoContent();
     }
 
     // ------------------------------------------------------------ students
@@ -206,7 +170,7 @@ public sealed class StudentRegistryService : ChurchManagementService, IStudentRe
         _db.Students.Add(item);
         Audit("student.create", item.Id, code);
         await SaveAsync(ct);
-        return Created($"{BaseRoute}/students/{item.Id}", new StudentDto(item.Id, item.StudentCode, item.FullName, item.PhoneNumber, item.UserId));
+        return ApiResult.Created($"{BaseRoute}/students/{item.Id}", new StudentDto(item.Id, item.StudentCode, item.FullName, item.PhoneNumber, item.UserId));
     }
 
     public async Task<ApiResult> UpdateStudent(Guid id, StudentInput input, CancellationToken ct)
@@ -221,7 +185,7 @@ public sealed class StudentRegistryService : ChurchManagementService, IStudentRe
         item.UpdatedBy = _a.UserId;
         Audit("student.update", item.Id, code);
         await SaveAsync(ct);
-        return NoContent();
+        return ApiResult.NoContent();
     }
 
     public async Task<ApiResult> DeleteStudent(Guid id, CancellationToken ct)
@@ -238,7 +202,7 @@ public sealed class StudentRegistryService : ChurchManagementService, IStudentRe
         item.UpdatedBy = _a.UserId;
         Audit("student.delete", item.Id);
         await SaveAsync(ct);
-        return NoContent();
+        return ApiResult.NoContent();
     }
 
     private async Task<(string Code, string FullName, string Phone, Guid? UserId)> ValidateStudentAsync(StudentInput? input, Guid? excludingId, CancellationToken ct)
@@ -290,7 +254,7 @@ public sealed class StudentRegistryService : ChurchManagementService, IStudentRe
             await SaveAsync(ct);
             await tx.CommitAsync(ct);
         });
-        return NoContent();
+        return ApiResult.NoContent();
     }
 
     public async Task<PrivateStudentInput?> GetPrivateInfo(Guid studentId, CancellationToken ct)
@@ -322,7 +286,7 @@ public sealed class StudentRegistryService : ChurchManagementService, IStudentRe
         row.UpdatedBy = _a.UserId;
         Audit("student.private.set", studentId);
         await SaveAsync(ct);
-        return NoContent();
+        return ApiResult.NoContent();
     }
 
     // ------------------------------------------------------------ family assignments
@@ -342,7 +306,7 @@ public sealed class StudentRegistryService : ChurchManagementService, IStudentRe
         _db.StudentFamilyAssignments.Add(row);
         Audit("student.family.add", studentId, input.TargetId.ToString());
         await SaveAsync(ct);
-        return Ok(new CreatedDto(row.Id));
+        return ApiResult.Ok(new CreatedDto(row.Id));
     }
 
     public async Task<ApiResult> EndFamilyAssignment(Guid studentId, Guid assignmentId, EndAssignmentInput input, CancellationToken ct)
@@ -361,7 +325,7 @@ public sealed class StudentRegistryService : ChurchManagementService, IStudentRe
         row.UpdatedBy = _a.UserId;
         Audit("student.family.end", studentId, $"{assignmentId}@{end:yyyy-MM-dd}");
         await SaveAsync(ct);
-        return NoContent();
+        return ApiResult.NoContent();
     }
 
     // ------------------------------------------------------------ responsible-servant assignments
@@ -382,7 +346,7 @@ public sealed class StudentRegistryService : ChurchManagementService, IStudentRe
         _db.StudentServantAssignments.Add(row);
         Audit("student.servant.add", studentId, target.ToString());
         await SaveAsync(ct);
-        return Ok(new CreatedDto(row.Id));
+        return ApiResult.Ok(new CreatedDto(row.Id));
     }
 
     public async Task<ApiResult> EndServantAssignment(Guid studentId, Guid assignmentId, EndAssignmentInput input, CancellationToken ct)
@@ -395,7 +359,7 @@ public sealed class StudentRegistryService : ChurchManagementService, IStudentRe
         row.UpdatedBy = _a.UserId;
         Audit("student.servant.end", studentId, $"{assignmentId}@{input.ToDate:yyyy-MM-dd}");
         await SaveAsync(ct);
-        return NoContent();
+        return ApiResult.NoContent();
     }
 
     // ------------------------------------------------------------ class enrollments
@@ -421,7 +385,7 @@ public sealed class StudentRegistryService : ChurchManagementService, IStudentRe
         _db.StudentClassEnrollments.Add(row);
         Audit("student.enrollment.add", studentId, target.ToString());
         await SaveAsync(ct);
-        return Ok(new CreatedDto(row.Id));
+        return ApiResult.Ok(new CreatedDto(row.Id));
     }
 
     public async Task<ApiResult> EndEnrollment(Guid studentId, Guid assignmentId, EndAssignmentInput input, CancellationToken ct)
@@ -434,6 +398,6 @@ public sealed class StudentRegistryService : ChurchManagementService, IStudentRe
         row.UpdatedBy = _a.UserId;
         Audit("student.enrollment.end", studentId, $"{assignmentId}@{input.ToDate:yyyy-MM-dd}");
         await SaveAsync(ct);
-        return NoContent();
+        return ApiResult.NoContent();
     }
 }

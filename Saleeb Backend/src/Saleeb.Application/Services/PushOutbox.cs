@@ -4,6 +4,7 @@ using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Logging;
 using Saleeb.Application.Abstractions;
 using Saleeb.Domain;
+using Saleeb.Application.Modules.Notifications;
 
 namespace Saleeb.Application.Services;
 
@@ -46,14 +47,14 @@ public sealed record PushOutboxDispatchResult(int Claimed, int Sent, int Retried
 public sealed class PushOutboxDispatcher
 {
     private static readonly PushOutboxDispatchResult Empty = new(0, 0, 0, 0, 0);
-    private readonly IAppDbContext _db;
+    private readonly INotificationsDbContext _db;
     private readonly IServiceProvider _sp;
     private readonly IClock _clock;
     private readonly PushOutboxOptions _options;
     private readonly ILogger<PushOutboxDispatcher> _log;
     private readonly string _owner = Guid.NewGuid().ToString("N");
 
-    public PushOutboxDispatcher(IAppDbContext db, IServiceProvider sp, IClock clock, PushOutboxOptions options, ILogger<PushOutboxDispatcher> log)
+    public PushOutboxDispatcher(INotificationsDbContext db, IServiceProvider sp, IClock clock, PushOutboxOptions options, ILogger<PushOutboxDispatcher> log)
     {
         _db = db;
         _sp = sp;

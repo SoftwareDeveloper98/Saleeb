@@ -1,12 +1,13 @@
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
-using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Options;
 using Saleeb.Api.Common;
 using Saleeb.Application.Common;
 using Saleeb.Application.Features;
 using System.ComponentModel.DataAnnotations;
 using System.Text.Json;
+using Saleeb.Application.Common.Messaging;
+using Saleeb.Application.Modules.Content;
 
 namespace Saleeb.Api.Features;
 
@@ -16,83 +17,84 @@ namespace Saleeb.Api.Features;
 [ApiController, Route("api/v1/families/{familyId:guid}/home"), Authorize, Produces("application/json")]
 public sealed class HomeController : ControllerBase
 {
-    private readonly IHomeService _svc;
-    public HomeController(IHomeService svc) => _svc = svc;
+    private readonly IMessenger _m;
+
+    public HomeController(IMessenger m) => _m = m;
 
 
     /// <summary>The published home as the student sees it, plus live numbers (balance, points, open challenges/competitions, unread notifications, next 3 events). Students only.</summary>
     [HttpGet("me"), ProducesResponseType(typeof(StudentHomeDto), 200)]
-    public async Task<StudentHomeDto> Me(Guid familyId, CancellationToken ct) => await _svc.Me(familyId, ct);
+    public async Task<StudentHomeDto> Me(Guid familyId, CancellationToken ct) => await _m.Send(new HomeMeRequest(familyId), ct);
 
 
     /// <summary>The editable draft (home_page.view). Created from the published version on first access.</summary>
     [HttpGet("draft"), ProducesResponseType(typeof(HomeConfigDto), 200)]
-    public async Task<HomeConfigDto> Draft(Guid familyId, CancellationToken ct) => await _svc.Draft(familyId, ct);
+    public async Task<HomeConfigDto> Draft(Guid familyId, CancellationToken ct) => await _m.Send(new HomeDraftRequest(familyId), ct);
 
 
     /// <summary>Saves the draft (home_page.edit). Not visible to students until published.</summary>
     [HttpPut("draft"), ProducesResponseType(typeof(HomeConfigDto), 200)]
-    public async Task<HomeConfigDto> SaveDraft(Guid familyId, HomeWrite w, CancellationToken ct) => await _svc.SaveDraft(familyId, w, ct);
+    public async Task<HomeConfigDto> SaveDraft(Guid familyId, HomeWrite w, CancellationToken ct) => await _m.Send(new HomeSaveDraftRequest(familyId, w), ct);
 
 
     /// <summary>Publishes the draft (home_page.publish): replaces the live version and stores a history entry.</summary>
     [HttpPost("publish"), ProducesResponseType(typeof(HomeConfigDto), 200)]
-    public async Task<HomeConfigDto> Publish(Guid familyId, CancellationToken ct) => await _svc.Publish(familyId, ct);
+    public async Task<HomeConfigDto> Publish(Guid familyId, CancellationToken ct) => await _m.Send(new HomePublishRequest(familyId), ct);
 
 
     /// <summary>Publication history, newest first (home_page.view_audit).</summary>
     [HttpGet("history"), ProducesResponseType(typeof(PagedResult<HomeHistoryDto>), 200)]
-    public async Task<PagedResult<HomeHistoryDto>> History(Guid familyId, [FromQuery] PageQuery p, CancellationToken ct) => await _svc.History(familyId, p, ct);
+    public async Task<PagedResult<HomeHistoryDto>> History(Guid familyId, [FromQuery] PageQuery p, CancellationToken ct) => await _m.Send(new HomeHistoryRequest(familyId, p), ct);
 
 
     /// <summary>Restores a history entry into the draft (home_page.edit); publish afterwards to make it live.</summary>
     [HttpPost("history/{id:guid}/restore"), ProducesResponseType(typeof(HomeConfigDto), 200)]
-    public async Task<HomeConfigDto> Restore(Guid familyId, Guid id, CancellationToken ct) => await _svc.Restore(familyId, id, ct);
+    public async Task<HomeConfigDto> Restore(Guid familyId, Guid id, CancellationToken ct) => await _m.Send(new HomeRestoreRequest(familyId, id), ct);
 
 
     /// <summary>One history entry with its layout (home_page.view_audit) for previewing.</summary>
     [HttpGet("history/{id:guid}"), ProducesResponseType(typeof(HomeHistoryDto), 200)]
-    public async Task<HomeHistoryDto> HistoryItem(Guid familyId, Guid id, CancellationToken ct) => await _svc.HistoryItem(familyId, id, ct);
+    public async Task<HomeHistoryDto> HistoryItem(Guid familyId, Guid id, CancellationToken ct) => await _m.Send(new HomeHistoryItemRequest(familyId, id), ct);
 
 
     /// <summary>Approval-workflow state of the draft: status, step, who submitted, review notes, scheduled time.</summary>
     [HttpGet("workflow"), ProducesResponseType(typeof(HomeWorkflowDto), 200)]
-    public async Task<HomeWorkflowDto> Workflow(Guid familyId, CancellationToken ct) => await _svc.Workflow(familyId, ct);
+    public async Task<HomeWorkflowDto> Workflow(Guid familyId, CancellationToken ct) => await _m.Send(new HomeWorkflowRequest(familyId), ct);
 
 
     /// <summary>Submits the draft for review (home_page.submit).</summary>
     [HttpPost("submit"), ProducesResponseType(typeof(HomeWorkflowDto), 200)]
-    public async Task<HomeWorkflowDto> Submit(Guid familyId, CancellationToken ct) => await _svc.Submit(familyId, ct);
+    public async Task<HomeWorkflowDto> Submit(Guid familyId, CancellationToken ct) => await _m.Send(new HomeSubmitRequest(familyId), ct);
 
 
     /// <summary>Review step: approve | reject | requestChanges (home_page.review; not your own submission).</summary>
     [HttpPost("review"), ProducesResponseType(typeof(HomeWorkflowDto), 200)]
-    public async Task<HomeWorkflowDto> Review(Guid familyId, HomeReviewWrite w, CancellationToken ct) => await _svc.Review(familyId, w.Decision, w.Comment, ct);
+    public async Task<HomeWorkflowDto> Review(Guid familyId, HomeReviewWrite w, CancellationToken ct) => await _m.Send(new HomeReviewRequest(familyId, w.Decision, w.Comment), ct);
 
 
     /// <summary>Publishes the draft now, or at a future instant (home_page.publish / schedule).</summary>
     [HttpPost("schedule"), ProducesResponseType(typeof(HomeWorkflowDto), 200)]
-    public async Task<HomeWorkflowDto> Schedule(Guid familyId, HomePublishWrite w, CancellationToken ct) => await _svc.PublishAt(familyId, w.At, ct);
+    public async Task<HomeWorkflowDto> Schedule(Guid familyId, HomePublishWrite w, CancellationToken ct) => await _m.Send(new HomePublishAtRequest(familyId, w.At), ct);
 
 
     /// <summary>Cancels a waiting scheduled publish.</summary>
     [HttpDelete("schedule"), ProducesResponseType(typeof(HomeWorkflowDto), 200)]
-    public async Task<HomeWorkflowDto> CancelSchedule(Guid familyId, CancellationToken ct) => await _svc.CancelSchedule(familyId, ct);
+    public async Task<HomeWorkflowDto> CancelSchedule(Guid familyId, CancellationToken ct) => await _m.Send(new HomeCancelScheduleRequest(familyId), ct);
 
 
     /// <summary>Takes the live layout down (home_page.publish); the draft stays.</summary>
     [HttpPost("unpublish"), ProducesResponseType(typeof(HomeWorkflowDto), 200)]
-    public async Task<HomeWorkflowDto> Unpublish(Guid familyId, CancellationToken ct) => await _svc.Unpublish(familyId, ct);
+    public async Task<HomeWorkflowDto> Unpublish(Guid familyId, CancellationToken ct) => await _m.Send(new HomeUnpublishRequest(familyId), ct);
 
 
     /// <summary>Replaces the draft with the family's shipped default layout (edit + manage_layout).</summary>
     [HttpPost("reset"), ProducesResponseType(typeof(HomeConfigDto), 200)]
-    public async Task<HomeConfigDto> Reset(Guid familyId, CancellationToken ct) => await _svc.ResetToDefault(familyId, ct);
+    public async Task<HomeConfigDto> Reset(Guid familyId, CancellationToken ct) => await _m.Send(new HomeResetToDefaultRequest(familyId), ct);
 
 
     /// <summary>Admin: copies another family's live layout into this family's draft (nothing goes live).</summary>
     [HttpPost("copy-from/{fromFamilyId:guid}"), ProducesResponseType(typeof(HomeConfigDto), 200)]
-    public async Task<HomeConfigDto> CopyFrom(Guid familyId, Guid fromFamilyId, CancellationToken ct) => await _svc.CopyFrom(familyId, fromFamilyId, ct);
+    public async Task<HomeConfigDto> CopyFrom(Guid familyId, Guid fromFamilyId, CancellationToken ct) => await _m.Send(new HomeCopyFromRequest(familyId, fromFamilyId), ct);
 }
 
 
@@ -100,15 +102,16 @@ public sealed class HomeController : ControllerBase
 [ApiController, Route("api/v1/home"), Authorize, Produces("application/json")]
 public sealed class HomeResolveController : ControllerBase
 {
-    private readonly IHomeService _svc;
-    public HomeResolveController(IHomeService svc) => _svc = svc;
+    private readonly IMessenger _m;
+
+    public HomeResolveController(IMessenger m) => _m = m;
 
     /// <summary>Items that can be featured: source = posts | events | users | families (the caller's family; the administrator sees all).</summary>
     [HttpGet("options"), ProducesResponseType(typeof(List<HomeRefOptionDto>), 200)]
-    public async Task<List<HomeRefOptionDto>> Options([FromQuery] string source, CancellationToken ct) => await _svc.Options(source, ct);
+    public async Task<List<HomeRefOptionDto>> Options([FromQuery] string source, CancellationToken ct) => await _m.Send(new HomeOptionsRequest(source), ct);
 
     [HttpGet("resolve"), ProducesResponseType(typeof(HomeResolvedDto), 200)]
-    public async Task<IActionResult> Resolve([FromQuery] string source, [FromQuery] string refId, CancellationToken ct) { var r = await _svc.Resolve(source, refId, ct); return r == null ? NoContent() : Ok(r); }
+    public async Task<IActionResult> Resolve([FromQuery] string source, [FromQuery] string refId, CancellationToken ct) { var r = await _m.Send(new HomeResolveRequest(source, refId), ct); return r == null ? NoContent() : Ok(r); }
 }
 
 
@@ -116,23 +119,24 @@ public sealed class HomeResolveController : ControllerBase
 [ApiController, Route("api/v1/about"), Authorize, Produces("application/json")]
 public sealed class AboutController : ControllerBase
 {
-    private readonly IAboutService _svc;
-    public AboutController(IAboutService svc) => _svc = svc;
+    private readonly IMessenger _m;
+
+    public AboutController(IMessenger m) => _m = m;
 
 
     /// <summary>All entries ordered.</summary>
     [HttpGet, ProducesResponseType(typeof(List<AboutDto>), 200)]
-    public async Task<List<AboutDto>> List(CancellationToken ct) => await _svc.List(ct);
+    public async Task<List<AboutDto>> List(CancellationToken ct) => await _m.Send(new AboutListRequest(), ct);
 
 
     /// <summary>Creates or updates an entry by key (admin).</summary>
     [HttpPut, Authorize(Roles = Roles.Admin), ProducesResponseType(typeof(AboutDto), 200)]
-    public async Task<AboutDto> Upsert(AboutWrite w, CancellationToken ct) => await _svc.Upsert(w, ct);
+    public async Task<AboutDto> Upsert(AboutWrite w, CancellationToken ct) => await _m.Send(new AboutUpsertRequest(w), ct);
 
 
     /// <summary>Deletes an entry (admin).</summary>
     [HttpDelete("{id:guid}"), Authorize(Roles = Roles.Admin)]
-    public async Task<IActionResult> Delete(Guid id, CancellationToken ct) => (await _svc.Delete(id, ct)).ToActionResult();
+    public async Task<IActionResult> Delete(Guid id, CancellationToken ct) => (await _m.Send(new AboutDeleteRequest(id), ct)).ToActionResult();
 }
 
 
@@ -141,13 +145,14 @@ public sealed class AboutController : ControllerBase
 [ApiController, Route("api/v1/families/{familyId:guid}/dashboard"), Authorize, Produces("application/json")]
 public sealed class DashboardController : ControllerBase
 {
-    private readonly IDashboardService _svc;
-    public DashboardController(IDashboardService svc) => _svc = svc;
+    private readonly IMessenger _m;
+
+    public DashboardController(IMessenger m) => _m = m;
 
 
     /// <summary>Summary numbers.</summary>
     [HttpGet, ProducesResponseType(typeof(DashboardDto), 200)]
-    public async Task<DashboardDto> Get(Guid familyId, CancellationToken ct) => await _svc.Get(familyId, ct);
+    public async Task<DashboardDto> Get(Guid familyId, CancellationToken ct) => await _m.Send(new DashboardGetRequest(familyId), ct);
 }
 
 
@@ -156,8 +161,9 @@ public sealed class DashboardController : ControllerBase
 [ApiController, Route("api/v1/media"), Authorize, Produces("application/json")]
 public sealed class MediaController : ControllerBase
 {
-    private readonly IMediaService _svc;
-    public MediaController(IMediaService svc) => _svc = svc;
+    private readonly IMessenger _m;
+
+    public MediaController(IMessenger m) => _m = m;
     private string BaseUrl => $"{Request.Scheme}://{Request.Host}";
 
     /// <summary>Uploads one file (form field `file`; optional `familyId`). Limits: images 5 MB, videos 50 MB (configurable under Storage). Students may upload images/videos only into their own family. Rate limited (policy "write").</summary>
@@ -166,16 +172,16 @@ public sealed class MediaController : ControllerBase
     {
         await using var content = file?.OpenReadStream();
         var up = file == null ? null : new UploadedFile(file.FileName, file.ContentType, file.Length, content!);
-        return (await _svc.Upload(up, familyId, BaseUrl, ct)).ToActionResult();
+        return (await _m.Send(new MediaUploadRequest(up, familyId, BaseUrl), ct)).ToActionResult();
     }
 
     /// <summary>The caller's uploads (admins: all; filter familyId).</summary>
     [HttpGet, ProducesResponseType(typeof(PagedResult<MediaDto>), 200)]
-    public async Task<PagedResult<MediaDto>> List([FromQuery] PageQuery p, [FromQuery] Guid? familyId, CancellationToken ct) => await _svc.List(p, familyId, BaseUrl, ct);
+    public async Task<PagedResult<MediaDto>> List([FromQuery] PageQuery p, [FromQuery] Guid? familyId, CancellationToken ct) => await _m.Send(new MediaListRequest(p, familyId, BaseUrl), ct);
 
     /// <summary>Deletes an upload: the owner, or media.delete in its family. Removes the file.</summary>
     [HttpDelete("{id:guid}")]
-    public async Task<IActionResult> Delete(Guid id, CancellationToken ct) => (await _svc.Delete(id, ct)).ToActionResult();
+    public async Task<IActionResult> Delete(Guid id, CancellationToken ct) => (await _m.Send(new MediaDeleteRequest(id), ct)).ToActionResult();
 }
 
 
@@ -183,40 +189,19 @@ public sealed class MediaController : ControllerBase
 [ApiController, Route("api/v1/families/{familyId:guid}/content-policy"), Authorize, Produces("application/json")]
 public sealed class ContentPolicyController : ControllerBase
 {
-    private readonly ContentStore _store; private readonly ContentAccess _acc; private readonly IAccessService _a;
-    public ContentPolicyController(ContentStore store, ContentAccess acc, IAccessService a) { _store = store; _acc = acc; _a = a; }
+    private readonly IMessenger _m;
+    public ContentPolicyController(IMessenger m) => _m = m;
 
     [HttpGet, ProducesResponseType(typeof(ContentPolicyDto), 200)]
-    public async Task<ContentPolicyDto> Get(Guid familyId, CancellationToken ct)
-    {
-        await _a.EnsureFamilyAsync(familyId, ct); await _acc.RequireAsync(ContentAccess.Home, "view", familyId, ct);
-        var p = await _store.PolicyAsync(familyId, ct); return new(p.Required, p.Chain.ToList());
-    }
+    public async Task<ContentPolicyDto> Get(Guid familyId, CancellationToken ct) =>
+        await _m.Send(new ContentPolicyGetRequest(familyId), ct);
 
     /// <summary>The family's recent content changes (home layout, daily verse, introduction), newest first. Needs view_audit on the home page or the introduction module.</summary>
     [HttpGet("audit"), ProducesResponseType(typeof(List<ContentAuditDto>), 200)]
-    public async Task<List<ContentAuditDto>> Audit(Guid familyId, [FromQuery] string? kind, [FromQuery] int limit, [FromServices] IAppDbContext db, CancellationToken ct)
-    {
-        await _a.EnsureFamilyAsync(familyId, ct);
-        if (!await _acc.CanAsync(ContentAccess.Home, "view_audit", familyId, ct) && !await _acc.CanAsync(ContentAccess.Intro, "view_audit", familyId, ct))
-            throw ApiException.Forbidden("You may not view the content audit trail.");
-        var kinds = new[] { "homeLayout", "dailyVerse", "introduction" };
-        var q = db.ContentAudits.AsNoTracking().Where(x => x.FamilyId == familyId && kinds.Contains(x.Kind));
-        if (!string.IsNullOrWhiteSpace(kind)) q = q.Where(x => x.Kind == kind);
-        return await q.OrderByDescending(x => x.CreatedAt).Take(Math.Clamp(limit <= 0 ? 30 : limit, 1, 100))
-            .Select(x => new ContentAuditDto(x.Kind, x.ContentId, x.ActorId.ToString(), x.Action, x.From, x.To, x.Detail, x.CreatedAt)).ToListAsync(ct);
-    }
+    public async Task<List<ContentAuditDto>> Audit(Guid familyId, [FromQuery] string? kind, [FromQuery] int limit, CancellationToken ct) =>
+        await _m.Send(new ContentPolicyAuditRequest(familyId, kind, limit), ct);
 
     [HttpPut, ProducesResponseType(typeof(ContentPolicyDto), 200)]
-    public async Task<ContentPolicyDto> Put(Guid familyId, ContentPolicyDto w, CancellationToken ct)
-    {
-        await _a.EnsureFamilyAsync(familyId, ct);
-        if (!(await _a.ScopeAsync(ct)).IsAdmin) throw ApiException.Forbidden("Only the administrator sets the approval policy.");
-        var chain = w.Chain.Where(c => c is Roles.AssistantSecretary or Roles.Secretary).ToList();
-        if (chain.Count != w.Chain.Count) throw ApiException.Validation("chain", "The chain may only contain assistant_secretary and secretary.");
-        var before = await _store.PolicyAsync(familyId, ct);
-        await _store.LogAsync("homeLayout", "policy", familyId, "policy_change", before.Required ? string.Join('>', before.Chain) : "off", w.Required ? string.Join('>', chain) : "off");
-        await _store.SetSettingAsync(familyId, "policy", new System.Text.Json.Nodes.JsonObject { ["required"] = w.Required, ["chain"] = new System.Text.Json.Nodes.JsonArray(chain.Select(c => (System.Text.Json.Nodes.JsonNode?)c).ToArray()) }, ct);
-        return new(w.Required, chain);
-    }
+    public async Task<ContentPolicyDto> Put(Guid familyId, ContentPolicyDto w, CancellationToken ct) =>
+        await _m.Send(new ContentPolicySetRequest(familyId, w), ct);
 }

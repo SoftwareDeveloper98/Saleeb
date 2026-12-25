@@ -60,6 +60,24 @@ class ResponsiveViewport extends StatelessWidget {
   );
 }
 
+/// Centers content at a readable width and lets it fill a narrow screen.
+/// Use it instead of repeating Align + ConstrainedBox on every page.
+class ReadableWidth extends StatelessWidget {
+  const ReadableWidth({required this.child, this.maxWidth = 820, super.key});
+
+  final Widget child;
+  final double maxWidth;
+
+  @override
+  Widget build(BuildContext context) => Align(
+    alignment: Alignment.topCenter,
+    child: ConstrainedBox(
+      constraints: BoxConstraints(maxWidth: maxWidth),
+      child: SizedBox(width: double.infinity, child: child),
+    ),
+  );
+}
+
 /// Centers content and adds responsive side gutters for pages that own their
 /// own scaffold. Use inside a scroll view or a bounded page body.
 class ResponsiveContent extends StatelessWidget {

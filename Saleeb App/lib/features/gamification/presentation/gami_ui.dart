@@ -1,4 +1,4 @@
-import 'dart:math' as math;
+﻿import 'dart:math' as math;
 
 import 'package:flutter/material.dart';
 import 'package:saleeb_app/core/constants/app_colors.dart';
@@ -94,7 +94,7 @@ class AchievementBadge extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final base = Color(achievement.color);
-    final c = locked ? Colors.grey : base;
+    final c = locked ? AppColors.neutral : base;
     final icon = gamiIcon(achievement.icon);
     final hasImage = achievement.kind == AchievementKind.image && (achievement.image ?? '').isNotEmpty;
     Widget core;
@@ -105,10 +105,10 @@ class AchievementBadge extends StatelessWidget {
           height: size,
           decoration: BoxDecoration(
             borderRadius: BorderRadius.circular(size * 0.3),
-            gradient: LinearGradient(begin: Alignment.topLeft, end: Alignment.bottomRight, colors: [c.withValues(alpha: 0.95), Color.lerp(c, Colors.black, 0.35)!]),
+            gradient: LinearGradient(begin: Alignment.topLeft, end: Alignment.bottomRight, colors: [c.withValues(alpha: 0.95), Color.lerp(c, AppColors.black, 0.35)!]),
             boxShadow: [BoxShadow(color: c.withValues(alpha: locked ? 0 : 0.45), blurRadius: size * 0.3, offset: Offset(0, size * 0.08))],
           ),
-          child: Icon(Icons.emoji_events_rounded, color: Colors.white, size: size * 0.58),
+          child: Icon(Icons.emoji_events_rounded, color: AppColors.white, size: size * 0.58),
         );
       case AchievementKind.medal:
         core = SizedBox(
@@ -119,13 +119,13 @@ class AchievementBadge extends StatelessWidget {
             children: [
               Positioned(
                 bottom: 0,
-                child: Row(mainAxisSize: MainAxisSize.min, children: [for (final r in const [-0.25, 0.25]) Transform.rotate(angle: r, child: Container(width: size * 0.2, height: size * 0.42, color: Color.lerp(c, Colors.black, 0.25)))]),
+                child: Row(mainAxisSize: MainAxisSize.min, children: [for (final r in const [-0.25, 0.25]) Transform.rotate(angle: r, child: Container(width: size * 0.2, height: size * 0.42, color: Color.lerp(c, AppColors.black, 0.25)))]),
               ),
               Container(
                 width: size * 0.86,
                 height: size * 0.86,
-                decoration: BoxDecoration(shape: BoxShape.circle, gradient: RadialGradient(colors: [Color.lerp(c, Colors.white, 0.35)!, c]), border: Border.all(color: Colors.white, width: size * 0.05)),
-                child: Icon(icon, color: Colors.white, size: size * 0.46),
+                decoration: BoxDecoration(shape: BoxShape.circle, gradient: RadialGradient(colors: [Color.lerp(c, AppColors.white, 0.35)!, c]), border: Border.all(color: AppColors.white, width: size * 0.05)),
+                child: Icon(icon, color: AppColors.white, size: size * 0.46),
               ),
             ],
           ),
@@ -138,7 +138,7 @@ class AchievementBadge extends StatelessWidget {
           child: Container(
             margin: EdgeInsets.all(size * 0.1),
             decoration: BoxDecoration(shape: BoxShape.circle, color: c),
-            child: Icon(icon, color: Colors.white, size: size * 0.46),
+            child: Icon(icon, color: AppColors.white, size: size * 0.46),
           ),
         );
       case AchievementKind.image:
@@ -146,7 +146,7 @@ class AchievementBadge extends StatelessWidget {
           child: SizedBox(
             width: size,
             height: size,
-            child: hasImage ? ColorFiltered(colorFilter: locked ? const ColorFilter.mode(Colors.grey, BlendMode.saturation) : const ColorFilter.mode(Colors.transparent, BlendMode.dst), child: AppImage(achievement.image!, fit: BoxFit.cover)) : Container(color: c, child: Icon(icon, color: Colors.white, size: size * 0.5)),
+            child: hasImage ? ColorFiltered(colorFilter: locked ? const ColorFilter.mode(AppColors.neutral, BlendMode.saturation) : const ColorFilter.mode(Colors.transparent, BlendMode.dst), child: AppImage(achievement.image!, fit: BoxFit.cover)) : Container(color: c, child: Icon(icon, color: AppColors.white, size: size * 0.5)),
           ),
         );
       case AchievementKind.icon:
@@ -155,7 +155,7 @@ class AchievementBadge extends StatelessWidget {
         core = Container(
           padding: EdgeInsets.symmetric(horizontal: size * 0.22, vertical: size * 0.14),
           decoration: BoxDecoration(color: c, borderRadius: BorderRadius.circular(size)),
-          child: Row(mainAxisSize: MainAxisSize.min, children: [Icon(icon, color: Colors.white, size: size * 0.3), SizedBox(width: size * 0.08), Flexible(child: Text(achievement.name(context.isArabic), maxLines: 2, overflow: TextOverflow.ellipsis, textAlign: TextAlign.center, style: AppText.caption.copyWith(color: Colors.white, fontWeight: FontWeight.w800)))]),
+          child: Row(mainAxisSize: MainAxisSize.min, children: [Icon(icon, color: AppColors.white, size: size * 0.3), SizedBox(width: size * 0.08), Flexible(child: Text(achievement.name(context.isArabic), maxLines: 2, overflow: TextOverflow.ellipsis, textAlign: TextAlign.center, style: AppText.caption.copyWith(color: AppColors.white, fontWeight: FontWeight.w800)))]),
         );
     }
     return Opacity(opacity: locked ? 0.55 : 1, child: core);
@@ -197,9 +197,9 @@ class AchievementTile extends StatelessWidget {
 // ───────────────────────────── ranks
 
 Color medalColor(int rank) => switch (rank) {
-  1 => const Color(0xFFE0A100),
-  2 => const Color(0xFF9AA5B1),
-  3 => const Color(0xFFB36A2E),
+  1 => AppColors.goldDeep,
+  2 => AppColors.silver,
+  3 => AppColors.bronze,
   _ => AppColors.textMuted,
 };
 
@@ -217,9 +217,9 @@ class RankMedal extends StatelessWidget {
     return Container(
       width: size,
       height: size,
-      decoration: BoxDecoration(shape: BoxShape.circle, gradient: RadialGradient(colors: [Color.lerp(c, Colors.white, 0.4)!, c]), boxShadow: [BoxShadow(color: c.withValues(alpha: 0.4), blurRadius: 8)]),
+      decoration: BoxDecoration(shape: BoxShape.circle, gradient: RadialGradient(colors: [Color.lerp(c, AppColors.white, 0.4)!, c]), boxShadow: [BoxShadow(color: c.withValues(alpha: 0.4), blurRadius: 8)]),
       alignment: Alignment.center,
-      child: rank == 1 ? Icon(Icons.emoji_events_rounded, color: Colors.white, size: size * 0.6) : Text(n, style: AppText.body.copyWith(color: Colors.white, fontWeight: FontWeight.w900)),
+      child: rank == 1 ? Icon(Icons.emoji_events_rounded, color: AppColors.white, size: size * 0.6) : Text(n, style: AppText.body.copyWith(color: AppColors.white, fontWeight: FontWeight.w900)),
     );
   }
 }
@@ -290,7 +290,7 @@ class _Step extends StatelessWidget {
           margin: const EdgeInsets.symmetric(horizontal: 6),
           decoration: BoxDecoration(borderRadius: const BorderRadius.vertical(top: Radius.circular(14)), gradient: LinearGradient(begin: Alignment.topCenter, end: Alignment.bottomCenter, colors: [c, c.withValues(alpha: 0.45)])),
           alignment: Alignment.center,
-          child: Text(context.l10n.number(row.entry.points), style: AppText.h3.copyWith(color: Colors.white)),
+          child: Text(context.l10n.number(row.entry.points), style: AppText.h3.copyWith(color: AppColors.white)),
         ),
       ],
     );
@@ -421,8 +421,8 @@ class _CoverBox extends StatelessWidget {
         child: Stack(
           fit: StackFit.expand,
           children: [
-            if (image != null && image!.isNotEmpty) AppImage(image!, fit: BoxFit.cover) else DecoratedBox(decoration: BoxDecoration(gradient: LinearGradient(begin: Alignment.topLeft, end: Alignment.bottomRight, colors: [Color.lerp(c, Colors.black, 0.25)!, c]))),
-            if (image == null || image!.isEmpty) Positioned(right: -10, bottom: -14, child: Icon(icon, size: height * 1.1, color: Colors.white.withValues(alpha: 0.18))),
+            if (image != null && image!.isNotEmpty) AppImage(image!, fit: BoxFit.cover) else DecoratedBox(decoration: BoxDecoration(gradient: LinearGradient(begin: Alignment.topLeft, end: Alignment.bottomRight, colors: [Color.lerp(c, AppColors.black, 0.25)!, c]))),
+            if (image == null || image!.isEmpty) Positioned(right: -10, bottom: -14, child: Icon(icon, size: height * 1.1, color: AppColors.white.withValues(alpha: 0.18))),
           ],
         ),
       ),
@@ -470,7 +470,7 @@ class ChallengeCard extends StatelessWidget {
                     Expanded(child: Text(view.status == GStatus.scheduled ? '${context.t('gami.startsAt')} ${stamp(context, c.start)}' : endsIn(context, c.end, now), style: AppText.caption)),
                     Pill(view.status == GStatus.scheduled && view.state == MyState.notJoined ? context.t('gami.st.scheduled') : stateLabel(context, view.state), color: sc),
                   ]),
-                  if (c.achievementId != null) Padding(padding: const EdgeInsets.only(top: 6), child: Row(children: [Icon(Icons.workspace_premium_rounded, size: 14, color: AppColors.gold), const SizedBox(width: 4), Text(context.t('gami.hasAchievement'), style: AppText.caption.copyWith(color: AppColors.gold, fontWeight: FontWeight.w700))])),
+                  if (c.achievementId != null) Padding(padding: const EdgeInsets.only(top: 6), child: Row(children: [Icon(Icons.workspace_premium_rounded, size: 14, color: AppColors.gold), const SizedBox(width: 4), Flexible(child: Text(context.t('gami.hasAchievement'), style: AppText.caption.copyWith(color: AppColors.gold, fontWeight: FontWeight.w700)))])),
                 ],
               ),
             ),
@@ -657,7 +657,7 @@ class _CompetitionMapState extends State<CompetitionMap> with SingleTickerProvid
                   Positioned.fill(child: CustomPaint(painter: _PathPainter(at: (t) => _at(t, size, vertical), color: AppColors.wine, gold: AppColors.gold))),
                   for (var i = 0; i < ms.length; i++) _milestone(context, ms[i], (ms[i] / goal).clamp(0.0, 1.0), size, vertical, list),
                   Positioned(left: _at(0, size, vertical).dx - 14, top: _at(0, size, vertical).dy - 14, child: _Flag(icon: Icons.play_arrow_rounded, color: AppColors.success, label: context.t('gami.start'))),
-                  Positioned(left: _at(1, size, vertical).dx - 18, top: _at(1, size, vertical).dy - 18, child: _Flag(icon: Icons.emoji_events_rounded, color: const Color(0xFFE0A100), label: context.t('gami.finish'), big: true)),
+                  Positioned(left: _at(1, size, vertical).dx - 18, top: _at(1, size, vertical).dy - 18, child: _Flag(icon: Icons.emoji_events_rounded, color: AppColors.goldDeep, label: context.t('gami.finish'), big: true)),
                   for (final r in list) _avatar(context, r, spots[r.person.id]!, size, p),
                 ],
               );
@@ -676,7 +676,7 @@ class _CompetitionMapState extends State<CompetitionMap> with SingleTickerProvid
       top: o.dy - 16,
       child: Tooltip(
         message: '${context.l10n.number(points)} · ${context.t('gami.reached', {'n': context.l10n.number(reached)})}',
-        child: Container(width: 32, height: 32, decoration: BoxDecoration(shape: BoxShape.circle, color: reached > 0 ? AppColors.gold : AppColors.white, border: Border.all(color: AppColors.gold, width: 2)), alignment: Alignment.center, child: Text(context.l10n.number(points), style: AppText.caption.copyWith(fontSize: 9, fontWeight: FontWeight.w900, color: reached > 0 ? Colors.white : AppColors.wine))),
+        child: Container(width: 32, height: 32, decoration: BoxDecoration(shape: BoxShape.circle, color: reached > 0 ? AppColors.gold : AppColors.white, border: Border.all(color: AppColors.gold, width: 2)), alignment: Alignment.center, child: Text(context.l10n.number(points), style: AppText.caption.copyWith(fontSize: 9, fontWeight: FontWeight.w900, color: reached > 0 ? AppColors.white : AppColors.wine))),
       ),
     );
   }
@@ -695,13 +695,13 @@ class _CompetitionMapState extends State<CompetitionMap> with SingleTickerProvid
           mainAxisSize: MainAxisSize.min,
           children: [
             if (open)
-              Container(margin: const EdgeInsets.only(bottom: 4), padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4), decoration: BoxDecoration(color: AppColors.wine, borderRadius: BorderRadius.circular(10)), child: Text('#${context.l10n.number(r.entry.rank)} ${r.person.name} · ${context.l10n.number(r.entry.points)}', style: AppText.caption.copyWith(color: Colors.white))),
+              Container(margin: const EdgeInsets.only(bottom: 4), padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4), decoration: BoxDecoration(color: AppColors.wine, borderRadius: BorderRadius.circular(10)), child: Text('#${context.l10n.number(r.entry.rank)} ${r.person.name} · ${context.l10n.number(r.entry.points)}', style: AppText.caption.copyWith(color: AppColors.white))),
             Container(
               padding: const EdgeInsets.all(2),
-              decoration: BoxDecoration(shape: BoxShape.circle, color: r.isMe ? AppColors.gold : Colors.white, border: Border.all(color: leader ? const Color(0xFFE0A100) : (r.isMe ? AppColors.wine : AppColors.gold.withValues(alpha: 0.6)), width: leader || r.isMe ? 3 : 1.5), boxShadow: leader ? [BoxShadow(color: const Color(0xFFE0A100).withValues(alpha: 0.6), blurRadius: 12)] : null),
+              decoration: BoxDecoration(shape: BoxShape.circle, color: r.isMe ? AppColors.gold : AppColors.white, border: Border.all(color: leader ? AppColors.goldDeep : (r.isMe ? AppColors.wine : AppColors.gold.withValues(alpha: 0.6)), width: leader || r.isMe ? 3 : 1.5), boxShadow: leader ? [BoxShadow(color: AppColors.goldDeep.withValues(alpha: 0.6), blurRadius: 12)] : null),
               child: UserAvatar(name: r.person.name, imagePath: r.person.avatar, radius: leader ? 20 : 15, ring: false),
             ),
-            if (leader) const Icon(Icons.emoji_events_rounded, size: 14, color: Color(0xFFE0A100)),
+            if (leader) const Icon(Icons.emoji_events_rounded, size: 14, color: AppColors.goldDeep),
           ],
         ),
       ),
@@ -721,7 +721,7 @@ class _Flag extends StatelessWidget {
   Widget build(BuildContext context) => Column(
     mainAxisSize: MainAxisSize.min,
     children: [
-      Container(width: big ? 36 : 28, height: big ? 36 : 28, decoration: BoxDecoration(shape: BoxShape.circle, color: color, boxShadow: [BoxShadow(color: color.withValues(alpha: 0.5), blurRadius: 10)]), child: Icon(icon, color: Colors.white, size: big ? 22 : 18)),
+      Container(width: big ? 36 : 28, height: big ? 36 : 28, decoration: BoxDecoration(shape: BoxShape.circle, color: color, boxShadow: [BoxShadow(color: color.withValues(alpha: 0.5), blurRadius: 10)]), child: Icon(icon, color: AppColors.white, size: big ? 22 : 18)),
       Text(label, style: AppText.caption.copyWith(fontSize: 10, fontWeight: FontWeight.w800)),
     ],
   );
